@@ -11,7 +11,7 @@ use actix_web::{
 };
 use arcadia_api::{
     Arcadia,
-    config::{Config, ExternalSourcePlugin, ExternalSourceWebsite},
+    config::{Config, ExternalSourcePlugin, ExternalSourceWebsite, RateLimitsConfig},
 };
 use arcadia_storage::models::{title_group::ContentType, user::Login};
 use arcadia_storage::{
@@ -34,6 +34,19 @@ pub async fn create_test_app<R: RedisPoolInterface + 'static>(
     redis_pool: R,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
     create_test_app_with_config(pool, redis_pool, arcadia_shared::config::load::<Config>()).await
+}
+
+/// The test requests carry no peer address, so the address of an anonymous client can only come
+/// from a header. Every test request of the tests using this sets `X-Forwarded-For`.
+pub async fn create_test_app_with_rate_limits<R: RedisPoolInterface + 'static>(
+    pool: Arc<ConnectionPool>,
+    redis_pool: R,
+    rate_limits: RateLimitsConfig,
+) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
+    let mut config = arcadia_shared::config::load::<Config>();
+    config.api.reverse_proxy_client_ip_header_name = Some("X-Forwarded-For".to_owned());
+    config.rate_limits = Some(rate_limits);
+    create_test_app_with_config(pool, redis_pool, config).await
 }
 
 // For tests needing configuration the test config file does not provide.
@@ -150,7 +163,7 @@ pub enum TestUser {
 }
 
 impl TestUser {
-    fn get_login_payload(&self) -> Login {
+    pub fn get_login_payload(&self) -> Login {
         let username = match self {
             TestUser::Standard => "user_basic",
             TestUser::EditArtist => "user_edit_art",

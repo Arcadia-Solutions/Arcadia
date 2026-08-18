@@ -22,6 +22,7 @@ jsonwebtoken = { workspace = true, features = ["rust_crypto"] }
 argon2.workspace = true
 subtle.workspace = true
 futures.workspace = true
+governor.workspace = true
 rand = { workspace = true, default-features = true }
 bip_metainfo.workspace = true
 actix-multipart.workspace = true

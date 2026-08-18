@@ -1,11 +1,15 @@
 use crate::{
     Arcadia,
-    middlewares::api_key_scopes::{is_endpoint_allowed_for_scopes, requires_no_authentication},
+    middlewares::{
+        api_key_scopes::{is_endpoint_allowed_for_scopes, requires_no_authentication},
+        rate_limit::rate_limit_client_ip,
+    },
 };
 use actix_web::{
     Error, FromRequest, HttpMessage as _, HttpRequest,
     dev::{Payload, ServiceRequest},
     error::ErrorUnauthorized,
+    http::StatusCode,
     web::Data,
 };
 use actix_web_httpauth::extractors::bearer::BearerAuth;
@@ -42,7 +46,7 @@ const ROUTES_NOT_UPDATING_LAST_SEEN: &[&str] = &["/api/notifications/counts"];
 /// [`ServiceRequest::path`] returns the raw path instead, so matching on it would let
 /// `/api/users/api%2Dkeys` dodge the checks below while still reaching the
 /// `/api/users/api-keys` handler.
-fn routed_path(req: &ServiceRequest) -> &str {
+pub fn routed_path(req: &ServiceRequest) -> &str {
     req.match_info().as_str()
 }
 
@@ -55,20 +59,60 @@ pub async fn authenticate_user<R: RedisPoolInterface + 'static>(
         return Ok(req);
     }
 
+    #[expect(clippy::expect_used, reason = "registered on the app at startup")]
+    let arc = req
+        .app_data::<Data<Arcadia<R>>>()
+        .expect("app data set")
+        .clone();
+    let rate_limit = arc.rate_limit_policy.as_deref().and_then(|policy| {
+        rate_limit_client_ip(&req, arc.api.reverse_proxy_client_ip_header_name.as_deref())
+            .map(|ip| (policy, ip))
+    });
+
+    if let Some(retry_after_seconds) =
+        rate_limit.and_then(|(policy, ip)| policy.authentication_blocked(ip))
+    {
+        return Err((rate_limit_exceeded(retry_after_seconds), req));
+    }
+
     // it is a request from a user
-    if let Some(bearer) = bearer {
+    let result = if let Some(bearer) = bearer {
         validate_bearer_auth::<R>(req, bearer).await
     } else if let Some(api_key) = req.headers().get("api-key") {
-        let Ok(api_key) = api_key.to_str().map(str::to_owned) else {
-            return Err((ErrorUnauthorized("malformed API key"), req));
-        };
-        validate_user_api_key::<R>(req, &api_key).await
+        match api_key.to_str().map(str::to_owned) {
+            Ok(api_key) => validate_user_api_key::<R>(req, &api_key).await,
+            Err(_) => Err((ErrorUnauthorized("malformed API key"), req)),
+        }
     } else {
-        Err((
+        return Err((
             ErrorUnauthorized("authentication error, missing jwt token or API key"),
             req,
-        ))
+        ));
+    };
+
+    // Expired tokens are left out: every open tab of a legitimate user sends one when its token
+    // expires, which would otherwise lock the user's whole address out.
+    result.map_err(|(error, req)| match rate_limit {
+        Some((policy, ip))
+            if error.as_response_error().status_code() == StatusCode::UNAUTHORIZED
+                && error.to_string() != JWT_EXPIRED =>
+        {
+            match policy.record_failed_authentication(ip) {
+                Some(retry_after_seconds) => (rate_limit_exceeded(retry_after_seconds), req),
+                None => (error, req),
+            }
+        }
+        _ => (error, req),
+    })
+}
+
+const JWT_EXPIRED: &str = "jwt token expired";
+
+fn rate_limit_exceeded(retry_after_seconds: u64) -> Error {
+    arcadia_common::error::Error::RateLimitExceeded {
+        retry_after_seconds,
     }
+    .into()
 }
 
 async fn validate_token<R: RedisPoolInterface + 'static>(
@@ -80,7 +124,7 @@ async fn validate_token<R: RedisPoolInterface + 'static>(
 
     let token_data =
         decode::<Claims>(token, &decoding_key, &validation).map_err(|err| match err.kind() {
-            ErrorKind::ExpiredSignature => ErrorUnauthorized("jwt token expired"),
+            ErrorKind::ExpiredSignature => ErrorUnauthorized(JWT_EXPIRED),
             _ => ErrorUnauthorized("authentication error"),
         })?;
 

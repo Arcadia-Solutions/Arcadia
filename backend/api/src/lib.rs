@@ -9,6 +9,7 @@ use std::{ops::Deref, sync::Arc, time::Duration};
 use crate::{
     config::Config,
     handlers::external_db::get_musicbrainz_data::build_musicbrainz_client,
+    middlewares::rate_limit::RateLimitPolicy,
     services::{
         auth::Auth,
         image_host_service::{ImageHost, configured_image_host},
@@ -48,6 +49,8 @@ pub struct Arcadia<R: RedisPoolInterface> {
     pub image_host: Option<ImageHost>,
     /// Every section is reachable directly on `Arcadia`, through its `Deref`.
     pub config: Config,
+    /// Rate limiting policy compiled from the configuration. `None` disables rate limiting.
+    pub rate_limit_policy: Option<Arc<RateLimitPolicy>>,
 }
 
 impl<R: RedisPoolInterface> Deref for Arcadia<R> {
@@ -106,6 +109,11 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             config.api.http_proxy.as_deref(),
         );
 
+        let rate_limit_policy = config
+            .rate_limits
+            .as_ref()
+            .map(|rate_limits| Arc::new(RateLimitPolicy::new(rate_limits)));
+
         Self {
             pool,
             auth: Auth::new(Arc::clone(&redis_pool)),
@@ -116,6 +124,7 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             musicbrainz_client,
             image_host: configured_image_host(&config),
             config,
+            rate_limit_policy,
         }
     }
 

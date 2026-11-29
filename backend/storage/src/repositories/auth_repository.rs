@@ -13,10 +13,7 @@ use crate::{
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_shared::tracker::models::user::APIInsertUser;
-use argon2::{
-    Argon2,
-    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString, rand_core::OsRng},
-};
+use argon2::{Argon2, PasswordHasher, PasswordVerifier};
 use chrono::{DateTime, Duration, Utc};
 use rand::{
     distr::{Alphanumeric, SampleString},
@@ -40,7 +37,7 @@ fn hash_secret(secret: &str) -> [u8; 32] {
 /// as for an existing user and the response time does not reveal which usernames exist.
 static DUMMY_PASSWORD_HASH: LazyLock<String> = LazyLock::new(|| {
     Argon2::default()
-        .hash_password(b"dummy password", &SaltString::generate(&mut OsRng))
+        .hash_password(b"dummy password")
         .unwrap()
         .to_string()
 });
@@ -169,10 +166,8 @@ impl ConnectionPool {
         let password_hash = user
             .as_ref()
             .map_or(DUMMY_PASSWORD_HASH.as_str(), |user| &user.password_hash);
-        let parsed_hash =
-            PasswordHash::new(password_hash).map_err(|_| Error::WrongUsernameOrPassword)?;
         Argon2::default()
-            .verify_password(login.password.as_bytes(), &parsed_hash)
+            .verify_password(login.password.as_bytes(), password_hash)
             .map_err(|_| Error::WrongUsernameOrPassword)?;
 
         user.ok_or(Error::WrongUsernameOrPassword)

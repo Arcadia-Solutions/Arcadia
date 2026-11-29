@@ -48,8 +48,11 @@ fn tmdb_profile_picture_url(profile_path: &Option<String>) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn tmdb_person_url(person_id: u64) -> Vec<String> {
-    vec![format!("https://www.themoviedb.org/person/{person_id}")]
+fn tmdb_person_url(person_id: Option<u64>) -> Vec<String> {
+    person_id
+        .map(|id| format!("https://www.themoviedb.org/person/{id}"))
+        .into_iter()
+        .collect()
 }
 
 fn scraped_artists_from_credits(cast: &[Cast], crew: &[Crew]) -> Vec<ScrapedAffiliatedArtist> {

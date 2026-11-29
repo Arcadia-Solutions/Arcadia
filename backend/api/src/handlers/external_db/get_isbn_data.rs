@@ -111,7 +111,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
     // there usually is only 1 work for an isbn (and there should only be 1 in theory as well)
     let work_path = &book.works.first().unwrap().key;
-    let work_url = format!("https://openlibrary.org/{}.json", &work_path);
+    let work_url = format!("https://openlibrary.org/{work_path}.json");
     let work = arc
         .http_client
         .get(&work_url)

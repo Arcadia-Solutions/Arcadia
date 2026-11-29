@@ -1,10 +1,7 @@
 use std::sync::LazyLock;
 
 use arcadia_common::error::{Error, Result};
-use argon2::{
-    Argon2, PasswordHasher, PasswordVerifier,
-    password_hash::{PasswordHash, SaltString, rand_core::OsRng},
-};
+use argon2::{Argon2, PasswordHasher, PasswordVerifier};
 use regex::Regex;
 
 static EMAIL_REGEX: LazyLock<Regex> =
@@ -38,10 +35,8 @@ pub fn validate_username(username: &str) -> Result<()> {
 }
 
 pub fn verify_password(password: &str, password_hash: &str) -> Result<()> {
-    let parsed_hash =
-        PasswordHash::new(password_hash).map_err(|_| Error::WrongUsernameOrPassword)?;
     Argon2::default()
-        .verify_password(password.as_bytes(), &parsed_hash)
+        .verify_password(password.as_bytes(), password_hash)
         .map_err(|_| Error::WrongUsernameOrPassword)
 }
 
@@ -80,9 +75,8 @@ pub fn validate_password_verification(password: &str, password_verify: &str) -> 
 pub fn validate_and_hash_password(password: &str, password_verify: &str) -> Result<String> {
     validate_password(password)?;
     validate_password_verification(password, password_verify)?;
-    let salt = SaltString::generate(&mut OsRng);
     Ok(Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .unwrap()
         .to_string())
 }

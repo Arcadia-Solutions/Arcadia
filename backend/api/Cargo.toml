@@ -25,14 +25,13 @@ futures.workspace = true
 rand = { workspace = true, default-features = true }
 bip_metainfo.workspace = true
 actix-multipart.workspace = true
-reqwest = { workspace = true, features = ["json", "multipart"] }
+reqwest = { workspace = true, features = ["json", "multipart", "query", "form"] }
 actix-cors.workspace = true
 actix-http.workspace = true
 tracing.workspace = true
 tracing-actix-web.workspace = true
 utoipa = { workspace = true, features = ["actix_extras"] }
 utoipa-swagger-ui = { workspace = true, features = ["actix-web"] }
-serde_bencode.workspace = true
 actix-web-httpauth.workspace = true
 tokio = { workspace = true, default-features = true, features = ["full"] }
 lettre.workspace = true
@@ -54,6 +53,7 @@ actix-multipart-rfc7578.workspace = true
 bytes.workspace = true
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork"] }
 redis.workspace = true
+serde_bencode.workspace = true
 urlencoding.workspace = true
 zip = { workspace = true, features = ["deflate"] }
 

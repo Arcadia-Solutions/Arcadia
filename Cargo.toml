@@ -65,7 +65,8 @@ sqlx = { version = "0.9", features = ["sqlx-toml"] }
 strum = "0.28"
 subtle = "2"
 thiserror = { version = "2.0.18", default-features = false }
-tmdb-api = "1.0.0-alpha.5"
+# reqwest 0.13 support is not released on crates.io yet (latest is 1.0.0-alpha.5), switch back once it is
+tmdb-api = { git = "https://github.com/jdrouet/tmdb-api", rev = "6a5060d6a84045e307e65052e612dec141999453" }
 tokio = { version = "1.52.3", default-features = false }
 tokio-cron-scheduler = "0.15"
 tracing = "0.1"

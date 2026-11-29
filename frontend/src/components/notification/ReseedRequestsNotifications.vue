@@ -15,7 +15,7 @@
     <Column :header="t('reseed_request.requested_by')">
       <template #body="slotProps">
         <span v-for="(user, index) in slotProps.data.requested_by" :key="user.id">
-          <UsernameEnriched :user="user" /><span v-if="index < slotProps.data.requested_by.length - 1">, </span>
+          <UsernameEnriched :user="user" /><span v-if="index !== slotProps.data.requested_by.length - 1">, </span>
         </span>
       </template>
     </Column>

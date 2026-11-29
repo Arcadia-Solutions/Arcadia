@@ -13,4 +13,11 @@ ignore = [
     { id = "RUSTSEC-2022-0004", reason = "rustc-serialize JSON unused, via bip_util" },
     { id = "RUSTSEC-2025-0025", reason = "rustc-serialize via bip_util, bip_metainfo to be replaced" },
     { id = "RUSTSEC-2025-0121", reason = "gcc build dep of rust-crypto, bip_metainfo to be replaced" },
+    # FIXME(#650): chrono and chrono-tz (via tokio-cron-scheduler) are unmaintained with no
+    # fixed release, migrate to jiff or time and drop these ignores.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no replacement yet" },
+    { id = "RUSTSEC-2026-0555", reason = "chrono-tz unmaintained, via tokio-cron-scheduler" },
+    # cookie 0.16 is pinned by actix-web. Only processes that fork() and then add private
+    # cookies are affected, Arcadia never forks.
+    { id = "RUSTSEC-2026-0594", reason = "cookie private jar after fork(), Arcadia does not fork" },
 ]

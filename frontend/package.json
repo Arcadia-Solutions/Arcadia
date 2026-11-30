@@ -55,7 +55,7 @@
     "@vue/runtime-dom": "^3.5.13",
     "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.9.1",
-    "eslint": "^9.21.0",
+    "eslint": "^10.0.0",
     "eslint-plugin-oxlint": "^0.18.0",
     "eslint-plugin-playwright": "^2.2.0",
     "eslint-plugin-vue": "^10.11.1",

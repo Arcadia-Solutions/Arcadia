@@ -61,18 +61,21 @@ const form = ref<Register>({
 
 const loading = ref(false)
 
-const handleRegister = async ({ valid }: FormSubmitEvent) => {
+const handleRegister = ({ valid }: FormSubmitEvent) => {
   if (!valid) {
     return
   }
   loading.value = true
-  try {
-    await register(form.value, { params: { invitation_key: (route.query.invitation_key as string) ?? '' } })
-    router.push('/login')
-  } catch (error) {
-    console.error('Registration failed:', error)
-  }
-  loading.value = false
+  register(form.value, { params: { invitation_key: (route.query.invitation_key as string) ?? '' } })
+    .then(() => {
+      router.push('/login')
+    })
+    .catch((error) => {
+      console.error('Registration failed:', error)
+    })
+    .finally(() => {
+      loading.value = false
+    })
 }
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

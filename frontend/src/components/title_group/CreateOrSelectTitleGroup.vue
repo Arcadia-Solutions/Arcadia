@@ -142,7 +142,7 @@ const availableExternalSources = computed(() => {
 const titleGroupSelected = (titleGroup: TitleGroupLite) => {
   emit('done', titleGroup)
 }
-const titleGroupCreated = async (titleGroup: TitleGroup | TitleGroupLite) => {
+const titleGroupCreated = (titleGroup: TitleGroup | TitleGroupLite) => {
   titleGroupStore.id = titleGroup.id
   titleGroupStore.content_type = titleGroup.content_type
   emit('done', titleGroup)
@@ -161,7 +161,7 @@ const updateTitleGroupForm = (form: Partial<UserCreatedTitleGroupForm>) => {
   }
   createNew()
 }
-const externalDBDataFound = async (data: ExternalDBData) => {
+const externalDBDataFound = (data: ExternalDBData) => {
   if (data.existing_title_group_id) {
     existingTitleGroupId.value = data.existing_title_group_id
     existingTitleGroupModalVisible.value = true
@@ -172,8 +172,8 @@ const externalDBDataFound = async (data: ExternalDBData) => {
   initialArtistsAffiliation.value =
     data.affiliated_artists.length > 0 ? data.affiliated_artists : [{ artist_id: 0, nickname: null, roles: [], title_group_id: 0 }]
   if (data.edition_group) {
-    await nextTick()
-    emit('editionGroupDataFound', data.edition_group)
+    const editionGroup = data.edition_group
+    nextTick().then(() => emit('editionGroupDataFound', editionGroup))
   }
 }
 </script>

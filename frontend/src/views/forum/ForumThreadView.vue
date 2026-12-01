@@ -206,7 +206,7 @@ const postDeleted = (postId: number) => {
   }
 }
 
-const fetchForumThreadPostsFromUrl = async () => {
+const fetchForumThreadPostsFromUrl = () => {
   let page: number | null = 1
   if (route.query.page) {
     page = parseInt(route.query.page as string)
@@ -215,29 +215,35 @@ const fetchForumThreadPostsFromUrl = async () => {
     page = null
   }
   const post_id = route.query.post_id ? parseInt(route.query.post_id as string) : null
-  const paginatedPosts = await getForumThreadsPosts({
+  return getForumThreadsPosts({
     thread_id: parseInt(route.params.id as string),
     page: page,
     page_size: pageSize.value,
     post_id: post_id,
+  }).then((paginatedPosts) => {
+    // emptying this variable resets the pagination
+    forumThreadPosts.value.length = 0
+    return nextTick()
+      .then(() => {
+        forumThreadPosts.value = paginatedPosts.results
+        totalPosts.value = paginatedPosts.total_items
+        return nextTick()
+      })
+      .then(() => {
+        if (post_id !== null) {
+          initialPage = paginatedPosts.page
+          scrollToHash()
+        }
+        currentPage.value = paginatedPosts.page
+      })
   })
-  // emptying this variable resets the pagination
-  forumThreadPosts.value.length = 0
-  await nextTick()
-  forumThreadPosts.value = paginatedPosts.results
-  totalPosts.value = paginatedPosts.total_items
-  await nextTick()
-  if (post_id !== null) {
-    initialPage = paginatedPosts.page
-    scrollToHash()
-  }
-  currentPage.value = paginatedPosts.page
 }
 
-onMounted(async () => {
-  ;[forumThread.value] = await Promise.all([getForumThread(+route.params.id!), fetchForumThreadPostsFromUrl()])
-
-  document.title = forumThread.value ? `${forumThread.value.name} - ${siteName}` : `Forum thread - ${siteName}`
+onMounted(() => {
+  Promise.all([getForumThread(+route.params.id!), fetchForumThreadPostsFromUrl()]).then(([thread]) => {
+    forumThread.value = thread
+    document.title = forumThread.value ? `${forumThread.value.name} - ${siteName}` : `Forum thread - ${siteName}`
+  })
 })
 
 const resolver = () => {
@@ -262,39 +268,42 @@ const newPostUpdated = (content: string) => {
   newPost.value.content = content
 }
 
-const sendPost = async () => {
+const sendPost = () => {
   if (!forumThread.value) {
     return
   }
   sendingPost.value = true
   newPost.value.forum_thread_id = parseInt(route.params.id as string)
-  const createdPost: ForumPostHierarchy = {
-    ...(await createForumPost(newPost.value)),
-    created_by: userStore,
-    reactions: [],
-  }
-  if (subscribeOnPost.value && !forumThread.value.is_subscribed) {
-    createForumThreadPostsSubscription(parseInt(route.params.id as string)).then(() => {
-      forumThread.value!.is_subscribed = true
+  createForumPost(newPost.value)
+    .then((post) => {
+      const createdPost: ForumPostHierarchy = {
+        ...post,
+        created_by: userStore,
+        reactions: [],
+      }
+      if (subscribeOnPost.value && !forumThread.value!.is_subscribed) {
+        createForumThreadPostsSubscription(parseInt(route.params.id as string)).then(() => {
+          forumThread.value!.is_subscribed = true
+        })
+      }
+      newPost.value.content = ''
+      forumThreadPosts.value.push(createdPost)
+      bbcodeEditorEmptyInput.value = true
     })
-  }
-  newPost.value.content = ''
-  forumThreadPosts.value.push(createdPost)
-  bbcodeEditorEmptyInput.value = true
-  sendingPost.value = false
+    .finally(() => (sendingPost.value = false))
 }
 
-const toggleSubscribtion = async () => {
+const toggleSubscribtion = () => {
   if (forumThread.value) {
     togglingSubscription.value = true
-    if (forumThread.value.is_subscribed) {
-      await removeForumThreadPostsSubscription(parseInt(route.params.id.toString()))
-    } else {
-      await createForumThreadPostsSubscription(parseInt(route.params.id.toString()))
-    }
-    forumThread.value.is_subscribed = !forumThread.value.is_subscribed
-    showToast('Success', t(`title_group.${forumThread.value.is_subscribed ? 'subscription_successful' : 'unsubscription_successful'}`), 'success', 3000)
-    togglingSubscription.value = false
+    const threadId = parseInt(route.params.id.toString())
+    const request = forumThread.value.is_subscribed ? removeForumThreadPostsSubscription(threadId) : createForumThreadPostsSubscription(threadId)
+    request
+      .then(() => {
+        forumThread.value!.is_subscribed = !forumThread.value!.is_subscribed
+        showToast('Success', t(`title_group.${forumThread.value!.is_subscribed ? 'subscription_successful' : 'unsubscription_successful'}`), 'success', 3000)
+      })
+      .finally(() => (togglingSubscription.value = false))
   }
 }
 

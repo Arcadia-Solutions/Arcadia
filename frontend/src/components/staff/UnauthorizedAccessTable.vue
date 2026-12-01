@@ -64,42 +64,45 @@ const totalItems = ref(0)
 const pageSize = ref(20)
 const totalPages = computed(() => Math.ceil(totalItems.value / pageSize.value))
 
-const search = async (form: SearchUnauthorizedAccessLogsRequest) => {
+const search = (form: SearchUnauthorizedAccessLogsRequest) => {
   loading.value = true
-  const response = await searchUnauthorizedAccessLogs(form).finally(() => {
-    loading.value = false
-  })
-  pageSize.value = form.page_size
-  totalItems.value = response.total_items
-  records.value = response.results
+  searchUnauthorizedAccessLogs(form)
+    .finally(() => {
+      loading.value = false
+    })
+    .then((response) => {
+      pageSize.value = form.page_size
+      totalItems.value = response.total_items
+      records.value = response.results
+    })
 }
 
-const loadFormFromUrl = async () => {
+const loadFormFromUrl = () => {
   loading.value = true
   initialForm.value = null
-  await nextTick()
+  nextTick().then(() => {
+    const now = new Date()
+    now.setHours(23, 59, 59, 999)
+    const monthAgo = new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000)
+    monthAgo.setHours(0, 0, 0, 0)
 
-  const now = new Date()
-  now.setHours(23, 59, 59, 999)
-  const monthAgo = new Date(now.getTime() - 28 * 24 * 60 * 60 * 1000)
-  monthAgo.setHours(0, 0, 0, 0)
+    const form: SearchUnauthorizedAccessLogsRequest = {
+      page: route.query.page ? parseInt(route.query.page as string) : 1,
+      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
+      user_id: route.query.user_id ? parseInt(route.query.user_id as string) : undefined,
+      permission: route.query.permission ? (route.query.permission as UserPermission) : undefined,
+      from_date: route.query.from_date?.toString() ?? monthAgo.toISOString(),
+      to_date: route.query.to_date?.toString() ?? now.toISOString(),
+      sort_by_column:
+        (route.query.sort_by_column as (typeof UnauthorizedAccessSortByColumn)[keyof typeof UnauthorizedAccessSortByColumn]) ??
+        UnauthorizedAccessSortByColumn.CreatedAt,
+      sort_by_direction: (route.query.sort_by_direction as 'asc' | 'desc') ?? 'desc',
+    }
 
-  const form: SearchUnauthorizedAccessLogsRequest = {
-    page: route.query.page ? parseInt(route.query.page as string) : 1,
-    page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
-    user_id: route.query.user_id ? parseInt(route.query.user_id as string) : undefined,
-    permission: route.query.permission ? (route.query.permission as UserPermission) : undefined,
-    from_date: route.query.from_date?.toString() ?? monthAgo.toISOString(),
-    to_date: route.query.to_date?.toString() ?? now.toISOString(),
-    sort_by_column:
-      (route.query.sort_by_column as (typeof UnauthorizedAccessSortByColumn)[keyof typeof UnauthorizedAccessSortByColumn]) ??
-      UnauthorizedAccessSortByColumn.CreatedAt,
-    sort_by_direction: (route.query.sort_by_direction as 'asc' | 'desc') ?? 'desc',
-  }
-
-  initialForm.value = form
-  pageSize.value = form.page_size
-  search(form)
+    initialForm.value = form
+    pageSize.value = form.page_size
+    search(form)
+  })
 }
 
 onMounted(() => {

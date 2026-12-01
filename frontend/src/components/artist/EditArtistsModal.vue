@@ -40,25 +40,30 @@ const emit = defineEmits<{
 
 const loading = ref<boolean>(false)
 
-const sendEdits = async () => {
+const sendEdits = () => {
   loading.value = true
-  await editAffiliatedArtistsRef.value.createInexistingArtists()
-  if (editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds.length > 0) {
-    await deleteArtistAffiliation({
-      affiliation_ids: editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds,
+  editAffiliatedArtistsRef.value
+    .createInexistingArtists()
+    .then(() => {
+      if (editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds.length > 0) {
+        return deleteArtistAffiliation({
+          affiliation_ids: editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds,
+        })
+      }
     })
-  }
-  const affiliationsToCreate = editAffiliatedArtistsRef.value.affiliated_artists
-    .filter((aa: UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy) => !('id' in aa))
-    .map((aa: UserCreatedAffiliatedArtist) => {
-      aa.title_group_id = props.titleGroupId
-      return aa
+    .then((): AffiliatedArtistHierarchy[] | Promise<AffiliatedArtistHierarchy[]> => {
+      const affiliationsToCreate = editAffiliatedArtistsRef.value.affiliated_artists
+        .filter((aa: UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy) => !('id' in aa))
+        .map((aa: UserCreatedAffiliatedArtist) => {
+          aa.title_group_id = props.titleGroupId
+          return aa
+        })
+      return affiliationsToCreate.length !== 0 ? createArtistAffiliation(affiliationsToCreate) : []
     })
-  let newAffiliatedArtists: AffiliatedArtistHierarchy[] = []
-  if (affiliationsToCreate.length !== 0) {
-    newAffiliatedArtists = await createArtistAffiliation(affiliationsToCreate)
-  }
-  emit('done', newAffiliatedArtists, editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds)
+    .then((newAffiliatedArtists: AffiliatedArtistHierarchy[]) => {
+      emit('done', newAffiliatedArtists, editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds)
+    })
+    .finally(() => (loading.value = false))
 }
 </script>
 <style scoped>

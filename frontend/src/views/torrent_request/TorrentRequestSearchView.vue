@@ -81,26 +81,26 @@ const search = (form: SearchTorrentRequestsRequest) => {
     })
 }
 
-const loadSearchForm = async () => {
+const loadSearchForm = () => {
   loading.value = true
   initialForm.value = null
-  await nextTick()
-
-  const form: SearchTorrentRequestsRequest = {
-    title_group_name: route.query.title_group_name?.toString() ?? null,
-    tags: route.query.tags ? (Array.isArray(route.query.tags) ? (route.query.tags as string[]) : [route.query.tags.toString()]) : null,
-    page: route.query.page ? parseInt(route.query.page as string) : null,
-    page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 25,
-    order_by: (route.query.order_by as TorrentRequestSearchOrderBy) ?? TorrentRequestSearchOrderBy.CreatedAt,
-    order_by_direction: (route.query.order_by_direction as OrderByDirection) ?? OrderByDirection.Desc,
-    include_filled: route.query.include_filled === 'true',
-  }
-  initialForm.value = form
-  pageSize.value = initialForm.value.page_size ?? 25
-  search(initialForm.value)
+  nextTick().then(() => {
+    const form: SearchTorrentRequestsRequest = {
+      title_group_name: route.query.title_group_name?.toString() ?? null,
+      tags: route.query.tags ? (Array.isArray(route.query.tags) ? (route.query.tags as string[]) : [route.query.tags.toString()]) : null,
+      page: route.query.page ? parseInt(route.query.page as string) : null,
+      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 25,
+      order_by: (route.query.order_by as TorrentRequestSearchOrderBy) ?? TorrentRequestSearchOrderBy.CreatedAt,
+      order_by_direction: (route.query.order_by_direction as OrderByDirection) ?? OrderByDirection.Desc,
+      include_filled: route.query.include_filled === 'true',
+    }
+    initialForm.value = form
+    pageSize.value = initialForm.value.page_size ?? 25
+    search(initialForm.value)
+  })
 }
 
-onMounted(async () => {
+onMounted(() => {
   loadSearchForm()
 })
 

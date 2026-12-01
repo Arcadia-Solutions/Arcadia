@@ -123,10 +123,11 @@ const deleteSubCategoryDialogVisible = ref(false)
 const manageAllowedPostersDialogVisible = ref(false)
 const togglingSubscription = ref(false)
 
-onMounted(async () => {
-  forumSubCategory.value = await getForumSubCategoryThreads(parseInt(route.params.id as string))
-
-  document.title = forumSubCategory.value ? `${forumSubCategory.value.name} - ${siteName}` : `Forum category - ${siteName}`
+onMounted(() => {
+  getForumSubCategoryThreads(parseInt(route.params.id as string)).then((data) => {
+    forumSubCategory.value = data
+    document.title = forumSubCategory.value ? `${forumSubCategory.value.name} - ${siteName}` : `Forum category - ${siteName}`
+  })
 })
 
 const threadTooltip = (thread: ForumThreadHierarchy) =>

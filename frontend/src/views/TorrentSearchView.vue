@@ -36,14 +36,17 @@ const totalResults = ref(0)
 const pageSize = ref(0)
 const totalPages = computed(() => Math.ceil(totalResults.value / pageSize.value))
 
-const search = async (torrentSearch: TorrentSearch) => {
-  const results = await searchTorrents(torrentSearch).finally(() => {
-    loading.value = false
-  })
-  // page.value = torrentSearch.page
-  pageSize.value = torrentSearch.page_size
-  totalResults.value = results.total_items
-  search_results.value = results.results
+const search = (torrentSearch: TorrentSearch) => {
+  searchTorrents(torrentSearch)
+    .finally(() => {
+      loading.value = false
+    })
+    .then((results) => {
+      // page.value = torrentSearch.page
+      pageSize.value = torrentSearch.page_size
+      totalResults.value = results.total_items
+      search_results.value = results.results
+    })
 }
 
 const parseArrayParam = (param: string | string[] | undefined): string[] => {

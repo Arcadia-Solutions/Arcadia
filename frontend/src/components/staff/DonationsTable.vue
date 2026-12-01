@@ -113,37 +113,40 @@ const onDonationEdited = (editedDonation: Donation) => {
   dialogVisible.value = false
 }
 
-const search = async (form: SearchDonationsRequest) => {
+const search = (form: SearchDonationsRequest) => {
   loading.value = true
-  const response = await searchDonations(form).finally(() => {
-    loading.value = false
-  })
-  pageSize.value = form.page_size
-  totalItems.value = response.total_items
-  donations.value = response.results
+  searchDonations(form)
+    .finally(() => {
+      loading.value = false
+    })
+    .then((response) => {
+      pageSize.value = form.page_size
+      totalItems.value = response.total_items
+      donations.value = response.results
+    })
 }
 
-const loadFormFromUrl = async () => {
+const loadFormFromUrl = () => {
   loading.value = true
   initialForm.value = null
-  await nextTick()
+  nextTick().then(() => {
+    const form: SearchDonationsRequest = {
+      page: route.query.page ? parseInt(route.query.page as string) : 1,
+      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
+      donated_by_id: route.query.donated_by_id ? parseInt(route.query.donated_by_id as string) : null,
+      created_by_id: route.query.created_by_id ? parseInt(route.query.created_by_id as string) : null,
+      min_amount: route.query.min_amount ? parseFloat(route.query.min_amount as string) : null,
+      max_amount: route.query.max_amount ? parseFloat(route.query.max_amount as string) : null,
+      donated_at_start: route.query.donated_at_start?.toString() ?? null,
+      donated_at_end: route.query.donated_at_end?.toString() ?? null,
+      order_by_column: (route.query.order_by_column as 'donated_at' | 'created_at' | 'amount') ?? 'donated_at',
+      order_by_direction: (route.query.order_by_direction as 'asc' | 'desc') ?? 'desc',
+    }
 
-  const form: SearchDonationsRequest = {
-    page: route.query.page ? parseInt(route.query.page as string) : 1,
-    page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
-    donated_by_id: route.query.donated_by_id ? parseInt(route.query.donated_by_id as string) : null,
-    created_by_id: route.query.created_by_id ? parseInt(route.query.created_by_id as string) : null,
-    min_amount: route.query.min_amount ? parseFloat(route.query.min_amount as string) : null,
-    max_amount: route.query.max_amount ? parseFloat(route.query.max_amount as string) : null,
-    donated_at_start: route.query.donated_at_start?.toString() ?? null,
-    donated_at_end: route.query.donated_at_end?.toString() ?? null,
-    order_by_column: (route.query.order_by_column as 'donated_at' | 'created_at' | 'amount') ?? 'donated_at',
-    order_by_direction: (route.query.order_by_direction as 'asc' | 'desc') ?? 'desc',
-  }
-
-  initialForm.value = form
-  pageSize.value = form.page_size
-  search(form)
+    initialForm.value = form
+    pageSize.value = form.page_size
+    search(form)
+  })
 }
 
 onMounted(() => {

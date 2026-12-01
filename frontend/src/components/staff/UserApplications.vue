@@ -46,9 +46,11 @@ const filters = ref<GetUserApplicationsQuery>({
 
 const paginatedResults = ref<PaginatedResultsUserApplicationHierarchy | null>(null)
 
-const fetchApplications = async () => {
+const fetchApplications = () => {
   loading.value = true
-  paginatedResults.value = await getUserApplications(filters.value).finally(() => (loading.value = false))
+  getUserApplications(filters.value)
+    .finally(() => (loading.value = false))
+    .then((response) => (paginatedResults.value = response))
 }
 
 const loadFiltersFromUrl = () => {

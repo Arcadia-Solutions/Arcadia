@@ -58,7 +58,7 @@ watch(
     () => notificationsStore.torrent_deletions,
     () => notificationsStore.announce_errors,
   ],
-  async ([
+  ([
     newAnnouncements,
     newConversations,
     newForumSubCategoryThreads,
@@ -74,59 +74,59 @@ watch(
     newAnnounceErrors,
   ]) => {
     removeToastGroup('bottom-right')
-    await nextTick()
+    nextTick().then(() => {
+      if (newAnnouncements > 0) {
+        showToast('announcement', t('user.announcements', [newAnnouncements]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newAnnouncements > 0) {
-      showToast('announcement', t('user.announcements', [newAnnouncements]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newConversations > 0) {
+        showToast('conversation', t('user.conversations', [newConversations]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newConversations > 0) {
-      showToast('conversation', t('user.conversations', [newConversations]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newForumSubCategoryThreads > 0) {
+        showToast('forum_sub_category_thread', t('user.forum_sub_category_threads', [newForumSubCategoryThreads]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newForumSubCategoryThreads > 0) {
-      showToast('forum_sub_category_thread', t('user.forum_sub_category_threads', [newForumSubCategoryThreads]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newForumThreadPosts > 0) {
+        showToast('forum_thread_post', t('user.forum_thread_posts', [newForumThreadPosts]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newForumThreadPosts > 0) {
-      showToast('forum_thread_post', t('user.forum_thread_posts', [newForumThreadPosts]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newTitleGroupComments > 0) {
+        showToast('title_group_comment', t('user.title_group_comments', [newTitleGroupComments]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newTitleGroupComments > 0) {
-      showToast('title_group_comment', t('user.title_group_comments', [newTitleGroupComments]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newTitleGroupTorrents > 0) {
+        showToast('title_group_torrent', t('user.title_group_torrents', [newTitleGroupTorrents]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newTitleGroupTorrents > 0) {
-      showToast('title_group_torrent', t('user.title_group_torrents', [newTitleGroupTorrents]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newReseedRequests > 0) {
+        showToast('reseed_request', t('user.reseed_requests', [newReseedRequests]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newReseedRequests > 0) {
-      showToast('reseed_request', t('user.reseed_requests', [newReseedRequests]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newArtistTitleGroups > 0) {
+        showToast('artist_title_group', t('user.artist_title_groups', [newArtistTitleGroups]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newArtistTitleGroups > 0) {
-      showToast('artist_title_group', t('user.artist_title_groups', [newArtistTitleGroups]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newCollages > 0) {
+        showToast('collage', t('user.collages', [newCollages]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newCollages > 0) {
-      showToast('collage', t('user.collages', [newCollages]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newTorrentRequestComments > 0) {
+        showToast('torrent_request_comment', t('user.torrent_request_comments', [newTorrentRequestComments]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newTorrentRequestComments > 0) {
-      showToast('torrent_request_comment', t('user.torrent_request_comments', [newTorrentRequestComments]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newStaffPms > 0) {
+        showToast('staff_pm', t('user.staff_pm_messages', [newStaffPms]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newStaffPms > 0) {
-      showToast('staff_pm', t('user.staff_pm_messages', [newStaffPms]), 'info', undefined, false, 'bottom-right')
-    }
+      if (newTorrentDeletions > 0) {
+        showToast('torrent_deletion', t('user.torrent_deletions', [newTorrentDeletions]), 'info', undefined, false, 'bottom-right')
+      }
 
-    if (newTorrentDeletions > 0) {
-      showToast('torrent_deletion', t('user.torrent_deletions', [newTorrentDeletions]), 'info', undefined, false, 'bottom-right')
-    }
-
-    if (newAnnounceErrors > 0) {
-      showToast('announce_error', t('user.announce_errors', [newAnnounceErrors], newAnnounceErrors), 'warn', undefined, false, 'bottom-right')
-    }
+      if (newAnnounceErrors > 0) {
+        showToast('announce_error', t('user.announce_errors', [newAnnounceErrors], newAnnounceErrors), 'warn', undefined, false, 'bottom-right')
+      }
+    })
   },
   { immediate: true },
 )

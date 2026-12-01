@@ -116,24 +116,29 @@ const newCommentUpdated = (content: string) => {
   new_comment.value.content = content
 }
 
-const sendComment = async () => {
+const sendComment = () => {
   sending_comment.value = true
   new_comment.value.title_group_id = parseInt(route.params.id as string)
-  const createdComment: TitleGroupCommentHierarchy = {
-    ...(await createTitleGroupComment(new_comment.value)),
-    created_by: useUserStore(),
-  }
-  if (subscribeOnComment.value && !props.isSubscribedToComments) {
-    createTitleGroupCommentsSubscription(parseInt(route.params.id as string)).then(() => {
-      emit('subscribed')
+  createTitleGroupComment(new_comment.value)
+    .then((comment) => {
+      const createdComment: TitleGroupCommentHierarchy = {
+        ...comment,
+        created_by: useUserStore(),
+      }
+      if (subscribeOnComment.value && !props.isSubscribedToComments) {
+        createTitleGroupCommentsSubscription(parseInt(route.params.id as string)).then(() => {
+          emit('subscribed')
+        })
+      }
+      new_comment.value.content = ''
+      new_comment.value.refers_to_torrent_id = null
+      new_comment.value.answers_to_comment_id = null
+      emit('newComment', createdComment)
+      bbcodeEditorEmptyInput.value = true
     })
-  }
-  new_comment.value.content = ''
-  new_comment.value.refers_to_torrent_id = null
-  new_comment.value.answers_to_comment_id = null
-  emit('newComment', createdComment)
-  bbcodeEditorEmptyInput.value = true
-  sending_comment.value = false
+    .finally(() => {
+      sending_comment.value = false
+    })
 }
 </script>
 <style scoped>

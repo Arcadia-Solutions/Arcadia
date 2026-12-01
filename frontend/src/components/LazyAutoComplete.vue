@@ -62,16 +62,17 @@ const placeholderRef = ref<HTMLInputElement | null>(null)
 let restoreFocus = false
 
 let loading = false
-const activate = async () => {
+const activate = () => {
   if (AutoCompleteComponent.value || loading) return
   loading = true
-  try {
-    const mod = await import('primevue/autocomplete')
-    restoreFocus = document.activeElement === placeholderRef.value
-    AutoCompleteComponent.value = markRaw(mod.default ?? mod)
-  } catch {
-    loading = false
-  }
+  import('primevue/autocomplete')
+    .then((mod) => {
+      restoreFocus = document.activeElement === placeholderRef.value
+      AutoCompleteComponent.value = markRaw(mod.default ?? mod)
+    })
+    .catch(() => {
+      loading = false
+    })
 }
 
 // Move focus into the real AutoComplete once it has mounted, and replay the text typed while the

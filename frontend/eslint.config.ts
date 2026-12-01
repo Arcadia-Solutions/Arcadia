@@ -56,9 +56,24 @@ export default defineConfigWithVueTs(
   },
 
   {
+    name: 'app/no-await',
+    files: ['src/**/*.{ts,vue}'],
+    ignores: ['src/**/__tests__/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'AwaitExpression',
+          message: 'Use .then() and .finally() instead of await, so a failed request cannot leave a loading state forever.',
+        },
+      ],
+    },
+  },
+
+  {
     // The generated client and the services working around its multipart and file download bugs
     name: 'app/raw-axios-allowed',
     files: ['src/services/api/**'],
-    rules: { 'no-restricted-imports': 'off' },
+    rules: { 'no-restricted-imports': 'off', 'no-restricted-syntax': 'off' },
   },
 )

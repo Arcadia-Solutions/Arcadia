@@ -51,25 +51,25 @@ const route = useRoute()
 const router = useRouter()
 const siteName = config.site_name
 
-router.beforeEach(async (to, from, next) => {
-  if (from.path === '/login' && isRouteProtected(to.path)) {
-    await getAppReady(true)
-  }
-  if (to.meta.dynamicDocumentTitle) {
+router.beforeEach((to, from, next) => {
+  const ready = from.path === '/login' && isRouteProtected(to.path) ? getAppReady(true) : Promise.resolve()
+  return ready.then(() => {
+    if (to.meta.dynamicDocumentTitle) {
+      /*
+        The View for this route handles it's own
+        document title because it's dynamic.
+      */
+      return next()
+    }
+
     /*
-      The View for this route handles it's own
-      document title because it's dynamic.
+      Favour a custom document title if is defined, otherwise,
+      fall back to use the route name at least.
     */
+    document.title = `${to.meta.documentTitle || to.name} - ${siteName}`
+
     return next()
-  }
-
-  /*
-    Favour a custom document title if is defined, otherwise,
-    fall back to use the route name at least.
-  */
-  document.title = `${to.meta.documentTitle || to.name} - ${siteName}`
-
-  return next()
+  })
 })
 
 /*
@@ -100,7 +100,7 @@ const loadUnauthenticatedAssets = () => {
   }
 }
 
-router.afterEach(async (to) => {
+router.afterEach((to) => {
   if (!isRouteProtected(to.path)) {
     loadUnauthenticatedAssets()
     isAppReady.value = true
@@ -112,46 +112,50 @@ const getAppReady = async (forceGetUser: boolean = false) => {
 
   if (isRouteProtected(route.path) || forceGetUser) {
     if (token) {
-      try {
-        // refresh user on page reload or fetch user after registration
-        const [profile, publicArcadiaSettings] = await Promise.all([getMe(), getPublicArcadiaSettings()])
-        localStorage.setItem('arcadia_user', JSON.stringify(profile.user))
-        const userStore = useUserStore()
-        userStore.setUser(profile.user)
-        // refresh public arcadia settings
-        usePublicArcadiaSettingsStore().setSettings(publicArcadiaSettings)
-        // load custom css sheet
-        const head = document.getElementsByTagName('head')[0]
-        const style = document.createElement('link')
-        style.href = `${config.api_base_url}/api/css/${profile.user.css_sheet_name}.css`
-        style.type = 'text/css'
-        style.rel = 'stylesheet'
-        head.append(style)
-        // inject custom JS configured by arcadia_settings
-        if (publicArcadiaSettings.custom_js_code && !document.getElementById('arcadia-custom-js')) {
-          const script = document.createElement('script')
-          script.id = 'arcadia-custom-js'
-          script.textContent = publicArcadiaSettings.custom_js_code
-          head.append(script)
-        }
+      // refresh user on page reload or fetch user after registration
+      return Promise.all([getMe(), getPublicArcadiaSettings()])
+        .then(([profile, publicArcadiaSettings]) => {
+          localStorage.setItem('arcadia_user', JSON.stringify(profile.user))
+          const userStore = useUserStore()
+          userStore.setUser(profile.user)
+          // refresh public arcadia settings
+          usePublicArcadiaSettingsStore().setSettings(publicArcadiaSettings)
+          // load custom css sheet
+          const head = document.getElementsByTagName('head')[0]
+          const style = document.createElement('link')
+          style.href = `${config.api_base_url}/api/css/${profile.user.css_sheet_name}.css`
+          style.type = 'text/css'
+          style.rel = 'stylesheet'
+          head.append(style)
+          // inject custom JS configured by arcadia_settings
+          if (publicArcadiaSettings.custom_js_code && !document.getElementById('arcadia-custom-js')) {
+            const script = document.createElement('script')
+            script.id = 'arcadia-custom-js'
+            script.textContent = publicArcadiaSettings.custom_js_code
+            head.append(script)
+          }
 
-        await setLoggedInCookie(true)
-        isAppReady.value = true
-        startNotificationPolling()
-      } catch {
-        // token is invalid, redirect to login
-        await setLoggedInCookie(false)
-        localStorage.removeItem('arcadia_token')
-        localStorage.removeItem('arcadia_user')
-        router.push(loginLocation())
-      }
+          return setLoggedInCookie(true).then(() => {
+            isAppReady.value = true
+            startNotificationPolling()
+          })
+        })
+        .catch(() =>
+          // token is invalid, redirect to login
+          setLoggedInCookie(false).then(() => {
+            localStorage.removeItem('arcadia_token')
+            localStorage.removeItem('arcadia_user')
+            router.push(loginLocation())
+          }),
+        )
     } else {
       // no token is present
       // the web server serves the custom front page at / once the cookie is gone. If it was already gone
       // and the app was still served at /, there is no front page to show
       if (config.enable_custom_front_page && (window.location.pathname !== '/' || hasLoggedInCookie())) {
-        await setLoggedInCookie(false)
-        window.location.href = '/'
+        return setLoggedInCookie(false).then(() => {
+          window.location.href = '/'
+        })
       } else {
         router.push(loginLocation())
       }
@@ -159,7 +163,7 @@ const getAppReady = async (forceGetUser: boolean = false) => {
   }
 }
 
-router.isReady().then(async () => {
+router.isReady().then(() => {
   getAppReady()
 })
 </script>

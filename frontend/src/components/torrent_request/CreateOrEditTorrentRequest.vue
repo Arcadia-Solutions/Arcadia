@@ -394,16 +394,17 @@ const validateButtonDisabled = computed(() => {
   return titleGroupStore.value.id === 0 && !props.initialTorrentRequest
 })
 
-onMounted(async () => {
+onMounted(() => {
   if (props.initialTorrentRequest) {
     Object.assign(torrentRequestForm.value, pick(props.initialTorrentRequest, Object.keys(torrentRequestForm.value)))
-    await nextTick()
-    Object.keys(torrentRequestForm.value).forEach((key) => {
-      try {
-        formRef.value?.setFieldValue(key, torrentRequestForm.value[key as keyof typeof torrentRequestForm.value])
-      } catch {
-        // some fields fail because they are not in the primevueform, but they are in torrentRequestForm
-      }
+    nextTick().then(() => {
+      Object.keys(torrentRequestForm.value).forEach((key) => {
+        try {
+          formRef.value?.setFieldValue(key, torrentRequestForm.value[key as keyof typeof torrentRequestForm.value])
+        } catch {
+          // some fields fail because they are not in the primevueform, but they are in torrentRequestForm
+        }
+      })
     })
   }
 })

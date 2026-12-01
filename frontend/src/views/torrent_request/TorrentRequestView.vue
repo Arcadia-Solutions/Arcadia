@@ -160,8 +160,8 @@ const canUnfillTorrentRequest = computed(
     (torrentRequestAndAssociatedData.value.torrent_request.created_by_id === userStore.id || userStore.permissions.includes('manage_unfilled_requests')),
 )
 
-const fetchTorrentRequest = async () => {
-  torrentRequestAndAssociatedData.value = await getTorrentRequest(parseInt(route.params.id.toString()))
+const fetchTorrentRequest = () => {
+  getTorrentRequest(parseInt(route.params.id.toString())).then((data) => (torrentRequestAndAssociatedData.value = data))
 
   /*
     For series, the title group name just holds the season name (i.e. 'Season 1')

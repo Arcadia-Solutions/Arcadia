@@ -178,7 +178,7 @@ const updateUrl = () => {
   router.push({ query: { ...searchForm.value, show_deleted: String(searchForm.value.show_deleted) } })
 }
 
-const fetchSearchResultsFromUrl = async () => {
+const fetchSearchResultsFromUrl = () => {
   loading.value = true
   searchForm.value.page = route.query.page ? parseInt(route.query.page as string) : 1
   searchForm.value.page_size = route.query.page_size ? parseInt(route.query.page_size as string) : 50
@@ -188,16 +188,21 @@ const fetchSearchResultsFromUrl = async () => {
   searchForm.value.order_by_column = route.query.order_by_column ? (route.query.order_by_column as string) : 'created_at'
   // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
   searchForm.value.order_by_direction = route.query.order_by_direction ? (route.query.order_by_direction as string) : 'desc'
-  const response = await searchTitleGroupTags(searchForm.value)
-  searchResults.value.length = 0
-  await nextTick()
-  searchResults.value = response.results
-  totalResults.value = response.total_items
-  loading.value = false
+  searchTitleGroupTags(searchForm.value)
+    .then((response) => {
+      searchResults.value.length = 0
+      return nextTick().then(() => {
+        searchResults.value = response.results
+        totalResults.value = response.total_items
+      })
+    })
+    .finally(() => {
+      loading.value = false
+    })
 }
 
-onMounted(async () => {
-  await fetchSearchResultsFromUrl()
+onMounted(() => {
+  fetchSearchResultsFromUrl()
 })
 
 watch(

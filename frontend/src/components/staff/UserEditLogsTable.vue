@@ -116,14 +116,17 @@ const totalItems = ref(0)
 const pageSize = ref(20)
 const totalPages = computed(() => Math.ceil(totalItems.value / pageSize.value))
 
-const search = async (form: SearchUserEditChangeLogsRequest) => {
+const search = (form: SearchUserEditChangeLogsRequest) => {
   loading.value = true
-  const response = await searchUserEditChangeLogs(form).finally(() => {
-    loading.value = false
-  })
-  pageSize.value = form.page_size
-  totalItems.value = response.total_items
-  records.value = response.results
+  searchUserEditChangeLogs(form)
+    .finally(() => {
+      loading.value = false
+    })
+    .then((response) => {
+      pageSize.value = form.page_size
+      totalItems.value = response.total_items
+      records.value = response.results
+    })
 }
 
 const deleteDialogVisible = ref(false)
@@ -137,46 +140,52 @@ const openDeleteDialog = (id: number) => {
   deleteDialogVisible.value = true
 }
 
-const confirmDelete = async () => {
+const confirmDelete = () => {
   if (deleteTargetId.value === null) return
   deleting.value = true
-  await deleteUserEditChangeLog(deleteTargetId.value).finally(() => {
-    deleting.value = false
-  })
-  deleteDialogVisible.value = false
-  showToast('', t('user_edit_log.deleted_success'), 'success', 2000)
-  loadFormFromUrl()
+  deleteUserEditChangeLog(deleteTargetId.value)
+    .finally(() => {
+      deleting.value = false
+    })
+    .then(() => {
+      deleteDialogVisible.value = false
+      showToast('', t('user_edit_log.deleted_success'), 'success', 2000)
+      loadFormFromUrl()
+    })
 }
 
-const confirmDeleteAll = async () => {
+const confirmDeleteAll = () => {
   deletingAll.value = true
-  await deleteAllUserEditChangeLogs().finally(() => {
-    deletingAll.value = false
-  })
-  deleteAllDialogVisible.value = false
-  showToast('', t('user_edit_log.deleted_all_success'), 'success', 2000)
-  loadFormFromUrl()
+  deleteAllUserEditChangeLogs()
+    .finally(() => {
+      deletingAll.value = false
+    })
+    .then(() => {
+      deleteAllDialogVisible.value = false
+      showToast('', t('user_edit_log.deleted_all_success'), 'success', 2000)
+      loadFormFromUrl()
+    })
 }
 
-const loadFormFromUrl = async () => {
+const loadFormFromUrl = () => {
   loading.value = true
   initialForm.value = null
-  await nextTick()
+  nextTick().then(() => {
+    const form: SearchUserEditChangeLogsRequest = {
+      page: route.query.page ? parseInt(route.query.page as string) : 1,
+      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
+      user_id: route.query.user_id ? parseInt(route.query.user_id as string) : undefined,
+      item_type: route.query.item_type ? (route.query.item_type as string) : undefined,
+      sort_by_column:
+        (route.query.sort_by_column as (typeof UserEditChangeLogSortByColumn)[keyof typeof UserEditChangeLogSortByColumn]) ??
+        UserEditChangeLogSortByColumn.EditedAt,
+      sort_by_direction: (route.query.sort_by_direction as 'asc' | 'desc') ?? 'desc',
+    }
 
-  const form: SearchUserEditChangeLogsRequest = {
-    page: route.query.page ? parseInt(route.query.page as string) : 1,
-    page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
-    user_id: route.query.user_id ? parseInt(route.query.user_id as string) : undefined,
-    item_type: route.query.item_type ? (route.query.item_type as string) : undefined,
-    sort_by_column:
-      (route.query.sort_by_column as (typeof UserEditChangeLogSortByColumn)[keyof typeof UserEditChangeLogSortByColumn]) ??
-      UserEditChangeLogSortByColumn.EditedAt,
-    sort_by_direction: (route.query.sort_by_direction as 'asc' | 'desc') ?? 'desc',
-  }
-
-  initialForm.value = form
-  pageSize.value = form.page_size
-  search(form)
+    initialForm.value = form
+    pageSize.value = form.page_size
+    search(form)
+  })
 }
 
 onMounted(() => {

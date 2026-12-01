@@ -281,32 +281,36 @@ const customTitleChanged = (customTitle: string | null) => {
   setCustomTitleDialogVisible.value = false
 }
 
-const fetchUser = async () => {
+const fetchUser = () => {
   if (parseInt(route.params.id.toString()) == userStore.id) {
     // logged in user
-    ;({
-      torrent_clients: torrentClients.value,
-      user: user.value,
-      last_five_uploaded_torrents: uploadedTorrents.value,
-      last_five_snatched_torrents: snatchedTorrents.value,
-      earned_badges: earnedBadges.value,
-    } = await getMe())
-    userStore.setUser(user.value as User)
+    getMe().then((profile) => {
+      ;({
+        torrent_clients: torrentClients.value,
+        user: user.value,
+        last_five_uploaded_torrents: uploadedTorrents.value,
+        last_five_snatched_torrents: snatchedTorrents.value,
+        earned_badges: earnedBadges.value,
+      } = profile)
+      userStore.setUser(user.value as User)
+      document.title = `User '${user.value.username}' - ${siteName}`
+    })
   } else {
     // viewing another user
-    ;({
-      torrent_clients: torrentClients.value,
-      user: user.value,
-      last_five_uploaded_torrents: uploadedTorrents.value,
-      last_five_snatched_torrents: snatchedTorrents.value,
-      earned_badges: earnedBadges.value,
-    } = await getUser(parseInt(route.params.id.toString())))
+    getUser(parseInt(route.params.id.toString())).then((profile) => {
+      ;({
+        torrent_clients: torrentClients.value,
+        user: user.value,
+        last_five_uploaded_torrents: uploadedTorrents.value,
+        last_five_snatched_torrents: snatchedTorrents.value,
+        earned_badges: earnedBadges.value,
+      } = profile)
+      document.title = `User '${user.value.username}' - ${siteName}`
+    })
   }
-
-  document.title = `User '${user.value.username}' - ${siteName}`
 }
 
-onMounted(async () => {
+onMounted(() => {
   fetchUser()
 })
 

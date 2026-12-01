@@ -70,18 +70,21 @@ const onOpenMenu = () => {
   visible.value = true
 }
 
-const handleLogout = async () => {
-  try {
-    await logout()
-  } catch {
-    // Ignore errors (token may already be expired)
-  }
-  localStorage.removeItem('arcadia_token')
-  localStorage.removeItem('arcadia_refreshToken')
-  localStorage.removeItem('arcadia_user')
-  await setLoggedInCookie(false)
-  user.removeUser()
-  router.push('/login')
+const handleLogout = () => {
+  logout()
+    .catch(() => {
+      // Ignore errors (token may already be expired)
+    })
+    .then(() => {
+      localStorage.removeItem('arcadia_token')
+      localStorage.removeItem('arcadia_refreshToken')
+      localStorage.removeItem('arcadia_user')
+      return setLoggedInCookie(false)
+    })
+    .then(() => {
+      user.removeUser()
+      router.push('/login')
+    })
 }
 
 const toggleDarkMode = () => {

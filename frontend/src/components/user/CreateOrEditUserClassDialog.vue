@@ -209,13 +209,16 @@ const save = () => {
     ? editUserClass({ name: savedUserClassName.value, EditedUserClass: userClass.value })
     : createUserClass(userClass.value)
   savedUserClass
-    .then(async (result) => {
+    .then((result) => {
       savedUserClassName.value = result.name
-      if (canEditForbiddenForumItems.value) {
-        await editUserClassForbiddenForumItems({ name: result.name, EditedUserClassForbiddenForumItems: forbiddenForumItems.value })
-      }
-      showToast('Success', t(isEditMode.value ? 'user_class.user_class_edited_success' : 'user_class.user_class_created_success'), 'success', 4000)
-      emit('done', result)
+      return (
+        canEditForbiddenForumItems.value
+          ? editUserClassForbiddenForumItems({ name: result.name, EditedUserClassForbiddenForumItems: forbiddenForumItems.value })
+          : Promise.resolve()
+      ).then(() => {
+        showToast('Success', t(isEditMode.value ? 'user_class.user_class_edited_success' : 'user_class.user_class_created_success'), 'success', 4000)
+        emit('done', result)
+      })
     })
     .finally(() => (loading.value = false))
 }

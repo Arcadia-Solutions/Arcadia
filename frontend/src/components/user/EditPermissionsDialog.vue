@@ -44,9 +44,10 @@ const emit = defineEmits<{
   saved: []
 }>()
 
-onMounted(async () => {
-  const permissions = await getUserPermissions(props.userId)
-  selectedPermissions.value = permissions
+onMounted(() => {
+  getUserPermissions(props.userId).then((permissions) => {
+    selectedPermissions.value = permissions
+  })
 })
 
 const savePermissions = () => {

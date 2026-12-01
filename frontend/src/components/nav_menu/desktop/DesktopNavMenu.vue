@@ -85,19 +85,26 @@ const onLeavePopover = () => {
   op.value?.hide()
 }
 
-const show = async (event: Event) => {
+const show = (event: Event) => {
   isHoveringUserIcon = true
   const target = event.currentTarget as HTMLElement
-  if (!Popover.value) {
-    // a failed chunk load is retried on the next hover
-    const mod = await import('primevue/popover').catch(() => null)
-    if (!mod) return
-    Popover.value = mod.default ?? mod
-    await nextTick()
+  const showPopover = () => {
+    if (isHoveringUserIcon || isHoveringDropdown.value) {
+      op.value?.show(event, target)
+    }
   }
-  if (isHoveringUserIcon || isHoveringDropdown.value) {
-    op.value?.show(event, target)
+  if (Popover.value) {
+    showPopover()
+    return
   }
+  // a failed chunk load is retried on the next hover
+  import('primevue/popover').then(
+    (mod) => {
+      Popover.value = mod.default ?? mod
+      return nextTick().then(showPopover)
+    },
+    () => {},
+  )
 }
 
 // delay a bit so we can know if the user unhovered the user icon,
@@ -111,18 +118,21 @@ const onLeaveUserIcon = () => {
   }, 100)
 }
 
-const handleLogout = async () => {
-  try {
-    await logout()
-  } catch {
-    // Ignore errors (token may already be expired)
-  }
-  localStorage.removeItem('arcadia_token')
-  localStorage.removeItem('arcadia_refreshToken')
-  localStorage.removeItem('arcadia_user')
-  await setLoggedInCookie(false)
-  user.removeUser()
-  router.push('/login')
+const handleLogout = () => {
+  logout()
+    .catch(() => {
+      // Ignore errors (token may already be expired)
+    })
+    .then(() => {
+      localStorage.removeItem('arcadia_token')
+      localStorage.removeItem('arcadia_refreshToken')
+      localStorage.removeItem('arcadia_user')
+      return setLoggedInCookie(false)
+    })
+    .then(() => {
+      user.removeUser()
+      router.push('/login')
+    })
 }
 
 // const toggleDarkMode = () => {

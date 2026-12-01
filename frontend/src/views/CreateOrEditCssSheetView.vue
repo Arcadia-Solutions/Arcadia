@@ -56,11 +56,12 @@ const submitSheet = () => {
   }
 }
 
-onMounted(async () => {
+onMounted(() => {
   if (isEditMode.value) {
     const name = (route.params as { name: string }).name
-    cssSheet.value = { old_name: '', ...(await getCSSSheet(name)) }
-    cssSheet.value.old_name = cssSheet.value.name
+    getCSSSheet(name).then((sheet) => {
+      cssSheet.value = { ...sheet, old_name: sheet.name }
+    })
   } else {
     cssSheet.value = {
       name: '',

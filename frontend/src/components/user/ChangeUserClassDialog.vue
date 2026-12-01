@@ -31,8 +31,10 @@ const emit = defineEmits<{
   saved: [className: string]
 }>()
 
-onMounted(async () => {
-  availableClasses.value = (await getAllUserClasses()) as unknown as UserClass[]
+onMounted(() => {
+  getAllUserClasses().then((classes) => {
+    availableClasses.value = classes as unknown as UserClass[]
+  })
 })
 
 const saveClass = () => {

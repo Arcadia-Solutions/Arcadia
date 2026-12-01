@@ -56,8 +56,8 @@ const router = useRouter()
 const forumOverview = ref<null | ForumOverview>(null)
 const reorderCategoriesDialogVisible = ref(false)
 
-onMounted(async () => {
-  forumOverview.value = await getForum()
+onMounted(() => {
+  getForum().then((data) => (forumOverview.value = data))
 })
 
 const onCategoriesReordered = () => {

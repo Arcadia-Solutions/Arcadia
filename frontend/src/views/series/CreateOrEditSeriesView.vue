@@ -111,7 +111,7 @@ const resolver = ({ values }: FormResolverOptions) => {
   }
 }
 
-const onFormSubmit = async ({ valid }: FormSubmitEvent) => {
+const onFormSubmit = ({ valid }: FormSubmitEvent) => {
   if (valid) {
     const cleanedForm: UserCreatedSeries = {
       ...seriesForm.value,
@@ -120,21 +120,21 @@ const onFormSubmit = async ({ valid }: FormSubmitEvent) => {
     }
 
     sendingSeries.value = true
-    try {
-      if (editMode.value && initialSeriesForm) {
-        const editedSeriesData: EditedSeries = {
-          ...cleanedForm,
-          id: initialSeriesForm.id,
-        }
-        const updatedSeries = await editSeries(editedSeriesData)
-        emit('done', updatedSeries)
-      } else {
-        const createdSeries = await createSeries(cleanedForm)
-        emit('done', createdSeries)
-        router.push(`/series/${createdSeries.id}`)
+    if (editMode.value && initialSeriesForm) {
+      const editedSeriesData: EditedSeries = {
+        ...cleanedForm,
+        id: initialSeriesForm.id,
       }
-    } finally {
-      sendingSeries.value = false
+      editSeries(editedSeriesData)
+        .then((updatedSeries) => emit('done', updatedSeries))
+        .finally(() => (sendingSeries.value = false))
+    } else {
+      createSeries(cleanedForm)
+        .then((createdSeries) => {
+          emit('done', createdSeries)
+          router.push(`/series/${createdSeries.id}`)
+        })
+        .finally(() => (sendingSeries.value = false))
     }
   }
 }

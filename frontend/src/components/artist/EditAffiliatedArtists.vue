@@ -86,7 +86,7 @@ const removeAffiliatedArtist = (index: number) => {
   }
   affiliated_artists.value.splice(index, 1)
 }
-const createInexistingArtists = async () => {
+const createInexistingArtists = () => {
   const artistsToCreate: UserCreatedArtist[] = []
   affiliated_artists.value.forEach((artist: UserCreatedAffiliatedArtist, index: number) => {
     if (artist.artist_id === 0 && affiliated_artists_names.value[index] !== '') {
@@ -99,18 +99,22 @@ const createInexistingArtists = async () => {
       })
     }
   })
-  if (artistsToCreate.length !== 0) {
-    const createdArtists = await createArtists(artistsToCreate)
-    // add the artist IDs returned after creation
-    affiliated_artists.value.forEach((artist: UserCreatedAffiliatedArtist) => {
-      if (artist.artist_id === 0) {
-        artist.artist_id = createdArtists[0].id
-        createdArtists.shift()
-      }
-    })
-  }
-  // removing the artists that are empty inputs and keeping the ones that need to be added as affiliated
-  affiliated_artists.value = affiliated_artists.value.filter((aa: UserCreatedAffiliatedArtist) => aa.artist_id !== 0)
+  const created =
+    artistsToCreate.length !== 0
+      ? createArtists(artistsToCreate).then((createdArtists) => {
+          // add the artist IDs returned after creation
+          affiliated_artists.value.forEach((artist: UserCreatedAffiliatedArtist) => {
+            if (artist.artist_id === 0) {
+              artist.artist_id = createdArtists[0].id
+              createdArtists.shift()
+            }
+          })
+        })
+      : Promise.resolve()
+  return created.then(() => {
+    // removing the artists that are empty inputs and keeping the ones that need to be added as affiliated
+    affiliated_artists.value = affiliated_artists.value.filter((aa: UserCreatedAffiliatedArtist) => aa.artist_id !== 0)
+  })
 }
 defineExpose({
   affiliated_artists,

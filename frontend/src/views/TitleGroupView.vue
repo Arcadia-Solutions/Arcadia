@@ -334,29 +334,31 @@ const commentEdited = (editedComment: EditedTitleGroupComment, commentId: number
   }
 }
 
-const fetchTitleGroup = async () => {
-  titleGroupAndAssociatedData.value = await getTitleGroup(parseInt(route.params.id.toString()))
+const fetchTitleGroup = () => {
+  getTitleGroup(parseInt(route.params.id.toString())).then((data) => {
+    titleGroupAndAssociatedData.value = data
 
-  // add audio_codec to sorting options
-  const audioCodecInSortingOptions = selectableSortingOptions.includes('audio_codec')
-  const contentTypeShouldHaveAudioCodec = isAttributeUsed('audio_codec', titleGroupAndAssociatedData.value.title_group.content_type)
-  if (contentTypeShouldHaveAudioCodec && !audioCodecInSortingOptions) selectableSortingOptions.unshift('audio_codec')
-  else if (!contentTypeShouldHaveAudioCodec && audioCodecInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('audio_codec'), 1)
+    // add audio_codec to sorting options
+    const audioCodecInSortingOptions = selectableSortingOptions.includes('audio_codec')
+    const contentTypeShouldHaveAudioCodec = isAttributeUsed('audio_codec', titleGroupAndAssociatedData.value.title_group.content_type)
+    if (contentTypeShouldHaveAudioCodec && !audioCodecInSortingOptions) selectableSortingOptions.unshift('audio_codec')
+    else if (!contentTypeShouldHaveAudioCodec && audioCodecInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('audio_codec'), 1)
 
-  // add video_resolution to sorting options
-  const resolutionInSortingOptions = selectableSortingOptions.includes('video_resolution')
-  const contentTypeShouldHaveResolution = isAttributeUsed('video_resolution', titleGroupAndAssociatedData.value.title_group.content_type)
-  if (contentTypeShouldHaveResolution && !resolutionInSortingOptions) selectableSortingOptions.unshift('video_resolution')
-  else if (!contentTypeShouldHaveResolution && resolutionInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('resolution'), 1)
-  /*
-    For series, the title group name just holds the season name (i.e. 'Season 1')
-    so we want to show the series name itself in the document title as well.
-  */
-  document.title = titleGroupAndAssociatedData.value.series
-    ? `${titleGroupAndAssociatedData.value.title_group.name} (${titleGroupAndAssociatedData.value.series.name}) - ${siteName}`
-    : `${titleGroupAndAssociatedData.value.title_group.name} - ${siteName}`
+    // add video_resolution to sorting options
+    const resolutionInSortingOptions = selectableSortingOptions.includes('video_resolution')
+    const contentTypeShouldHaveResolution = isAttributeUsed('video_resolution', titleGroupAndAssociatedData.value.title_group.content_type)
+    if (contentTypeShouldHaveResolution && !resolutionInSortingOptions) selectableSortingOptions.unshift('video_resolution')
+    else if (!contentTypeShouldHaveResolution && resolutionInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('resolution'), 1)
+    /*
+      For series, the title group name just holds the season name (i.e. 'Season 1')
+      so we want to show the series name itself in the document title as well.
+    */
+    document.title = titleGroupAndAssociatedData.value.series
+      ? `${titleGroupAndAssociatedData.value.title_group.name} (${titleGroupAndAssociatedData.value.series.name}) - ${siteName}`
+      : `${titleGroupAndAssociatedData.value.title_group.name} - ${siteName}`
 
-  populateTitleGroupStore()
+    populateTitleGroupStore()
+  })
 }
 
 onBeforeRouteLeave((to, from, next) => {
@@ -379,7 +381,7 @@ const populateTitleGroupStore = () => {
   }
 }
 
-const uploadTorrent = async () => {
+const uploadTorrent = () => {
   router.push({ path: '/upload' })
 }
 
@@ -387,40 +389,44 @@ const requestTorrent = () => {
   router.push({ path: '/new-torrent-request' })
 }
 
-const toggleTorrentSubscribtion = async () => {
-  if (titleGroupAndAssociatedData.value) {
+const toggleTorrentSubscribtion = () => {
+  const titleGroupData = titleGroupAndAssociatedData.value
+  if (titleGroupData) {
     togglingTorrentSubscription.value = true
-    if (titleGroupAndAssociatedData.value.is_subscribed_to_torrents) {
-      await removeTitleGroupTorrentsSubscription(parseInt(route.params.id.toString()))
-    } else {
-      await createTitleGroupTorrentsSubscription(parseInt(route.params.id.toString()))
-    }
-    titleGroupAndAssociatedData.value.is_subscribed_to_torrents = !titleGroupAndAssociatedData.value.is_subscribed_to_torrents
-    showToast(
-      'Success',
-      t(`title_group.${titleGroupAndAssociatedData.value.is_subscribed_to_torrents ? 'subscription_successful' : 'unsubscription_successful'}`),
-      'success',
-      3000,
-    )
-    togglingTorrentSubscription.value = false
+    const titleGroupId = parseInt(route.params.id.toString())
+    ;(titleGroupData.is_subscribed_to_torrents ? removeTitleGroupTorrentsSubscription(titleGroupId) : createTitleGroupTorrentsSubscription(titleGroupId))
+      .then(() => {
+        titleGroupData.is_subscribed_to_torrents = !titleGroupData.is_subscribed_to_torrents
+        showToast(
+          'Success',
+          t(`title_group.${titleGroupData.is_subscribed_to_torrents ? 'subscription_successful' : 'unsubscription_successful'}`),
+          'success',
+          3000,
+        )
+      })
+      .finally(() => {
+        togglingTorrentSubscription.value = false
+      })
   }
 }
-const toggleCommentSubscribtion = async () => {
-  if (titleGroupAndAssociatedData.value) {
+const toggleCommentSubscribtion = () => {
+  const titleGroupData = titleGroupAndAssociatedData.value
+  if (titleGroupData) {
     togglingCommentSubscription.value = true
-    if (titleGroupAndAssociatedData.value.is_subscribed_to_comments) {
-      await removeTitleGroupCommentsSubscription(parseInt(route.params.id.toString()))
-    } else {
-      await createTitleGroupCommentsSubscription(parseInt(route.params.id.toString()))
-    }
-    titleGroupAndAssociatedData.value.is_subscribed_to_comments = !titleGroupAndAssociatedData.value.is_subscribed_to_comments
-    showToast(
-      'Success',
-      t(`title_group.${titleGroupAndAssociatedData.value.is_subscribed_to_comments ? 'subscription_successful' : 'unsubscription_successful'}`),
-      'success',
-      3000,
-    )
-    togglingCommentSubscription.value = false
+    const titleGroupId = parseInt(route.params.id.toString())
+    ;(titleGroupData.is_subscribed_to_comments ? removeTitleGroupCommentsSubscription(titleGroupId) : createTitleGroupCommentsSubscription(titleGroupId))
+      .then(() => {
+        titleGroupData.is_subscribed_to_comments = !titleGroupData.is_subscribed_to_comments
+        showToast(
+          'Success',
+          t(`title_group.${titleGroupData.is_subscribed_to_comments ? 'subscription_successful' : 'unsubscription_successful'}`),
+          'success',
+          3000,
+        )
+      })
+      .finally(() => {
+        togglingCommentSubscription.value = false
+      })
   }
 }
 

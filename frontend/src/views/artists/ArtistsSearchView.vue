@@ -52,33 +52,37 @@ const onSort = (event: DataTableSortEvent) => {
   })
 }
 
-const search = async (form: SearchArtistsRequest) => {
+const search = (form: SearchArtistsRequest) => {
   loading.value = true
-  const results = await searchArtists(form).finally(() => {
-    loading.value = false
-  })
-  pageSize.value = form.page_size
-  totalResults.value = results.total_items
-  artists.value = results.results
+  searchArtists(form)
+    .finally(() => {
+      loading.value = false
+    })
+    .then((results) => {
+      pageSize.value = form.page_size
+      totalResults.value = results.total_items
+      artists.value = results.results
+    })
 }
 
-const loadFormFromUrl = async () => {
+const loadFormFromUrl = () => {
   loading.value = true
   initialForm.value = null
-  await nextTick()
-  const form: SearchArtistsRequest = {
-    name: route.query.name?.toString() ?? '',
-    page: route.query.page ? parseInt(route.query.page as string) : 1,
-    page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 50,
-    order_by_column: (route.query.order_by_column as ArtistSearchOrderByColumn) ?? 'name',
-    order_by_direction: (route.query.order_by_direction as OrderByDirection) ?? 'asc',
-  }
-  initialForm.value = form
-  pageSize.value = initialForm.value.page_size
-  search(initialForm.value)
+  nextTick().then(() => {
+    const form: SearchArtistsRequest = {
+      name: route.query.name?.toString() ?? '',
+      page: route.query.page ? parseInt(route.query.page as string) : 1,
+      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 50,
+      order_by_column: (route.query.order_by_column as ArtistSearchOrderByColumn) ?? 'name',
+      order_by_direction: (route.query.order_by_direction as OrderByDirection) ?? 'asc',
+    }
+    initialForm.value = form
+    pageSize.value = initialForm.value.page_size
+    search(initialForm.value)
+  })
 }
 
-onMounted(async () => {
+onMounted(() => {
   loadFormFromUrl()
 })
 

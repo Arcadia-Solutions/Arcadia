@@ -30,14 +30,18 @@ const form = ref<SearchCollagesQuery>({
 const loading = ref(false)
 const collageSearchResponse = ref<PaginatedResultsCollageSearchResult>()
 
-onMounted(async () => {
-  await fetchCollages()
+onMounted(() => {
+  fetchCollages()
 })
 
-const fetchCollages = async () => {
+const fetchCollages = () => {
   loading.value = true
-  collageSearchResponse.value = await searchCollages(form.value).finally(() => (loading.value = false))
-  emit('gotResults', collageSearchResponse.value)
+  searchCollages(form.value)
+    .finally(() => (loading.value = false))
+    .then((response) => {
+      collageSearchResponse.value = response
+      emit('gotResults', response)
+    })
 }
 
 const emit = defineEmits<{

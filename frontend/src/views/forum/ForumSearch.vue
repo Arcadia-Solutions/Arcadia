@@ -54,21 +54,24 @@ const updateUrl = () => {
   })
 }
 
-const fetchSearchResultsFromUrl = async () => {
+const fetchSearchResultsFromUrl = () => {
   loading.value = true
   searchForm.value.page = route.query.page ? parseInt(route.query.page as string) : 1
   searchForm.value.page_size = route.query.page_size ? parseInt(route.query.page_size as string) : 20
   searchForm.value.thread_name = route.query.thread_name ? (route.query.thread_name as string) : ''
-  const response = await searchForum(searchForm.value)
-  // resets the pagination component
-  searchResults.value.length = 0
-  await nextTick()
-  searchResults.value = response.results
-  loading.value = false
+  searchForum(searchForm.value)
+    .then((response) => {
+      // resets the pagination component
+      searchResults.value.length = 0
+      return nextTick().then(() => {
+        searchResults.value = response.results
+      })
+    })
+    .finally(() => (loading.value = false))
 }
 
-onMounted(async () => {
-  await fetchSearchResultsFromUrl()
+onMounted(() => {
+  fetchSearchResultsFromUrl()
 })
 
 watch(

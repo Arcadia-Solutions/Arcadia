@@ -513,7 +513,7 @@ const validateCustomFields = () => {
   return Object.keys(customFormErrors.value).length === 0
 }
 
-const sendTitleGroup = async ({ valid }: FormSubmitEvent) => {
+const sendTitleGroup = ({ valid }: FormSubmitEvent) => {
   const arrayFieldsValid = validateCustomFields()
   if (!valid || !arrayFieldsValid) return
   sendingTitleGroup.value = true
@@ -550,19 +550,15 @@ const sendTitleGroup = async ({ valid }: FormSubmitEvent) => {
         sendingTitleGroup.value = false
       })
   } else {
-    try {
-      // create artists that need to be created
-      await editAffiliatedArtistsRef.value.createInexistingArtists()
-    } catch {
-      restoreInputLists()
-      sendingTitleGroup.value = false
-      return
-    }
-    titleGroupForm.value.affiliated_artists = editAffiliatedArtistsRef.value.affiliated_artists
-    const formattedTitleGroupForm = JSON.parse(JSON.stringify(titleGroupForm.value))
-    createTitleGroup(formattedTitleGroupForm)
-      .then((data) => {
-        emit('done', data)
+    // create artists that need to be created
+    editAffiliatedArtistsRef.value
+      .createInexistingArtists()
+      .then(() => {
+        titleGroupForm.value.affiliated_artists = editAffiliatedArtistsRef.value.affiliated_artists
+        const formattedTitleGroupForm = JSON.parse(JSON.stringify(titleGroupForm.value))
+        return createTitleGroup(formattedTitleGroupForm).then((data) => {
+          emit('done', data)
+        })
       })
       .catch(() => {
         restoreInputLists()
@@ -628,7 +624,7 @@ const onImageUploaded = (urls: string[], url: string) => {
 //   } catch {}
 // }
 
-onMounted(async () => {
+onMounted(() => {
   if (props.initialTitleGroup) {
     Object.assign(titleGroupForm.value, pick(JSON.parse(JSON.stringify(props.initialTitleGroup)), Object.keys(titleGroupForm.value)))
     if (titleGroupForm.value.external_links.length === 0) {
@@ -657,14 +653,13 @@ watch(
   // validating the form on mount will only have effect on the few fields displayed, and not refreshed automatically
   // when the new fields are added, this watch fixes this
   () => titleGroupForm.value.content_type,
-  async (newValue) => {
+  (newValue) => {
     if (newValue !== null) {
       // Set default category for book content type, since this is the most commonly chosen
       if (newValue === 'book' && !titleGroupForm.value.category) {
         titleGroupForm.value.category = 'Book'
       }
-      await nextTick()
-      formRef.value?.validate()
+      nextTick().then(() => formRef.value?.validate())
     }
   },
   { immediate: true },

@@ -506,7 +506,7 @@ const onFileSelect = (event: FileUploadSelectEvent) => {
     torrentForm.value.torrent_file = file
   }
 }
-const mediainfoUpdated = async () => {
+const mediainfoUpdated = () => {
   if (!formRef.value) return
   // only fill release name/group for movies, tv-shows and music
   const mediainfoExtractedInfo = getFileInfo(
@@ -533,15 +533,16 @@ const mediainfoUpdated = async () => {
     torrentForm.value.subtitle_languages = mediainfoExtractedInfo.subtitle_languages
     torrentForm.value.features = mediainfoExtractedInfo.features
     torrentForm.value.audio_channels = mediainfoExtractedInfo.audio_channels
-    await nextTick()
-    Object.keys(torrentForm.value).forEach((key) => {
-      try {
-        formRef.value?.setFieldValue(key, torrentForm.value[key as keyof typeof torrentForm.value])
-      } catch {
-        // some fields fail because they are not in the primevueform, but they are in torrentForm
-      }
+    nextTick().then(() => {
+      Object.keys(torrentForm.value).forEach((key) => {
+        try {
+          formRef.value?.setFieldValue(key, torrentForm.value[key as keyof typeof torrentForm.value])
+        } catch {
+          // some fields fail because they are not in the primevueform, but they are in torrentForm
+        }
+      })
+      showToast('', t('torrent.autofilled_mediainfo'), 'success', 4000, true, 'tr')
     })
-    showToast('', t('torrent.autofilled_mediainfo'), 'success', 4000, true, 'tr')
   }
 }
 const sendTorrent = () => {
@@ -583,7 +584,7 @@ const removeExtrasValue = (item: Extras) => {
     torrentForm.value.extras.splice(index, 1)
   }
 }
-onMounted(async () => {
+onMounted(() => {
   if (props.initialTorrent) {
     Object.assign(torrentForm.value, pick(props.initialTorrent, Object.keys(torrentForm.value)))
     if (props.initialTorrent.extras.length > 0) {
@@ -597,15 +598,16 @@ onMounted(async () => {
         fetchedUploadInfo.value = data
       })
     }
-    await nextTick()
-    // some field is apparently undefined, the whole form seems to still get populated though
-    // formRef.value?.setValues(torrentForm.value)
-    Object.keys(torrentForm.value).forEach((key) => {
-      try {
-        formRef.value?.setFieldValue(key, torrentForm.value[key as keyof typeof torrentForm.value])
-      } catch {
-        // some fields fail because they are not in the primevueform, but they are in torrentForm
-      }
+    nextTick().then(() => {
+      // some field is apparently undefined, the whole form seems to still get populated though
+      // formRef.value?.setValues(torrentForm.value)
+      Object.keys(torrentForm.value).forEach((key) => {
+        try {
+          formRef.value?.setFieldValue(key, torrentForm.value[key as keyof typeof torrentForm.value])
+        } catch {
+          // some fields fail because they are not in the primevueform, but they are in torrentForm
+        }
+      })
     })
   }
 })

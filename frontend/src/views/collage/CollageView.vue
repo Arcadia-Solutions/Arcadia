@@ -160,12 +160,12 @@ const onEntryDeleted = () => {
   fetchCollageEntries()
 }
 
-const fetchCollageEntries = async () => {
+const fetchCollageEntries = () => {
   const page = route.query.page ? parseInt(route.query.page as string) : 1
   if (!initialPage) {
     initialPage = page
   }
-  entries.value = await searchTorrents({
+  return searchTorrents({
     collage_id: parseInt(route.params.id.toString()),
     page,
     page_size: pageSize.value,
@@ -177,17 +177,20 @@ const fetchCollageEntries = async () => {
     torrent_language: [],
     order_by_column: TorrentSearchOrderByColumn.TorrentCreatedAt,
     order_by_direction: OrderByDirection.Desc,
+  }).then((data) => {
+    entries.value = data
   })
 }
 
-const fetchCollage = async () => {
-  const [collageResponse] = await Promise.all([getCollage(parseInt(route.params.id.toString())), fetchCollageEntries()])
-  collage.value = {
-    ...collageResponse.collage,
-    is_subscribed: collageResponse.is_subscribed,
-  }
-  titleGroupStats.value = collageResponse.title_group_stats
-  document.title = collage.value ? `${collage.value.name} - ${siteName}` : `Collage - ${siteName}`
+const fetchCollage = () => {
+  Promise.all([getCollage(parseInt(route.params.id.toString())), fetchCollageEntries()]).then(([collageResponse]) => {
+    collage.value = {
+      ...collageResponse.collage,
+      is_subscribed: collageResponse.is_subscribed,
+    }
+    titleGroupStats.value = collageResponse.title_group_stats
+    document.title = collage.value ? `${collage.value.name} - ${siteName}` : `Collage - ${siteName}`
+  })
 }
 
 const changePage = (page: number) => {

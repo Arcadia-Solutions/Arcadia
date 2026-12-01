@@ -49,11 +49,15 @@ const createArticle = () => {
     .catch(() => (loading.value = false))
 }
 
-onMounted(async () => {
+onMounted(() => {
   if (isEditMode.value) {
-    wikiArticle.value = await getWikiArticle(parseInt(route.params.id as string))
+    getWikiArticle(parseInt(route.params.id as string)).then((article) => {
+      wikiArticle.value = article
+      isPageReady.value = true
+    })
+  } else {
+    isPageReady.value = true
   }
-  isPageReady.value = true
 })
 </script>
 

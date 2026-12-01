@@ -45,8 +45,8 @@ const emit = defineEmits<{
 const name = ref('')
 const foundTags = ref<TitleGroupTagLite[]>([])
 
-const searchTags = async () => {
-  await searchTitleGroupTagsLite({ name: name.value, page: 1, page_size: 10 }).then((tags) => {
+const searchTags = () => {
+  searchTitleGroupTagsLite({ name: name.value, page: 1, page_size: 10 }).then((tags) => {
     foundTags.value = tags.results.filter((tag) => !props.hideTags.includes(tag.name))
     // only show the option to create a new tag if doesn't already exist
     // and if none of the synonyms is already it

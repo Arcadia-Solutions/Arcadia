@@ -63,11 +63,10 @@ const sendEdits = () => {
     })
     .finally(() => (loading.value = false))
 }
-onMounted(async () => {
+onMounted(() => {
   Object.assign(editedUser.value, props.initialUser)
   isFormReady.value = true
-  await nextTick()
-  formRef.value?.setValues(props.initialUser)
+  nextTick().then(() => formRef.value?.setValues(props.initialUser))
 })
 </script>
 

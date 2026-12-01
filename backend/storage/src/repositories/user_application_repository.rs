@@ -49,7 +49,7 @@ impl ConnectionPool {
 
         let total_items: i64 = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM user_applications
             WHERE $1::user_application_status_enum IS NULL
                OR status = $1::user_application_status_enum
@@ -58,8 +58,7 @@ impl ConnectionPool {
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotGetUserApplications)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotGetUserApplications)?;
 
         let rows = sqlx::query!(
             r#"

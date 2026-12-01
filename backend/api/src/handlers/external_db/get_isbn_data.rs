@@ -7,7 +7,7 @@ use crate::{
     },
 };
 use actix_web::{HttpResponse, web::Data};
-use arcadia_common::error::Result;
+use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
         artist::{AffiliatedArtistHierarchy, UserCreatedAffiliatedArtist, UserCreatedArtist},
@@ -110,7 +110,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .json::<Book>()
         .await?;
     // there usually is only 1 work for an isbn (and there should only be 1 in theory as well)
-    let work_path = &book.works.first().unwrap().key;
+    let work_path = &book
+        .works
+        .first()
+        .ok_or_else(|| Error::ExternalSourcePluginError("openlibrary".to_owned()))?
+        .key;
     let work_url = format!("https://openlibrary.org/{work_path}.json");
     let work = arc
         .http_client

@@ -20,6 +20,10 @@ static METER_PROVIDER: std::sync::OnceLock<SdkMeterProvider> = std::sync::OnceLo
 ///
 /// The log level is the `log_level` key of the calling service, and is overridden by the
 /// `RUST_LOG` environment variable when it is set.
+#[expect(
+    clippy::expect_used,
+    reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
+)]
 pub fn init_telemetry(
     config: &crate::config::TelemetryConfig,
     log_level: &str,

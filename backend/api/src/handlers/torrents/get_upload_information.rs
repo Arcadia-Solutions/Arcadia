@@ -42,7 +42,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let mut external_sources = built_in_external_sources();
     external_sources.extend(arc.scrapers.iter().map(|plugin| plugin.external_source()));
 
-    let settings = arc.settings.lock().unwrap();
+    let settings = arc.settings.lock();
 
     Ok(HttpResponse::Ok().json(UploadInformation {
         announce_url,

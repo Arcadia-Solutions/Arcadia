@@ -24,6 +24,10 @@ pub struct ArcadiaSettingsForTracker {
 }
 
 impl ArcadiaSettingsForTracker {
+    #[expect(
+        clippy::expect_used,
+        reason = "the tracker can not start without its state loaded from the database"
+    )]
     pub async fn from_database(db: &PgPool) -> Self {
         sqlx::query_as!(
             Self,

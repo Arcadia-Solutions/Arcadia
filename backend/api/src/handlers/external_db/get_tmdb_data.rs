@@ -1,4 +1,4 @@
-use std::{str::FromStr, sync::LazyLock};
+use std::str::FromStr;
 
 use crate::{
     Arcadia,
@@ -20,7 +20,7 @@ use arcadia_storage::{
     },
     redis::RedisPoolInterface,
 };
-use regex::Regex;
+use lazy_regex::regex;
 use tmdb_api::client::Client;
 use tmdb_api::client::reqwest::Client as ReqwestClient;
 use tmdb_api::common::credits::{Cast, Crew};
@@ -89,7 +89,7 @@ async fn get_tmdb_movie_data(client: &Client<ReqwestClient>, id: u64) -> Result<
     let tmdb_movie = client
         .get_movie_details(id, &Default::default())
         .await
-        .unwrap();
+        .map_err(|_| Error::TMDBDataFetchingError)?;
     let mut title_group = UserCreatedTitleGroup {
         name: tmdb_movie.inner.original_title.clone(),
         name_aliases: (tmdb_movie.inner.title != tmdb_movie.inner.original_title)
@@ -144,28 +144,23 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Ok(response);
     }
 
-    if arc.api.tmdb_api_key.is_none() {
+    let Some(api_key) = arc.api.tmdb_api_key.clone() else {
         return Err(Error::TMDBDataFetchingNotAvailable);
-    }
-    let (media_type, id) = extract_media_type_and_id(url)?;
-
-    let client = build_tmdb_client(&arc.http_client, arc.api.tmdb_api_key.clone().unwrap());
-
-    let mut external_db_data = match media_type {
-        ContentType::Movie => get_tmdb_movie_data(&client, id).await?,
-        ContentType::TVShow => todo!(),
-        // should never happen
-        _ => return Err(Error::InvalidTMDBUrl),
     };
+    // only movies can be scraped for now
+    let (ContentType::Movie, id) = extract_media_type_and_id(url)? else {
+        return Err(Error::InvalidTMDBUrl);
+    };
+
+    let client = build_tmdb_client(&arc.http_client, api_key);
+
+    let mut external_db_data = get_tmdb_movie_data(&client, id).await?;
 
     // Fetch credits and create artists
-    let credits = match media_type {
-        ContentType::Movie => client
-            .get_movie_credits(id, &Default::default())
-            .await
-            .map_err(|_| Error::TMDBDataFetchingError)?,
-        _ => unreachable!(),
-    };
+    let credits = client
+        .get_movie_credits(id, &Default::default())
+        .await
+        .map_err(|_| Error::TMDBDataFetchingError)?;
 
     external_db_data.affiliated_artists = create_affiliated_artists(
         &arc.pool,
@@ -187,6 +182,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     .await
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "building only fails without an api key, which is always given"
+)]
 pub fn build_tmdb_client(http_client: &reqwest::Client, api_key: String) -> Client<ReqwestClient> {
     Client::builder()
         .with_executor(http_client.clone())
@@ -196,11 +195,9 @@ pub fn build_tmdb_client(http_client: &reqwest::Client, api_key: String) -> Clie
 }
 
 pub fn extract_media_type_and_id(tmdb_url: &str) -> Result<(ContentType, u64)> {
-    static TMDB_URL: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"^(?:https?://)?(?:www\.)?themoviedb\.org/(movie|tv)/(\d+)(?:[-/?#]|$)")
-            .unwrap()
-    });
-    let captures = TMDB_URL.captures(tmdb_url).ok_or(Error::InvalidTMDBUrl)?;
+    let captures = regex!(r"^(?:https?://)?(?:www\.)?themoviedb\.org/(movie|tv)/(\d+)(?:[-/?#]|$)")
+        .captures(tmdb_url)
+        .ok_or(Error::InvalidTMDBUrl)?;
 
     let media_type = match &captures[1] {
         "movie" => ContentType::Movie,

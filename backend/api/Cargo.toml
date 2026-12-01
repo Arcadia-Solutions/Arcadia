@@ -36,7 +36,7 @@ actix-web-httpauth.workspace = true
 tokio = { workspace = true, default-features = true, features = ["full"] }
 lettre.workspace = true
 log.workspace = true
-regex.workspace = true
+lazy-regex.workspace = true
 musicbrainz_rs = { workspace = true, features = ["async"] }
 tmdb-api.workspace = true
 arcadia-common.workspace = true
@@ -47,6 +47,7 @@ serde_urlencoded.workspace = true
 serde_qs.workspace = true
 url = { workspace = true, features = ["serde"] }
 sha2.workspace = true
+parking_lot.workspace = true
 
 [dev-dependencies]
 actix-multipart-rfc7578.workspace = true

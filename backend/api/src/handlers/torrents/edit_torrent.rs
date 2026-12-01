@@ -50,7 +50,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         && arc
             .settings
             .lock()
-            .unwrap()
             .uploader_bonus_points_snatch_cost(form.bonus_points_snatch_cost)?
             != form.bonus_points_snatch_cost
     {
@@ -83,7 +82,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         let message_footer = arc
             .settings
             .lock()
-            .unwrap()
             .automated_message_on_torrent_marked_trumpable
             .clone();
 

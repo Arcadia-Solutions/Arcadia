@@ -37,7 +37,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     let price_calculation = {
-        let settings = arc.settings.lock().unwrap();
+        let settings = arc.settings.lock();
         if !settings
             .available_shop_items
             .contains(&AvailableShopItem::UploadAmount)

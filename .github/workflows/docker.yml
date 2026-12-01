@@ -22,6 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         service: [backend, init_db, tracker, frontend, backup_cron]
+        include:
+          - service: backend
+            smoke: true
+          - service: tracker
+            smoke: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +45,25 @@ jobs:
           # the local checkout rather than the git context, which lacks config.yml
           source: .
           files: compose.yml
-          targets: ${{ matrix.service }}
+          # the smoke test runs the migrations, so it needs the init_db image too
+          targets: ${{ matrix.service }}${{ matrix.smoke && ',init_db' || '' }}
+          load: ${{ !!matrix.smoke }}
+          # tags match compose's own image names for the arcadia-ci project, so `up --no-build`
+          # runs the images built here
           set: |
-            *.cache-from=type=gha,scope=${{ matrix.service }}
-            *.cache-to=type=gha,scope=${{ matrix.service }},mode=max
+            ${{ matrix.service }}.tags=arcadia-ci-${{ matrix.service }}
+            ${{ matrix.service }}.cache-from=type=gha,scope=${{ matrix.service }}
+            ${{ matrix.service }}.cache-to=type=gha,scope=${{ matrix.service }},mode=max
+            init_db.tags=arcadia-ci-init_db
+            init_db.cache-from=type=gha,scope=init_db
+
+      # starts the service with its database and checks it answers, which catches a runtime image
+      # that cannot run the binary (e.g. "GLIBC_2.38 not found")
+      - name: Smoke test
+        if: matrix.smoke
+        # waits on the compose healthcheck, which calls /health
+        run: docker compose -p arcadia-ci up -d --no-build --wait --wait-timeout 180 ${{ matrix.service }}
+
+      - name: Smoke test logs
+        if: failure() && matrix.smoke
+        run: docker compose -p arcadia-ci logs

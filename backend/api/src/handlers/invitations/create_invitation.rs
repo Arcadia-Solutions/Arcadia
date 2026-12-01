@@ -44,7 +44,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Err(Error::NoInvitationsAvailable);
     }
 
-    let invitation_expiration_days = arc.settings.lock().unwrap().invitation_expiration_days;
+    let invitation_expiration_days = arc.settings.lock().invitation_expiration_days;
 
     let created_invitation = arc
         .pool

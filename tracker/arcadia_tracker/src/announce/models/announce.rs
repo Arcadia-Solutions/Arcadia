@@ -72,16 +72,12 @@ impl<'a> Iterator for QueryPairs<'a> {
                 return None;
             }
 
-            let mut split2 = self.input.splitn(2, '&');
-            let sequence = split2.next().unwrap();
-            self.input = split2.next().unwrap_or_default();
+            let (sequence, rest) = self.input.split_once('&').unwrap_or((self.input, ""));
+            self.input = rest;
             if sequence.is_empty() {
                 continue;
             }
-            let mut split2 = sequence.splitn(2, '=');
-            let name = split2.next().unwrap();
-            let value = split2.next().unwrap_or_default();
-            return Some((name, value));
+            return Some(sequence.split_once('=').unwrap_or((sequence, "")));
         }
     }
 }
@@ -157,6 +153,7 @@ pub fn decode_from_query_str(query: &str, req: &HttpRequest) -> Result<Announce,
         };
     }
 
+    #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let arc = req.app_data::<Data<Tracker>>().expect("app data set");
 
     Ok(Announce {

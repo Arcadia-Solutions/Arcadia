@@ -26,8 +26,7 @@ impl ConnectionPool {
             .max_connections(database_config.max_connections)
             .acquire_timeout(Duration::from_secs(database_config.acquire_timeout_seconds))
             .connect(&database_config.url())
-            .await
-            .expect("Error building a connection pool");
+            .await?;
 
         Ok(Self {
             pool,
@@ -38,6 +37,11 @@ impl ConnectionPool {
 
     /// Creates a ConnectionPool from an existing PgPool, without tracker config.
     /// Used in tests where tracker notifications are disabled.
+    #[expect(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        reason = "only used in tests"
+    )]
     pub fn with_pg_pool(pool: PgPool) -> Self {
         Self {
             pool,
@@ -63,8 +67,12 @@ impl ConnectionPool {
         action_description: &str,
     ) {
         let mut url = self.tracker_config.url_internal.clone();
+        #[expect(
+            clippy::expect_used,
+            reason = "url_internal is an http(s) url, which can always be a base"
+        )]
         url.path_segments_mut()
-            .unwrap()
+            .expect("tracker.url_internal is not a base url")
             .push("api")
             .extend(path_segments);
 

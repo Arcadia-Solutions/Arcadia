@@ -168,15 +168,14 @@ impl ConnectionPool {
 
         let total_results = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*) FROM title_group_comments
+            SELECT COUNT(*) AS "count!" FROM title_group_comments
             WHERE $1::TEXT IS NULL OR content ILIKE '%' || $1 || '%'
             "#,
             form.content
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotFindTitleGroupComment)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotFindTitleGroupComment)?;
 
         Ok(PaginatedResults {
             results,
@@ -246,13 +245,12 @@ impl ConnectionPool {
             .collect();
 
         let total_results = sqlx::query_scalar!(
-            "SELECT COUNT(*) FROM title_group_comments WHERE created_by_id = $1",
+            r#"SELECT COUNT(*) AS "count!" FROM title_group_comments WHERE created_by_id = $1"#,
             form.created_by_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotSearchTitleGroupComments)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotSearchTitleGroupComments)?;
 
         Ok(PaginatedResults {
             results,

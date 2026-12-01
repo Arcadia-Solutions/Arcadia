@@ -2,10 +2,8 @@ use arcadia_storage::{
     connection_pool::ConnectionPool, models::arcadia_settings::ArcadiaSettings,
     redis::RedisPoolInterface,
 };
-use std::{
-    ops::Deref,
-    sync::{Arc, Mutex},
-};
+use parking_lot::Mutex;
+use std::{ops::Deref, sync::Arc};
 
 use crate::{
     config::Config,
@@ -47,6 +45,10 @@ impl<R: RedisPoolInterface> Deref for Arcadia<R> {
 }
 
 /// Builds a reqwest::Client that bypasses the proxy (for internal services like the tracker).
+#[expect(
+    clippy::expect_used,
+    reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
+)]
 pub fn build_no_proxy_http_client() -> reqwest::Client {
     reqwest::Client::builder()
         .no_proxy()
@@ -56,6 +58,10 @@ pub fn build_no_proxy_http_client() -> reqwest::Client {
 
 /// Builds the HTTP client used for external requests (scrapers, external APIs).
 /// When a proxy is configured, all requests (HTTP and HTTPS) are routed through it.
+#[expect(
+    clippy::expect_used,
+    reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
+)]
 pub fn build_http_client(http_proxy: Option<&str>) -> reqwest::Client {
     let mut builder = reqwest::Client::builder().no_proxy();
 
@@ -107,7 +113,7 @@ impl<R: RedisPoolInterface> Arcadia<R> {
         &self,
         image_urls: impl IntoIterator<Item = &'a String>,
     ) -> arcadia_common::error::Result<()> {
-        let settings = self.settings.lock().unwrap();
+        let settings = self.settings.lock();
         image_urls
             .into_iter()
             .try_for_each(|url| validate_image_url(url, &settings.approved_image_hosts))

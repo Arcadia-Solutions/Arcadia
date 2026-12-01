@@ -1,7 +1,10 @@
-use actix_web::{App, HttpServer, web::Data};
+use actix_web::{
+    App, HttpServer,
+    web::{self, Data},
+};
 use arcadia_tracker::{
-    Tracker, api_doc::ApiDoc, config::Config, middleware::RootSpanBuilderWithoutTarget,
-    routes::init, scheduler,
+    Tracker, api_doc::ApiDoc, config::Config, handlers::health::health_check,
+    middleware::RootSpanBuilderWithoutTarget, routes::init, scheduler,
 };
 use tracing_actix_web::TracingLogger;
 use utoipa::OpenApi;
@@ -45,12 +48,19 @@ async fn main() -> std::io::Result<()> {
     let arc2 = arc.clone();
     let server = HttpServer::new(move || {
         App::new()
-            .wrap(TracingLogger::<RootSpanBuilderWithoutTarget>::new())
             .app_data(arc2.clone())
-            .configure(init) // Initialize routes
+            // outside the traced scope so the health check polling doesn't create a span each time,
+            // and before the legacy `{passkey}` scope, which would match it otherwise
+            .route("/health", web::get().to(health_check))
             .service(
-                SwaggerUi::new("/swagger-ui/{_:.*}")
-                    .url("/swagger-json/openapi.json", ApiDoc::openapi()),
+                web::scope("")
+                    .wrap(TracingLogger::<RootSpanBuilderWithoutTarget>::new())
+                    // before the legacy `{passkey}` scope of `init`, which would match it otherwise
+                    .service(
+                        SwaggerUi::new("/swagger-ui/{_:.*}")
+                            .url("/swagger-json/openapi.json", ApiDoc::openapi()),
+                    )
+                    .configure(init),
             )
     })
     .bind(server_url)?

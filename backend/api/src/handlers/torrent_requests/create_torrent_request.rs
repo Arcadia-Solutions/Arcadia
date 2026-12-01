@@ -34,12 +34,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .require_permission(user.sub, &UserPermission::CreateTorrentRequest, req.path())
         .await?;
 
-    let vote_currencies = arc
-        .settings
-        .lock()
-        .unwrap()
-        .torrent_request_vote_currencies
-        .clone();
+    let vote_currencies = arc.settings.lock().torrent_request_vote_currencies.clone();
 
     let torrent_request = arc
         .pool

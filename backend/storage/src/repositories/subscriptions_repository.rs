@@ -19,15 +19,14 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-                SELECT COUNT(*)::BIGINT
+                SELECT COUNT(*)::BIGINT AS "count!"
                 FROM subscriptions_forum_sub_category_threads s
                 WHERE s.user_id = $1 AND s.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($1))
             "#,
             current_user_id
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let order_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
@@ -107,7 +106,7 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-                SELECT COUNT(*)::BIGINT
+                SELECT COUNT(*)::BIGINT AS "count!"
                 FROM subscriptions_forum_thread_posts s
                 JOIN forum_threads ft ON ft.id = s.forum_thread_id
                 WHERE s.user_id = $1 AND ft.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($1))
@@ -115,8 +114,7 @@ impl ConnectionPool {
             current_user_id
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let order_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
@@ -157,15 +155,14 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-                SELECT COUNT(*)::BIGINT
+                SELECT COUNT(*)::BIGINT AS "count!"
                 FROM subscriptions_title_group_torrents s
                 WHERE s.user_id = $1
             "#,
             current_user_id
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let mut results = sqlx::query_as!(
             TitleGroupHierarchyLite,
@@ -224,15 +221,14 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-                SELECT COUNT(*)::BIGINT
+                SELECT COUNT(*)::BIGINT AS "count!"
                 FROM subscriptions_title_group_comments s
                 WHERE s.user_id = $1
             "#,
             current_user_id
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let mut results = sqlx::query_as!(
             TitleGroupHierarchyLite,
@@ -432,15 +428,14 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-                SELECT COUNT(*)::BIGINT
+                SELECT COUNT(*)::BIGINT AS "count!"
                 FROM subscriptions_artist_title_groups s
                 WHERE s.user_id = $1
             "#,
             current_user_id
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let order_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
@@ -519,15 +514,14 @@ impl ConnectionPool {
         let offset = (query.page as i64 - 1).max(0) * page_size;
         let total_items = sqlx::query_scalar!(
             r#"
-                SELECT COUNT(*)::BIGINT
+                SELECT COUNT(*)::BIGINT AS "count!"
                 FROM subscriptions_collages s
                 WHERE s.user_id = $1
             "#,
             current_user_id
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
         let order_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
             CollageLite,

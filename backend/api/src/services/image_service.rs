@@ -1,7 +1,7 @@
 use std::sync::LazyLock;
 
 use arcadia_common::error::{Error, Result};
-use regex::Regex;
+use lazy_regex::regex;
 use url::{Host, Url};
 
 use crate::services::ip_check::is_public;
@@ -88,15 +88,14 @@ pub fn css_referrer_policy(css: &str, referrer_allowed_domains: &[String]) -> &'
     // every absolute url anywhere in the sheet, comments included, to never miss one. Browsers read
     // `\` as `/` and accept any number of slashes after the scheme, a malformed match only parses
     // to a host that is not allowed.
-    static ABSOLUTE_URL: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r#"(?i)(?:https?:|[/\\]{2})[^\s'"()]*"#).unwrap());
+    let absolute_url = regex!(r#"(?i)(?:https?:|[/\\]{2})[^\s'"()]*"#);
     // CSS escapes (`\/`, `\2f`, `\5c`...) can spell slashes the regex above cannot see
-    static ESCAPED_SLASH: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"(?i)\\(?:[/\\]|0*(?:2f|5c))").unwrap());
+    let escaped_slash = regex!(r"(?i)\\(?:[/\\]|0*(?:2f|5c))");
+    #[expect(clippy::unwrap_used, reason = "constant url")]
     static BASE: LazyLock<Url> = LazyLock::new(|| Url::parse("https://relative.invalid").unwrap());
     let all_allowed = !referrer_allowed_domains.is_empty()
-        && !ESCAPED_SLASH.is_match(css)
-        && ABSOLUTE_URL.find_iter(css).all(|found| {
+        && !escaped_slash.is_match(css)
+        && absolute_url.find_iter(css).all(|found| {
             BASE.join(found.as_str()).is_ok_and(|url| {
                 url.host_str().is_some_and(|host| {
                     referrer_allowed_domains

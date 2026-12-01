@@ -212,7 +212,7 @@ impl ConnectionPool {
 						ORDER BY lm.created_at DESC
 					),
 					'[]'::jsonb
-				) AS "staff_pms_json: serde_json::Value"
+				) AS "staff_pms_json!: serde_json::Value"
 			FROM staff_pms sp
 			JOIN LATERAL (
 				SELECT created_at, created_by_id
@@ -232,7 +232,7 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindConversations)?;
 
-        Ok(row.staff_pms_json.unwrap())
+        Ok(row.staff_pms_json)
     }
 
     pub async fn get_staff_pm(
@@ -277,7 +277,7 @@ impl ConnectionPool {
 						INNER JOIN users u_msg ON m.created_by_id = u_msg.id
 						WHERE m.staff_pm_id = sp.id
 					)
-				) AS "conversation: serde_json::Value"
+				) AS "conversation!: serde_json::Value"
 			FROM staff_pms sp
 			INNER JOIN users u_creator ON sp.created_by_id = u_creator.id
 			WHERE sp.id = $1 AND (($3)::bool OR sp.created_by_id = $2);
@@ -290,6 +290,6 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindConversation)?;
 
-        Ok(row.conversation.unwrap())
+        Ok(row.conversation)
     }
 }

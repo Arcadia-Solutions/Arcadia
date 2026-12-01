@@ -27,6 +27,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .require_permission(user.sub, &UserPermission::EditArcadiaSettings, req.path())
         .await?;
 
-    let settings = arc.settings.lock().unwrap().clone();
+    let settings = arc.settings.lock().clone();
     Ok(HttpResponse::Ok().json(settings))
 }

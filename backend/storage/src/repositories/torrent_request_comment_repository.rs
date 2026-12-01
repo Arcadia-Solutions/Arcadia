@@ -149,13 +149,12 @@ impl ConnectionPool {
             .collect();
 
         let total_results = sqlx::query_scalar!(
-            "SELECT COUNT(*) FROM torrent_request_comments WHERE created_by_id = $1",
+            r#"SELECT COUNT(*) AS "count!" FROM torrent_request_comments WHERE created_by_id = $1"#,
             form.created_by_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotSearchTorrentRequestComments)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotSearchTorrentRequestComments)?;
 
         Ok(PaginatedResults {
             results,

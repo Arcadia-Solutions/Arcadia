@@ -34,7 +34,10 @@ FROM base AS builder
 WORKDIR /app
 
 COPY --from=planner /app/recipe.json recipe.json
-COPY .cargo .cargo
+# Deployments build on the host that runs them, so default to its CPU. CI overrides it because
+# its build cache is shared between runners with different CPUs.
+ARG TARGET_CPU=native
+ENV RUSTFLAGS="-C target-cpu=${TARGET_CPU}"
 COPY --from=planner /app/backend/api/vendored /app/backend/api/vendored/
 
 # Set to "false" to build without optimizations (faster build though).

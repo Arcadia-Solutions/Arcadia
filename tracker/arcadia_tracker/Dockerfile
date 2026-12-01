@@ -22,7 +22,10 @@ WORKDIR /app
 # Only needed to satisfy the `[patch.crates-io]` entry in the workspace manifest.
 COPY --from=planner /app/backend/api/vendored /app/backend/api/vendored/
 COPY --from=planner /app/recipe.json recipe.json
-COPY .cargo .cargo
+# Deployments build on the host that runs them, so default to its CPU. CI overrides it because
+# its build cache is shared between runners with different CPUs.
+ARG TARGET_CPU=native
+ENV RUSTFLAGS="-C target-cpu=${TARGET_CPU}"
 
 # Set to "false" to build without optimizations, for faster builds.
 ARG PRODUCTION_BUILD=true

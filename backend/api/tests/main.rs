@@ -48,6 +48,7 @@ mod test_image_host;
 mod test_invitations;
 mod test_irc_auth;
 mod test_mass_conversation;
+mod test_mentions;
 mod test_notifications;
 mod test_oauth_flow;
 mod test_page_size_cap;

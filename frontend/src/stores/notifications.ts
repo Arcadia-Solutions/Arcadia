@@ -16,5 +16,6 @@ export const useNotificationsStore = defineStore('notifications', {
     torrent_deletions: 0,
     collages: 0,
     announce_errors: 0,
+    mentions: 0,
   }),
 })

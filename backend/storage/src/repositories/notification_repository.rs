@@ -4,9 +4,9 @@ use crate::{
         notification::{
             NotificationAnnounceError, NotificationArtistTitleGroup, NotificationCollage,
             NotificationCounts, NotificationForumSubCategoryThread, NotificationForumThreadPost,
-            NotificationReseedRequest, NotificationStaffPmMessage, NotificationTitleGroupComment,
-            NotificationTitleGroupTorrent, NotificationTorrentDeletion,
-            NotificationTorrentRequestComment, Notifications,
+            NotificationMention, NotificationReseedRequest, NotificationStaffPmMessage,
+            NotificationTitleGroupComment, NotificationTitleGroupTorrent,
+            NotificationTorrentDeletion, NotificationTorrentRequestComment, Notifications,
         },
         torrent::TorrentDeletionReason,
         user::UserLite,
@@ -15,6 +15,21 @@ use crate::{
 use arcadia_common::error::{Error, Result};
 use arcadia_shared::tracker::models::announce_error_update::AnnounceErrorCode;
 use sqlx::{Postgres, Transaction};
+use std::ops::Range;
+
+/// The item whose content can mention users
+pub enum MentionSource {
+    ForumPost(i64),
+    TitleGroupComment(i64),
+    TorrentRequestComment(i64),
+}
+
+/// The page holding the items that can mention users
+pub enum MentionParent {
+    ForumThread(i64),
+    TitleGroup(i32),
+    TorrentRequest(i64),
+}
 
 impl ConnectionPool {
     pub async fn find_all_notifications(
@@ -309,7 +324,44 @@ impl ConnectionPool {
         })
         .collect();
 
+        let mentions = sqlx::query_as!(
+            NotificationMention,
+            r#"
+            SELECT
+                n.id,
+                ROW(mu.id, mu.username, mu.warned, mu.banned) AS "mentioned_by!: UserLite",
+                n.forum_post_id,
+                fp.forum_thread_id AS "forum_thread_id?",
+                n.title_group_comment_id,
+                tgc.title_group_id AS "title_group_id?",
+                n.torrent_request_comment_id,
+                trc.torrent_request_id AS "torrent_request_id?",
+                COALESCE(ft.name, tgc_tg.name, tr_tg.name) AS "parent_name!",
+                n.created_at,
+                n.read_status
+            FROM notifications_mentions n
+            JOIN users mu ON mu.id = n.mentioned_by_id
+            LEFT JOIN forum_posts fp ON fp.id = n.forum_post_id
+            LEFT JOIN forum_threads ft ON ft.id = fp.forum_thread_id
+            LEFT JOIN title_group_comments tgc ON tgc.id = n.title_group_comment_id
+            LEFT JOIN title_groups tgc_tg ON tgc_tg.id = tgc.title_group_id
+            LEFT JOIN torrent_request_comments trc ON trc.id = n.torrent_request_comment_id
+            LEFT JOIN torrent_requests tr ON tr.id = trc.torrent_request_id
+            LEFT JOIN title_groups tr_tg ON tr_tg.id = tr.title_group_id
+            WHERE n.user_id = $1
+            AND (fp.id IS NULL OR forum_thread_visible($1, fp.forum_thread_id))
+            AND ($2::bool = TRUE OR n.read_status = FALSE)
+            ORDER BY n.created_at DESC
+            "#,
+            user_id,
+            include_read
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(Error::CouldNotGetUnreadNotifications)?;
+
         Ok(Notifications {
+            mentions,
             announce_errors,
             reseed_requests,
             artist_title_groups,
@@ -1157,7 +1209,13 @@ impl ConnectionPool {
                  JOIN torrents t ON t.id = n.torrent_id
                  WHERE n.user_id = $1 AND n.read_status = FALSE
                    AND t.deleted_at IS NULL
-                )::int4 AS "reseed_requests!"
+                )::int4 AS "reseed_requests!",
+                (SELECT COUNT(*)
+                 FROM notifications_mentions n
+                 LEFT JOIN forum_posts fp ON fp.id = n.forum_post_id
+                 WHERE n.user_id = $1 AND n.read_status = FALSE
+                   AND (fp.id IS NULL OR forum_thread_visible($1, fp.forum_thread_id))
+                )::int4 AS "mentions!"
             "#,
             user_id
         )
@@ -1167,4 +1225,189 @@ impl ConnectionPool {
 
         Ok(counts)
     }
+
+    /// Turns the @username mentions of existing users into links to their profile, returning
+    /// the linked content and the mentioned users' ids
+    pub async fn link_mentions(
+        tx: &mut Transaction<'_, Postgres>,
+        content: &str,
+    ) -> Result<(String, Vec<i32>)> {
+        let mentions = find_mentions(content);
+        if mentions.is_empty() {
+            return Ok((content.to_string(), Vec::new()));
+        }
+
+        let lowercase_usernames: Vec<String> = mentions
+            .iter()
+            .map(|(_, username)| username.to_ascii_lowercase())
+            .collect();
+        let users = sqlx::query!(
+            "SELECT id, username FROM users WHERE LOWER(username) = ANY($1)",
+            &lowercase_usernames
+        )
+        .fetch_all(&mut **tx)
+        .await
+        .map_err(Error::CouldNotCreateNotification)?;
+
+        let mut linked_content = String::with_capacity(content.len());
+        let mut copied_until = 0;
+        let mut mentioned_user_ids = Vec::new();
+        for (range, username) in mentions {
+            let Some(user) = users
+                .iter()
+                .find(|user| user.username.eq_ignore_ascii_case(username))
+            else {
+                continue;
+            };
+            linked_content.push_str(content.get(copied_until..range.start).unwrap_or_default());
+            linked_content.push_str(&format!("[url=/user/{}]@{}[/url]", user.id, user.username));
+            copied_until = range.end;
+            mentioned_user_ids.push(user.id);
+        }
+        linked_content.push_str(content.get(copied_until..).unwrap_or_default());
+
+        Ok((linked_content, mentioned_user_ids))
+    }
+
+    /// Notifies the mentioned users, except the author and, for a forum post, the users who
+    /// can't see its thread. Users already notified for this item are skipped.
+    pub async fn notify_users_mentions(
+        tx: &mut Transaction<'_, Postgres>,
+        mentioned_user_ids: &[i32],
+        source: MentionSource,
+        mentioned_by_id: i32,
+    ) -> Result<()> {
+        let (forum_post_id, title_group_comment_id, torrent_request_comment_id) = match source {
+            MentionSource::ForumPost(id) => (Some(id), None, None),
+            MentionSource::TitleGroupComment(id) => (None, Some(id), None),
+            MentionSource::TorrentRequestComment(id) => (None, None, Some(id)),
+        };
+
+        sqlx::query!(
+            r#"
+                INSERT INTO notifications_mentions (user_id, mentioned_by_id, forum_post_id, title_group_comment_id, torrent_request_comment_id)
+                SELECT DISTINCT mentioned_user_id, $2::int, $3::bigint, $4::bigint, $5::bigint
+                FROM UNNEST($1::int[]) AS mentioned_user_id
+                WHERE mentioned_user_id != $2
+                AND (
+                    $3::bigint IS NULL
+                    OR forum_thread_visible(mentioned_user_id, (SELECT forum_thread_id FROM forum_posts WHERE id = $3))
+                )
+                ON CONFLICT DO NOTHING
+            "#,
+            mentioned_user_ids,
+            mentioned_by_id,
+            forum_post_id,
+            title_group_comment_id,
+            torrent_request_comment_id
+        )
+        .execute(&mut **tx)
+        .await
+        .map_err(Error::CouldNotCreateNotification)?;
+
+        Ok(())
+    }
+
+    pub async fn mark_notifications_mentions_as_read(
+        &self,
+        parent: MentionParent,
+        user_id: i32,
+    ) -> Result<()> {
+        let (forum_thread_id, title_group_id, torrent_request_id) = match parent {
+            MentionParent::ForumThread(id) => (Some(id), None, None),
+            MentionParent::TitleGroup(id) => (None, Some(id), None),
+            MentionParent::TorrentRequest(id) => (None, None, Some(id)),
+        };
+
+        sqlx::query!(
+            r#"
+                UPDATE notifications_mentions
+                SET read_status = TRUE
+                WHERE user_id = $1 AND read_status = FALSE
+                AND (
+                    forum_post_id IN (SELECT id FROM forum_posts WHERE forum_thread_id = $2)
+                    OR title_group_comment_id IN (SELECT id FROM title_group_comments WHERE title_group_id = $3)
+                    OR torrent_request_comment_id IN (SELECT id FROM torrent_request_comments WHERE torrent_request_id = $4)
+                )
+            "#,
+            user_id,
+            forum_thread_id,
+            title_group_id,
+            torrent_request_id
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(Error::CouldNotMarkNotificationAsRead)?;
+
+        Ok(())
+    }
+}
+
+const USERNAME_MIN_LENGTH: usize = 4;
+const USERNAME_MAX_LENGTH: usize = 15;
+
+fn is_username_byte(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
+}
+
+/// The @username mentions, with their byte range (@ included), following the username validation
+/// rule. The @ can't be preceded by a username character nor a slash so that email addresses and
+/// urls aren't mentions. Quote, code and url blocks are skipped so that quoting a post doesn't
+/// mention again, and already linked mentions aren't linked twice when a post is edited.
+fn find_mentions(content: &str) -> Vec<(Range<usize>, &str)> {
+    let lowercase_content = content.to_ascii_lowercase();
+    let bytes = content.as_bytes();
+    let mut mentions = Vec::new();
+    let mut index = 0;
+    while let Some(&byte) = bytes.get(index) {
+        if byte == b'['
+            && let Some(block_end) = ["quote", "code", "url"]
+                .iter()
+                .find_map(|tag| skipped_block_end(&lowercase_content, index, tag))
+        {
+            index = block_end;
+            continue;
+        }
+
+        let preceded_by_username_or_slash = index
+            .checked_sub(1)
+            .and_then(|previous_index| bytes.get(previous_index))
+            .is_some_and(|&previous_byte| is_username_byte(previous_byte) || previous_byte == b'/');
+        if byte == b'@' && !preceded_by_username_or_slash {
+            let username_length = bytes
+                .iter()
+                .skip(index + 1)
+                .take_while(|&&username_byte| is_username_byte(username_byte))
+                .count();
+            let username_end = index + 1 + username_length;
+            if (USERNAME_MIN_LENGTH..=USERNAME_MAX_LENGTH).contains(&username_length)
+                && let Some(username) = content.get(index + 1..username_end)
+            {
+                mentions.push((index..username_end, username));
+            }
+            index = username_end;
+            continue;
+        }
+
+        index += 1;
+    }
+    mentions
+}
+
+/// End of the [tag]...[/tag] or [tag=...]...[/tag] block starting at `start`, if there is one
+fn skipped_block_end(lowercase_content: &str, start: usize, tag: &str) -> Option<usize> {
+    let after_tag = start + 1 + tag.len();
+    if !lowercase_content.get(start + 1..)?.starts_with(tag)
+        || !matches!(
+            lowercase_content.as_bytes().get(after_tag),
+            Some(b']' | b'=')
+        )
+    {
+        return None;
+    }
+    let closing_tag = format!("[/{tag}]");
+    lowercase_content
+        .get(after_tag..)?
+        .find(&closing_tag)
+        .map(|position| after_tag + position + closing_tag.len())
 }

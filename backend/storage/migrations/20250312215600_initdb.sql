@@ -1636,6 +1636,28 @@ CREATE TABLE notifications_torrent_request_comments (
     FOREIGN KEY (torrent_request_comment_id) REFERENCES torrent_request_comments(id) ON DELETE CASCADE
 );
 CREATE INDEX notifications_torrent_request_comments_user_id_read_status_index ON notifications_torrent_request_comments (user_id, read_status);
+-- an @username in a forum post or a comment, each notification points to exactly one of them.
+-- the unique constraints make re-running the insert on an edit only notify newly added mentions
+CREATE TABLE notifications_mentions (
+    id BIGSERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    mentioned_by_id INT NOT NULL,
+    forum_post_id BIGINT,
+    title_group_comment_id BIGINT,
+    torrent_request_comment_id BIGINT,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    read_status BOOLEAN NOT NULL DEFAULT FALSE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (mentioned_by_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (forum_post_id) REFERENCES forum_posts(id) ON DELETE CASCADE,
+    FOREIGN KEY (title_group_comment_id) REFERENCES title_group_comments(id) ON DELETE CASCADE,
+    FOREIGN KEY (torrent_request_comment_id) REFERENCES torrent_request_comments(id) ON DELETE CASCADE,
+    CHECK (num_nonnulls(forum_post_id, title_group_comment_id, torrent_request_comment_id) = 1),
+    UNIQUE (forum_post_id, user_id),
+    UNIQUE (title_group_comment_id, user_id),
+    UNIQUE (torrent_request_comment_id, user_id)
+);
+CREATE INDEX notifications_mentions_user_id_read_status_index ON notifications_mentions (user_id, read_status);
 -- notifies of title groups newly affiliated to an artist
 CREATE TABLE subscriptions_artist_title_groups (
     id BIGSERIAL PRIMARY KEY,

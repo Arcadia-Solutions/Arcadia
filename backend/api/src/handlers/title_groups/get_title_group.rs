@@ -4,6 +4,7 @@ use actix_web::{
 };
 use arcadia_storage::{
     models::title_group::TitleGroupAndAssociatedData, redis::RedisPoolInterface,
+    repositories::notification_repository::MentionParent,
 };
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -51,6 +52,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let _ = arc
         .pool
         .mark_notification_artist_title_group_as_read(query.id, user.sub)
+        .await;
+    let _ = arc
+        .pool
+        .mark_notifications_mentions_as_read(MentionParent::TitleGroup(query.id), user.sub)
         .await;
 
     Ok(HttpResponse::Ok().json(title_group_data))

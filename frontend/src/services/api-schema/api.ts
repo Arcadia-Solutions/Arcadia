@@ -2417,6 +2417,7 @@ export interface NotificationCounts {
     'conversations': number;
     'forum_sub_category_threads': number;
     'forum_thread_posts': number;
+    'mentions': number;
     'reseed_requests': number;
     'staff_pm_messages': number;
     'title_group_comments': number;
@@ -2440,6 +2441,28 @@ export interface NotificationForumThreadPost {
     'forum_thread_name': string;
     'id': number;
     'read_status': boolean;
+}
+/**
+ * An @username in a forum post or a comment
+ */
+export interface NotificationMention {
+    'created_at': string;
+    /**
+     * exactly one of the forum post, title group comment and torrent request comment is set, along with its parent\'s id
+     */
+    'forum_post_id'?: number | null;
+    'forum_thread_id'?: number | null;
+    'id': number;
+    'mentioned_by': UserLite;
+    /**
+     * the forum thread\'s name, or the title group\'s name for comments
+     */
+    'parent_name': string;
+    'read_status': boolean;
+    'title_group_comment_id'?: number | null;
+    'title_group_id'?: number | null;
+    'torrent_request_comment_id'?: number | null;
+    'torrent_request_id'?: number | null;
 }
 export interface NotificationReseedRequest {
     'created_at': string;
@@ -2508,6 +2531,7 @@ export interface Notifications {
     'collages': Array<NotificationCollage>;
     'forum_sub_category_threads': Array<NotificationForumSubCategoryThread>;
     'forum_thread_posts': Array<NotificationForumThreadPost>;
+    'mentions': Array<NotificationMention>;
     'reseed_requests': Array<NotificationReseedRequest>;
     'staff_pm_messages': Array<NotificationStaffPmMessage>;
     'title_group_comments': Array<NotificationTitleGroupComment>;

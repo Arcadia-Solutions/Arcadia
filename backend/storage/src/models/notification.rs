@@ -100,6 +100,26 @@ pub struct NotificationTorrentRequestComment {
     pub read_status: bool,
 }
 
+/// An @username in a forum post or a comment
+#[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]
+pub struct NotificationMention {
+    pub id: i64,
+    pub mentioned_by: UserLite,
+    /// exactly one of the forum post, title group comment and torrent request comment is set,
+    /// along with its parent's id
+    pub forum_post_id: Option<i64>,
+    pub forum_thread_id: Option<i64>,
+    pub title_group_comment_id: Option<i64>,
+    pub title_group_id: Option<i32>,
+    pub torrent_request_comment_id: Option<i64>,
+    pub torrent_request_id: Option<i64>,
+    /// the forum thread's name, or the title group's name for comments
+    pub parent_name: String,
+    #[schema(value_type = String, format = DateTime)]
+    pub created_at: DateTime<Utc>,
+    pub read_status: bool,
+}
+
 #[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]
 pub struct NotificationStaffPmMessage {
     pub id: i64,
@@ -154,6 +174,7 @@ pub struct NotificationCounts {
     pub torrent_deletions: i32,
     pub announce_errors: i32,
     pub reseed_requests: i32,
+    pub mentions: i32,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
@@ -169,4 +190,5 @@ pub struct Notifications {
     pub torrent_deletions: Vec<NotificationTorrentDeletion>,
     pub announce_errors: Vec<NotificationAnnounceError>,
     pub reseed_requests: Vec<NotificationReseedRequest>,
+    pub mentions: Vec<NotificationMention>,
 }

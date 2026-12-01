@@ -22,6 +22,7 @@ const noCounts: NotificationCounts = {
   torrent_deletions: 0,
   announce_errors: 0,
   reseed_requests: 0,
+  mentions: 0,
 }
 
 const shownNotifications: { body?: string; tag?: string }[] = []

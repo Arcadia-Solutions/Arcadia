@@ -40,6 +40,7 @@ const viewRoutes = computed<Record<string, string>>(() => ({
   staff_pm: userStore.permissions.includes('read_staff_pm') ? '/staff-dashboard?tab=staffPms' : '/staff-pms',
   torrent_deletion: '/notifications?tab=torrent_deletions',
   announce_error: '/notifications?tab=announce_errors',
+  mention: '/notifications?tab=mentions',
 }))
 
 watch(
@@ -57,6 +58,7 @@ watch(
     () => notificationsStore.staff_pm_messages,
     () => notificationsStore.torrent_deletions,
     () => notificationsStore.announce_errors,
+    () => notificationsStore.mentions,
   ],
   ([
     newAnnouncements,
@@ -72,6 +74,7 @@ watch(
     newStaffPms,
     newTorrentDeletions,
     newAnnounceErrors,
+    newMentions,
   ]) => {
     removeToastGroup('bottom-right')
     nextTick().then(() => {
@@ -121,6 +124,10 @@ watch(
 
       if (newTorrentDeletions > 0) {
         showToast('torrent_deletion', t('user.torrent_deletions', [newTorrentDeletions]), 'info', undefined, false, 'bottom-right')
+      }
+
+      if (newMentions > 0) {
+        showToast('mention', t('user.mentions', [newMentions], newMentions), 'info', undefined, false, 'bottom-right')
       }
 
       if (newAnnounceErrors > 0) {

@@ -19,6 +19,7 @@ use crate::{
         user::{UserLite, UserLiteAvatar},
         user_edit_change_log::NewUserEditChangeLog,
     },
+    repositories::notification_repository::{MentionParent, MentionSource},
     repositories::{
         forum_access_repository::{is_forum_item_visible, replace_forum_item_allowed_users},
         user_edit_change_log_repository::insert_user_edit_change_log,
@@ -53,6 +54,9 @@ impl ConnectionPool {
             return Err(Error::ForumThreadLocked);
         }
 
+        let (content, mentioned_user_ids) =
+            Self::link_mentions(&mut tx, &forum_post.content).await?;
+
         let created_forum_post = sqlx::query_as!(
             ForumPost,
             r#"
@@ -60,7 +64,7 @@ impl ConnectionPool {
                 VALUES ($1, $2, $3)
                 RETURNING id, forum_thread_id, created_at, updated_at, created_by_id, content, sticky, locked
             "#,
-            forum_post.content,
+            content,
             current_user_id,
             forum_post.forum_thread_id
         )
@@ -112,6 +116,14 @@ impl ConnectionPool {
         )
         .await?;
 
+        Self::notify_users_mentions(
+            &mut tx,
+            &mentioned_user_ids,
+            MentionSource::ForumPost(created_forum_post.id),
+            current_user_id,
+        )
+        .await?;
+
         // the thread should be marked as read for the user who created the post
         Self::upsert_forum_thread_read(
             &mut tx,
@@ -142,6 +154,11 @@ impl ConnectionPool {
     }
 
     pub async fn update_forum_post(&self, edited_post: &EditedForumPost) -> Result<ForumPost> {
+        let mut tx = self.pool.begin().await?;
+
+        let (content, mentioned_user_ids) =
+            Self::link_mentions(&mut tx, &edited_post.content).await?;
+
         let updated_post = sqlx::query_as!(
             ForumPost,
             r#"
@@ -150,14 +167,25 @@ impl ConnectionPool {
                 WHERE id = $4
                 RETURNING id, forum_thread_id, created_at, updated_at, created_by_id, content, sticky, locked
             "#,
-            edited_post.content,
+            content,
             edited_post.sticky,
             edited_post.locked,
             edited_post.id
         )
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await
         .map_err(Error::CouldNotUpdateForumPost)?;
+
+        // mentions are attributed to the post's author, even when a moderator edits it
+        Self::notify_users_mentions(
+            &mut tx,
+            &mentioned_user_ids,
+            MentionSource::ForumPost(updated_post.id),
+            updated_post.created_by_id,
+        )
+        .await?;
+
+        tx.commit().await?;
 
         Ok(updated_post)
     }
@@ -716,6 +744,12 @@ impl ConnectionPool {
 
         self.mark_notification_forum_sub_category_thread_as_read_by_thread_id(
             forum_thread_id,
+            user_id,
+        )
+        .await?;
+
+        self.mark_notifications_mentions_as_read(
+            MentionParent::ForumThread(forum_thread_id),
             user_id,
         )
         .await?;

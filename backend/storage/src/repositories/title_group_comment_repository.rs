@@ -10,6 +10,7 @@ use crate::{
         },
         user::{UserLite, UserLiteAvatar},
     },
+    repositories::notification_repository::MentionSource,
 };
 use arcadia_common::error::{Error, Result};
 use chrono::Local;
@@ -22,6 +23,9 @@ impl ConnectionPool {
         user_id: i32,
     ) -> Result<TitleGroupComment> {
         let mut tx: Transaction<'_, Postgres> = self.pool.begin().await?;
+
+        let (content, mentioned_user_ids) =
+            Self::link_mentions(&mut tx, &title_group_comment.content).await?;
 
         let created_title_group_comment = sqlx::query_as!(
             TitleGroupComment,
@@ -40,7 +44,7 @@ impl ConnectionPool {
                 SELECT id, content, created_at, updated_at, created_by_id, title_group_id, locked, refers_to_torrent_id, answers_to_comment_id
                 FROM inserted_comment
             "#,
-            title_group_comment.content,
+            content,
             title_group_comment.title_group_id,
             user_id,
             title_group_comment.refers_to_torrent_id,
@@ -55,6 +59,14 @@ impl ConnectionPool {
             title_group_comment.title_group_id,
             Some(created_title_group_comment.id),
             None,
+            user_id,
+        )
+        .await?;
+
+        Self::notify_users_mentions(
+            &mut tx,
+            &mentioned_user_ids,
+            MentionSource::TitleGroupComment(created_title_group_comment.id),
             user_id,
         )
         .await?;
@@ -84,6 +96,11 @@ impl ConnectionPool {
         edited_comment: &EditedTitleGroupComment,
         comment_id: i64,
     ) -> Result<TitleGroupComment> {
+        let mut tx: Transaction<'_, Postgres> = self.pool.begin().await?;
+
+        let (content, mentioned_user_ids) =
+            Self::link_mentions(&mut tx, &edited_comment.content).await?;
+
         let updated_comment = sqlx::query_as!(
             TitleGroupComment,
             r#"
@@ -93,12 +110,23 @@ impl ConnectionPool {
                 RETURNING id, content, created_at, updated_at, created_by_id, title_group_id, locked, refers_to_torrent_id, answers_to_comment_id
             "#,
             comment_id,
-            edited_comment.content,
+            content,
             edited_comment.locked
         )
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await
         .map_err(|e| Error::ErrorWhileUpdatingTitleGroupComment(e.to_string()))?;
+
+        // mentions are attributed to the comment's author, even when a moderator edits it
+        Self::notify_users_mentions(
+            &mut tx,
+            &mentioned_user_ids,
+            MentionSource::TitleGroupComment(updated_comment.id),
+            updated_comment.created_by_id,
+        )
+        .await?;
+
+        tx.commit().await?;
 
         Ok(updated_comment)
     }

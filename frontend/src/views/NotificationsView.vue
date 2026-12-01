@@ -7,6 +7,7 @@
       </Tab>
     </TabList>
     <TabPanels v-if="isPageReady">
+      <TabPanel value="mentions"> <MentionsNotifications :notifications="notifications.mentions" /> </TabPanel>
       <TabPanel value="forum_sub_category_threads">
         <ForumSubCategoryThreadsNotifications :notifications="notifications.forum_sub_category_threads" />
       </TabPanel>
@@ -25,6 +26,7 @@
 
 <script setup lang="ts">
 import { Badge, Tab, TabList, TabPanel, TabPanels, Tabs } from 'primevue'
+import MentionsNotifications from '@/components/notification/MentionsNotifications.vue'
 import ForumSubCategoryThreadsNotifications from '@/components/notification/ForumSubCategoryThreadsNotifications.vue'
 import ForumThreadPostsNotifications from '@/components/notification/ForumThreadPostsNotifications.vue'
 import TitleGroupCommentsNotifications from '@/components/notification/TitleGroupCommentsNotifications.vue'
@@ -44,6 +46,7 @@ const { t } = useI18n()
 const router = useRouter()
 
 const tabs = [
+  'mentions',
   'forum_sub_category_threads',
   'forum_thread_posts',
   'title_group_comments',
@@ -56,7 +59,7 @@ const tabs = [
   'announce_errors',
 ] as const
 const isPageReady = ref(false)
-const currentTab = ref<(typeof tabs)[number]>('forum_sub_category_threads')
+const currentTab = ref<(typeof tabs)[number]>('mentions')
 const isTab = (value: unknown): value is (typeof tabs)[number] => tabs.some((tab) => tab === value)
 
 const tabChanged = (tab: string | number) => {
@@ -75,9 +78,11 @@ const notifications = ref<Notifications>({
   torrent_deletions: [],
   collages: [],
   announce_errors: [],
+  mentions: [],
 })
 
 const unreadCounts = computed(() => ({
+  mentions: notifications.value.mentions.filter((n) => !n.read_status).length,
   forum_sub_category_threads: notifications.value.forum_sub_category_threads.filter((n) => !n.read_status).length,
   forum_thread_posts: notifications.value.forum_thread_posts.filter((n) => !n.read_status).length,
   title_group_comments: notifications.value.title_group_comments.filter((n) => !n.read_status).length,

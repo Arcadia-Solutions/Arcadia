@@ -8,6 +8,7 @@ use crate::{
         },
         user::UserLiteAvatar,
     },
+    repositories::notification_repository::MentionSource,
 };
 use arcadia_common::error::{Error, Result};
 use sqlx::{Postgres, Transaction};
@@ -20,6 +21,8 @@ impl ConnectionPool {
         content: &str,
     ) -> Result<TorrentRequestComment> {
         let mut tx: Transaction<'_, Postgres> = self.pool.begin().await?;
+
+        let (content, mentioned_user_ids) = Self::link_mentions(&mut tx, content).await?;
 
         let created_torrent_request_comment = sqlx::query_as!(
             TorrentRequestComment,
@@ -55,6 +58,14 @@ impl ConnectionPool {
             &mut tx,
             torrent_request_id,
             created_torrent_request_comment.id,
+            user_id,
+        )
+        .await?;
+
+        Self::notify_users_mentions(
+            &mut tx,
+            &mentioned_user_ids,
+            MentionSource::TorrentRequestComment(created_torrent_request_comment.id),
             user_id,
         )
         .await?;

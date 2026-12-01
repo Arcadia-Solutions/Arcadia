@@ -7,6 +7,7 @@ use arcadia_common::error::Result;
 use arcadia_storage::{
     models::{torrent_request::TorrentRequestAndAssociatedData, user::UserPermission},
     redis::RedisPoolInterface,
+    repositories::notification_repository::MentionParent,
 };
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -47,6 +48,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let _ = arc
         .pool
         .mark_notification_torrent_request_comment_as_read(query.id, user.sub)
+        .await;
+    let _ = arc
+        .pool
+        .mark_notifications_mentions_as_read(MentionParent::TorrentRequest(query.id), user.sub)
         .await;
 
     Ok(HttpResponse::Ok().json(torrent_request))

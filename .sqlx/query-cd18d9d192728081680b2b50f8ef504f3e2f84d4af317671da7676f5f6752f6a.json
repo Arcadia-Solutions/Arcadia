@@ -1,0 +1,139 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                n.id,\n                ROW(mu.id, mu.username, mu.warned, mu.banned) AS \"mentioned_by!: UserLite\",\n                n.forum_post_id,\n                fp.forum_thread_id AS \"forum_thread_id?\",\n                n.title_group_comment_id,\n                tgc.title_group_id AS \"title_group_id?\",\n                n.torrent_request_comment_id,\n                trc.torrent_request_id AS \"torrent_request_id?\",\n                COALESCE(ft.name, tgc_tg.name, tr_tg.name) AS \"parent_name!\",\n                n.created_at,\n                n.read_status\n            FROM notifications_mentions n\n            JOIN users mu ON mu.id = n.mentioned_by_id\n            LEFT JOIN forum_posts fp ON fp.id = n.forum_post_id\n            LEFT JOIN forum_threads ft ON ft.id = fp.forum_thread_id\n            LEFT JOIN title_group_comments tgc ON tgc.id = n.title_group_comment_id\n            LEFT JOIN title_groups tgc_tg ON tgc_tg.id = tgc.title_group_id\n            LEFT JOIN torrent_request_comments trc ON trc.id = n.torrent_request_comment_id\n            LEFT JOIN torrent_requests tr ON tr.id = trc.torrent_request_id\n            LEFT JOIN title_groups tr_tg ON tr_tg.id = tr.title_group_id\n            WHERE n.user_id = $1\n            AND (fp.id IS NULL OR forum_thread_visible($1, fp.forum_thread_id))\n            AND ($2::bool = TRUE OR n.read_status = FALSE)\n            ORDER BY n.created_at DESC\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "notifications_mentions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "mentioned_by!: UserLite",
+        "type_info": "Record",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "forum_post_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "notifications_mentions",
+            "name": "forum_post_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "forum_thread_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "forum_posts",
+            "name": "forum_thread_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "title_group_comment_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "notifications_mentions",
+            "name": "title_group_comment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "title_group_id?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "title_group_comments",
+            "name": "title_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "torrent_request_comment_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "notifications_mentions",
+            "name": "torrent_request_comment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "torrent_request_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrent_request_comments",
+            "name": "torrent_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "parent_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "notifications_mentions",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "read_status",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "notifications_mentions",
+            "name": "read_status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "cd18d9d192728081680b2b50f8ef504f3e2f84d4af317671da7676f5f6752f6a"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                INSERT INTO notifications_mentions (user_id, mentioned_by_id, forum_post_id, title_group_comment_id, torrent_request_comment_id)\n                SELECT DISTINCT mentioned_user_id, $2::int, $3::bigint, $4::bigint, $5::bigint\n                FROM UNNEST($1::int[]) AS mentioned_user_id\n                WHERE mentioned_user_id != $2\n                AND (\n                    $3::bigint IS NULL\n                    OR forum_thread_visible(mentioned_user_id, (SELECT forum_thread_id FROM forum_posts WHERE id = $3))\n                )\n                ON CONFLICT DO NOTHING\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "812a4e3d56ed9f5328169d3868a6563d2287a581d661e96a267d007553b01701"
+}

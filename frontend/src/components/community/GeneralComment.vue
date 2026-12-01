@@ -37,7 +37,7 @@
           noPreview
           class="avatar full-width"
           :imageLink="comment.created_by.avatar"
-          fallback="/default_user_avatar.png"
+          :fallback="defaultUserAvatar"
           :alt="comment.created_by.username + '\'s avatar'"
         />
       </div>
@@ -63,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultUserAvatar from '@/assets/default_user_avatar'
 import LoadingImage from '@/components/LoadingImage.vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import ContentContainer from '@/components/ContentContainer.vue'

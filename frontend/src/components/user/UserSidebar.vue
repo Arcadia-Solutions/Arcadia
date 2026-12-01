@@ -1,6 +1,6 @@
 <template>
   <div id="user-sidebar">
-    <LoadingImage :imageLink="user.avatar" fallback="/default_user_avatar.png" :alt="user.username + '\'s avatar'" class="avatar full-width" />
+    <LoadingImage :imageLink="user.avatar" :fallback="defaultUserAvatar" :alt="user.username + '\'s avatar'" class="avatar full-width" />
     <ContentContainer :container-title="t('community.statistics')" class="stats-container">
       <template v-for="row in statistics" :key="row.label">
         {{ row.label }}:
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultUserAvatar from '@/assets/default_user_avatar'
 import { computed } from 'vue'
 import ContentContainer from '../ContentContainer.vue'
 import { useI18n } from 'vue-i18n'

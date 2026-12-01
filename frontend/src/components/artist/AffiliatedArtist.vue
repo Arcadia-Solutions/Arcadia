@@ -1,6 +1,6 @@
 <template>
   <div class="affiliated-artist">
-    <LoadingImage :imageLink="affiliated_artist.artist.pictures[0]" fallback="/default_artist_picture.svg" class="picture" />
+    <LoadingImage :imageLink="affiliated_artist.artist.pictures[0]" :fallback="defaultArtistPicture" class="picture" />
     <RouterLink :to="`/artist/${affiliated_artist.artist.id}`">
       <div class="name">{{ affiliated_artist.artist.name }}</div>
     </RouterLink>
@@ -16,6 +16,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultArtistPicture from '@/assets/default_artist_picture'
 import { useI18n } from 'vue-i18n'
 import LoadingImage from '../LoadingImage.vue'
 import type { AffiliatedArtistHierarchy } from '@/services/api-schema'

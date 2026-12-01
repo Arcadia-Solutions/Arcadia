@@ -92,7 +92,15 @@ const customIconsPlugin = (): Plugin => {
   }
 }
 
-const logo = existsSync(new URL('./src/assets/logo.svg', import.meta.url)) ? 'logo.svg' : 'logo.example.svg'
+// Instance specific assets (git-ignored), the `.example.svg` version shipped in the repository is used when one is missing
+const customizableAssets = Object.fromEntries(
+  ['logo', 'default_cover', 'default_artist_picture', 'default_user_avatar'].map((name) => {
+    const file =
+      ['svg', 'png', 'jpg', 'webp'].map((ext) => `${name}.${ext}`).find((file) => existsSync(new URL(`./src/assets/${file}`, import.meta.url))) ??
+      `${name}.example.svg`
+    return [`@/assets/${name}`, fileURLToPath(new URL(`./src/assets/${file}`, import.meta.url))]
+  }),
+)
 
 const kiwiDevServer = (): Plugin => ({
   name: 'kiwiirc-dev-server',
@@ -207,7 +215,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@/assets/logo.svg': fileURLToPath(new URL(`./src/assets/${logo}`, import.meta.url)),
+      ...customizableAssets,
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },

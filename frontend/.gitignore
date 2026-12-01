@@ -45,7 +45,6 @@ CLAUDE.md
 public/home/*
 !public/home/.gitkeep
 public/favicon.ico
-public/default_user_avatar.png
 
 # custom css/js for the pages reachable without being signed in
 public/custom_unauth.css

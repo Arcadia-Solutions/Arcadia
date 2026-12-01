@@ -2,7 +2,7 @@
   <DataTable :value="artists" size="small" id="artists-table" lazy :sortField :sortOrder @sort="onSort">
     <Column style="width: 2em">
       <template #body="slotProps">
-        <LoadingImage :imageLink="slotProps.data.pictures[0]" fallback="/default_artist_picture.svg" />
+        <LoadingImage :imageLink="slotProps.data.pictures[0]" :fallback="defaultArtistPicture" />
       </template>
     </Column>
     <Column :header="t('general.name')" field="name" sortable>
@@ -23,6 +23,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultArtistPicture from '@/assets/default_artist_picture'
 import TimeAgo from '@/components/TimeAgo.vue'
 import { Column, DataTable } from 'primevue'
 import { RouterLink } from 'vue-router'

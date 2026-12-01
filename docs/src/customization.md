@@ -33,13 +33,16 @@ To apply custom branding to these pages, create two optional, git-ignored files:
 
 ## Site Assets & Branding
 
-You can replace the default placeholder graphics with your own site branding by replacing the following asset files:
+You can replace the default placeholder graphics with your own site branding by adding the following git-ignored files to `frontend/src/assets/`. Each one can be a `.svg`, `.png`, `.jpg` or `.webp` file, when it is missing the `<name>.example.svg` shipped with Arcadia is used.
 
-| Asset | File Location | Purpose |
+| Asset | File Name | Purpose |
 | :--- | :--- | :--- |
-| **Site Logo** | `frontend/src/assets/logo.svg` | Main navbar logo (falls back to `logo.example.svg` if omitted) |
-| **Favicon** | `frontend/public/favicon.ico` | Browser tab icon |
-| **Default Avatar** | `frontend/public/default_user_avatar.png` | Fallback avatar for users who haven't uploaded one |
+| **Site Logo** | `logo` | Main navbar logo |
+| **Default Avatar** | `default_user_avatar` | Fallback avatar for users who haven't uploaded one |
+| **Default Cover** | `default_cover` | Placeholder for series, title groups and entities without a cover or picture |
+| **Default Artist Picture** | `default_artist_picture` | Placeholder for artists without a picture |
+
+The favicon is replaced by adding `frontend/public/favicon.ico`.
 
 ## Custom Icons (SVG Overrides)
 

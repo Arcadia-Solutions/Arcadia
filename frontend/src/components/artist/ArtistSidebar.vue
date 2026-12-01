@@ -1,6 +1,6 @@
 <template>
   <div class="artist-sidebar">
-    <LoadingImage class="artist-pictures full-width" :imageLink="artist.pictures[0]" fallback="/default_artist_picture.svg" />
+    <LoadingImage class="artist-pictures full-width" :imageLink="artist.pictures[0]" :fallback="defaultArtistPicture" />
     <ContentContainer v-if="artist.description" :container-title="t('general.description')">
       <div class="description">
         <BBCodeRenderer :content="artist.description" />
@@ -36,6 +36,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import defaultArtistPicture from '@/assets/default_artist_picture'
 import { computed } from 'vue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import ExternalLink from '@/components/ExternalLink.vue'

@@ -1,6 +1,9 @@
 volumes/
 docs/book/
-frontend/src/assets/logo.svg
+# instance specific assets, see docs/src/customization.md
+frontend/src/assets/logo.*
+frontend/src/assets/default_*.*
+!frontend/src/assets/*.example.svg
 target
 # DATABASE_URL for the sqlx query macros, at the root only: the services read config.yml
 /.env

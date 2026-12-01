@@ -4,7 +4,7 @@
       <!-- TODO : add tags and other potentially useful information -->
       <!-- TODO : clicking on a torrent should redirect to the title_group page
       edit the titlegrouptable component to have a prop that allows this -->
-      <LoadingImage class="cover" :imageLink="title_group.covers[0]" fallback="/default_cover.svg" />
+      <LoadingImage class="cover" :imageLink="title_group.covers[0]" :fallback="defaultCover" />
       <div class="right">
         <div class="title">
           <TitleGroupSlimHeader
@@ -51,6 +51,7 @@
   </ContentContainer>
 </template>
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import TitleGroupTable from './TitleGroupTable.vue'
 import ContentContainer from '../ContentContainer.vue'
 import LoadingImage from '../LoadingImage.vue'

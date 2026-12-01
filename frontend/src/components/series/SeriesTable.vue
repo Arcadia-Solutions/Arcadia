@@ -2,7 +2,7 @@
   <DataTable :value="series" size="small" id="series-table" :sortField :sortOrder lazy @sort="(e: DataTableSortEvent) => emit('sort', e)">
     <Column style="width: 2em">
       <template #body="slotProps">
-        <LoadingImage :imageLink="slotProps.data.covers[0]" fallback="/default_cover.svg" />
+        <LoadingImage :imageLink="slotProps.data.covers[0]" :fallback="defaultCover" />
       </template>
     </Column>
     <Column :header="t('general.name')" field="name" sortable>
@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import { Column, DataTable } from 'primevue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'

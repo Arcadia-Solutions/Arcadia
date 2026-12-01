@@ -1,6 +1,6 @@
 <template>
   <div id="series-sidebar">
-    <LoadingImage :imageLink="series.covers[0]" fallback="/default_cover.svg" class="series-covers full-width" />
+    <LoadingImage :imageLink="series.covers[0]" :fallback="defaultCover" class="series-covers full-width" />
     <ContentContainer class="header-wrapper" container-title="Description">
       <div class="description">
         <BBCodeRenderer :content="series.description" />
@@ -12,6 +12,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import ContentContainer from '@/components/ContentContainer.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'

@@ -7,7 +7,7 @@
         @load="coverLoaded = true"
         @error="coverLoaded = true"
         class="title-group-cover"
-        :src="titleGroup.covers[0] ?? '/default_cover.svg'"
+        :src="titleGroup.covers[0] ?? defaultCover"
         :loading="loading"
         :fetchpriority="priority ? 'high' : undefined"
         v-tooltip.top="titleGroup.name"
@@ -26,6 +26,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import TimeAgo from '@/components/TimeAgo.vue'
 import type { TitleGroupLite } from '@/services/api-schema'
 import UsernameEnriched from '../user/UsernameEnriched.vue'

@@ -14,7 +14,7 @@
               <LoadingImage
                 noPreview
                 :imageLink="slotProps.data.user.avatar"
-                fallback="/default_user_avatar.png"
+                :fallback="defaultUserAvatar"
                 :alt="slotProps.data.user.username + '\'s avatar'"
                 class="avatar"
               />
@@ -48,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultUserAvatar from '@/assets/default_user_avatar'
 import LoadingImage from '@/components/LoadingImage.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

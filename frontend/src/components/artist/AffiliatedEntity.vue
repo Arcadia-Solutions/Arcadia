@@ -1,6 +1,6 @@
 <template>
   <div class="affiliated-entity">
-    <LoadingImage :imageLink="affiliatedEntity.entity.pictures[0]" fallback="/default_cover.svg" class="picture" />
+    <LoadingImage :imageLink="affiliatedEntity.entity.pictures[0]" :fallback="defaultCover" class="picture" />
     <RouterLink :to="`/entity/${affiliatedEntity.entity.id}`">
       <div class="name">{{ affiliatedEntity.entity.name }}</div>
     </RouterLink>
@@ -15,6 +15,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import { useI18n } from 'vue-i18n'
 import LoadingImage from '../LoadingImage.vue'
 import type { AffiliatedEntityHierarchy } from '@/services/api-schema'

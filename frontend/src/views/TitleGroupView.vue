@@ -160,7 +160,7 @@
         <div v-if="titleGroupAndAssociatedData.similar_title_groups.length != 0" class="similar-titles-list">
           <div v-for="similar in titleGroupAndAssociatedData.similar_title_groups" :key="similar.id" class="similar-title">
             <RouterLink :to="`/title-group/${similar.id}`" v-tooltip.top="similarTitleTooltip(similar)">
-              <LoadingImage noPreview :imageLink="similar.cover" fallback="/default_cover.svg" :alt="similar.name" class="similar-title-cover" />
+              <LoadingImage noPreview :imageLink="similar.cover" :fallback="defaultCover" :alt="similar.name" class="similar-title-cover" />
             </RouterLink>
             <i
               v-if="userStore.permissions.includes('unlink_similar_title_group')"
@@ -244,6 +244,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import LoadingImage from '@/components/LoadingImage.vue'
 import { config, isRatableLink } from '@/config'
 import { defineAsyncComponent, ref, watch } from 'vue'

@@ -3,7 +3,7 @@
     <div class="left">
       <div class="wrapper-center logo-wrapper" style="display: flex; flex-direction: column">
         <RouterLink to="/">
-          <img src="@/assets/logo.svg" alt="Site Logo" class="logo" />
+          <img src="@/assets/logo" alt="Site Logo" class="logo" />
         </RouterLink>
         <span id="logo-subtitle" v-if="publicArcadiaSettings.logo_subtitle">{{ publicArcadiaSettings.logo_subtitle }}</span>
       </div>

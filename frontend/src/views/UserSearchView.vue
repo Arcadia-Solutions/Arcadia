@@ -64,7 +64,7 @@
     <DataTable :value="searchResults" size="small" :sortField="searchForm.order_by" :sortOrder="sortOrder" lazy @sort="onSort">
       <Column style="width: 50px">
         <template #body="slotProps">
-          <LoadingImage noPreview :imageLink="slotProps.data.avatar" fallback="/default_user_avatar.png" class="avatar" />
+          <LoadingImage noPreview :imageLink="slotProps.data.avatar" :fallback="defaultUserAvatar" class="avatar" />
         </template>
       </Column>
       <Column field="username" :header="t('user.username')" sortable>
@@ -102,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultUserAvatar from '@/assets/default_user_avatar'
 import LoadingImage from '@/components/LoadingImage.vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import { onMounted, ref, computed, watch } from 'vue'

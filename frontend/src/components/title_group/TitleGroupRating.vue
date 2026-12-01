@@ -5,7 +5,7 @@
         noPreview
         class="avatar full-width"
         :imageLink="rating.created_by.avatar"
-        fallback="/default_user_avatar.png"
+        :fallback="defaultUserAvatar"
         :alt="rating.created_by.username + '\'s avatar'"
       />
       <div class="author">
@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultUserAvatar from '@/assets/default_user_avatar'
 import LoadingImage from '@/components/LoadingImage.vue'
 import { useI18n } from 'vue-i18n'
 import BBCodeRenderer from '../community/BBCodeRenderer.vue'

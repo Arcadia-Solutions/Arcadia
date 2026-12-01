@@ -41,7 +41,7 @@
       <Column field="receiver_username" :header="t('user.user')" sortable>
         <template #body="slotProps">
           <div v-if="slotProps.data.receiver" class="flex align-items-center gap-2">
-            <LoadingImage noPreview :imageLink="slotProps.data.receiver.avatar" fallback="/default_user_avatar.png" class="avatar" />
+            <LoadingImage noPreview :imageLink="slotProps.data.receiver.avatar" :fallback="defaultUserAvatar" class="avatar" />
             <UsernameEnriched :user="slotProps.data.receiver" displayAllInfo />
           </div>
         </template>
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import defaultUserAvatar from '@/assets/default_user_avatar'
 import LoadingImage from '@/components/LoadingImage.vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import { onMounted, ref, computed, watch } from 'vue'

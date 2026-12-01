@@ -11,10 +11,10 @@
       class="carousel"
     >
       <template #item="slotProps">
-        <LoadingImage :imageLink="slotProps.item" fallback="/default_cover.svg" class="cover full-width" />
+        <LoadingImage :imageLink="slotProps.item" :fallback="defaultCover" class="cover full-width" />
       </template>
     </Galleria>
-    <LoadingImage v-else fallback="/default_cover.svg" class="cover full-width" />
+    <LoadingImage v-else :fallback="defaultCover" class="cover full-width" />
     <ContentContainer :container-title="t('general.link', 2)">
       <div class="external-links links">
         <ExternalLink v-for="link in title_group.external_links" :key="link" :link="link" />
@@ -80,6 +80,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import defaultCover from '@/assets/default_cover'
 import { Galleria } from 'primevue'
 import AffiliatedArtist from '@/components/artist/AffiliatedArtist.vue'
 import ExternalLink from '@/components/ExternalLink.vue'

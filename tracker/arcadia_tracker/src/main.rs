@@ -55,11 +55,12 @@ async fn main() -> std::io::Result<()> {
             .service(
                 web::scope("")
                     .wrap(TracingLogger::<RootSpanBuilderWithoutTarget>::new())
-                    .configure(init)
+                    // before the legacy `{passkey}` scope of `init`, which would match it otherwise
                     .service(
                         SwaggerUi::new("/swagger-ui/{_:.*}")
                             .url("/swagger-json/openapi.json", ApiDoc::openapi()),
-                    ),
+                    )
+                    .configure(init),
             )
     })
     .bind(server_url)?

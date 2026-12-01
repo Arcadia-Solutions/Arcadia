@@ -1,17 +1,9 @@
-use std::sync::LazyLock;
-
 use arcadia_common::error::{Error, Result};
 use argon2::{Argon2, PasswordHasher, PasswordVerifier};
-use regex::Regex;
-
-static EMAIL_REGEX: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[^\s@]+@[^\s@]+\.[^\s@]+$").unwrap());
-
-static USERNAME_REGEX: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[a-zA-Z0-9_-]{4,15}$").unwrap());
+use lazy_regex::regex;
 
 pub fn validate_email(email: &str) -> Result<()> {
-    if !EMAIL_REGEX.is_match(email) {
+    if !regex!(r"^[^\s@]+@[^\s@]+\.[^\s@]+$").is_match(email) {
         return Err(Error::InvalidEmailAddress);
     }
     Ok(())
@@ -22,7 +14,7 @@ pub fn validate_email(email: &str) -> Result<()> {
 const IRC_GUEST_NICKNAME_PREFIX: &str = "guest-";
 
 pub fn validate_username(username: &str) -> Result<()> {
-    if !USERNAME_REGEX.is_match(username) {
+    if !regex!(r"^[a-zA-Z0-9_-]{4,15}$").is_match(username) {
         return Err(Error::InvalidUsername);
     }
     if username
@@ -72,6 +64,10 @@ pub fn validate_password_verification(password: &str, password_verify: &str) -> 
 }
 
 /// Validates a new password and its confirmation, then hashes it to a PHC string (Argon2id v19).
+#[expect(
+    clippy::unwrap_used,
+    reason = "hashing only fails on invalid argon2 params, the defaults are valid"
+)]
 pub fn validate_and_hash_password(password: &str, password_verify: &str) -> Result<String> {
     validate_password(password)?;
     validate_password_verification(password, password_verify)?;

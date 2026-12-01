@@ -1,3 +1,9 @@
+#![expect(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    reason = "panicking is acceptable in test-only code"
+)]
+
 pub mod common;
 pub mod mocks;
 

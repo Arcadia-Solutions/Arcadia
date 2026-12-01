@@ -97,7 +97,7 @@ async fn compute_side_effects<R: RedisPoolInterface + 'static>(
     };
 
     let configs = {
-        let settings = arc.settings.lock().unwrap();
+        let settings = arc.settings.lock();
         settings.bonus_points_per_endpoint.clone()
     };
 

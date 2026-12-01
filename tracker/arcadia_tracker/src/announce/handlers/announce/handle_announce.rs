@@ -75,6 +75,7 @@ impl FromRequest for ClientIp {
     type Future = Ready<std::result::Result<Self, Self::Error>>;
 
     fn from_request(req: &HttpRequest, _: &mut dev::Payload) -> Self::Future {
+        #[expect(clippy::expect_used, reason = "registered on the app at startup")]
         let tracker = req.app_data::<Data<Tracker>>().expect("app data set");
 
         let header_name_opt = &tracker.reverse_proxy_client_ip_header_name;

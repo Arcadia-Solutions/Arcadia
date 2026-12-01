@@ -31,6 +31,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let gift = arc.pool.create_gift(&gift, user.sub).await?;
 
     // Send a notification message to the receiver from user ID 1
+    #[expect(
+        clippy::unwrap_used,
+        reason = "frontend_url is an http(s) url, which can always be joined"
+    )]
     let sender_url = arc
         .api
         .frontend_url
@@ -38,7 +42,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .unwrap();
 
     let (bonus_points_decimal_places, bonus_points_alias) = {
-        let settings = arc.settings.lock().unwrap();
+        let settings = arc.settings.lock();
         (
             settings.bonus_points_decimal_places,
             settings.bonus_points_alias.clone(),

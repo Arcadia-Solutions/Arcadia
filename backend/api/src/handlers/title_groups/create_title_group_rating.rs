@@ -39,7 +39,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let requires_snatch_or_seeding = arc
         .settings
         .lock()
-        .unwrap()
         .title_group_rating_requires_snatch_or_seeding;
     if requires_snatch_or_seeding
         && !arc

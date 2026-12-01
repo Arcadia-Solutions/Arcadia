@@ -58,7 +58,7 @@ RUN --mount=type=cache,id=arcadia-tracker-target,target=/app/target,sharing=lock
     SQLX_OFFLINE=true cargo build --bin arcadia_tracker && mv /app/target/debug/arcadia_tracker /usr/local/bin; \
     fi
 
-FROM debian:bookworm-slim AS runtime
+FROM debian:trixie-slim AS runtime
 
 WORKDIR /app
 

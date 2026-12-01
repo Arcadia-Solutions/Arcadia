@@ -35,6 +35,10 @@ fn hash_secret(secret: &str) -> [u8; 32] {
 
 /// Verified against when the username of a login does not exist, so that answering takes as long
 /// as for an existing user and the response time does not reveal which usernames exist.
+#[expect(
+    clippy::unwrap_used,
+    reason = "hashing only fails on invalid argon2 params, the defaults are valid"
+)]
 static DUMMY_PASSWORD_HASH: LazyLock<String> = LazyLock::new(|| {
     Argon2::default()
         .hash_password(b"dummy password")
@@ -357,7 +361,7 @@ impl ConnectionPool {
     ) -> Result<PaginatedResults<UnauthorizedAccess>> {
         let total_items: i64 = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM unauthorized_accesses
             WHERE ($1::INT IS NULL OR user_id = $1)
               AND created_at >= $2
@@ -370,8 +374,7 @@ impl ConnectionPool {
             query.permission.clone() as Option<UserPermission>
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let rows = sqlx::query!(
             r#"
@@ -557,6 +560,10 @@ impl ConnectionPool {
         .await?
         .ok_or(Error::AccountBanned)?;
 
+        #[expect(
+            clippy::expect_used,
+            reason = "passkeys are generated with 32 characters"
+        )]
         let payload = APIInsertUser {
             id: user_id as u32,
             passkey: passkey.parse().expect("invalid passkey format"),

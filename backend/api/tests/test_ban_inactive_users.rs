@@ -21,7 +21,7 @@ async fn test_ban_inactive_users_bans_only_eligible(pool: PgPool) {
     assert!(pool.is_user_banned(200).await.unwrap());
 
     // Verify a warning was created
-    let warnings = pool.find_user_warnings(200).await;
+    let warnings = pool.find_user_warnings(200).await.unwrap();
     assert_eq!(warnings.len(), 1);
     assert!(warnings[0].ban);
     assert_eq!(warnings[0].reason, "Inactivity: 180 days");

@@ -209,7 +209,7 @@ impl ConnectionPool {
 
         let total_items: i64 = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*) FROM artists
+            SELECT COUNT(*) AS "count!" FROM artists
             WHERE $1::TEXT IS NULL
                OR unaccent(name) ILIKE '%' || unaccent($1) || '%'
                OR EXISTS (
@@ -220,9 +220,7 @@ impl ConnectionPool {
             form.name,
         )
         .fetch_one(&self.pool)
-        .await
-        .unwrap()
-        .unwrap();
+        .await?;
 
         let results = sqlx::query_as!(
             ArtistSearchResult,

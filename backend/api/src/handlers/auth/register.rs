@@ -10,10 +10,7 @@ use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::{Error, Result};
 use arcadia_shared::tracker::models::user::APIInsertUser;
 use arcadia_storage::{
-    models::{
-        invitation::Invitation,
-        user::{Register, RegisteredUser},
-    },
+    models::user::{Register, RegisteredUser},
     redis::RedisPoolInterface,
 };
 use reqwest::Method;
@@ -40,24 +37,26 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     req: HttpRequest,
     query: web::Query<RegisterQuery>,
 ) -> Result<HttpResponse> {
-    let mut invitation: Option<Invitation> = None;
-    if !arc.settings.lock().unwrap().open_signups {
+    let open_signups = arc.settings.lock().open_signups;
+    let invitation = if open_signups {
+        None
+    } else {
         let invitation_key = query
             .invitation_key
             .as_ref()
             .ok_or(Error::InvitationKeyRequired)?;
 
-        invitation = Some(
-            arc.pool
-                .does_unexpired_invitation_exist(invitation_key)
-                .await?,
-        );
+        let invitation = arc
+            .pool
+            .does_unexpired_invitation_exist(invitation_key)
+            .await?;
 
         // early rejection, single use is enforced when the invitation is consumed
-        if invitation.as_ref().unwrap().receiver_id.is_some() {
+        if invitation.receiver_id.is_some() {
             return Err(Error::InvitationKeyAlreadyUsed);
         }
-    }
+        Some(invitation)
+    };
 
     validate_email(&new_user.email)?;
     validate_username(&new_user.username)?;
@@ -71,7 +70,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             .as_deref(),
     )?;
 
-    let arcadia_settings = arc.settings.lock().unwrap().clone();
+    let arcadia_settings = arc.settings.lock().clone();
     let user = arc
         .pool
         .create_user(
@@ -116,6 +115,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     // Inform tracker about the new user so it can accept announces immediately
     {
+        #[expect(
+            clippy::expect_used,
+            reason = "passkeys are generated with 32 characters"
+        )]
         let payload = APIInsertUser {
             id: user.id as u32,
             passkey: user.passkey.parse().expect("invalid passkey format"),
@@ -150,6 +153,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         let locked = arcadia_settings
             .automated_message_on_signup_locked
             .unwrap_or(false);
+        #[expect(
+            clippy::unwrap_used,
+            reason = "frontend_url is an http(s) url, which can always be joined"
+        )]
         let user_url = arc
             .api
             .frontend_url

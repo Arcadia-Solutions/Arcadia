@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT COUNT(*)::BIGINT AS \"count!\"\n            FROM torrent_requests tr\n            JOIN title_groups tg ON tr.title_group_id = tg.id\n            WHERE ($1::TEXT IS NULL OR tg.name ILIKE '%' || $1 || '%' OR EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $1 || '%'))\n              AND ($2 OR tr.filled_at IS NULL)\n              AND ($3::INT IS NULL OR EXISTS (\n                  SELECT 1 FROM subscriptions_torrent_request_comments strc\n                  WHERE strc.torrent_request_id = tr.id AND strc.user_id = $3\n              ))\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Bool",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7a2c17833dac4460736e1713a55d8bd75f6608d8df2b61e6b8583032843ef3f6"
+}

@@ -11,6 +11,10 @@ pub trait RedisPoolInterface: Send + Sync {
 pub struct RedisPool(Pool);
 
 impl RedisPool {
+    #[expect(
+        clippy::unwrap_used,
+        reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
+    )]
     pub fn new(redis_host: &str, password: &str, port: u16) -> Self {
         let conn_string = format!("redis://:{}@{}:{}", password, redis_host, port);
         let config = Config::from_url(conn_string);

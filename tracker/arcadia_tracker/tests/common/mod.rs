@@ -9,6 +9,10 @@ use std::sync::OnceLock;
 
 /// Only the keys that differ from their default are given. The database section is required
 /// but unused: the tracker is given the test pool directly.
+#[expect(
+    clippy::expect_used,
+    reason = "panicking is acceptable in test-only code"
+)]
 pub(crate) fn test_config() -> Config {
     yaml_serde::from_str(
         r#"

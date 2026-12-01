@@ -54,34 +54,29 @@ impl Deref for Tracker {
 impl Tracker {
     pub async fn new(config: Config) -> Self {
         print!("Connecting to database... ");
-        std::io::stdout().flush().unwrap();
+        let _ = std::io::stdout().flush();
         let pool = connect_to_database(&config.database).await;
         println!("[Finished]");
 
         log::info!("[Setup] Getting shared settings from database...");
-        std::io::stdout().flush().unwrap();
         let settings = ArcadiaSettingsForTracker::from_database(&pool).await;
         log::info!("[Setup] Got settings: {:?}", settings);
 
         log::info!("[Setup] Getting users...");
-        std::io::stdout().flush().unwrap();
         let users = arcadia_shared::tracker::models::user::Map::from_database(&pool).await;
         log::info!("[Setup] Got {:?} users", users.len());
 
         log::info!("[Setup] Getting passkey2id...");
-        std::io::stdout().flush().unwrap();
         let passkey2id =
             arcadia_shared::tracker::models::passkey_2_id::Map::from_database(&pool).await;
         log::info!("[Setup] Got {:?} passkey2ids", passkey2id.len());
 
         log::info!("[Setup] Getting infohash2id...");
-        std::io::stdout().flush().unwrap();
         let infohash2id =
             arcadia_shared::tracker::models::infohash_2_id::Map::from_database(&pool).await;
         log::info!("[Setup] Got {:?} infohash2ids", infohash2id.len());
 
         log::info!("[Setup] Getting torrents...");
-        std::io::stdout().flush().unwrap();
         let torrents = arcadia_shared::tracker::models::torrent::Map::from_database(&pool).await;
         log::info!("[Setup] Got {:?} torrents", torrents.len());
 
@@ -105,6 +100,10 @@ impl Tracker {
     }
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "the tracker can not start without its state loaded from the database"
+)]
 async fn connect_to_database(database_config: &DatabaseConfig) -> sqlx::Pool<sqlx::Postgres> {
     // Get pool of database connections.
     PgPoolOptions::new()

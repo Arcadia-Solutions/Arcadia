@@ -173,7 +173,7 @@ impl ConnectionPool {
         .fetch_one(&mut *tx)
         .await?;
 
-        if !does_torrent_match_request.unwrap() {
+        if does_torrent_match_request != Some(true) {
             return Err(Error::TorrentNotMatchingRequest);
         }
 
@@ -656,7 +656,7 @@ impl ConnectionPool {
         // Get total count
         let total_items = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)::BIGINT
+            SELECT COUNT(*)::BIGINT AS "count!"
             FROM torrent_requests tr
             JOIN title_groups tg ON tr.title_group_id = tg.id
             WHERE ($1::TEXT IS NULL OR tg.name ILIKE '%' || $1 || '%' OR EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $1 || '%'))
@@ -672,8 +672,7 @@ impl ConnectionPool {
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotSearchForTorrentRequests)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotSearchForTorrentRequests)?;
 
         // First, fetch the main torrent request data
         #[derive(Debug)]
@@ -1084,7 +1083,7 @@ impl ConnectionPool {
                         WHERE tru.torrent_request_id = tr.id
                         AND $3
                     ), '[]'::json)
-                ) as data
+                ) as "data!"
                 FROM torrent_requests tr
                 JOIN title_groups tg ON tr.title_group_id = tg.id
                 WHERE tr.id = $1
@@ -1097,7 +1096,7 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindTheTorrentRequest)?;
 
-        Ok(result.data.unwrap())
+        Ok(result.data)
     }
 
     pub async fn update_torrent_request(

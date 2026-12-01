@@ -72,6 +72,10 @@ pub async fn flush(arc: &Data<Tracker>) {
 }
 
 /// Remove peers that have not announced for some time
+#[expect(
+    clippy::unwrap_used,
+    reason = "the peer ttls come from the config and are small"
+)]
 pub async fn reap(arc: &Data<Tracker>) -> u64 {
     let ttl = Duration::seconds(arc.active_peer_ttl.try_into().unwrap());
     let active_cutoff = Utc::now().checked_sub_signed(ttl).unwrap();

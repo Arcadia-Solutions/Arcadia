@@ -78,7 +78,7 @@ impl ConnectionPool {
                         END
                         WHERE swa.wiki_article_id_1 = wa.id OR swa.wiki_article_id_2 = wa.id
                     ), '[]'::json)
-                ) AS article_json
+                ) AS "article_json!"
             FROM
                 wiki_articles wa
             JOIN
@@ -94,7 +94,7 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindWikiArticle)?;
 
-        Ok(article.article_json.unwrap())
+        Ok(article.article_json)
     }
 
     pub async fn link_similar_wiki_articles(
@@ -188,7 +188,7 @@ impl ConnectionPool {
 
         let total_items: i64 = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*) FROM wiki_articles
+            SELECT COUNT(*) AS "count!" FROM wiki_articles
             WHERE unaccent(title) ILIKE '%' || unaccent($1) || '%'
                OR ($2 = false AND unaccent(body) ILIKE '%' || unaccent($1) || '%')
             "#,
@@ -196,9 +196,7 @@ impl ConnectionPool {
             form.title_only,
         )
         .fetch_one(&self.pool)
-        .await
-        .unwrap()
-        .unwrap();
+        .await?;
 
         let results = sqlx::query_as!(
             WikiSearchResult,

@@ -36,7 +36,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .require_permission(user.sub, &UserPermission::UploadTorrent, req.path())
         .await?;
 
-    if arc.settings.lock().unwrap().uploads_disabled {
+    if arc.settings.lock().uploads_disabled {
         return Err(arcadia_common::error::Error::UploadsDisabled);
     }
 
@@ -48,7 +48,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .to_string();
 
     let (bonus_points_given_on_upload, bonus_points_snatch_cost, torrent_max_release_date_allowed) = {
-        let settings = arc.settings.lock().unwrap();
+        let settings = arc.settings.lock();
         let cost = settings.uploader_bonus_points_snatch_cost(form.bonus_points_snatch_cost.0)?;
         (
             settings.bonus_points_given_on_upload,

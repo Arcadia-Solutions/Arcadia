@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT COUNT(*) AS \"count!\"\n            FROM invitations i\n            LEFT JOIN users u ON i.receiver_id = u.id\n            WHERE (i.sender_id = $1 OR $3 = true)\n              AND ($2::TEXT IS NULL OR u.username ILIKE '%' || $2 || '%')\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "0a3aefa016cef529ba7a39ce579e6fa5f61393212f7ff366a37b0f2ccaaff951"
+}

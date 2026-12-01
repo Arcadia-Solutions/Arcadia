@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT COUNT(*) AS \"count!\" FROM artists\n            WHERE $1::TEXT IS NULL\n               OR unaccent(name) ILIKE '%' || unaccent($1) || '%'\n               OR EXISTS (\n                   SELECT 1 FROM unnest(aliases) AS alias\n                   WHERE unaccent(alias) ILIKE '%' || unaccent($1) || '%'\n               )\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8fd44962e98cab77dacbc4480dd5c2202e0d8e66543c79b9e674fde8fa9dc9f5"
+}

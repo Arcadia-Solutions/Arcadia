@@ -20,7 +20,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
-    let settings = arc.settings.lock().unwrap().clone();
+    let settings = arc.settings.lock().clone();
     let running_advent_calendar_button_text = arc
         .pool
         .find_running_advent_calendar_button_text(Utc::now(), user.sub)

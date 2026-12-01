@@ -69,8 +69,7 @@ pub async fn run_periodic_tasks(
 
     let seedtime_and_bonus_points_interval_seconds =
         config.seedtime_and_bonus_points_update_seconds;
-    let bonus_formula_sql =
-        formula_to_sql(&config.bonus_points_formula, "t.seeders").expect("invalid bonus formula");
+    let bonus_formula_sql = formula_to_sql(&config.bonus_points_formula, "t.seeders")?;
     scheduler
         .add(repeated_job(
             &pool,

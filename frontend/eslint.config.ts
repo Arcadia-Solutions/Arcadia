@@ -41,6 +41,8 @@ export default defineConfigWithVueTs(
       'vue/no-reserved-component-names': 'off',
       // Only the router components are registered globally, everything else must be imported.
       'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$', '^router-(link|view)$'] }],
+      'vue/component-api-style': ['error', ['script-setup']],
+      'vue/block-lang': ['error', { script: { lang: 'ts' } }],
       // Request responses are typed by the generated client, assert only where a type cannot be expressed otherwise
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       'no-restricted-imports': [

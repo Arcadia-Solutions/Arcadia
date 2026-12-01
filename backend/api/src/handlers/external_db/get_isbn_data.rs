@@ -24,7 +24,7 @@ use serde_json::json;
 #[serde(untagged)]
 enum Description {
     Typed {
-        #[expect(unused)]
+        #[expect(unused, reason = "only present to tell the untagged variants apart")]
         #[serde(rename = "type")]
         type_: String,
         value: String,
@@ -35,8 +35,7 @@ enum Description {
 impl AsRef<str> for Description {
     fn as_ref(&self) -> &str {
         match self {
-            Description::Typed { value, .. } => value,
-            Description::Untyped(value) => value,
+            Description::Typed { value, .. } | Description::Untyped(value) => value,
         }
     }
 }
@@ -44,8 +43,7 @@ impl AsRef<str> for Description {
 impl From<Description> for String {
     fn from(d: Description) -> Self {
         match d {
-            Description::Typed { value, .. } => value,
-            Description::Untyped(value) => value,
+            Description::Typed { value, .. } | Description::Untyped(value) => value,
         }
     }
 }

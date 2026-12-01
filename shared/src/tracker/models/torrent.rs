@@ -125,11 +125,8 @@ impl Map {
             let torrent_id =
                 u32::try_from(peer.torrent_id).expect("torrent_id out of range for u32");
             let user_id = u32::try_from(peer.user_id).expect("user_id out of range for u32");
-            #[expect(clippy::expect_fun_call)]
-            let port = u16::try_from(peer.port).expect(&format!(
-                "Invalid port number in database. Peer: {:?}",
-                peer
-            ));
+            let port = u16::try_from(peer.port)
+                .unwrap_or_else(|_| panic!("Invalid port number in database. Peer: {peer:?}"));
 
             map.entry(torrent_id).and_modify(|torrent| {
                 torrent.peers.insert(
@@ -188,14 +185,9 @@ where
     ) -> Result<InfoHash, Box<dyn std::error::Error + 'static + Send + Sync>> {
         let value = <&[u8] as Decode<DB>>::decode(value)?;
 
-        if value.len() != 20 {
-            let error: Box<dyn std::error::Error + Send + Sync> =
-                Box::new(crate::error::DecodeError::InfoHash);
-
-            return Err(error);
-        }
-
-        Ok(InfoHash(<[u8; 20]>::try_from(&value[0..20])?))
+        Ok(InfoHash(
+            <[u8; 20]>::try_from(value).map_err(|_| crate::error::DecodeError::InfoHash)?,
+        ))
     }
 }
 
@@ -210,11 +202,32 @@ impl FromStr for InfoHash {
             bail!("`{s}` is not a valid infohash.");
         }
 
-        for pos in 0..20 {
-            out[pos] = hex_decode([bytes[pos * 2], bytes[pos * 2 + 1]])
-                .context("`{s}` is not a valid infohash")?;
+        for (byte, pair) in out.iter_mut().zip(bytes.as_chunks::<2>().0) {
+            *byte = hex_decode(*pair).context("`{s}` is not a valid infohash")?;
         }
 
         Ok(InfoHash(out))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn infohash_parses_hex_and_rejects_bad_input() {
+        let hash: InfoHash = "00ff10abcdef0123456789abcdef0123456789ab".parse().unwrap();
+        assert_eq!(hash.0[..3], [0x00, 0xff, 0x10]);
+        assert_eq!(hash.0[19], 0xab);
+        assert!("00ff".parse::<InfoHash>().is_err());
+        assert!("zz".repeat(20).parse::<InfoHash>().is_err());
+    }
+
+    #[test]
+    fn peer_id_displays_as_hex() {
+        let mut bytes = [0u8; 20];
+        bytes[0] = 0xab;
+        bytes[19] = 0x01;
+        assert_eq!(PeerId(bytes).to_string(), format!("AB{}01", "0".repeat(36)));
     }
 }

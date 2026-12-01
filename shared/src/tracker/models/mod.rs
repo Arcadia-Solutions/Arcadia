@@ -30,7 +30,10 @@ pub trait Mergeable {
     fn merge(&mut self, new: &Self);
 }
 
-#[expect(async_fn_in_trait)]
+#[expect(
+    async_fn_in_trait,
+    reason = "only implemented and awaited inside the workspace, Send bounds are not needed"
+)]
 pub trait Flushable<T> {
     /// Flushes updates to postgresql database, returning the number of rows
     /// affected (0 on failure).

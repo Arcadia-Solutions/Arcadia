@@ -58,11 +58,20 @@ pub async fn check(
 
 fn into_result(mut response: serde_json::Value, ip: IpAddr) -> ProviderResult {
     // "warning" still comes with the information, "denied" and "error" do not
-    let status = response["status"].as_str().unwrap_or_default();
+    let status = response
+        .get("status")
+        .and_then(|s| s.as_str())
+        .unwrap_or_default();
     if status != "ok" && status != "warning" {
-        return Err(format!("{status}: {}", response["message"]).into());
+        let message = response.get("message").unwrap_or(&serde_json::Value::Null);
+        return Err(format!("{status}: {message}").into());
     }
-    let information: IpInformation = serde_json::from_value(response[ip.to_string()].take())?;
+    let information: IpInformation = serde_json::from_value(
+        response
+            .get_mut(ip.to_string())
+            .map(serde_json::Value::take)
+            .unwrap_or_default(),
+    )?;
     Ok(IpCheckResult {
         country_code: non_empty(information.location.country_code),
         country: non_empty(information.location.country_name),

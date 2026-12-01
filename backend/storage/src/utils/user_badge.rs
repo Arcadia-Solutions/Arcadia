@@ -8,8 +8,7 @@ pub fn validate_badge_criteria_shape(
 ) -> Result<Option<UserBadgeCriteria>> {
     match (badge_type, criteria) {
         (UserBadgeType::Manual, None) => Ok(None),
-        (UserBadgeType::Manual, Some(_)) => Err(Error::UserBadgeCriteriaMismatch),
-        (_, None) => Err(Error::UserBadgeCriteriaMismatch),
+        (UserBadgeType::Manual, Some(_)) | (_, None) => Err(Error::UserBadgeCriteriaMismatch),
         (badge_type, Some(value)) => {
             let parsed: UserBadgeCriteria = serde_json::from_value(value.clone())
                 .map_err(|_| Error::UserBadgeCriteriaMismatch)?;

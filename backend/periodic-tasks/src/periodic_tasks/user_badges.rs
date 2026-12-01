@@ -31,12 +31,9 @@ pub async fn evaluate_user_badges_inner(pool: Arc<ConnectionPool>) -> Result<(us
     let mut total_revoked: usize = 0;
 
     for badge in &auto_badges {
-        let criteria_value = match badge.criteria.as_ref() {
-            Some(value) => value,
-            None => {
-                log::warn!("Auto badge {} has no criteria, skipping", badge.id);
-                continue;
-            }
+        let Some(criteria_value) = badge.criteria.as_ref() else {
+            log::warn!("Auto badge {} has no criteria, skipping", badge.id);
+            continue;
         };
 
         let criteria: UserBadgeCriteria = match serde_json::from_value(criteria_value.clone()) {

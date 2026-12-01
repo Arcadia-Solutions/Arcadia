@@ -25,7 +25,7 @@ async fn main() -> std::io::Result<()> {
 
     let telemetry_enabled = config.telemetry.otlp_endpoint.is_some();
     let server_url = format!("{}:{}", config.tracker.host, config.tracker.port);
-    println!("Server running at http://{server_url}");
+    log::info!("Server running at http://{server_url}");
 
     let arc = Data::new(Tracker::new(config).await);
 

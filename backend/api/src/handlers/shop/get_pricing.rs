@@ -91,9 +91,8 @@ async fn get_promotion_pricing<R: RedisPoolInterface + 'static>(
         return Ok(None);
     }
 
-    let next_class = match arc.pool.get_next_user_class(&user_stats.class_name).await? {
-        Some(class) => class,
-        None => return Ok(None),
+    let Some(next_class) = arc.pool.get_next_user_class(&user_stats.class_name).await? else {
+        return Ok(None);
     };
 
     let cost = next_class.promotion_cost_bonus_points;

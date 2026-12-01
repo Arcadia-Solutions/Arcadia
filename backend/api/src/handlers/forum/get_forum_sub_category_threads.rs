@@ -40,16 +40,17 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .find_forum_sub_category_threads(query.id, user.sub)
         .await?;
 
-    if arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditForumSubCategory)
-        .await?
+    if let Some(sub_category) = sub_category.as_object_mut()
+        && arc
+            .pool
+            .user_has_permission(user.sub, &UserPermission::EditForumSubCategory)
+            .await?
     {
         let item = ForumItemId::SubCategory(query.id);
         let allowed_users = arc.pool.find_forum_item_allowed_users(item).await?;
         let class_visibility = arc.pool.find_forum_item_class_visibility(item).await?;
-        sub_category["allowed_users"] = json!(allowed_users);
-        sub_category["class_visibility"] = json!(class_visibility);
+        sub_category.insert("allowed_users".into(), json!(allowed_users));
+        sub_category.insert("class_visibility".into(), json!(class_visibility));
     }
 
     Ok(HttpResponse::Ok().json(sub_category))

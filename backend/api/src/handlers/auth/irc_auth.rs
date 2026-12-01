@@ -61,11 +61,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Ok(HttpResponse::Ok().json(IrcAuthResponse { success: false }));
     }
 
-    let user = match arc.pool.find_user_by_username(&body.account_name).await {
-        Ok(user) => user,
-        Err(_) => {
-            return Ok(HttpResponse::Ok().json(IrcAuthResponse { success: false }));
-        }
+    let Ok(user) = arc.pool.find_user_by_username(&body.account_name).await else {
+        return Ok(HttpResponse::Ok().json(IrcAuthResponse { success: false }));
     };
 
     let Some(irc_password) = &user.irc_password else {

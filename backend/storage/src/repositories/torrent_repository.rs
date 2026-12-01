@@ -52,7 +52,10 @@ pub struct GetTorrentResult {
     pub file_contents: Vec<u8>,
 }
 
-#[expect(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "create_torrent takes every upload setting separately"
+)]
 impl ConnectionPool {
     pub async fn create_torrent(
         &self,

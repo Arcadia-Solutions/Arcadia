@@ -305,7 +305,8 @@ pub async fn read_body_json_data<T: DeserializeOwned, B: MessageBody>(
 ) -> T {
     let body = test::read_body(resp).await;
     let wrapper: serde_json::Value = serde_json::from_slice(&body).expect("valid JSON response");
-    serde_json::from_value(wrapper["data"].clone()).expect("valid data field in response wrapper")
+    serde_json::from_value(wrapper.get("data").cloned().unwrap_or_default())
+        .expect("valid data field in response wrapper")
 }
 
 pub async fn read_body_bencode<T: DeserializeOwned, B: MessageBody>(
@@ -346,7 +347,7 @@ where
     let wrapper: serde_json::Value = serde_json::from_slice(&body).expect("valid JSON response");
 
     if status_code.is_success() {
-        serde_json::from_value(wrapper["data"].clone())
+        serde_json::from_value(wrapper.get("data").cloned().unwrap_or_default())
             .expect("valid data field in response wrapper")
     } else {
         serde_json::from_value(wrapper).expect("valid JSON error response")
@@ -387,13 +388,15 @@ pub fn spawn_http_server(
                 if read == 0 {
                     break;
                 }
-                request.extend_from_slice(&buffer[..read]);
+                request.extend_from_slice(buffer.get(..read).unwrap_or_default());
                 if request_length.is_none() {
                     request_length = request
                         .windows(4)
                         .position(|window| window == b"\r\n\r\n")
                         .map(|header_end| {
-                            let headers = String::from_utf8_lossy(&request[..header_end]);
+                            let headers = String::from_utf8_lossy(
+                                request.get(..header_end).unwrap_or_default(),
+                            );
                             let content_length = headers
                                 .lines()
                                 .filter_map(|line| line.split_once(':'))

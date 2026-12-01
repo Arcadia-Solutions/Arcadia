@@ -41,8 +41,8 @@ impl Display for PeerId {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut hex = [0u8; 40];
 
-        for i in 0..self.0.len() {
-            [hex[2 * i], hex[2 * i + 1]] = hex_encode(self.0[i]);
+        for (pair, byte) in hex.as_chunks_mut::<2>().0.iter_mut().zip(self.0) {
+            *pair = hex_encode(byte);
         }
 
         f.write_str(&String::from_utf8_lossy(&hex))

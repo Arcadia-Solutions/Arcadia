@@ -171,7 +171,7 @@ pub async fn stream_torrents_archive<R: RedisPoolInterface + 'static>(
                     break;
                 }
                 Ok(bytes_read) => {
-                    yield Ok::<Bytes, std::io::Error>(Bytes::copy_from_slice(&buffer[..bytes_read]));
+                    yield Ok::<Bytes, std::io::Error>(Bytes::copy_from_slice(buffer.get(..bytes_read).unwrap_or_default()));
                 }
                 Err(error) => {
                     yield Err(error);

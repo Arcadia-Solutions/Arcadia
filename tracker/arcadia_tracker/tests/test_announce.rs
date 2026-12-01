@@ -34,7 +34,10 @@ async fn read_body_bencode<T: DeserializeOwned, B: MessageBody>(
 }
 
 #[derive(Debug, Deserialize)]
-#[expect(dead_code)]
+#[expect(
+    dead_code,
+    reason = "deserialized to check the response shape, not every field is asserted"
+)]
 struct AnnounceResponse {
     #[serde(rename = "complete")]
     seeders: u32,

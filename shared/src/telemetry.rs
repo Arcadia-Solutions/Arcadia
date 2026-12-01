@@ -172,6 +172,10 @@ pub async fn instrument_periodic_task<F, Fut, E>(
 }
 
 /// Flush and shut down OpenTelemetry providers gracefully.
+#[expect(
+    clippy::print_stderr,
+    reason = "the log pipeline is what is being shut down, stderr is the only output left"
+)]
 pub fn shutdown_telemetry() {
     if let Some(tracer_provider) = TRACER_PROVIDER.get()
         && let Err(err) = tracer_provider.shutdown()

@@ -101,7 +101,7 @@ where
 
     let body = test::read_body(resp).await;
     let wrapper: serde_json::Value = serde_json::from_slice(&body).expect("valid JSON response");
-    let data = &wrapper["data"];
+    let data = wrapper.get("data").expect("data field in response wrapper");
 
     let threads = data["threads"]
         .as_array()

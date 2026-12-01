@@ -32,8 +32,8 @@ impl RedisInterface for MockRedis {
         K: ToRedisArgs + Send,
         V: ToRedisArgs + Send,
     {
-        let key = key.to_redis_args()[0].clone();
-        let value = value.to_redis_args()[0].clone();
+        let key = key.to_redis_args().swap_remove(0);
+        let value = value.to_redis_args().swap_remove(0);
 
         self.inner.write().unwrap().insert(key, value);
         Ok(())
@@ -48,7 +48,7 @@ impl RedisInterface for MockRedis {
     }
 
     async fn get<K: ToRedisArgs + Send>(&mut self, key: K) -> Result<Option<String>> {
-        let key = key.to_redis_args()[0].clone();
+        let key = key.to_redis_args().swap_remove(0);
         Ok(self
             .inner
             .read()
@@ -58,7 +58,7 @@ impl RedisInterface for MockRedis {
     }
 
     async fn get_del<K: ToRedisArgs + Send>(&mut self, key: K) -> Result<Option<String>> {
-        let key = key.to_redis_args()[0].clone();
+        let key = key.to_redis_args().swap_remove(0);
         Ok(self
             .inner
             .write()
@@ -68,7 +68,7 @@ impl RedisInterface for MockRedis {
     }
 
     async fn delete<K: ToRedisArgs + Send>(&mut self, key: K) -> Result<()> {
-        let key = key.to_redis_args()[0].clone();
+        let key = key.to_redis_args().swap_remove(0);
         self.inner.write().unwrap().remove(&key);
         Ok(())
     }

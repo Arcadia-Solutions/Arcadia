@@ -11,7 +11,7 @@ use sqlx::{PgPool, postgres::PgPoolOptions};
 
 use crate::config::{Config, TrackerConfig};
 use arcadia_shared::config::DatabaseConfig;
-use std::{io::Write, ops::Deref, sync::OnceLock, time::Duration};
+use std::{ops::Deref, sync::OnceLock, time::Duration};
 
 pub mod announce;
 pub mod api_doc;
@@ -53,10 +53,8 @@ impl Deref for Tracker {
 
 impl Tracker {
     pub async fn new(config: Config) -> Self {
-        print!("Connecting to database... ");
-        let _ = std::io::stdout().flush();
+        log::info!("[Setup] Connecting to database...");
         let pool = connect_to_database(&config.database).await;
-        println!("[Finished]");
 
         log::info!("[Setup] Getting shared settings from database...");
         let settings = ArcadiaSettingsForTracker::from_database(&pool).await;

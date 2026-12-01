@@ -10,6 +10,7 @@ use arcadia_api::{Arcadia, api_doc::ApiDoc, config::Config};
 use arcadia_periodic_tasks::periodic_tasks::scheduler::{repeated_job, run_periodic_tasks};
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::redis::{RedisPool, RedisPoolInterface};
+use std::io::Write;
 use std::sync::Arc;
 use tracing_actix_web::TracingLogger;
 use utoipa::OpenApi;
@@ -27,7 +28,7 @@ async fn main() -> std::io::Result<()> {
     // `arcadia-api openapi` prints the spec without needing a config or database,
     // so CI can check the generated frontend client against it.
     if std::env::args().nth(1).as_deref() == Some("openapi") {
-        println!("{}", ApiDoc::openapi().to_pretty_json()?);
+        writeln!(std::io::stdout(), "{}", ApiDoc::openapi().to_pretty_json()?)?;
         return Ok(());
     }
     let config = arcadia_shared::config::load::<Config>();
@@ -45,22 +46,24 @@ async fn main() -> std::io::Result<()> {
     }
 
     let server_url = format!("{}:{}", config.api.host, config.api.port);
-    println!("Server running at http://{server_url}");
+    log::info!("Server running at http://{server_url}");
 
     if config.api.tmdb_api_key.is_none() {
-        println!("api.tmdb_api_key is not set. TMDB data fetching won't be available")
+        log::warn!("api.tmdb_api_key is not set. TMDB data fetching won't be available");
     }
 
     if config.smtp.is_enabled() {
-        println!("Email service configured and enabled");
+        log::info!("Email service configured and enabled");
     } else {
-        println!("Email service not configured - emails will be skipped");
+        log::info!("Email service not configured - emails will be skipped");
     }
 
     if config.ergo.is_enabled() {
-        println!("Ergo IRC integration configured and enabled");
+        log::info!("Ergo IRC integration configured and enabled");
     } else {
-        println!("Ergo IRC integration not configured - IRC account provisioning will be skipped");
+        log::info!(
+            "Ergo IRC integration not configured - IRC account provisioning will be skipped"
+        );
     }
 
     let tracker_config = arcadia_storage::connection_pool::TrackerConfig {
@@ -69,7 +72,7 @@ async fn main() -> std::io::Result<()> {
     };
 
     if config.api.http_proxy.is_some() {
-        println!(
+        log::info!(
             "api.http_proxy configured, outgoing requests to external services will be proxied"
         );
     }

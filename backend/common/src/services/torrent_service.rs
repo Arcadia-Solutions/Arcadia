@@ -6,8 +6,10 @@ pub fn get_announce_url(passkey: &str, tracker_url: &str) -> String {
 pub fn looks_like_url(s: &str) -> bool {
     let s = s.trim();
     let b = s.as_bytes();
-    (b.len() >= 7 && b[..7].eq_ignore_ascii_case(b"http://"))
-        || (b.len() >= 8 && b[..8].eq_ignore_ascii_case(b"https://"))
+    b.get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case(b"http://"))
+        || b.get(..8)
+            .is_some_and(|p| p.eq_ignore_ascii_case(b"https://"))
 }
 
 #[cfg(test)]

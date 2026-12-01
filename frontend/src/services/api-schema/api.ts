@@ -1086,6 +1086,10 @@ export interface EditUserBadgeCategory200Response {
     'data': UserBadgeCategory;
     'side_effects': Array<SideEffect>;
 }
+export interface EditWikiArticle200Response {
+    'data': WikiArticle;
+    'side_effects': Array<SideEffect>;
+}
 export interface EditedArtist {
     'aliases': Array<string>;
     'description': string;
@@ -2046,7 +2050,7 @@ export interface GetUserTorrentActivities200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface GetWikiArticle200Response {
-    'data': WikiArticle;
+    'data': WikiArticleHierarchy;
     'side_effects': Array<SideEffect>;
 }
 export interface Gift {
@@ -3882,6 +3886,10 @@ export interface SimilarTitleGroupsLink {
     'group_1': number;
     'group_2': number;
     'note'?: string | null;
+}
+export interface SimilarWikiArticle {
+    'id': number;
+    'title': string;
 }
 export interface SimilarWikiArticlesLink {
     'wiki_article_id_1': number;
@@ -5936,6 +5944,16 @@ export interface WikiArticle {
     'title': string;
     'updated_at': string;
     'updated_by_id': number;
+}
+export interface WikiArticleHierarchy {
+    'body': string;
+    'created_at': string;
+    'created_by': UserLite;
+    'id': number;
+    'similar_wiki_articles': Array<SimilarWikiArticle>;
+    'title': string;
+    'updated_at': string;
+    'updated_by': UserLite;
 }
 export interface WikiSearchResult {
     'created_at': string;
@@ -9960,8 +9978,8 @@ export const searchUserEditChangeLogs = async (request: SearchUserEditChangeLogs
 
 
 
-export const createWikiArticle = async (userCreatedWikiArticle: UserCreatedWikiArticle, options?: RawAxiosRequestConfig): Promise<GetWikiArticle200Response['data']> => {
-    const response = await globalAxios.request<GetWikiArticle200Response>({
+export const createWikiArticle = async (userCreatedWikiArticle: UserCreatedWikiArticle, options?: RawAxiosRequestConfig): Promise<EditWikiArticle200Response['data']> => {
+    const response = await globalAxios.request<EditWikiArticle200Response>({
         url: '/api/wiki/articles',
         method: 'POST',
         data: userCreatedWikiArticle,
@@ -9973,8 +9991,8 @@ export const createWikiArticle = async (userCreatedWikiArticle: UserCreatedWikiA
 
 
 
-export const editWikiArticle = async (editedWikiArticle: EditedWikiArticle, options?: RawAxiosRequestConfig): Promise<GetWikiArticle200Response['data']> => {
-    const response = await globalAxios.request<GetWikiArticle200Response>({
+export const editWikiArticle = async (editedWikiArticle: EditedWikiArticle, options?: RawAxiosRequestConfig): Promise<EditWikiArticle200Response['data']> => {
+    const response = await globalAxios.request<EditWikiArticle200Response>({
         url: '/api/wiki/articles',
         method: 'PUT',
         data: editedWikiArticle,

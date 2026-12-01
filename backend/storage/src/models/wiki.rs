@@ -1,3 +1,4 @@
+use crate::models::user::UserLite;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
@@ -14,6 +15,26 @@ pub struct WikiArticle {
     pub updated_at: DateTime<Utc>,
     pub updated_by_id: i32,
     pub body: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct WikiArticleHierarchy {
+    pub id: i64,
+    pub title: String,
+    #[schema(value_type = String, format = DateTime)]
+    pub created_at: DateTime<Utc>,
+    pub created_by: UserLite,
+    #[schema(value_type = String, format = DateTime)]
+    pub updated_at: DateTime<Utc>,
+    pub updated_by: UserLite,
+    pub body: String,
+    pub similar_wiki_articles: Vec<SimilarWikiArticle>,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct SimilarWikiArticle {
+    pub id: i64,
+    pub title: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

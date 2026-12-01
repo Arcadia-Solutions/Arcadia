@@ -56,31 +56,22 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
-import { getWikiArticle, unlinkSimilarWikiArticles, type WikiArticle, type WikiSearchResult } from '@/services/api-schema'
+import { getWikiArticle, unlinkSimilarWikiArticles, type WikiArticleHierarchy, type WikiSearchResult } from '@/services/api-schema'
 import { showToast } from '@/main'
 import { routeValue } from '@/services/helpers'
-
-interface SimilarWikiArticle {
-  id: number
-  title: string
-}
-type WikiArticleWithSimilar = WikiArticle & {
-  similar_wiki_articles: SimilarWikiArticle[]
-}
 
 const { t } = useI18n()
 const route = useRoute()
 const userStore = useUserStore()
 
-const wikiArticle = ref<WikiArticleWithSimilar>()
+const wikiArticle = ref<WikiArticleHierarchy>()
 const linkDialogVisible = ref(false)
 
 const canLinkSimilarArticles = computed(() => userStore.permissions.includes('link_similar_wiki_articles'))
 
 const fetchWikiArticle = () => {
   getWikiArticle(parseInt(routeValue(route.params.id))).then((article) => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the backend returns similar_wiki_articles but the OpenAPI spec documents the response as a plain WikiArticle
-    wikiArticle.value = article as WikiArticleWithSimilar
+    wikiArticle.value = article
   })
 }
 

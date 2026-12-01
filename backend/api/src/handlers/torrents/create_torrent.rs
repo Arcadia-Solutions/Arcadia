@@ -78,8 +78,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         seeders: 0,
         leechers: 0,
         times_completed: 0,
-        download_factor: torrent.upload_factor as u8,
-        upload_factor: torrent.download_factor as u8,
+        download_factor: torrent.download_factor as u8,
+        upload_factor: torrent.upload_factor as u8,
     };
 
     arc.pool

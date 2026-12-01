@@ -1,5 +1,9 @@
 use actix_cors::Cors;
-use actix_web::{App, HttpServer, web::Data};
+use actix_web::{
+    App, HttpServer,
+    web::{self, Data},
+};
+use arcadia_api::handlers::health::health_check;
 use arcadia_api::routes::init;
 use arcadia_api::services::public_rating_service::run_public_ratings_periodic_task;
 use arcadia_api::{Arcadia, api_doc::ApiDoc, config::Config};
@@ -132,13 +136,18 @@ async fn main() -> std::io::Result<()> {
     let server = HttpServer::new(move || {
         let cors = Cors::permissive();
         App::new()
-            .wrap(TracingLogger::default())
             .wrap(cors)
             .app_data(arc.clone())
-            .configure(init::<RedisPool>) // Initialize routes
+            // outside the traced scope so the health check polling doesn't create a span each time
+            .route("/health", web::get().to(health_check::<RedisPool>))
             .service(
-                SwaggerUi::new("/swagger-ui/{_:.*}")
-                    .url("/swagger-json/openapi.json", ApiDoc::openapi()),
+                web::scope("")
+                    .wrap(TracingLogger::default())
+                    .configure(init::<RedisPool>)
+                    .service(
+                        SwaggerUi::new("/swagger-ui/{_:.*}")
+                            .url("/swagger-json/openapi.json", ApiDoc::openapi()),
+                    ),
             )
     })
     .bind(server_url)?

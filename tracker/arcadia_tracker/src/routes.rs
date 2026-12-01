@@ -1,7 +1,4 @@
-use actix_web::{
-    HttpResponse,
-    web::{self, delete, get, put, resource, scope},
-};
+use actix_web::web::{self, delete, put, resource, scope};
 
 use crate::{
     announce::handlers::announce::{
@@ -17,8 +14,6 @@ use crate::{
 use actix_web_httpauth::middleware::HttpAuthentication;
 
 pub fn init(cfg: &mut web::ServiceConfig) {
-    // before the legacy `{passkey}` scope, which would match it otherwise
-    cfg.route("/health", get().to(HttpResponse::Ok));
     // TODO: protect by only allowing requests from backend's ip
     cfg.service(
         web::scope("/api")

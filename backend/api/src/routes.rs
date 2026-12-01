@@ -8,7 +8,6 @@ use crate::middlewares::page_size_cap::cap_page_size_middleware;
 use crate::middlewares::side_effects::side_effects_middleware;
 
 pub fn init<R: RedisPoolInterface + 'static>(cfg: &mut web::ServiceConfig) {
-    cfg.route("/health", web::get().to(health::health_check));
     // registered before /api so its middlewares (JWT authentication, side effects envelope) don't
     // apply: these OAuth2 protocol endpoints authenticate the client or its opaque access token
     // themselves, and answer the raw JSON the OAuth2 spec defines

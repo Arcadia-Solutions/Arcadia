@@ -48,6 +48,7 @@ export default defineConfigWithVueTs(
       'no-restricted-imports': [
         'error',
         {
+          paths: [{ name: 'primevue/usetoast', message: 'Use showToast from @/main instead.' }],
           patterns: [
             {
               regex: '(^|/)services/api/api(\\.ts)?$',
@@ -57,6 +58,26 @@ export default defineConfigWithVueTs(
         },
       ],
     },
+  },
+
+  {
+    name: 'app/shared-helpers',
+    rules: {
+      'no-restricted-properties': ['error', { property: '$toast', message: 'Use showToast from @/main instead.' }],
+      'vue/no-restricted-syntax': [
+        'error',
+        {
+          selector: "VElement > VExpressionContainer > CallExpression[callee.name='timeAgo']",
+          message: 'Display dates with the TimeAgo component, the timeAgo helper is for text embedded in other strings.',
+        },
+      ],
+    },
+  },
+
+  {
+    name: 'app/shared-helpers-implementations',
+    files: ['src/main.ts', 'src/components/TimeAgo.vue'],
+    rules: { 'no-restricted-properties': 'off', 'vue/no-restricted-syntax': 'off' },
   },
 
   {

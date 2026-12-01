@@ -35,6 +35,13 @@ impl ConnectionPool {
         })
     }
 
+    pub async fn ping(&self) -> Result<(), sqlx::Error> {
+        sqlx::query!("SELECT 1 AS one")
+            .fetch_one(&self.pool)
+            .await?;
+        Ok(())
+    }
+
     /// Creates a ConnectionPool from an existing PgPool, without tracker config.
     /// Used in tests where tracker notifications are disabled.
     #[expect(

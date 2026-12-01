@@ -382,14 +382,14 @@ impl ConnectionPool {
 
     pub async fn delete_artists_affiliation(&self, affiliation_ids: &Vec<i64>) -> Result<()> {
         // Get artist_id for affiliations being deleted
-        let affected_affiliations: Vec<(i64,)> = sqlx::query_as(
+        let affected_artist_ids = sqlx::query_scalar!(
             r#"
             SELECT artist_id
             FROM affiliated_artists
             WHERE id = ANY($1)
             "#,
+            affiliation_ids
         )
-        .bind(affiliation_ids)
         .fetch_all(&self.pool)
         .await?;
 
@@ -404,7 +404,7 @@ impl ConnectionPool {
         .await?;
 
         // Update title_groups_amount for each affected artist
-        for (artist_id,) in affected_affiliations {
+        for artist_id in affected_artist_ids {
             sqlx::query!(
                 r#"
                 UPDATE artists

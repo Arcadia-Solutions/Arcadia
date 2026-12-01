@@ -101,27 +101,6 @@ impl ConnectionPool {
                 ));
             }
         }
-
-        let create_torrent_query = r#"
-            INSERT INTO torrents (
-                edition_group_id, created_by_id, release_name, release_group, description,
-                file_amount_per_type, uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable,
-                staff_checked, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling,
-                audio_channels, video_codec, features, subtitle_languages, video_resolution,
-                video_resolution_other_x, video_resolution_other_y, container, languages, info_hash, info_dict, extras,
-                extra_text, bonus_points_snatch_cost
-            ) VALUES (
-                $1, $2, $3, $4, $5, $6, $7, $8,
-                $9, $10, $11, $12, $13, $14,
-                $15::audio_codec_enum, $16, $17::audio_bitrate_sampling_enum,
-                $18::audio_channels_enum, $19::video_codec_enum, $20::features_enum[],
-                $21::language_enum[], $22::video_resolution_enum, $23, $24, $25,
-                $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],
-                $30, $31
-            )
-            RETURNING id, info_hash, upload_factor, download_factor, seeders, leechers, times_completed, grabbed, edition_group_id, created_at, updated_at, created_by_id, deleted_at, deleted_by_id, extras, release_name, release_group, description, file_amount_per_type, uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked, languages, container, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling, audio_channels, video_codec, features, subtitle_languages, video_resolution, video_resolution_other_x, video_resolution_other_y, extra_text, bonus_points_snatch_cost
-        "#;
-
         let metainfo = Metainfo::from_bytes(&torrent_form.torrent_file.data)
             .map_err(|_| Error::TorrentFileInvalid)?;
 
@@ -178,75 +157,99 @@ impl ConnectionPool {
             .collect::<std::result::Result<Vec<Features>, _>>()
             .map_err(|_| Error::TorrentFileInvalid)?;
 
-        let uploaded_torrent = sqlx::query_as::<_, Torrent>(create_torrent_query)
-            .bind(torrent_form.edition_group_id.0)
-            .bind(user_id)
-            .bind(&*torrent_form.release_name.0)
-            .bind(torrent_form.release_group.as_deref())
-            .bind(torrent_form.description.as_deref())
-            .bind(&file_amount_per_type)
-            .bind(torrent_form.uploaded_as_anonymous.0)
-            .bind(upload_method)
-            .bind(&file_list)
-            // set mediainfo to None if empty
-            .bind(torrent_form.mediainfo.as_deref().and_then(|s| {
-                if s.trim().is_empty() {
-                    None
-                } else {
-                    Some(s.trim().to_string())
-                }
-            }))
+        let split_list = |list: &str| -> Vec<String> {
+            list.split(',')
+                .filter(|f| !f.is_empty())
+                .map(|f| f.trim().to_owned())
+                .collect()
+        };
+        let subtitle_languages = split_list(&torrent_form.subtitle_languages.0);
+        let languages = split_list(&torrent_form.languages.0);
+        let extras = split_list(&torrent_form.extras);
+        let trimmed_non_empty = |text: Option<&String>| {
+            text.map(|s| s.trim())
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+        };
+        let mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
+        let extra_text = trimmed_non_empty(torrent_form.extra_text.as_deref());
+
+        let uploaded_torrent = sqlx::query_as!(
+            Torrent,
+            r#"
+            INSERT INTO torrents (
+                edition_group_id, created_by_id, release_name, release_group, description,
+                file_amount_per_type, uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable,
+                staff_checked, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling,
+                audio_channels, video_codec, features, subtitle_languages, video_resolution,
+                video_resolution_other_x, video_resolution_other_y, container, languages, info_hash, info_dict, extras,
+                extra_text, bonus_points_snatch_cost
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8,
+                $9, $10, $11, $12, $13, $14,
+                $15::audio_codec_enum, $16, $17::audio_bitrate_sampling_enum,
+                $18::audio_channels_enum, $19::video_codec_enum, $20::features_enum[],
+                $21::language_enum[], $22::video_resolution_enum, $23, $24, $25,
+                $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],
+                $30, $31
+            )
+            RETURNING
+                id, info_hash as "info_hash: InfoHash", upload_factor, download_factor, seeders, leechers,
+                times_completed, grabbed, edition_group_id, created_at, updated_at,
+                created_by_id,
+                deleted_at AS "deleted_at!: _",
+                deleted_by_id AS "deleted_by_id!: _",
+                extras AS "extras!: _",
+                languages AS "languages!: _",
+                release_name, release_group, description, file_amount_per_type,
+                uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
+                container, size, duration,
+                audio_codec AS "audio_codec: _",
+                audio_bitrate,
+                audio_bitrate_sampling AS "audio_bitrate_sampling: _",
+                audio_channels AS "audio_channels: _",
+                video_codec AS "video_codec: _",
+                features AS "features!: _",
+                subtitle_languages AS "subtitle_languages!: _",
+                video_resolution AS "video_resolution!: _",
+                video_resolution_other_x,
+                video_resolution_other_y,
+                extra_text,
+                bonus_points_snatch_cost
+            "#,
+            torrent_form.edition_group_id.0,
+            user_id,
+            &*torrent_form.release_name.0,
+            torrent_form.release_group.as_deref(),
+            torrent_form.description.as_deref(),
+            file_amount_per_type,
+            torrent_form.uploaded_as_anonymous.0,
+            upload_method,
+            file_list,
+            mediainfo,
             // TODO: check if the torrent is trumpable: via a service ? if this value is not already specified by the uploader
-            .bind(torrent_form.trumpable.as_deref())
-            .bind(false)
-            .bind(size)
-            .bind(torrent_form.duration.as_deref())
-            .bind(torrent_form.audio_codec.as_deref())
-            .bind(torrent_form.audio_bitrate.as_deref())
-            .bind(torrent_form.audio_bitrate_sampling.as_deref())
-            .bind(torrent_form.audio_channels.as_deref())
-            .bind(torrent_form.video_codec.as_deref())
-            .bind(features)
-            .bind(
-                torrent_form
-                    .subtitle_languages
-                    .0
-                    .split(',')
-                    .filter(|f| !f.is_empty())
-                    .map(|f| f.trim())
-                    .collect::<Vec<&str>>(),
-            )
-            .bind(torrent_form.video_resolution.as_deref())
-            .bind(torrent_form.video_resolution_other_x.as_deref())
-            .bind(torrent_form.video_resolution_other_y.as_deref())
-            .bind(&*torrent_form.container.to_lowercase())
-            .bind(
-                torrent_form
-                    .languages
-                    .0
-                    .split(',')
-                    .filter(|f| !f.is_empty())
-                    .map(|f| f.trim())
-                    .collect::<Vec<&str>>(),
-            )
-            .bind(info_hash.as_ref())
-            .bind(info.to_bytes())
-            .bind(
-                torrent_form
-                    .extras
-                    .split(',')
-                    .filter(|f| !f.is_empty())
-                    .map(|f| f.trim())
-                    .collect::<Vec<&str>>(),
-            )
-            .bind(torrent_form.extra_text.as_deref().and_then(|s| {
-                if s.trim().is_empty() {
-                    None
-                } else {
-                    Some(s.trim().to_string())
-                }
-            }))
-            .bind(bonus_points_snatch_cost)
+            torrent_form.trumpable.as_deref(),
+            false,
+            size,
+            torrent_form.duration.as_deref(),
+            torrent_form.audio_codec.as_deref() as _,
+            torrent_form.audio_bitrate.as_deref(),
+            torrent_form.audio_bitrate_sampling.as_deref() as _,
+            torrent_form.audio_channels.as_deref() as _,
+            torrent_form.video_codec.as_deref() as _,
+            features as _,
+            subtitle_languages as _,
+            torrent_form.video_resolution.as_deref() as _,
+            torrent_form.video_resolution_other_x.as_deref(),
+            torrent_form.video_resolution_other_y.as_deref(),
+            &*torrent_form.container.to_lowercase(),
+            languages as _,
+            info_hash.as_ref(),
+            info.to_bytes(),
+            extras as _,
+            extra_text,
+            bonus_points_snatch_cost
+        )
             .fetch_one(&mut *tx)
             .await
             .map_err(Error::CouldNotCreateTorrent)?;

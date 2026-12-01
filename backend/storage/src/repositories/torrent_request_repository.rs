@@ -51,7 +51,10 @@ impl ConnectionPool {
         vote_currencies: &[TorrentRequestVoteCurrency],
     ) -> Result<TorrentRequest> {
         //TODO: make those requests transactional
-        let create_torrent_request_query = r#"
+        let created_torrent_request =
+            sqlx::query_as!(
+                TorrentRequest,
+                r#"
             INSERT INTO torrent_requests
             (title_group_id, created_by_id, edition_name,
             release_group, description, languages, container, audio_codec,
@@ -60,26 +63,31 @@ impl ConnectionPool {
             VALUES ($1, $2, $3, $4, $5, $6::language_enum[], $7, $8::audio_codec_enum[], $9::audio_channels_enum[],
             $10::video_codec_enum[], $11::features_enum[], $12::language_enum[], $13::video_resolution_enum[],
             $14::audio_bitrate_sampling_enum[], $15::source_enum[])
-            RETURNING id, title_group_id, edition_name, release_group, created_at, updated_at, created_by_id, description, languages, container, audio_codec, audio_channels, video_codec, features, subtitle_languages, video_resolution, video_resolution_other_x, video_resolution_other_y, audio_bitrate_sampling, source, filled_by_user_id, filled_by_torrent_id, filled_at;
-        "#;
-
-        let created_torrent_request =
-            sqlx::query_as::<_, TorrentRequest>(create_torrent_request_query)
-                .bind(torrent_request.title_group_id)
-                .bind(user_id)
-                .bind(&torrent_request.edition_name)
-                .bind(&torrent_request.release_group)
-                .bind(&torrent_request.description)
-                .bind(&torrent_request.languages)
-                .bind(&torrent_request.container)
-                .bind(&torrent_request.audio_codec)
-                .bind(&torrent_request.audio_channels)
-                .bind(&torrent_request.video_codec)
-                .bind(&torrent_request.features)
-                .bind(&torrent_request.subtitle_languages)
-                .bind(&torrent_request.video_resolution)
-                .bind(&torrent_request.audio_bitrate_sampling)
-                .bind(&torrent_request.source)
+            RETURNING
+                id, title_group_id, edition_name, release_group,
+                created_at, updated_at, created_by_id, description,
+                languages AS "languages!: _", container, audio_codec AS "audio_codec: _",
+                audio_channels AS "audio_channels: _", video_codec AS "video_codec: _", features AS "features!: _", subtitle_languages AS "subtitle_languages!: _", video_resolution AS "video_resolution!: _",
+                video_resolution_other_x, video_resolution_other_y,
+                audio_bitrate_sampling AS "audio_bitrate_sampling!: _", source AS "source!: _",
+                filled_by_user_id, filled_by_torrent_id, filled_at;
+                "#,
+                torrent_request.title_group_id,
+                user_id,
+                torrent_request.edition_name,
+                torrent_request.release_group,
+                torrent_request.description,
+                torrent_request.languages as _,
+                torrent_request.container.as_slice(),
+                torrent_request.audio_codec as _,
+                torrent_request.audio_channels as _,
+                torrent_request.video_codec as _,
+                torrent_request.features as _,
+                torrent_request.subtitle_languages as _,
+                torrent_request.video_resolution as _,
+                torrent_request.audio_bitrate_sampling as _,
+                torrent_request.source as _
+            )
                 .fetch_one(&self.pool)
                 .await
                 .map_err(Error::CouldNotCreateTorrentRequest)?;

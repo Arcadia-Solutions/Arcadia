@@ -85,14 +85,14 @@ impl ConnectionPool {
         bookmark_id: i64,
         current_user_id: i32,
     ) -> Result<()> {
-        let result = sqlx::query(
+        let result = sqlx::query!(
             r#"
                 DELETE FROM title_group_bookmarks
                 WHERE id = $1 AND user_id = $2;
             "#,
+            bookmark_id,
+            current_user_id
         )
-        .bind(bookmark_id)
-        .bind(current_user_id)
         .execute(&self.pool)
         .await?;
 

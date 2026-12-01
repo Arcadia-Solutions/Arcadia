@@ -10,24 +10,29 @@ impl ConnectionPool {
         edition_group_form: &UserCreatedEditionGroup,
         current_user_id: i32,
     ) -> Result<EditionGroup> {
-        const CREATE_EDITION_GROUPS_QUERY: &str = r#"
+        let created_edition_group = sqlx::query_as!(
+            EditionGroup,
+            r#"
             INSERT INTO edition_groups (title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source, additional_information)
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11)
-            RETURNING id, title_group_id, name, release_date, release_date_only_year_known, created_at, updated_at, created_by_id, description, distributor, covers, external_links, source, additional_information;
-        "#;
-
-        let created_edition_group = sqlx::query_as::<_, EditionGroup>(CREATE_EDITION_GROUPS_QUERY)
-            .bind(edition_group_form.title_group_id)
-            .bind(&edition_group_form.name)
-            .bind(edition_group_form.release_date)
-            .bind(edition_group_form.release_date_only_year_known)
-            .bind(current_user_id)
-            .bind(&edition_group_form.description)
-            .bind(&edition_group_form.distributor)
-            .bind(&edition_group_form.covers)
-            .bind(&edition_group_form.external_links)
-            .bind(&edition_group_form.source)
-            .bind(&edition_group_form.additional_information)
+            RETURNING
+                id, title_group_id, name, release_date, release_date_only_year_known,
+                created_at, updated_at, created_by_id, description,
+                distributor, covers AS "covers!: _", external_links AS "external_links!: _",
+                source AS "source: _", additional_information;
+            "#,
+            edition_group_form.title_group_id,
+            edition_group_form.name,
+            edition_group_form.release_date,
+            edition_group_form.release_date_only_year_known,
+            current_user_id,
+            edition_group_form.description,
+            edition_group_form.distributor,
+            edition_group_form.covers.as_slice(),
+            edition_group_form.external_links.as_slice(),
+            edition_group_form.source as _,
+            edition_group_form.additional_information
+        )
             .fetch_one(&self.pool)
             .await
             .map_err(Error::CouldNotCreateEditionGroup)?;

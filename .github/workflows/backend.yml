@@ -9,6 +9,7 @@ on:
       - "tracker/**"
       - "Cargo.toml"
       - "scripts/check_versions_non_root_toml.sh"
+      - "scripts/check_sqlx_compile_time_only.sh"
       - "!**.md" # In the case that markdown is going to be used for documentation, don't forget to change this ;)
       - ".github/workflows/backend.yml"
   pull_request:
@@ -20,6 +21,7 @@ on:
       - "tracker/**"
       - "Cargo.toml"
       - "scripts/check_versions_non_root_toml.sh"
+      - "scripts/check_sqlx_compile_time_only.sh"
       - "!**.md"
       - ".github/workflows/backend.yml"
 
@@ -84,6 +86,9 @@ jobs:
         with:
           components: clippy
           cache-workspaces: ./
+
+      - name: Check that queries are checked at compile time
+        run: scripts/check_sqlx_compile_time_only.sh
 
       - name: Check clippy for new warnings
         run: cargo clippy --all-targets -- -D warnings

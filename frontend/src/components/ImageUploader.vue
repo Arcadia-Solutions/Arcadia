@@ -38,8 +38,7 @@ import { useI18n } from 'vue-i18n'
 import FileUpload, { type FileUploadUploaderEvent } from 'primevue/fileupload'
 import ProgressBar from 'primevue/progressbar'
 import Button from 'primevue/button'
-import api from '@/services/api/api'
-import type { UploadImage200Response } from '@/services/api-schema'
+import { uploadImage } from '@/services/api-schema'
 
 const { t } = useI18n()
 
@@ -74,19 +73,20 @@ const uploadFiles = (files: File[]) => {
     const formData = new FormData()
     formData.append('image', file)
     progress.value[file.name] = 0
-    api
-      .post<UploadImage200Response>('/api/image-host/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-        onUploadProgress: (e) => {
-          if (e.total) {
-            progress.value[file.name] = Math.round((e.loaded * 100) / e.total)
-          }
-        },
-      })
-      .then((response) => {
-        const entry = { name: file.name, url: response.data.data.url, fading: false }
+    // The generated client builds no multipart body, so the form is passed through the request options
+    uploadImage(file, {
+      data: formData,
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (e) => {
+        if (e.total) {
+          progress.value[file.name] = Math.round((e.loaded * 100) / e.total)
+        }
+      },
+    })
+      .then((uploadedImage) => {
+        const entry = { name: file.name, url: uploadedImage.url, fading: false }
         uploadedFiles.value.push(entry)
-        emit('uploaded', response.data.data.url)
+        emit('uploaded', uploadedImage.url)
         entry.fading = true
         setTimeout(() => {
           const idx = uploadedFiles.value.indexOf(entry)

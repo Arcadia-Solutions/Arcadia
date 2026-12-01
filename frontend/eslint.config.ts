@@ -41,6 +41,24 @@ export default defineConfigWithVueTs(
       'vue/no-reserved-component-names': 'off',
       // Only the router components are registered globally, everything else must be imported.
       'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$', '^router-(link|view)$'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)services/api/api(\\.ts)?$',
+              message: 'Call the generated function from @/services/api-schema instead of the raw axios instance.',
+            },
+          ],
+        },
+      ],
     },
+  },
+
+  {
+    // The generated client and the services working around its multipart and file download bugs
+    name: 'app/raw-axios-allowed',
+    files: ['src/services/api/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 )

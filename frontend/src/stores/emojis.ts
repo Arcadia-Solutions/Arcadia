@@ -11,8 +11,8 @@ let inFlightRequest: Promise<void> | null = null
  * already carry what is needed to render them.
  */
 export const useEmojisStore = defineStore('emojis', {
-  state: () => ({
-    emojis: [] as Emoji[],
+  state: (): { emojis: Emoji[]; loaded: boolean } => ({
+    emojis: [],
     loaded: false,
   }),
   actions: {

@@ -331,8 +331,10 @@ const editTorrent = (torrent: TorrentHierarchyLite) => {
   useEditionGroupStore().source = getEditionGroupById(torrent.edition_group_id).source
   editTorrentDialogVisible.value = true
 }
+const isEditionGroupHierarchy = (eg: EditionGroupHierarchyLite | EditionGroupHierarchy): eg is EditionGroupHierarchy => 'created_by_id' in eg
 const editEditionGroup = (editionGroupId: number) => {
-  const eg = editionGroups.find((g) => g.id === editionGroupId) as EditionGroupHierarchy
+  const eg = editionGroups.find((g) => g.id === editionGroupId)
+  if (!eg || !isEditionGroupHierarchy(eg)) return
   editionGroupIdBeingEdited.value = editionGroupId
   editionGroupBeingEdited.value = {
     name: eg.name,
@@ -425,10 +427,13 @@ const toggleRow = (torrent: TorrentHierarchyLite) => {
 const editionGroupMap = computed(() => new Map(editionGroups.map((group) => [group.id, group])))
 
 const getEditionGroupById = (editionGroupId: number): EditionGroupInfoLite => {
-  return editionGroupMap.value.get(editionGroupId) as EditionGroupInfoLite
+  const editionGroup = editionGroupMap.value.get(editionGroupId)
+  if (!editionGroup) throw new Error(`edition group ${editionGroupId} not found`)
+  return editionGroup
 }
-const getEditionGroupCreatorIdById = (editionGroupId: number): number => {
-  return (editionGroupMap.value.get(editionGroupId) as EditionGroupHierarchy).created_by_id
+const getEditionGroupCreatorIdById = (editionGroupId: number): number | undefined => {
+  const editionGroup = editionGroupMap.value.get(editionGroupId)
+  return editionGroup && isEditionGroupHierarchy(editionGroup) ? editionGroup.created_by_id : undefined
 }
 const getEditionGroupSlugById = (editionGroupId: number): string => {
   const editionGroup = getEditionGroupById(editionGroupId)
@@ -462,8 +467,8 @@ const getVideoCategory = (torrent: TorrentHierarchyLite): number => {
 const compareTorrentsByVideo = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number => {
   const categoryDiff = getVideoCategory(a) - getVideoCategory(b)
   if (categoryDiff !== 0) return categoryDiff
-  const aIndex = videoResolutionOrder.indexOf(a.video_resolution as string)
-  const bIndex = videoResolutionOrder.indexOf(b.video_resolution as string)
+  const aIndex = videoResolutionOrder.indexOf(a.video_resolution ?? '')
+  const bIndex = videoResolutionOrder.indexOf(b.video_resolution ?? '')
   if (aIndex !== bIndex) return aIndex - bIndex
   return a.size - b.size
 }
@@ -521,6 +526,7 @@ const sortedTorrents = computed(() => {
   if (sortBy === 'edition') {
     const emptyEditionGroups = editionGroups.filter((eg) => eg.torrents.length === 0)
     for (const eg of emptyEditionGroups) {
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- placeholder row sharing the DataTable's torrent rows, the template only reads its edition_group_id and _empty
       flatTorrents.push({ edition_group_id: eg.id, _empty: true } as TorrentHierarchyLite & { _empty: boolean })
     }
   }
@@ -533,9 +539,11 @@ const sortedTorrents = computed(() => {
   const enumOrder = orderedEnums[sortField]
   const direction = descendingSortFields.has(sortField) ? -1 : 1
   const compareBySortField = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number => {
-    const aVal = a[sortField as keyof TorrentHierarchyLite]
-    const bVal = b[sortField as keyof TorrentHierarchyLite]
-    if (enumOrder) return enumOrder.indexOf(aVal as string) - enumOrder.indexOf(bVal as string)
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- sortBy is a free-form string prop naming a torrent field
+    const field = sortField as keyof TorrentHierarchyLite
+    const aVal = a[field]
+    const bVal = b[field]
+    if (enumOrder) return enumOrder.indexOf(String(aVal)) - enumOrder.indexOf(String(bVal))
     if (aVal == null && bVal == null) return 0
     if (aVal == null) return 1
     if (bVal == null) return -1

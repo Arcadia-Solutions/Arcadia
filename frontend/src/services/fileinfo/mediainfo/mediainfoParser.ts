@@ -32,12 +32,11 @@ export default class MediainfoParser {
         continue
       }
       const [rawSectionName, sectionBody] = section.match(/([a-zA-Z]+).*\n([\s\S]+)/)?.slice(1) ?? []
-      const sectionName = rawSectionName.toLowerCase() as keyof ParseResult
+      const sectionName = rawSectionName.toLowerCase()
       const fields = this.extractFields({ sectionName, sectionBody })
-      if (Array.isArray(result[sectionName])) {
+      if (sectionName === 'video' || sectionName === 'audio' || sectionName === 'text') {
         result[sectionName].push(fields)
-      } else {
-        // @ts-expect-error TODO: type isn't narrowing - why?
+      } else if (sectionName === 'general' || sectionName === 'menu') {
         result[sectionName] = fields
       }
     }

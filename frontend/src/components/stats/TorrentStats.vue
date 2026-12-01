@@ -204,22 +204,14 @@ const overallChartOptions = computed<Highcharts.Options>(() => {
       {
         type: 'line',
         name: t('stats.uploads'),
-        data: data.map((d) => ({ y: d.count, totalSize: d.total_size })),
+        data: data.map((d) => d.count),
         color: CHART_COLORS[0],
         marker: { enabled: false, states: { hover: { enabled: true, radius: 5 } } },
       },
       {
         type: 'line',
         name: t('stats.deletions'),
-        data: data.map((d) => {
-          const del = deletionsByPeriod.get(d.period)
-          return {
-            y: del?.count ?? 0,
-            trumped: del?.trumped ?? 0,
-            duplicate: del?.duplicate ?? 0,
-            other: del?.other ?? 0,
-          }
-        }),
+        data: data.map((d) => deletionsByPeriod.get(d.period)?.count ?? 0),
         color: CHART_COLORS[1],
         marker: { enabled: false, states: { hover: { enabled: true, radius: 5 } } },
       },
@@ -227,7 +219,7 @@ const overallChartOptions = computed<Highcharts.Options>(() => {
         type: 'line',
         name: t('stats.snatches'),
         yAxis: 1,
-        data: data.map((d) => ({ y: d.snatches, totalSize: d.snatched_size })),
+        data: data.map((d) => d.snatches),
         color: CHART_COLORS[2],
         marker: { enabled: false, states: { hover: { enabled: true, radius: 5 } } },
       },
@@ -236,29 +228,24 @@ const overallChartOptions = computed<Highcharts.Options>(() => {
       shared: true,
       useHTML: true,
       formatter() {
-        const ctx = this as unknown as {
-          points: (Highcharts.Point & {
-            category: string
-            totalSize?: number
-            trumped?: number
-            duplicate?: number
-            other?: number
-          })[]
-        }
-        const lines = ctx.points
+        const points = this.points ?? []
+        const lines = points
           .map((point) => {
+            const d = data[point.index]
             if (point.series.name === t('stats.deletions')) {
+              const del = d ? deletionsByPeriod.get(d.period) : undefined
               const reasons = `<ul style="margin: 2px 0 0 16px; padding: 0;">
-                <li>${t('notification.deletion_reason_trumped')}: ${formatNumber(point.trumped ?? 0)}</li>
-                <li>${t('notification.deletion_reason_duplicate')}: ${formatNumber(point.duplicate ?? 0)}</li>
-                <li>${t('notification.deletion_reason_other')}: ${formatNumber(point.other ?? 0)}</li>
+                <li>${t('notification.deletion_reason_trumped')}: ${formatNumber(del?.trumped ?? 0)}</li>
+                <li>${t('notification.deletion_reason_duplicate')}: ${formatNumber(del?.duplicate ?? 0)}</li>
+                <li>${t('notification.deletion_reason_other')}: ${formatNumber(del?.other ?? 0)}</li>
               </ul>`
               return `<span style="color:${point.series.color}">●</span> ${point.series.name}: <b>${formatNumber(point.y ?? 0)}</b>${reasons}`
             }
-            return `<span style="color:${point.series.color}">●</span> ${point.series.name}: <b>${formatNumber(point.y ?? 0)}</b><br/>${t('stats.total_size')}: ${bytesToReadable(point.totalSize ?? 0)}`
+            const totalSize = point.series.name === t('stats.snatches') ? d?.snatched_size : d?.total_size
+            return `<span style="color:${point.series.color}">●</span> ${point.series.name}: <b>${formatNumber(point.y ?? 0)}</b><br/>${t('stats.total_size')}: ${bytesToReadable(totalSize ?? 0)}`
           })
           .join('<br/>')
-        return `<b>${ctx.points[0].category}</b><br/>${lines}`
+        return `<b>${points[0]?.category}</b><br/>${lines}`
       },
     },
   }
@@ -394,7 +381,7 @@ const fetchGroupedStats = () => {
   }
 
   for (const key of Object.keys(groupedStats)) {
-    if (!selectedGroupBys.value.includes(key as TorrentStatsGroupBy)) {
+    if (!selectedGroupBys.value.some((groupBy) => groupBy === key)) {
       delete groupedStats[key]
     }
   }

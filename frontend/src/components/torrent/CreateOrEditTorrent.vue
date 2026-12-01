@@ -357,32 +357,64 @@ import { useUserStore } from '@/stores/user'
 const userStore = useUserStore()
 
 const formRef = ref<VNodeRef | null>(null)
-const torrentFile = ref({ files: [] as unknown[] })
-const torrentForm = ref({
+const torrentFile = ref<{ files: File[] }>({ files: [] })
+// the mediainfo extraction and the selects fill the enum fields with plain strings
+type TorrentForm = Required<
+  Pick<
+    EditedTorrent,
+    | 'id'
+    | 'extras'
+    | 'edition_group_id'
+    | 'extra_text'
+    | 'container'
+    | 'video_resolution_other_x'
+    | 'video_resolution_other_y'
+    | 'uploaded_as_anonymous'
+    | 'trumpable'
+    | 'bonus_points_snatch_cost'
+  >
+> & {
+  release_name: string
+  release_group: string
+  mediainfo: string
+  description: string
+  languages: string[]
+  video_codec: string | null
+  video_resolution: string | null
+  duration: null
+  audio_codec: string | null
+  audio_bitrate: string | null
+  subtitle_languages: string[]
+  features: string[]
+  audio_channels: string | null
+  audio_bitrate_sampling: string | null
+  torrent_file: File | null
+}
+const torrentForm = ref<TorrentForm>({
   id: 0,
-  extras: [] as Extras[],
+  extras: [],
   edition_group_id: 0,
   release_name: '',
   release_group: '',
-  extra_text: null as string | null,
+  extra_text: null,
   mediainfo: '',
   description: '',
-  languages: ['English'] as string[],
+  languages: ['English'],
   container: '',
-  video_codec: null as string | null,
-  video_resolution: null as string | null,
-  video_resolution_other_x: null as number | null,
-  video_resolution_other_y: null as number | null,
+  video_codec: null,
+  video_resolution: null,
+  video_resolution_other_x: null,
+  video_resolution_other_y: null,
   duration: null,
-  audio_codec: null as string | null,
-  audio_bitrate: null as string | null,
-  subtitle_languages: [] as string[],
-  features: [] as string[],
-  audio_channels: null as string | null,
-  audio_bitrate_sampling: null as string | null,
-  torrent_file: '',
+  audio_codec: null,
+  audio_bitrate: null,
+  subtitle_languages: [],
+  features: [],
+  audio_channels: null,
+  audio_bitrate_sampling: null,
+  torrent_file: null,
   uploaded_as_anonymous: false,
-  trumpable: '' as string | null,
+  trumpable: '',
   bonus_points_snatch_cost: 0,
 })
 const isExtras = ref(false)
@@ -500,7 +532,7 @@ const onFormSubmit = ({ valid }: FormSubmitEvent) => {
 const onFileSelect = (event: FileUploadSelectEvent) => {
   if (event.files && event.files.length > 0) {
     // keep a single file
-    const file = event.files[event.files.length - 1] as string
+    const file: File = event.files[event.files.length - 1]
     // torrentFile.value.files.clear()
     torrentFile.value.files = [file]
     torrentForm.value.torrent_file = file
@@ -511,7 +543,9 @@ const mediainfoUpdated = () => {
   // only fill release name/group for movies, tv-shows and music
   const mediainfoExtractedInfo = getFileInfo(
     torrentForm.value.mediainfo,
-    ([ContentType.Movie, ContentType.TvShow, ContentType.Music, ContentType.LivePerformance] as ContentType[]).includes(titleGroupStore.value.content_type),
+    [ContentType.Movie, ContentType.TvShow, ContentType.Music, ContentType.LivePerformance].some(
+      (contentType) => contentType === titleGroupStore.value.content_type,
+    ),
   )
   if (mediainfoExtractedInfo) {
     torrentForm.value.mediainfo = mediainfoExtractedInfo.sanitizedMediainfo
@@ -534,9 +568,9 @@ const mediainfoUpdated = () => {
     torrentForm.value.features = mediainfoExtractedInfo.features
     torrentForm.value.audio_channels = mediainfoExtractedInfo.audio_channels
     nextTick().then(() => {
-      Object.keys(torrentForm.value).forEach((key) => {
+      Object.entries(torrentForm.value).forEach(([key, value]) => {
         try {
-          formRef.value?.setFieldValue(key, torrentForm.value[key as keyof typeof torrentForm.value])
+          formRef.value?.setFieldValue(key, value)
         } catch {
           // some fields fail because they are not in the primevueform, but they are in torrentForm
         }
@@ -558,6 +592,7 @@ const sendTorrent = () => {
   }
   if (props.initialTorrent) {
     torrentForm.value.id = props.initialTorrent.id
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the mediainfo extraction yields plain strings for the enum fields, the backend validates them
     editTorrent(torrentForm.value as EditedTorrent)
       .then((data) => {
         showToast('', t('torrent.torrent_edited_success'), 'success', 3000, true, 'tr')
@@ -601,9 +636,9 @@ onMounted(() => {
     nextTick().then(() => {
       // some field is apparently undefined, the whole form seems to still get populated though
       // formRef.value?.setValues(torrentForm.value)
-      Object.keys(torrentForm.value).forEach((key) => {
+      Object.entries(torrentForm.value).forEach(([key, value]) => {
         try {
-          formRef.value?.setFieldValue(key, torrentForm.value[key as keyof typeof torrentForm.value])
+          formRef.value?.setFieldValue(key, value)
         } catch {
           // some fields fail because they are not in the primevueform, but they are in torrentForm
         }

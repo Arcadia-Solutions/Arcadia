@@ -159,8 +159,8 @@ const preview = ref(false)
 const textareaRef = ref<InstanceType<typeof Textarea> | null>(null)
 const insertBoilerplate = (openTag: string, closeTag: string, cursorOffset: number = 0) => {
   // @ts-expect-error TODO: properly type the textarea ref
-  const textareaEl = textareaRef.value?.$el as HTMLTextAreaElement
-  if (!textareaEl) return
+  const textareaEl = textareaRef.value?.$el
+  if (!(textareaEl instanceof HTMLTextAreaElement)) return
 
   const start = textareaEl.selectionStart
   const end = textareaEl.selectionEnd

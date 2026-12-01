@@ -43,7 +43,7 @@ const collageLinks = ref<string[]>([])
 const sendCollageEntries = async () => {
   loading.value = true
   newCollageEntries.value.forEach((entry, index) => {
-    entry.collage_id = parseInt(collageLinks.value[index].split('/').pop() as string)
+    entry.collage_id = parseInt(collageLinks.value[index].split('/').pop() ?? '')
   })
   insertsEntriesIntoACollage(newCollageEntries.value)
     .then((data) => {

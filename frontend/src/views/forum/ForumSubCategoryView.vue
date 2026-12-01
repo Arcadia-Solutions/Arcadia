@@ -74,13 +74,13 @@
   <Dialog closeOnEscape modal :header="t('forum.delete_subcategory')" v-model:visible="deleteSubCategoryDialogVisible">
     <DeleteDialog
       :message="t('forum.confirm_delete_subcategory')"
-      :action="() => deleteForumSubCategory(parseInt(route.params.id as string))"
+      :action="() => deleteForumSubCategory(parseInt(routeValue(route.params.id)))"
       :successMessage="t('forum.subcategory_deleted_success')"
       @deleted="onSubCategoryDeleted"
     />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('forum.manage_allowed_posters')" v-model:visible="manageAllowedPostersDialogVisible">
-    <ManageAllowedPostersDialog :subCategoryId="parseInt(route.params.id as string)" />
+    <ManageAllowedPostersDialog :subCategoryId="parseInt(routeValue(route.params.id))" />
   </Dialog>
 </template>
 
@@ -90,7 +90,7 @@ import { config } from '@/config'
 import { useI18n } from 'vue-i18n'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import { formatNumber } from '@/services/helpers'
+import { formatNumber, routeValue } from '@/services/helpers'
 import { RouterLink, useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import { onMounted } from 'vue'
@@ -124,7 +124,7 @@ const manageAllowedPostersDialogVisible = ref(false)
 const togglingSubscription = ref(false)
 
 onMounted(() => {
-  getForumSubCategoryThreads(parseInt(route.params.id as string)).then((data) => {
+  getForumSubCategoryThreads(parseInt(routeValue(route.params.id))).then((data) => {
     forumSubCategory.value = data
     document.title = forumSubCategory.value ? `${forumSubCategory.value.name} - ${siteName}` : `Forum category - ${siteName}`
   })
@@ -150,7 +150,7 @@ const onThreadClick = (thread: ForumThreadHierarchy) => {
 const toggleSubscription = () => {
   if (!forumSubCategory.value) return
   togglingSubscription.value = true
-  const subCategoryId = parseInt(route.params.id as string)
+  const subCategoryId = parseInt(routeValue(route.params.id))
   const action = forumSubCategory.value.is_subscribed
     ? removeForumSubCategoryThreadsSubscription(subCategoryId)
     : createForumSubCategoryThreadsSubscription(subCategoryId)

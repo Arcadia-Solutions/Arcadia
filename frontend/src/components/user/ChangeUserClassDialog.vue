@@ -33,7 +33,7 @@ const emit = defineEmits<{
 
 onMounted(() => {
   getAllUserClasses().then((classes) => {
-    availableClasses.value = classes as unknown as UserClass[]
+    availableClasses.value = classes
   })
 })
 

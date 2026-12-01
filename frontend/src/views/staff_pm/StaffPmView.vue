@@ -27,6 +27,7 @@
 </template>
 
 <script lang="ts" setup>
+import { routeValue } from '@/services/helpers'
 import { config } from '@/config'
 import { Form } from '@primevue/forms'
 import { onMounted } from 'vue'
@@ -71,7 +72,7 @@ const fetchConversation = async (staffPmId: number) => {
 
 const resolvePm = async () => {
   resolvingPm.value = true
-  resolveStaffPM(parseInt(route.params.id as string))
+  resolveStaffPM(parseInt(routeValue(route.params.id)))
     .then(() => {
       if (staffPm.value) {
         staffPm.value.resolved = true
@@ -85,7 +86,7 @@ const resolvePm = async () => {
 
 const unresolvePm = async () => {
   unresolvingPm.value = true
-  unresolveStaffPM(parseInt(route.params.id as string))
+  unresolveStaffPM(parseInt(routeValue(route.params.id)))
     .then(() => {
       if (staffPm.value) {
         staffPm.value.resolved = false
@@ -99,7 +100,7 @@ const unresolvePm = async () => {
 
 const sendMessage = async () => {
   sendingMessage.value = true
-  newMessage.value.staff_pm_id = parseInt(route.params.id as string)
+  newMessage.value.staff_pm_id = parseInt(routeValue(route.params.id))
   createStaffPMMessage(newMessage.value)
     .then((message) => {
       staffPm.value?.messages.push({ ...message, created_by: userStore })
@@ -111,7 +112,7 @@ const sendMessage = async () => {
 }
 
 onMounted(() => {
-  fetchConversation(parseInt(route.params.id as string))
+  fetchConversation(parseInt(routeValue(route.params.id)))
 })
 </script>
 <style scoped>

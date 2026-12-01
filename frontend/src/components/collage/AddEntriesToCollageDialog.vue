@@ -36,7 +36,7 @@ const entryLinks = ref<string[]>([])
 const sendCollageEntries = async () => {
   loading.value = true
   newCollageEntries.value.forEach((entry, index) => {
-    const id = parseInt(entryLinks.value[index].split('/').pop() as string)
+    const id = parseInt(entryLinks.value[index].split('/').pop() ?? '')
     entry.title_group_id = id
   })
   insertsEntriesIntoACollage(newCollageEntries.value)

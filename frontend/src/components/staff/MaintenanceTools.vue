@@ -178,7 +178,7 @@ const openDeleteEmptyTitleGroupsDialog = () => {
 
 const toggleEmptyTitleGroup = (event: MouseEvent, titleGroupId: number) => {
   // Clicking a link (name, artist, tag...) follows it instead
-  if ((event.target as HTMLElement).closest('a')) return
+  if (event.target instanceof Element && event.target.closest('a')) return
   if (!selectedEmptyTitleGroupIds.value.delete(titleGroupId)) {
     selectedEmptyTitleGroupIds.value.add(titleGroupId)
   }

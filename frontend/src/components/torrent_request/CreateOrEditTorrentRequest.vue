@@ -398,9 +398,9 @@ onMounted(() => {
   if (props.initialTorrentRequest) {
     Object.assign(torrentRequestForm.value, pick(props.initialTorrentRequest, Object.keys(torrentRequestForm.value)))
     nextTick().then(() => {
-      Object.keys(torrentRequestForm.value).forEach((key) => {
+      Object.entries(torrentRequestForm.value).forEach(([key, value]) => {
         try {
-          formRef.value?.setFieldValue(key, torrentRequestForm.value[key as keyof typeof torrentRequestForm.value])
+          formRef.value?.setFieldValue(key, value)
         } catch {
           // some fields fail because they are not in the primevueform, but they are in torrentRequestForm
         }

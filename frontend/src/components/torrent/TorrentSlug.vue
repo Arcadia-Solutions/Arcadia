@@ -84,7 +84,7 @@ const computedSlug = computed(() => {
 
   if (props.torrent.video_resolution && props.sortedBy !== 'video_resolution') {
     if (props.torrent.video_resolution === 'Other' && 'video_resolution_other_x' in props.torrent && 'video_resolution_other_y' in props.torrent) {
-      firstPart.push(`${props.torrent.video_resolution_other_x as number}x${props.torrent.video_resolution_other_y as number}`)
+      firstPart.push(`${props.torrent.video_resolution_other_x}x${props.torrent.video_resolution_other_y}`)
     } else {
       firstPart.push(props.torrent.video_resolution)
     }

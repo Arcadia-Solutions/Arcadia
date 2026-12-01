@@ -31,6 +31,7 @@ import PaginatedResults from '../PaginatedResults.vue'
 import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -54,7 +55,7 @@ const fetchApplications = () => {
 }
 
 const loadFiltersFromUrl = () => {
-  filters.value.page = route.query.page ? parseInt(route.query.page as string) : 1
+  filters.value.page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
 }
 
 const onPageChange = (newPage: number) => {

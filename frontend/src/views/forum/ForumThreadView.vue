@@ -128,7 +128,7 @@ import EditForumThreadDialog from '@/components/forum/EditForumThreadDialog.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import ForumPoll from '@/components/forum/ForumPoll.vue'
 import { nextTick } from 'vue'
-import { scrollToHash } from '@/services/helpers'
+import { routeValue, scrollToHash } from '@/services/helpers'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { watch } from 'vue'
@@ -209,14 +209,14 @@ const postDeleted = (postId: number) => {
 const fetchForumThreadPostsFromUrl = () => {
   let page: number | null = 1
   if (route.query.page) {
-    page = parseInt(route.query.page as string)
+    page = parseInt(routeValue(route.query.page))
     initialPage = page
   } else if (route.query.post_id) {
     page = null
   }
-  const post_id = route.query.post_id ? parseInt(route.query.post_id as string) : null
+  const post_id = route.query.post_id ? parseInt(routeValue(route.query.post_id)) : null
   return getForumThreadsPosts({
-    thread_id: parseInt(route.params.id as string),
+    thread_id: parseInt(routeValue(route.params.id)),
     page: page,
     page_size: pageSize.value,
     post_id: post_id,
@@ -273,7 +273,7 @@ const sendPost = () => {
     return
   }
   sendingPost.value = true
-  newPost.value.forum_thread_id = parseInt(route.params.id as string)
+  newPost.value.forum_thread_id = parseInt(routeValue(route.params.id))
   createForumPost(newPost.value)
     .then((post) => {
       const createdPost: ForumPostHierarchy = {
@@ -282,7 +282,7 @@ const sendPost = () => {
         reactions: [],
       }
       if (subscribeOnPost.value && !forumThread.value!.is_subscribed) {
-        createForumThreadPostsSubscription(parseInt(route.params.id as string)).then(() => {
+        createForumThreadPostsSubscription(parseInt(routeValue(route.params.id))).then(() => {
           forumThread.value!.is_subscribed = true
         })
       }

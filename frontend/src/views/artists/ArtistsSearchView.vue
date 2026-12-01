@@ -25,8 +25,9 @@ import type { VNodeRef } from 'vue'
 import ArtistsSearchForm from '@/components/artists/ArtistsSearchForm.vue'
 import ArtistsTable from '@/components/artists/ArtistsTable.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
-import { searchArtists, type SearchArtistsRequest, type ArtistSearchResult, type ArtistSearchOrderByColumn, OrderByDirection } from '@/services/api-schema'
+import { searchArtists, type SearchArtistsRequest, type ArtistSearchResult, ArtistSearchOrderByColumn, OrderByDirection } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -46,7 +47,7 @@ const onSort = (event: DataTableSortEvent) => {
   router.push({
     query: {
       ...route.query,
-      order_by_column: event.sortField as string,
+      order_by_column: typeof event.sortField === 'string' ? event.sortField : undefined,
       order_by_direction: event.sortOrder === 1 ? OrderByDirection.Asc : OrderByDirection.Desc,
     },
   })
@@ -71,10 +72,10 @@ const loadFormFromUrl = () => {
   nextTick().then(() => {
     const form: SearchArtistsRequest = {
       name: route.query.name?.toString() ?? '',
-      page: route.query.page ? parseInt(route.query.page as string) : 1,
-      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 50,
-      order_by_column: (route.query.order_by_column as ArtistSearchOrderByColumn) ?? 'name',
-      order_by_direction: (route.query.order_by_direction as OrderByDirection) ?? 'asc',
+      page: route.query.page ? parseInt(routeValue(route.query.page)) : 1,
+      page_size: route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 50,
+      order_by_column: Object.values(ArtistSearchOrderByColumn).find((column) => column === route.query.order_by_column) ?? 'name',
+      order_by_direction: Object.values(OrderByDirection).find((direction) => direction === route.query.order_by_direction) ?? 'asc',
     }
     initialForm.value = form
     pageSize.value = initialForm.value.page_size

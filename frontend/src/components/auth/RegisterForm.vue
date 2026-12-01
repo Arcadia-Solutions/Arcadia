@@ -44,7 +44,7 @@ import { useRoute } from 'vue-router'
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import { Message } from 'primevue'
 import { register, type Register } from '@/services/api-schema'
-import { validatePasswordStrength } from '@/services/helpers'
+import { routeValue, validatePasswordStrength } from '@/services/helpers'
 
 const formRef = ref()
 
@@ -66,7 +66,7 @@ const handleRegister = ({ valid }: FormSubmitEvent) => {
     return
   }
   loading.value = true
-  register(form.value, { params: { invitation_key: (route.query.invitation_key as string) ?? '' } })
+  register(form.value, { params: { invitation_key: routeValue(route.query.invitation_key) } })
     .then(() => {
       router.push('/login')
     })

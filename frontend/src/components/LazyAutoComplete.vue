@@ -79,9 +79,8 @@ const activate = () => {
 // chunk was downloading (the placeholder never emitted `complete` for it).
 watch(realRef, (instance) => {
   if (!instance || !restoreFocus) return
-  ;(instance.$el as HTMLElement).querySelector('input')?.focus()
-  const autoComplete = instance as unknown as { search: (event: Event, query: string, source: string) => void }
-  if (props.modelValue) autoComplete.search(new Event('input'), props.modelValue, 'input')
+  if (instance.$el instanceof HTMLElement) instance.$el.querySelector('input')?.focus()
+  if (props.modelValue && 'search' in instance && typeof instance.search === 'function') instance.search(new Event('input'), props.modelValue, 'input')
 })
 </script>
 

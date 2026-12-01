@@ -15,6 +15,7 @@ export function refreshNotificationCounts() {
   getNotificationCounts().then((counts) => {
     const notificationsStore = useNotificationsStore()
     if (hasFetchedCounts && window.Notification?.permission === 'granted') {
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys is typed as string[], the keys are those of NotificationCounts
       for (const key of Object.keys(counts) as (keyof NotificationCounts)[]) {
         if (counts[key] > notificationsStore[key]) {
           // the tag makes several tabs reporting the same increase replace each other's notification

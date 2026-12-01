@@ -53,7 +53,7 @@ const searchArticles = () => {
 }
 
 const onArticleSelected = (event: AutoCompleteOptionSelectEvent) => {
-  const selected = event.value as WikiSearchResult
+  const selected: WikiSearchResult = event.value
   linkSimilarWikiArticles({
     wiki_article_id_1: props.articleId,
     wiki_article_id_2: selected.id,

@@ -28,6 +28,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Button, FloatLabel, InputText, Textarea } from 'primevue'
 import { createCSSSheet, editCSSSheet, getCSSSheet, type EditedCssSheet, type UserCreatedCssSheet } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -40,15 +41,14 @@ const cssSheet = ref<EditedCssSheet | UserCreatedCssSheet>()
 const submitSheet = () => {
   if (!cssSheet.value) return
   loading.value = true
-  if (isEditMode.value) {
-    editCSSSheet(cssSheet.value as EditedCssSheet)
+  if ('old_name' in cssSheet.value) {
+    editCSSSheet(cssSheet.value)
       .then(() => {
         router.push(router.options.history.state.back ? router.options.history.state.back.toString() : '/')
       })
       .catch(() => (loading.value = false))
   } else {
-    const newSheet = cssSheet.value as UserCreatedCssSheet
-    createCSSSheet(newSheet)
+    createCSSSheet(cssSheet.value)
       .then(() => {
         router.push(router.options.history.state.back ? router.options.history.state.back.toString() : '/')
       })
@@ -57,9 +57,8 @@ const submitSheet = () => {
 }
 
 onMounted(() => {
-  if (isEditMode.value) {
-    const name = (route.params as { name: string }).name
-    getCSSSheet(name).then((sheet) => {
+  if (route.name === 'EditCssSheet') {
+    getCSSSheet(routeValue(route.params.name)).then((sheet) => {
       cssSheet.value = { ...sheet, old_name: sheet.name }
     })
   } else {

@@ -50,7 +50,7 @@ const computedSlug = computed<string[][]>(() => {
       'video_resolution_other_x' in props.torrentRequest &&
       'video_resolution_other_y' in props.torrentRequest
     ) {
-      firstPart.push(`${props.torrentRequest.video_resolution_other_x as number}x${props.torrentRequest.video_resolution_other_y as number}`)
+      firstPart.push(`${props.torrentRequest.video_resolution_other_x}x${props.torrentRequest.video_resolution_other_y}`)
     } else if (props.torrentRequest.video_resolution.length > 0) {
       firstPart.push(props.torrentRequest.video_resolution.join(', '))
     }

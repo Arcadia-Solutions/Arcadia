@@ -1,3 +1,4 @@
+import { routeValue } from '@/services/helpers'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
@@ -9,12 +10,12 @@ import {
 } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
 
-const orderByColumns: ConversationSearchOrderByColumn[] = Object.values(ConversationSearchOrderByColumn)
-const orderByDirections: OrderByDirection[] = Object.values(OrderByDirection)
+const orderByColumns: string[] = Object.values(ConversationSearchOrderByColumn)
+const orderByDirections: string[] = Object.values(OrderByDirection)
 
-const isOrderByColumn = (value: unknown): value is ConversationSearchOrderByColumn => typeof value === 'string' && (orderByColumns as string[]).includes(value)
+const isOrderByColumn = (value: unknown): value is ConversationSearchOrderByColumn => typeof value === 'string' && orderByColumns.includes(value)
 
-const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && (orderByDirections as string[]).includes(value)
+const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirections.includes(value)
 
 export function useConversationSearch(options: { tab?: string; allConversations?: boolean } = {}) {
   const allConversations = options.allConversations === true
@@ -80,12 +81,12 @@ export function useConversationSearch(options: { tab?: string; allConversations?
   }
 
   const fetchConversations = () => {
-    searchForm.value.page = route.query.page ? parseInt(route.query.page as string) : 1
-    searchForm.value.page_size = route.query.page_size ? parseInt(route.query.page_size as string) : 50
-    searchForm.value.search_term = (route.query.search_term as string) || ''
+    searchForm.value.page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
+    searchForm.value.page_size = route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 50
+    searchForm.value.search_term = routeValue(route.query.search_term)
     searchForm.value.search_titles_only = route.query.search_titles_only !== 'false'
-    searchForm.value.user_id = route.query.user_id ? parseInt(route.query.user_id as string) : undefined
-    filterUsername.value = (route.query.user_filter_username as string) || ''
+    searchForm.value.user_id = route.query.user_id ? parseInt(routeValue(route.query.user_id)) : undefined
+    filterUsername.value = routeValue(route.query.user_filter_username)
     searchForm.value.order_by_column = isOrderByColumn(route.query.order_by_column) ? route.query.order_by_column : ConversationSearchOrderByColumn.LastMessage
     searchForm.value.order_by_direction = isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc
 

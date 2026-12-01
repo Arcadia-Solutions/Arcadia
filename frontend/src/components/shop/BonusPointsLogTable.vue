@@ -186,8 +186,8 @@ const applyFilters = () => {
 }
 
 const onSort = (event: DataTableSortEvent) => {
-  sortField.value = event.sortField as BonusPointsLogOrderByColumn
-  sortOrder.value = (event.sortOrder as 1 | -1) ?? -1
+  sortField.value = Object.values(BonusPointsLogOrderByColumn).find((column) => column === event.sortField) ?? BonusPointsLogOrderByColumn.CreatedAt
+  sortOrder.value = event.sortOrder === 1 ? 1 : -1
   page.value = 1
   fetchLogs()
 }

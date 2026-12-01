@@ -106,8 +106,11 @@ const fetchStats = (newPage: number) => {
     .finally(() => (loading.value = false))
 }
 
+const orderByColumnValues: string[] = Object.values(AdventCalendarDoorOpenerOrderByColumn)
+const isOrderByColumn = (value: unknown): value is AdventCalendarDoorOpenerOrderByColumn => typeof value === 'string' && orderByColumnValues.includes(value)
+
 const onSort = (event: DataTableSortEvent) => {
-  sortField.value = event.sortField as AdventCalendarDoorOpenerOrderByColumn
+  if (isOrderByColumn(event.sortField)) sortField.value = event.sortField
   sortOrder.value = event.sortOrder === 1 ? 1 : -1
   fetchStats(1)
 }

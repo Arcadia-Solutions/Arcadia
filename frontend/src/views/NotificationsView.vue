@@ -57,6 +57,7 @@ const tabs = [
 ] as const
 const isPageReady = ref(false)
 const currentTab = ref<(typeof tabs)[number]>('forum_sub_category_threads')
+const isTab = (value: unknown): value is (typeof tabs)[number] => tabs.some((tab) => tab === value)
 
 const tabChanged = (tab: string | number) => {
   router.push({ query: { tab } })
@@ -91,8 +92,9 @@ const unreadCounts = computed(() => ({
 }))
 
 onMounted(() => {
-  if (router.currentRoute.value.query.tab) {
-    currentTab.value = router.currentRoute.value.query.tab as (typeof tabs)[number]
+  const tab = router.currentRoute.value.query.tab
+  if (isTab(tab)) {
+    currentTab.value = tab
   }
 
   getNotifications(false).then((data) => {
@@ -104,8 +106,8 @@ onMounted(() => {
 watch(
   () => router.currentRoute.value.query.tab,
   (newTab) => {
-    if (newTab) {
-      currentTab.value = newTab as (typeof tabs)[number]
+    if (isTab(newTab)) {
+      currentTab.value = newTab
     }
   },
 )

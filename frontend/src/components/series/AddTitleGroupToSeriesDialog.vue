@@ -28,7 +28,7 @@ const titleGroupLink = ref('')
 
 const addTitleGroup = async () => {
   loading.value = true
-  const titleGroupId = parseInt(titleGroupLink.value.split('/').pop() as string)
+  const titleGroupId = parseInt(titleGroupLink.value.split('/').pop() ?? '')
 
   addTitleGroupToSeries({ series_id: props.seriesId, title_group_id: titleGroupId })
     .then((data) => {

@@ -71,7 +71,7 @@ const userClassBeingEdited = ref<UserClass>()
 interface TableRow {
   attribute: string
   type: 'boolean' | 'number' | 'bytes' | 'ratio' | 'text' | 'array' | 'bonus_points'
-  [key: string]: string | number | boolean | string[]
+  [key: string]: UserClass[keyof UserClass]
 }
 
 const tableRows = ref<TableRow[]>([])
@@ -115,11 +115,11 @@ const buildTableRows = () => {
     { key: 'new_permissions', label: t('user_class.new_permissions'), type: 'array' },
   ]
 
-  tableRows.value = attributes.map((attr) => ({
+  tableRows.value = attributes.map((attr): TableRow => ({
     attribute: attr.label,
     type: attr.type,
     ...Object.fromEntries(userClasses.value.map((uc) => [uc.name, uc[attr.key]])),
-  })) as TableRow[]
+  }))
 }
 
 onMounted(() => {

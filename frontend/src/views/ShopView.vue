@@ -79,6 +79,7 @@ import TorrentActivities from '@/components/shop/TorrentActivities.vue'
 import BonusPointsLogTable from '@/components/shop/BonusPointsLogTable.vue'
 import { getShopPricing, buyFreeleechTokens, buyUpload, buyPromotion, getMe, type ShopPricing } from '@/services/api-schema'
 import { showToast } from '@/main'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const user = useUserStore()
@@ -94,7 +95,7 @@ const pendingPurchase = ref<{ type: 'freeleech' | 'upload' | 'promotion'; quanti
 
 const tabChanged = (tab: string | number) => {
   router.push({ query: { tab } })
-  currentTab.value = tab as string
+  currentTab.value = String(tab)
 }
 
 const buyFreeleechTokensHandler = (quantity: number) => {
@@ -172,7 +173,7 @@ const confirmPurchase = () => {
 
 onMounted(() => {
   if (router.currentRoute.value.query.tab) {
-    currentTab.value = router.currentRoute.value.query.tab as string
+    currentTab.value = routeValue(router.currentRoute.value.query.tab)
   }
   getShopPricing().then((data) => {
     pricing.value = data

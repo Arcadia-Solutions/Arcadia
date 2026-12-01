@@ -25,7 +25,7 @@ export function normalizeMediaInfo(input: unknown): Summary {
   if (isMediaInfoJson(input)) {
     return fromJson(input)
   }
-  // Validate or document: assumes input is MediaInfoParsed
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- MediaInfoSummary passes its source as unknown, it is always parseMediaInfo output
   return fromParsedText(input as MediaInfoParsed)
 }
 
@@ -40,7 +40,15 @@ interface MediaInfoJson {
 
 /** Type guard to check if input is JSON */
 function isMediaInfoJson(obj: unknown): obj is MediaInfoJson {
-  return typeof obj === 'object' && obj !== null && 'media' in obj && Array.isArray((obj as MediaInfoJson).media.track)
+  return (
+    typeof obj === 'object' &&
+    obj !== null &&
+    'media' in obj &&
+    typeof obj.media === 'object' &&
+    obj.media !== null &&
+    'track' in obj.media &&
+    Array.isArray(obj.media.track)
+  )
 }
 
 /* ---------------- JSON PATH ---------------- */

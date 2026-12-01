@@ -66,7 +66,7 @@ const editionGroupSelected = () => {
 }
 const sendEditionGroup = (editionGroupForm?: UserCreatedEditionGroup) => {
   creatingEditionGroup.value = true
-  const formattededitionGroupForm = JSON.parse(JSON.stringify(editionGroupForm)) as UserCreatedEditionGroup
+  const formattededitionGroupForm: UserCreatedEditionGroup = JSON.parse(JSON.stringify(editionGroupForm))
   if (!formattededitionGroupForm) return
   // otherwise there is a json parse error, last char is "Z"
   // formattededitionGroupForm.release_date = formattededitionGroupForm.release_date.slice(0, -1)

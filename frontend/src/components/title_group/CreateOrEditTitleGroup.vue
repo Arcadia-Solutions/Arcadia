@@ -302,26 +302,26 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 
 const sendingTitleGroup = ref(false)
 
-const titleGroupForm = ref({
+const titleGroupForm = ref<UserCreatedTitleGroupForm>({
   id: 0,
   name: '',
   name_aliases: [''],
   tagline: null,
   description: '',
   original_language: null,
-  original_release_date: null as string | null,
+  original_release_date: null,
   original_release_date_only_year_known: true,
   covers: [''],
   screenshots: [''],
   external_links: [''],
-  category: null as null | TitleGroupCategory,
+  category: null,
   country_from: '',
   affiliated_artists: [],
-  tags: [] as string[],
+  tags: [],
   master_group_id: null,
   platform: null,
   trailers: [''],
-  content_type: null as ContentType | null,
+  content_type: null,
 })
 const customFormErrors = ref<Record<string, string>>({})
 const formRef = ref<VNodeRef | null>(null)
@@ -515,7 +515,8 @@ const validateCustomFields = () => {
 
 const sendTitleGroup = ({ valid }: FormSubmitEvent) => {
   const arrayFieldsValid = validateCustomFields()
-  if (!valid || !arrayFieldsValid) return
+  const contentType = titleGroupForm.value.content_type
+  if (!valid || !arrayFieldsValid || contentType === null) return
   sendingTitleGroup.value = true
   const savedCovers = [...titleGroupForm.value.covers]
   const savedScreenshots = [...titleGroupForm.value.screenshots]
@@ -538,7 +539,7 @@ const sendTitleGroup = ({ valid }: FormSubmitEvent) => {
   }
   if (props.editMode && props.initialTitleGroup) {
     titleGroupForm.value.id = props.initialTitleGroup.id
-    editTitleGroup(titleGroupForm.value as EditedTitleGroup)
+    editTitleGroup({ ...titleGroupForm.value, content_type: contentType })
       .then((data) => {
         showToast('', t('title_group.title_group_edited_success'), 'success', 3000, true, 'tr')
         emit('done', data)
@@ -639,9 +640,9 @@ onMounted(() => {
     if (titleGroupForm.value.name_aliases.length === 0) {
       titleGroupForm.value.name_aliases.push('')
     }
-    Object.keys(titleGroupForm.value).forEach((key) => {
+    Object.entries(titleGroupForm.value).forEach(([key, value]) => {
       try {
-        formRef.value?.setFieldValue(key, titleGroupForm.value[key as keyof typeof titleGroupForm.value])
+        formRef.value?.setFieldValue(key, value)
       } catch {
         // some fields fail because they are not in the primevueform, but they are in titleGroupForm
       }

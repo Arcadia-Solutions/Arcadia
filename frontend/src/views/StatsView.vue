@@ -33,6 +33,7 @@ const ForumStats = defineAsyncComponent(() => import('@/components/stats/ForumSt
 const UserStats = defineAsyncComponent(() => import('@/components/stats/UserStats.vue'))
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -45,7 +46,7 @@ const tabChanged = (tab: string | number) => {
 
 onMounted(() => {
   if (router.currentRoute.value.query.tab) {
-    currentTab.value = router.currentRoute.value.query.tab as string
+    currentTab.value = routeValue(router.currentRoute.value.query.tab)
   }
 })
 
@@ -53,7 +54,7 @@ watch(
   () => router.currentRoute.value.query.tab,
   (newTab) => {
     if (newTab) {
-      currentTab.value = newTab as string
+      currentTab.value = routeValue(newTab)
     }
   },
 )

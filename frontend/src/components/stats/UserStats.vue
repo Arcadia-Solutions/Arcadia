@@ -131,8 +131,7 @@ const userFluxChartOptions = computed<Highcharts.Options>(() => {
     ],
     tooltip: {
       formatter() {
-        const point = this as unknown as Highcharts.Point
-        return `<b>${point.category}</b><br/>${point.series.name}: ${formatNumber(point.y ?? 0)}`
+        return `<b>${this.category}</b><br/>${this.series.name}: ${formatNumber(this.y ?? 0)}`
       },
     },
   }

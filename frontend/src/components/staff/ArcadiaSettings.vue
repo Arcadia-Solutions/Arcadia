@@ -543,11 +543,13 @@ const saving = ref(false)
 
 const bpDecimalPlaces = computed(() => settings.value?.bonus_points_decimal_places ?? 0)
 
-const makeBpComputed = (field: keyof ArcadiaSettings) =>
+type NumberSetting = { [K in keyof ArcadiaSettings]-?: ArcadiaSettings[K] extends number ? K : never }[keyof ArcadiaSettings]
+
+const makeBpComputed = (field: NumberSetting) =>
   computed({
-    get: () => rawToDisplayBp((settings.value?.[field] as number) ?? 0, bpDecimalPlaces.value),
+    get: () => rawToDisplayBp(settings.value?.[field] ?? 0, bpDecimalPlaces.value),
     set: (value: number) => {
-      if (settings.value) (settings.value[field] as number) = displayToRawBp(value, bpDecimalPlaces.value)
+      if (settings.value) settings.value[field] = displayToRawBp(value, bpDecimalPlaces.value)
     },
   })
 

@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { routeValue } from '@/services/helpers'
 import { config } from '@/config'
 import { ref, computed, watch, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -89,7 +90,7 @@ const editSeriesDialogVisible = ref(false)
 const deleteSeriesDialogVisible = ref(false)
 
 const fetchSeriesEntries = () => {
-  const page = route.query.page ? parseInt(route.query.page as string) : 1
+  const page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
   if (!initialPage) {
     initialPage = page
   }

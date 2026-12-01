@@ -23,6 +23,7 @@ import { I18nT } from 'vue-i18n'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import type { UserLiteAvatar } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 import { showToast } from '@/main'
 
 const props = defineProps<{
@@ -56,10 +57,10 @@ const commentDeleted = (commentId: number) => {
 }
 
 const fetchCommentsFromUrl = () => {
-  page.value = route.query.page ? parseInt(route.query.page as string) : 1
+  page.value = route.query.page ? parseInt(routeValue(route.query.page)) : 1
   props
     .searchComments({
-      created_by_id: parseInt(route.query.created_by_id as string),
+      created_by_id: parseInt(routeValue(route.query.created_by_id)),
       page: page.value,
       page_size: pageSize,
     })

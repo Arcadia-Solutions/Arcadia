@@ -260,9 +260,13 @@ const calculate = () => {
   fetchActivities()
 }
 
+const orderByColumnValues: string[] = Object.values(TorrentActivityOrderByColumn)
+const isOrderByColumn = (value: unknown): value is TorrentActivityOrderByColumn => typeof value === 'string' && orderByColumnValues.includes(value)
+
 const onSort = (event: DataTableSortEvent) => {
-  sortField.value = event.sortField as TorrentActivityOrderByColumn
-  sortOrder.value = (event.sortOrder as 1 | -1) ?? -1
+  if (!isOrderByColumn(event.sortField)) return
+  sortField.value = event.sortField
+  sortOrder.value = event.sortOrder === 1 ? 1 : -1
   page.value = 1
   fetchActivities()
 }

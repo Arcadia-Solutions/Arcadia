@@ -24,6 +24,7 @@
 </template>
 
 <script lang="ts" setup>
+import { routeValue } from '@/services/helpers'
 import { config } from '@/config'
 import { Form } from '@primevue/forms'
 import { computed, onMounted } from 'vue'
@@ -61,7 +62,7 @@ const fetchConversation = async (conversationId: number) => {
 
 const sendMessage = async () => {
   sendingMessage.value = true
-  newMessage.value.conversation_id = parseInt(route.params.id as string)
+  newMessage.value.conversation_id = parseInt(routeValue(route.params.id))
   createConversationMessage(newMessage.value)
     .then((message) => {
       conversation.value?.messages.push({ ...message, created_by: userStore })
@@ -73,7 +74,7 @@ const sendMessage = async () => {
 }
 
 onMounted(() => {
-  fetchConversation(parseInt(route.params.id as string))
+  fetchConversation(parseInt(routeValue(route.params.id)))
 })
 </script>
 <style scoped>

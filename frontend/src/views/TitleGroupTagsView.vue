@@ -129,8 +129,11 @@ import {
   type EditedTitleGroupTag,
   type SearchTitleGroupTagsQuery,
   type TitleGroupTagEnriched,
+  TitleGroupTagSearchOrderByColumn,
+  OrderByDirection,
 } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -156,7 +159,7 @@ const onSort = (event: DataTableSortEvent) => {
   router.push({
     query: {
       ...route.query,
-      order_by_column: event.sortField as string,
+      order_by_column: typeof event.sortField === 'string' ? event.sortField : undefined,
       order_by_direction: event.sortOrder === 1 ? 'asc' : 'desc',
     },
   })
@@ -180,14 +183,13 @@ const updateUrl = () => {
 
 const fetchSearchResultsFromUrl = () => {
   loading.value = true
-  searchForm.value.page = route.query.page ? parseInt(route.query.page as string) : 1
-  searchForm.value.page_size = route.query.page_size ? parseInt(route.query.page_size as string) : 50
-  searchForm.value.name = route.query.name ? (route.query.name as string) : ''
+  searchForm.value.page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
+  searchForm.value.page_size = route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 50
+  searchForm.value.name = routeValue(route.query.name)
   searchForm.value.show_deleted = route.query.show_deleted === 'true'
-  // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
-  searchForm.value.order_by_column = route.query.order_by_column ? (route.query.order_by_column as string) : 'created_at'
-  // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
-  searchForm.value.order_by_direction = route.query.order_by_direction ? (route.query.order_by_direction as string) : 'desc'
+  searchForm.value.order_by_column =
+    Object.values(TitleGroupTagSearchOrderByColumn).find((column) => column === route.query.order_by_column) ?? TitleGroupTagSearchOrderByColumn.CreatedAt
+  searchForm.value.order_by_direction = Object.values(OrderByDirection).find((direction) => direction === route.query.order_by_direction) ?? 'desc'
   searchTitleGroupTags(searchForm.value)
     .then((response) => {
       searchResults.value.length = 0

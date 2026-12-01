@@ -33,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import { routeValue } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import GeneralComment from '../community/GeneralComment.vue'
@@ -94,7 +95,7 @@ const newCommentUpdated = (content: string) => {
 
 const sendComment = () => {
   sending_comment.value = true
-  new_comment.value.torrent_request_id = parseInt(route.params.id as string)
+  new_comment.value.torrent_request_id = parseInt(routeValue(route.params.id))
   createTorrentRequestComment(new_comment.value)
     .then((createdComment) => {
       const commentHierarchy: TorrentRequestCommentHierarchy = {

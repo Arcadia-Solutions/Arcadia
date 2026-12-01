@@ -232,22 +232,22 @@ const badge = ref<UserCreatedUserBadge>({
 })
 
 const torrentsUploadedCriteria = computed<UserBadgeCriteriaOneOf | null>(() =>
-  badge.value.badge_type === UserBadgeType.TorrentsUploaded ? (badge.value.criteria as UserBadgeCriteriaOneOf) : null,
+  badge.value.criteria?.type === UserBadgeCriteriaOneOfTypeEnum.TorrentsUploaded ? badge.value.criteria : null,
 )
 const forumPostsCriteria = computed<UserBadgeCriteriaOneOf1 | null>(() =>
-  badge.value.badge_type === UserBadgeType.ForumPosts ? (badge.value.criteria as UserBadgeCriteriaOneOf1) : null,
+  badge.value.criteria?.type === UserBadgeCriteriaOneOf1TypeEnum.ForumPosts ? badge.value.criteria : null,
 )
 const forumThreadsCriteria = computed<UserBadgeCriteriaOneOf2 | null>(() =>
-  badge.value.badge_type === UserBadgeType.ForumThreads ? (badge.value.criteria as UserBadgeCriteriaOneOf2) : null,
+  badge.value.criteria?.type === UserBadgeCriteriaOneOf2TypeEnum.ForumThreads ? badge.value.criteria : null,
 )
 const adventCalendarDoorsCriteria = computed<UserBadgeCriteriaOneOf3 | null>(() =>
-  badge.value.badge_type === UserBadgeType.AdventCalendarDoors ? (badge.value.criteria as UserBadgeCriteriaOneOf3) : null,
+  badge.value.criteria?.type === UserBadgeCriteriaOneOf3TypeEnum.AdventCalendarDoors ? badge.value.criteria : null,
 )
 const accountAgeCriteria = computed<UserBadgeCriteriaOneOf4 | null>(() =>
-  badge.value.badge_type === UserBadgeType.AccountAge ? (badge.value.criteria as UserBadgeCriteriaOneOf4) : null,
+  badge.value.criteria?.type === UserBadgeCriteriaOneOf4TypeEnum.AccountAge ? badge.value.criteria : null,
 )
 const titleGroupRatingsCriteria = computed<UserBadgeCriteriaOneOf5 | null>(() =>
-  badge.value.badge_type === UserBadgeType.TitleGroupRatings ? (badge.value.criteria as UserBadgeCriteriaOneOf5) : null,
+  badge.value.criteria?.type === UserBadgeCriteriaOneOf5TypeEnum.TitleGroupRatings ? badge.value.criteria : null,
 )
 
 // only fetched when needed, listing the calendars requires the permission to manage them

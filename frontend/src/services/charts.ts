@@ -161,11 +161,11 @@ export interface AttributePieLabels {
   extra?: { label: string; format: (value: number) => string }
 }
 
-const attributePieTooltip = (labels: AttributePieLabels) =>
+const attributePieTooltip = (slices: AttributePieSlice[], labels: AttributePieLabels) =>
   function (this: Highcharts.Point) {
-    const point = this as unknown as AttributePieSlice
-    const extra = labels.extra && point.extraValue !== undefined ? `<br/>${labels.extra.label}: ${labels.extra.format(point.extraValue)}` : ''
-    return `<b>${point.name}</b><br/>${labels.count}: ${formatNumber(point.y ?? 0)}${extra}`
+    const extraValue = slices[this.index]?.extraValue
+    const extra = labels.extra && extraValue !== undefined ? `<br/>${labels.extra.label}: ${labels.extra.format(extraValue)}` : ''
+    return `<b>${this.name}</b><br/>${labels.count}: ${formatNumber(this.y ?? 0)}${extra}`
   }
 
 /** Shared skeleton of the pie charts of an attribute. The slices are colored by index, so a caller
@@ -191,7 +191,7 @@ const attributePieChart = (
       dataLabels,
     },
   ],
-  tooltip: { formatter: attributePieTooltip(labels) },
+  tooltip: { formatter: attributePieTooltip(slices, labels) },
 })
 
 /** Pie chart of how many title groups fall into each value of an attribute, for the catalog

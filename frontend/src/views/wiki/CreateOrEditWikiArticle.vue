@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import { routeValue } from '@/services/helpers'
 import { computed, ref } from 'vue'
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -51,7 +52,7 @@ const createArticle = () => {
 
 onMounted(() => {
   if (isEditMode.value) {
-    getWikiArticle(parseInt(route.params.id as string)).then((article) => {
+    getWikiArticle(parseInt(routeValue(route.params.id))).then((article) => {
       wikiArticle.value = article
       isPageReady.value = true
     })

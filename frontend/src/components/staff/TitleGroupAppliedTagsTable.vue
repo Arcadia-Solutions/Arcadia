@@ -210,9 +210,13 @@ const search = () => {
   fetchAppliedTags()
 }
 
+const orderByColumnValues: string[] = Object.values(TitleGroupAppliedTagOrderByColumn)
+const isOrderByColumn = (value: unknown): value is TitleGroupAppliedTagOrderByColumn => typeof value === 'string' && orderByColumnValues.includes(value)
+
 const onSort = (event: DataTableSortEvent) => {
-  sortField.value = event.sortField as TitleGroupAppliedTagOrderByColumn
-  sortOrder.value = (event.sortOrder as 1 | -1) ?? -1
+  if (!isOrderByColumn(event.sortField)) return
+  sortField.value = event.sortField
+  sortOrder.value = event.sortOrder === 1 ? 1 : -1
   search()
 }
 

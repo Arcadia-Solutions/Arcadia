@@ -97,6 +97,7 @@ import {
   TorrentSearchOrderByColumn,
   OrderByDirection,
 } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 type CollageWithSubscription = Collage & {
   is_subscribed: boolean
@@ -161,7 +162,7 @@ const onEntryDeleted = () => {
 }
 
 const fetchCollageEntries = () => {
-  const page = route.query.page ? parseInt(route.query.page as string) : 1
+  const page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
   if (!initialPage) {
     initialPage = page
   }

@@ -20,6 +20,7 @@ import {
   StatsInterval,
   OrderByDirection,
 } from './api-schema'
+import type { LocationQueryValue } from 'vue-router'
 import { config } from '@/config'
 import { referrerPolicyFor } from './referrerPolicy'
 
@@ -557,3 +558,6 @@ export const mediumImageUrl = (url: string) => {
 // the icon of the highest threshold the rating reaches
 export const getRatingIcon = (ratingIcons: RatingIcon[], rating: number | null) =>
   rating === null ? undefined : ratingIcons.filter((icon) => icon.minimum_rating <= rating).sort((a, b) => b.minimum_rating - a.minimum_rating)[0]
+// reads a route query value or param as a single string: the first occurrence when the key is repeated,
+// and an empty string when the key is missing or has no value (`?key`)
+export const routeValue = (value: LocationQueryValue | LocationQueryValue[] | undefined): string => (Array.isArray(value) ? value[0] : value) ?? ''

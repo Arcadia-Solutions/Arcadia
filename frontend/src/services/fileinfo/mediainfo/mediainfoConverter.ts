@@ -305,7 +305,7 @@ export default class MediainfoConverter {
     }
 
     if (videoResolution === 'Other' && width && height) {
-      videoResolution = [video.width, video.height] as [string, string]
+      videoResolution = [video.width, video.height]
     }
 
     return videoResolution

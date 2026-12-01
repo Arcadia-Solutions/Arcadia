@@ -33,6 +33,7 @@ import { useRoute } from 'vue-router'
 import { watch } from 'vue'
 import { nextTick } from 'vue'
 import { searchForum, type ForumSearchQuery, type ForumSearchResult } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -56,9 +57,9 @@ const updateUrl = () => {
 
 const fetchSearchResultsFromUrl = () => {
   loading.value = true
-  searchForm.value.page = route.query.page ? parseInt(route.query.page as string) : 1
-  searchForm.value.page_size = route.query.page_size ? parseInt(route.query.page_size as string) : 20
-  searchForm.value.thread_name = route.query.thread_name ? (route.query.thread_name as string) : ''
+  searchForm.value.page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
+  searchForm.value.page_size = route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 20
+  searchForm.value.thread_name = routeValue(route.query.thread_name)
   searchForum(searchForm.value)
     .then((response) => {
       // resets the pagination component

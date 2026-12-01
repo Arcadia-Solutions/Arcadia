@@ -79,6 +79,7 @@ import {
   type PaginatedResultsUserEditChangeLogResultResultsInner,
   type SearchUserEditChangeLogsRequest,
   UserEditChangeLogSortByColumn,
+  OrderByDirection,
 } from '@/services/api-schema'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import UserEditLogsSearchForm from '@/components/staff/UserEditLogsSearchForm.vue'
@@ -87,6 +88,7 @@ import type { VNodeRef } from 'vue'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/main'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -172,14 +174,13 @@ const loadFormFromUrl = () => {
   initialForm.value = null
   nextTick().then(() => {
     const form: SearchUserEditChangeLogsRequest = {
-      page: route.query.page ? parseInt(route.query.page as string) : 1,
-      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
-      user_id: route.query.user_id ? parseInt(route.query.user_id as string) : undefined,
-      item_type: route.query.item_type ? (route.query.item_type as string) : undefined,
+      page: route.query.page ? parseInt(routeValue(route.query.page)) : 1,
+      page_size: route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 20,
+      user_id: route.query.user_id ? parseInt(routeValue(route.query.user_id)) : undefined,
+      item_type: routeValue(route.query.item_type) || undefined,
       sort_by_column:
-        (route.query.sort_by_column as (typeof UserEditChangeLogSortByColumn)[keyof typeof UserEditChangeLogSortByColumn]) ??
-        UserEditChangeLogSortByColumn.EditedAt,
-      sort_by_direction: (route.query.sort_by_direction as 'asc' | 'desc') ?? 'desc',
+        Object.values(UserEditChangeLogSortByColumn).find((column) => column === route.query.sort_by_column) ?? UserEditChangeLogSortByColumn.EditedAt,
+      sort_by_direction: Object.values(OrderByDirection).find((direction) => direction === route.query.sort_by_direction) ?? 'desc',
     }
 
     initialForm.value = form

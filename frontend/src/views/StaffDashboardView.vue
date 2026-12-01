@@ -133,6 +133,7 @@ import { type UserPermission } from '@/services/api-schema'
 import { useUserStore } from '@/stores/user'
 import { useRouter } from 'vue-router'
 import { computed, onMounted, ref, watch } from 'vue'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const userStore = useUserStore()
@@ -156,7 +157,7 @@ const tabChanged = (tab: string | number) => {
 
 onMounted(() => {
   if (router.currentRoute.value.query.tab) {
-    currentTab.value = router.currentRoute.value.query.tab as string
+    currentTab.value = routeValue(router.currentRoute.value.query.tab)
   } else {
     currentTab.value = 'userApplications'
   }
@@ -166,7 +167,7 @@ watch(
   () => router.currentRoute.value.query.tab,
   (newTab) => {
     if (newTab) {
-      currentTab.value = newTab as string
+      currentTab.value = routeValue(newTab)
     }
   },
 )

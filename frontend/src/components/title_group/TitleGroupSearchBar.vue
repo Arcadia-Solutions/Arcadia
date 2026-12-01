@@ -58,13 +58,13 @@ const titleGroupSelected = (event: AutoCompleteOptionSelectEvent) => {
     // selected create option
     emit('createNew')
   } else {
-    const selectedTitleGroupName = (event.value as TitleGroupLite).name
-    emit('titleGroupSelected', event.value)
-    emit('update:modelValue', selectedTitleGroupName)
+    const selectedTitleGroup: TitleGroupLite = event.value
+    emit('titleGroupSelected', selectedTitleGroup)
+    emit('update:modelValue', selectedTitleGroup.name)
     if (props.clearInputOnSelect) {
       name.value = ''
     } else {
-      name.value = selectedTitleGroupName
+      name.value = selectedTitleGroup.name
     }
   }
 }

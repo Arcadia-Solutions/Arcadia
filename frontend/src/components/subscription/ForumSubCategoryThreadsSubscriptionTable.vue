@@ -25,7 +25,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { Button, Column, DataTable } from 'primevue'
 import { showToast } from '@/main'
 import PaginatedResults from '@/components/PaginatedResults.vue'
-import { getForumSubCategoryThreadsSubscriptions, removeForumSubCategoryThreadsSubscription, type ForumSubCategoryLite } from '@/services/api-schema'
+import {
+  getForumSubCategoryThreadsSubscriptions,
+  removeForumSubCategoryThreadsSubscription,
+  type ForumSubCategoryLite,
+  OrderByDirection,
+} from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -40,7 +46,7 @@ const load = () => {
   getForumSubCategoryThreadsSubscriptions({
     page: page.value,
     page_size: pageSize.value,
-    order_by_direction: (route.query.order_by_direction as 'asc' | 'desc') ?? 'desc',
+    order_by_direction: Object.values(OrderByDirection).find((direction) => direction === route.query.order_by_direction) ?? 'desc',
   }).then((data) => {
     results.value = data.results
     totalItems.value = data.total_items
@@ -59,14 +65,14 @@ const unsubscribe = (subCategoryId: number) => {
 }
 
 onMounted(() => {
-  page.value = route.query.page ? parseInt(route.query.page as string) : 1
+  page.value = route.query.page ? parseInt(routeValue(route.query.page)) : 1
   load()
 })
 
 watch(
   () => route.query,
   () => {
-    page.value = route.query.page ? parseInt(route.query.page as string) : 1
+    page.value = route.query.page ? parseInt(routeValue(route.query.page)) : 1
     load()
   },
   { deep: true },

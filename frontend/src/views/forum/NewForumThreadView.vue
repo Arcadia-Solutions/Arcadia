@@ -37,6 +37,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import { createForumPoll, createForumThread, type UserCreatedForumThread } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -77,7 +78,7 @@ const sendThread = async ({ valid }: FormSubmitEvent) => {
   }
   if (valid) {
     sendingThread.value = true
-    newThread.value.forum_sub_category_id = parseInt(route.query.subCategoryId as string)
+    newThread.value.forum_sub_category_id = parseInt(routeValue(route.query.subCategoryId))
     createForumThread(newThread.value)
       .then((createdThread) => {
         if (poll.value) {

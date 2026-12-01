@@ -184,15 +184,14 @@ const overallChartOptions = computed<Highcharts.Options>(() => {
       {
         type: 'line',
         name: metricLabel.value,
-        data: data.map((d, i) => ({ y: d.count, totalContentLength: d.total_content_length, index: i })),
+        data: data.map((d) => d.count),
         color: CHART_COLORS[0],
         marker: { enabled: false, states: { hover: { enabled: true, radius: 5 } } },
       },
     ],
     tooltip: {
       formatter() {
-        const point = this as unknown as Highcharts.Point & { totalContentLength?: number }
-        return `<b>${point.category}</b><br/>${point.series.name}: ${formatNumber(point.y ?? 0)}<br/>${t('stats.total_content_length')}: ${formatNumber(point.totalContentLength ?? 0)} ${t('stats.characters')}`
+        return `<b>${this.category}</b><br/>${this.series.name}: ${formatNumber(this.y ?? 0)}<br/>${t('stats.total_content_length')}: ${formatNumber(data[this.index]?.total_content_length ?? 0)} ${t('stats.characters')}`
       },
     },
   }
@@ -294,7 +293,7 @@ const fetchGroupedStats = () => {
   }
 
   for (const key of Object.keys(groupedStats)) {
-    if (!selectedGroupBys.value.includes(key as ForumStatsGroupBy)) {
+    if (!selectedGroupBys.value.some((groupBy) => groupBy === key)) {
       delete groupedStats[key]
     }
   }

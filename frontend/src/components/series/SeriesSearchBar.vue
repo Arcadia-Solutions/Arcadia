@@ -53,9 +53,9 @@ const seriesSelected = (event: AutoCompleteOptionSelectEvent) => {
   if (props.clearInputOnSelect) {
     name.value = ''
   }
-  const selectedSeriesName = (event.value as SeriesLite).name
-  emit('seriesSelected', event.value)
-  emit('update:modelValue', selectedSeriesName)
+  const selectedSeries: SeriesLite = event.value
+  emit('seriesSelected', selectedSeries)
+  emit('update:modelValue', selectedSeries.name)
 }
 
 const onInput = () => {

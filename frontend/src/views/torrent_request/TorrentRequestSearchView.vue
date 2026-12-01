@@ -47,6 +47,7 @@ import {
 } from '@/services/api-schema'
 import { useUserStore } from '@/stores/user'
 import type { DataTableSortEvent } from 'primevue/datatable'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -63,9 +64,15 @@ const totalPages = computed(() => Math.ceil(totalResults.value / pageSize.value)
 
 const sortOrder = computed(() => (initialForm.value?.order_by_direction === OrderByDirection.Asc ? 1 : -1))
 
+const orderByValues: string[] = Object.values(TorrentRequestSearchOrderBy)
+const isOrderBy = (value: unknown): value is TorrentRequestSearchOrderBy => typeof value === 'string' && orderByValues.includes(value)
+
+const orderByDirectionValues: string[] = Object.values(OrderByDirection)
+const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirectionValues.includes(value)
+
 const onSort = (event: DataTableSortEvent) => {
   const direction = event.sortOrder === 1 ? OrderByDirection.Asc : OrderByDirection.Desc
-  searchInputsRef.value?.setSort(event.sortField as TorrentRequestSearchOrderBy, direction)
+  if (isOrderBy(event.sortField)) searchInputsRef.value?.setSort(event.sortField, direction)
 }
 
 const search = (form: SearchTorrentRequestsRequest) => {
@@ -87,11 +94,11 @@ const loadSearchForm = () => {
   nextTick().then(() => {
     const form: SearchTorrentRequestsRequest = {
       title_group_name: route.query.title_group_name?.toString() ?? null,
-      tags: route.query.tags ? (Array.isArray(route.query.tags) ? (route.query.tags as string[]) : [route.query.tags.toString()]) : null,
-      page: route.query.page ? parseInt(route.query.page as string) : null,
-      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 25,
-      order_by: (route.query.order_by as TorrentRequestSearchOrderBy) ?? TorrentRequestSearchOrderBy.CreatedAt,
-      order_by_direction: (route.query.order_by_direction as OrderByDirection) ?? OrderByDirection.Desc,
+      tags: route.query.tags ? (Array.isArray(route.query.tags) ? route.query.tags.filter((tag) => tag !== null) : [route.query.tags.toString()]) : null,
+      page: route.query.page ? parseInt(routeValue(route.query.page)) : null,
+      page_size: route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 25,
+      order_by: isOrderBy(route.query.order_by) ? route.query.order_by : TorrentRequestSearchOrderBy.CreatedAt,
+      order_by_direction: isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc,
       include_filled: route.query.include_filled === 'true',
     }
     initialForm.value = form

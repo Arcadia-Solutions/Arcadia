@@ -234,7 +234,9 @@ const sendGiftDialogVisible = ref(false)
 const passwordResetLinkDialogVisible = ref(false)
 
 const userEdited = (userEdited: EditedUser) => {
-  user.value = { ...user.value, ...userEdited } as User
+  if (user.value) {
+    user.value = { ...user.value, ...userEdited }
+  }
   editUserDialogVisible.value = false
 }
 
@@ -292,8 +294,8 @@ const fetchUser = () => {
         last_five_snatched_torrents: snatchedTorrents.value,
         earned_badges: earnedBadges.value,
       } = profile)
-      userStore.setUser(user.value as User)
-      document.title = `User '${user.value.username}' - ${siteName}`
+      userStore.setUser(profile.user)
+      document.title = `User '${profile.user.username}' - ${siteName}`
     })
   } else {
     // viewing another user

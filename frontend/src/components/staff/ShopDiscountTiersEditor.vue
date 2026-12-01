@@ -68,9 +68,9 @@ const emitUpdate = () => {
 
 const addTier = () => {
   if (props.tierType === 'freeleech') {
-    tiers.value.push({ threshold: 10, discount_percent: 5 } as FreeleechTokenDiscountTier)
+    tiers.value.push({ threshold: 10, discount_percent: 5 })
   } else {
-    tiers.value.push({ threshold_gb: 10, discount_percent: 5 } as UploadDiscountTier)
+    tiers.value.push({ threshold_gb: 10, discount_percent: 5 })
   }
   emitUpdate()
 }

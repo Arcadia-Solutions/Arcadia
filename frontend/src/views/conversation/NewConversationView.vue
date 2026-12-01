@@ -35,14 +35,9 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
 import { onMounted } from 'vue'
-import {
-  createConversation,
-  createMassConversation,
-  type UserCreatedConversation,
-  type UserPermission,
-  type UserPermissionMatchMode,
-} from '@/services/api-schema'
+import { createConversation, createMassConversation, type UserCreatedConversation, UserPermission, UserPermissionMatchMode } from '@/services/api-schema'
 import { showToast } from '@/main'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -51,6 +46,13 @@ const route = useRoute()
 // When opened from the user search "message all matching users" action, the page sends
 // a single message to every user matching the search filter instead of a single receiver.
 const isMassConversation = computed(() => route.query.mass === 'true')
+
+const userPermissionValues: string[] = Object.values(UserPermission)
+const isUserPermission = (value: unknown): value is UserPermission => typeof value === 'string' && userPermissionValues.includes(value)
+
+const userPermissionMatchModeValues: string[] = Object.values(UserPermissionMatchMode)
+const isUserPermissionMatchMode = (value: unknown): value is UserPermissionMatchMode =>
+  typeof value === 'string' && userPermissionMatchModeValues.includes(value)
 
 const username = ref('')
 const newConversation = ref<UserCreatedConversation>({
@@ -82,12 +84,15 @@ const sendConversation = async ({ valid }: FormSubmitEvent) => {
   sendingConversation.value = true
 
   if (isMassConversation.value) {
+    const permissionsQuery = route.query.permissions
+    const permissions = (Array.isArray(permissionsQuery) ? permissionsQuery : [permissionsQuery]).filter(isUserPermission)
+    const permissionsMatch = route.query.permissions_match
     createMassConversation({
-      username: (route.query.username as string) || undefined,
-      registered_after: (route.query.registered_after as string) || undefined,
-      registered_before: (route.query.registered_before as string) || undefined,
-      permissions: (route.query.permissions as UserPermission[]) || undefined,
-      permissions_match: (route.query.permissions_match as UserPermissionMatchMode) || undefined,
+      username: routeValue(route.query.username) || undefined,
+      registered_after: routeValue(route.query.registered_after) || undefined,
+      registered_before: routeValue(route.query.registered_before) || undefined,
+      permissions: permissions.length > 0 ? permissions : undefined,
+      permissions_match: isUserPermissionMatchMode(permissionsMatch) ? permissionsMatch : undefined,
       subject: newConversation.value.subject,
       message: newConversation.value.first_message.content,
     })
@@ -101,7 +106,7 @@ const sendConversation = async ({ valid }: FormSubmitEvent) => {
     return
   }
 
-  newConversation.value.receiver_id = parseInt(route.query.receiverId as string)
+  newConversation.value.receiver_id = parseInt(routeValue(route.query.receiverId))
   createConversation(newConversation.value)
     .then((createdConversation) => {
       router.push(`/conversation/${createdConversation.id}`)
@@ -111,7 +116,7 @@ const sendConversation = async ({ valid }: FormSubmitEvent) => {
     })
 }
 onMounted(() => {
-  username.value = route.query.username as string
+  username.value = routeValue(route.query.username)
 })
 </script>
 

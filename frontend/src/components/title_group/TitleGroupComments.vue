@@ -62,6 +62,7 @@ import {
   type TitleGroupCommentHierarchy,
   type UserCreatedTitleGroupComment,
 } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const props = defineProps<{
   comments: TitleGroupCommentHierarchy[]
@@ -118,7 +119,7 @@ const newCommentUpdated = (content: string) => {
 
 const sendComment = () => {
   sending_comment.value = true
-  new_comment.value.title_group_id = parseInt(route.params.id as string)
+  new_comment.value.title_group_id = parseInt(routeValue(route.params.id))
   createTitleGroupComment(new_comment.value)
     .then((comment) => {
       const createdComment: TitleGroupCommentHierarchy = {
@@ -126,7 +127,7 @@ const sendComment = () => {
         created_by: useUserStore(),
       }
       if (subscribeOnComment.value && !props.isSubscribedToComments) {
-        createTitleGroupCommentsSubscription(parseInt(route.params.id as string)).then(() => {
+        createTitleGroupCommentsSubscription(parseInt(routeValue(route.params.id))).then(() => {
           emit('subscribed')
         })
       }

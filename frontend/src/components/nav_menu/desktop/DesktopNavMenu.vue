@@ -87,7 +87,7 @@ const onLeavePopover = () => {
 
 const show = (event: Event) => {
   isHoveringUserIcon = true
-  const target = event.currentTarget as HTMLElement
+  const target = event.currentTarget
   const showPopover = () => {
     if (isHoveringUserIcon || isHoveringDropdown.value) {
       op.value?.show(event, target)

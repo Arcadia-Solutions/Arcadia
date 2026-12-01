@@ -26,7 +26,8 @@ import { Button, Column, DataTable } from 'primevue'
 import { showToast } from '@/main'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import TitleGroupSlimHeader from '@/components/title_group/TitleGroupSlimHeader.vue'
-import type { PaginatedResultsTitleGroupHierarchyLiteResultsInner } from '@/services/api-schema'
+import { OrderByDirection, type PaginatedResultsTitleGroupHierarchyLiteResultsInner } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const props = defineProps<{
   fetchFunction: (request: { page: number; page_size: number; order_by_direction: 'asc' | 'desc' }) => Promise<{
@@ -45,12 +46,15 @@ const page = ref(1)
 const pageSize = ref(25)
 const totalPages = computed(() => Math.ceil(totalItems.value / pageSize.value))
 
+const orderByDirectionValues: string[] = Object.values(OrderByDirection)
+const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirectionValues.includes(value)
+
 const load = () => {
   props
     .fetchFunction({
       page: page.value,
       page_size: pageSize.value,
-      order_by_direction: (route.query.order_by_direction as 'asc' | 'desc') ?? 'desc',
+      order_by_direction: isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc,
     })
     .then((data) => {
       results.value = data.results
@@ -70,14 +74,14 @@ const unsubscribe = (titleGroupId: number) => {
 }
 
 onMounted(() => {
-  page.value = route.query.page ? parseInt(route.query.page as string) : 1
+  page.value = route.query.page ? parseInt(routeValue(route.query.page)) : 1
   load()
 })
 
 watch(
   () => route.query,
   () => {
-    page.value = route.query.page ? parseInt(route.query.page as string) : 1
+    page.value = route.query.page ? parseInt(routeValue(route.query.page)) : 1
     load()
   },
   { deep: true },

@@ -40,7 +40,7 @@ const logoSrc = computed(() => {
 })
 
 const onImgError = (e: Event) => {
-  ;(e.target as HTMLImageElement).src = '/logos/external_links/default.svg'
+  if (e.target instanceof HTMLImageElement) e.target.src = '/logos/external_links/default.svg'
 }
 </script>
 <style scoped>

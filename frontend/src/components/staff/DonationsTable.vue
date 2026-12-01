@@ -62,12 +62,20 @@
 </template>
 
 <script setup lang="ts">
+import { routeValue } from '@/services/helpers'
 import TimeAgo from '@/components/TimeAgo.vue'
 import { ref, onMounted, computed, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { Column, DataTable, Dialog } from 'primevue'
-import { searchDonations, type DonationSearchResult, type SearchDonationsRequest, type Donation } from '@/services/api-schema'
+import {
+  searchDonations,
+  DonationOrderBy,
+  OrderByDirection,
+  type DonationSearchResult,
+  type SearchDonationsRequest,
+  type Donation,
+} from '@/services/api-schema'
 import CreateOrEditDonation from '@/components/staff/CreateOrEditDonation.vue'
 import DonationSearchForm from '@/components/staff/DonationSearchForm.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
@@ -78,6 +86,11 @@ import UsernameEnriched from '../user/UsernameEnriched.vue'
 const { t } = useI18n()
 const userStore = useUserStore()
 const route = useRoute()
+
+const orderByValues: string[] = Object.values(DonationOrderBy)
+const isOrderBy = (value: unknown): value is DonationOrderBy => typeof value === 'string' && orderByValues.includes(value)
+const orderByDirectionValues: string[] = Object.values(OrderByDirection)
+const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirectionValues.includes(value)
 
 const searchFormRef = ref<VNodeRef | null>(null)
 const donations = ref<DonationSearchResult[]>()
@@ -131,16 +144,16 @@ const loadFormFromUrl = () => {
   initialForm.value = null
   nextTick().then(() => {
     const form: SearchDonationsRequest = {
-      page: route.query.page ? parseInt(route.query.page as string) : 1,
-      page_size: route.query.page_size ? parseInt(route.query.page_size as string) : 20,
-      donated_by_id: route.query.donated_by_id ? parseInt(route.query.donated_by_id as string) : null,
-      created_by_id: route.query.created_by_id ? parseInt(route.query.created_by_id as string) : null,
-      min_amount: route.query.min_amount ? parseFloat(route.query.min_amount as string) : null,
-      max_amount: route.query.max_amount ? parseFloat(route.query.max_amount as string) : null,
+      page: route.query.page ? parseInt(routeValue(route.query.page)) : 1,
+      page_size: route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 20,
+      donated_by_id: route.query.donated_by_id ? parseInt(routeValue(route.query.donated_by_id)) : null,
+      created_by_id: route.query.created_by_id ? parseInt(routeValue(route.query.created_by_id)) : null,
+      min_amount: route.query.min_amount ? parseFloat(routeValue(route.query.min_amount)) : null,
+      max_amount: route.query.max_amount ? parseFloat(routeValue(route.query.max_amount)) : null,
       donated_at_start: route.query.donated_at_start?.toString() ?? null,
       donated_at_end: route.query.donated_at_end?.toString() ?? null,
-      order_by_column: (route.query.order_by_column as 'donated_at' | 'created_at' | 'amount') ?? 'donated_at',
-      order_by_direction: (route.query.order_by_direction as 'asc' | 'desc') ?? 'desc',
+      order_by_column: isOrderBy(route.query.order_by_column) ? route.query.order_by_column : DonationOrderBy.DonatedAt,
+      order_by_direction: isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc,
     }
 
     initialForm.value = form

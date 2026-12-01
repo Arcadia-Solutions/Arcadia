@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { showToast } from '@/main'
 import { warnUser, type UserCreatedUserWarning, type UserWarning } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 import { Textarea, FloatLabel, Checkbox, DatePicker } from 'primevue'
 import Button from 'primevue/button'
 import { ref, computed } from 'vue'
@@ -32,7 +33,7 @@ const warning = ref<UserCreatedUserWarning>({
   reason: '',
   ban: false,
   expires_at: null,
-  user_id: parseInt(route.params.id as string),
+  user_id: parseInt(routeValue(route.params.id)),
 })
 const expiresAt = computed<Date | null>({
   get: () => (warning.value.expires_at ? new Date(warning.value.expires_at) : null),

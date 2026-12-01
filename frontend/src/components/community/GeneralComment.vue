@@ -33,7 +33,13 @@
     </template>
     <div class="comment">
       <div class="user">
-        <img class="avatar" :src="comment.created_by.avatar ?? '/default_user_avatar.png'" :alt="comment.created_by.username + '\'s avatar'" />
+        <LoadingImage
+          noPreview
+          class="avatar full-width"
+          :imageLink="comment.created_by.avatar"
+          fallback="/default_user_avatar.png"
+          :alt="comment.created_by.username + '\'s avatar'"
+        />
       </div>
       <div class="comment-body">
         <BBCodeRenderer :content="comment.content" />
@@ -57,6 +63,7 @@
 </template>
 
 <script setup lang="ts">
+import LoadingImage from '@/components/LoadingImage.vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
@@ -152,7 +159,7 @@ const deleteComment = async () => {
 }
 .avatar {
   width: 9em;
-  border-radius: 7px;
+  aspect-ratio: 1;
   margin-top: 7px;
 }
 @media (max-width: 767px) {

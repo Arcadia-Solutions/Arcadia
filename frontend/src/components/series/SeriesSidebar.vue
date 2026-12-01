@@ -1,6 +1,6 @@
 <template>
   <div id="series-sidebar">
-    <ImagePreview :imageLink="series.covers[0]" class="series-covers" />
+    <LoadingImage :imageLink="series.covers[0]" fallback="/default_cover.svg" class="series-covers full-width" />
     <ContentContainer class="header-wrapper" container-title="Description">
       <div class="description">
         <BBCodeRenderer :content="series.description" />
@@ -16,7 +16,7 @@ import ContentContainer from '@/components/ContentContainer.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'
 import CatalogStats from '@/components/stats/CatalogStats.vue'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import { SiteHighlightItemType, type RelatedForumThread, type Series, type TitleGroupStatsResponse } from '@/services/api-schema'
 
 defineProps<{
@@ -40,8 +40,7 @@ const relatedThreads = defineModel<RelatedForumThread[]>('relatedThreads')
 }
 </style>
 <style>
-#series-view .series-covers img {
+#series-view .series-covers {
   width: 100%;
-  border-radius: 7px;
 }
 </style>

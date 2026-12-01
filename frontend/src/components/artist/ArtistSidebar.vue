@@ -1,6 +1,6 @@
 <template>
   <div class="artist-sidebar">
-    <ImagePreview class="artist-pictures" :imageLink="artist.pictures[0] ?? '/default_artist_picture.svg'" />
+    <LoadingImage class="artist-pictures full-width" :imageLink="artist.pictures[0]" fallback="/default_artist_picture.svg" />
     <ContentContainer v-if="artist.description" :container-title="t('general.description')">
       <div class="description">
         <BBCodeRenderer :content="artist.description" />
@@ -43,7 +43,7 @@ import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'
 import CatalogStats from '@/components/stats/CatalogStats.vue'
 import { useI18n } from 'vue-i18n'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import { SiteHighlightItemType, type Artist, type RelatedForumThread, type TitleGroupStatsResponse } from '@/services/api-schema'
 import { formatNumber, bytesToReadable } from '@/services/helpers'
 
@@ -95,11 +95,7 @@ const sortedTags = computed(() => Object.entries(props.tags).sort((a, b) => b[1]
 </style>
 <style>
 .artist-sidebar .artist-pictures {
-  display: block;
   width: 100%;
-  img {
-    width: 100%;
-    border-radius: 7px;
-  }
+  aspect-ratio: 1;
 }
 </style>

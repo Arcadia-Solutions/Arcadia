@@ -1,6 +1,6 @@
 <template>
   <div class="affiliated-artist">
-    <ImagePreview :imageLink="affiliated_artist.artist.pictures[0] ?? '/default_artist_picture.svg'" />
+    <LoadingImage :imageLink="affiliated_artist.artist.pictures[0]" fallback="/default_artist_picture.svg" class="picture" />
     <RouterLink :to="`/artist/${affiliated_artist.artist.id}`">
       <div class="name">{{ affiliated_artist.artist.name }}</div>
     </RouterLink>
@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import type { AffiliatedArtistHierarchy } from '@/services/api-schema'
 
 const { t } = useI18n()
@@ -27,6 +27,10 @@ defineProps<{
 }>()
 </script>
 <style scoped>
+.picture {
+  width: auto;
+  height: 10em;
+}
 .affiliated-artist {
   display: flex;
   flex-direction: column;
@@ -42,12 +46,5 @@ defineProps<{
 .role {
   font-weight: bold;
   color: var(--color-primary);
-}
-</style>
-
-<style>
-.affiliated-artist img {
-  height: 10em !important;
-  border-radius: 7px;
 }
 </style>

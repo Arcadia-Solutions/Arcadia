@@ -1,7 +1,13 @@
 <template>
   <ContentContainer :id="`rating-${rating.id}`" class="rating-card">
     <div class="header">
-      <img class="avatar" :src="rating.created_by.avatar ?? '/default_user_avatar.png'" :alt="rating.created_by.username + '\'s avatar'" />
+      <LoadingImage
+        noPreview
+        class="avatar full-width"
+        :imageLink="rating.created_by.avatar"
+        fallback="/default_user_avatar.png"
+        :alt="rating.created_by.username + '\'s avatar'"
+      />
       <div class="author">
         <UsernameEnriched :user="rating.created_by" />
         <TimeAgo :date="rating.created_at" class="date" />
@@ -14,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import LoadingImage from '@/components/LoadingImage.vue'
 import { useI18n } from 'vue-i18n'
 import BBCodeRenderer from '../community/BBCodeRenderer.vue'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
@@ -46,7 +53,7 @@ const userStore = useUserStore()
 }
 .avatar {
   width: 5em;
-  border-radius: 7px;
+  aspect-ratio: 1;
 }
 .author {
   display: flex;

@@ -4,7 +4,7 @@
       <!-- TODO : add tags and other potentially useful information -->
       <!-- TODO : clicking on a torrent should redirect to the title_group page
       edit the titlegrouptable component to have a prop that allows this -->
-      <ImagePreview class="cover" :imageLink="title_group.covers[0]" />
+      <LoadingImage class="cover" :imageLink="title_group.covers[0]" fallback="/default_cover.svg" />
       <div class="right">
         <div class="title">
           <TitleGroupSlimHeader
@@ -53,7 +53,7 @@
 <script setup lang="ts">
 import TitleGroupTable from './TitleGroupTable.vue'
 import ContentContainer from '../ContentContainer.vue'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import type { TitleGroupHierarchyLite } from '@/services/api-schema'
 import TitleGroupSlimHeader from './TitleGroupSlimHeader.vue'
 import UserRatingDisplay from './UserRatingDisplay.vue'
@@ -113,10 +113,12 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 </style>
 <style>
 .title-group-preview-table .cover {
+  flex-shrink: 0;
+  width: 7em;
   margin-right: 10px;
 }
-.title-group-preview-table .cover img {
-  border-radius: 7px;
-  width: 7em;
+.title-group-preview-table .cover,
+.title-group-preview-table .cover .p-image {
+  align-items: flex-start;
 }
 </style>

@@ -7,7 +7,7 @@
         @load="coverLoaded = true"
         @error="coverLoaded = true"
         class="title-group-cover"
-        :src="titleGroup.covers[0]"
+        :src="titleGroup.covers[0] ?? '/default_cover.svg'"
         :loading="loading"
         :fetchpriority="priority ? 'high' : undefined"
         v-tooltip.top="titleGroup.name"

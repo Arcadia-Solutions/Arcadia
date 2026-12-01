@@ -2,7 +2,7 @@
   <DataTable :value="artists" size="small" id="artists-table" lazy :sortField :sortOrder @sort="onSort">
     <Column style="width: 2em">
       <template #body="slotProps">
-        <ImagePreview v-if="slotProps.data.pictures?.length" :imageLink="slotProps.data.pictures[0]" class="cover" />
+        <LoadingImage :imageLink="slotProps.data.pictures[0]" fallback="/default_artist_picture.svg" />
       </template>
     </Column>
     <Column :header="t('general.name')" field="name" sortable>
@@ -27,7 +27,7 @@ import TimeAgo from '@/components/TimeAgo.vue'
 import { Column, DataTable } from 'primevue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import type { ArtistSearchResult, ArtistSearchOrderByColumn } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
 
@@ -47,12 +47,3 @@ const onSort = (event: DataTableSortEvent) => {
 
 const { t } = useI18n()
 </script>
-
-<style>
-#artists-table {
-  .cover img {
-    width: 5em;
-    border-radius: 7px;
-  }
-}
-</style>

@@ -1,6 +1,6 @@
 <template>
   <div id="user-sidebar">
-    <ImagePreview :imageLink="user.avatar ?? '/default_user_avatar.png'" :alt="user.username + '\'s avatar'" />
+    <LoadingImage :imageLink="user.avatar" fallback="/default_user_avatar.png" :alt="user.username + '\'s avatar'" class="avatar full-width" />
     <ContentContainer :container-title="t('community.statistics')" class="stats-container">
       <template v-for="row in statistics" :key="row.label">
         {{ row.label }}:
@@ -26,7 +26,7 @@ import { computed } from 'vue'
 import ContentContainer from '../ContentContainer.vue'
 import { useI18n } from 'vue-i18n'
 import { bytesToReadable, timeAgo, formatDate, formatBp, formatNumber, secondsToReadable } from '@/services/helpers'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import { DisplayableUserStats, HideableUserList, type PublicUser, type User } from '@/services/api-schema'
 import { useUserStatLabel } from '@/composables/useUserStatLabel'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
@@ -137,23 +137,15 @@ const communityStatistics = computed(() => {
 </script>
 
 <style scoped>
+.avatar {
+  width: 100%;
+  aspect-ratio: 1;
+}
 .stats-container {
   margin-top: 10px;
 }
 .list-icon {
   font-size: 0.8em;
   cursor: pointer;
-}
-</style>
-<style>
-#user-sidebar {
-  .p-image-preview {
-    width: 100% !important;
-    border-radius: 7px;
-    img {
-      width: 100% !important;
-      border-radius: 7px;
-    }
-  }
 }
 </style>

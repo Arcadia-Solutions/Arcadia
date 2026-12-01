@@ -818,7 +818,8 @@ It is remembered for how little animation it used. Clutch''s mouth was a pair of
     (11,'The Munsters',E'A photograph for a Halloween party takes on a life of its own in a house on Mockingbird Lane, and a loving parody of the popular family sitcom that the audience thought it was watching. Sixty-nine half-hours for Revue and 20th Century Fox, and the copyright was never renewed.','{comedy,sitcom,horror.parody}','{https://image.tmdb.org/t/p/w500/4jkCx8m87aMA89X9KB9Adwgep2t.jpg}','{}',1,'2026-04-01 08:00:00+00','2026-04-01 08:00:00+00'),
     (12,'Land of the Lost',E'Six children and a tick-faced dodo walk out of a dimensional portal into the Ahn-Uh-Keh and spend three seasons trying to get home, on a soundstage in a former grocery store in Los Angeles. A Sid and Marty Krofft show for Hanna-Barbera and ABC, and one of the last great Saturday morning series.','{adventure,science.fiction,family}','{https://image.tmdb.org/t/p/w500/4AvO1tZUsoupwSQ0Aetr93JJJIf.jpg}','{}',1,'2026-04-01 08:00:00+00','2026-04-01 08:00:00+00'),
     (13,'The Banana Splits Adventure Hour',E'Four costumed children in fruit suits, a dog called Fleegle and a bumbling Narrator put on a live action show that mixes Hanna-Barbera cartoons with segments that are nothing of the sort. Droopy, Huckleberry Hound, Quick Draw McGraw and the rest rotate underneath them.','{children,adventure,animation}','{https://image.tmdb.org/t/p/w500/erXApEwZ00cRcHY1B848F3m1Dtf.jpg}','{}',1,'2026-04-01 08:00:00+00','2026-04-01 08:00:00+00'),
-    (14,'The Man from U.N.C.L.E.',E'Two agents of a United Network Command for Law and Enforcement, Napoleon Solo and Illya Kuryakin, and a rotating cast of villains with taste in disguises. One hundred and five episodes for MGM over four seasons, and a second, quite different series was made from the same name in the 1980s that is still in copyright.','{adventure,spy,action}','{https://image.tmdb.org/t/p/w500/a0nMOwNZXyJrMTPoaCzJJZeT0Yl.jpg}','{}',1,'2026-04-01 08:00:00+00','2026-04-01 08:00:00+00')
+    (14,'The Man from U.N.C.L.E.',E'Two agents of a United Network Command for Law and Enforcement, Napoleon Solo and Illya Kuryakin, and a rotating cast of villains with taste in disguises. One hundred and five episodes for MGM over four seasons, and a second, quite different series was made from the same name in the 1980s that is still in copyright.','{adventure,spy,action}','{https://image.tmdb.org/t/p/w500/a0nMOwNZXyJrMTPoaCzJJZeT0Yl.jpg}','{}',1,'2026-04-01 08:00:00+00','2026-04-01 08:00:00+00'),
+    (15,'Flash Gordon','Universal''s three Flash Gordon serials, released between 1936 and 1940, in which Buster Crabbe plays the polo player who flies to the planet Mongo to stop Ming the Merciless. This entry has no cover on purpose, to show the placeholder used when a series has none.','{science.fiction,adventure,serial}','{}','{}',1,'2026-04-01 08:00:00+00','2026-04-01 08:00:00+00')
 ;
 
 --
@@ -25360,7 +25361,7 @@ SELECT pg_catalog.setval('public.notifications_title_group_torrents_id_seq', 1, 
 -- Name: series_id_seq; Type: SEQUENCE SET; Schema: public; Owner: arcadia
 --
 
-SELECT pg_catalog.setval('public.series_id_seq', 14, false);
+SELECT pg_catalog.setval('public.series_id_seq', 15, true);
 
 --
 -- Name: staff_pm_messages_id_seq; Type: SEQUENCE SET; Schema: public; Owner: arcadia

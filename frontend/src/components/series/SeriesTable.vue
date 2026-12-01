@@ -2,7 +2,7 @@
   <DataTable :value="series" size="small" id="series-table" :sortField :sortOrder lazy @sort="(e: DataTableSortEvent) => emit('sort', e)">
     <Column style="width: 2em">
       <template #body="slotProps">
-        <ImagePreview :imageLink="slotProps.data.covers[0]" class="cover" />
+        <LoadingImage :imageLink="slotProps.data.covers[0]" fallback="/default_cover.svg" />
       </template>
     </Column>
     <Column :header="t('general.name')" field="name" sortable>
@@ -23,7 +23,7 @@
 import { Column, DataTable } from 'primevue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import type { SeriesSearchResult } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
 
@@ -39,13 +39,3 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 </script>
-<style>
-#series-table {
-  .cover {
-    img {
-      width: 5em;
-      border-radius: 7px;
-    }
-  }
-}
-</style>

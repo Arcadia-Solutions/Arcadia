@@ -11,7 +11,13 @@
           <template #empty>{{ t('advent_calendar.no_openers') }}</template>
           <Column style="width: 50px">
             <template #body="slotProps">
-              <img :src="slotProps.data.user.avatar ?? '/default_user_avatar.png'" :alt="slotProps.data.user.username + '\'s avatar'" class="avatar" />
+              <LoadingImage
+                noPreview
+                :imageLink="slotProps.data.user.avatar"
+                fallback="/default_user_avatar.png"
+                :alt="slotProps.data.user.username + '\'s avatar'"
+                class="avatar"
+              />
             </template>
           </Column>
           <Column :field="AdventCalendarDoorOpenerOrderByColumn.Username" :header="t('user.username')" sortable>
@@ -42,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import LoadingImage from '@/components/LoadingImage.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Column, DataTable, Dialog, InputText, type DataTableSortEvent } from 'primevue'
@@ -130,6 +137,6 @@ watch(
 }
 .avatar {
   width: 50px;
-  border-radius: 7px;
+  aspect-ratio: 1;
 }
 </style>

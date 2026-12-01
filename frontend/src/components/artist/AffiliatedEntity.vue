@@ -1,6 +1,6 @@
 <template>
   <div class="affiliated-entity">
-    <ImagePreview :imageLink="affiliatedEntity.entity.pictures[0] ?? ''" />
+    <LoadingImage :imageLink="affiliatedEntity.entity.pictures[0]" fallback="/default_cover.svg" class="picture" />
     <RouterLink :to="`/entity/${affiliatedEntity.entity.id}`">
       <div class="name">{{ affiliatedEntity.entity.name }}</div>
     </RouterLink>
@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import type { AffiliatedEntityHierarchy } from '@/services/api-schema'
 
 const { t } = useI18n()
@@ -26,6 +26,10 @@ defineProps<{
 }>()
 </script>
 <style scoped>
+.picture {
+  width: auto;
+  height: 5em;
+}
 .affiliated-entity {
   display: flex;
   flex-direction: column;
@@ -38,12 +42,5 @@ defineProps<{
 .role {
   font-weight: bold;
   color: var(--color-primary);
-}
-</style>
-
-<style>
-.affiliated-entity img {
-  height: 5em !important;
-  border-radius: 7px;
 }
 </style>

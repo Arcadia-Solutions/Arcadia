@@ -1,6 +1,7 @@
 <template>
   <div id="title-group-sidebar">
     <Galleria
+      v-if="title_group.covers.length"
       :value="title_group.covers"
       :numVisible="1"
       :circular="true"
@@ -10,9 +11,10 @@
       class="carousel"
     >
       <template #item="slotProps">
-        <ImagePreview :imageLink="slotProps.item" />
+        <LoadingImage :imageLink="slotProps.item" fallback="/default_cover.svg" class="cover full-width" />
       </template>
     </Galleria>
+    <LoadingImage v-else fallback="/default_cover.svg" class="cover full-width" />
     <ContentContainer :container-title="t('general.link', 2)">
       <div class="external-links links">
         <ExternalLink v-for="link in title_group.external_links" :key="link" :link="link" />
@@ -86,7 +88,7 @@ import ContentContainer from '../ContentContainer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'
 import { useI18n } from 'vue-i18n'
 import AffiliatedEntity from '../artist/AffiliatedEntity.vue'
-import ImagePreview from '../ImagePreview.vue'
+import LoadingImage from '../LoadingImage.vue'
 import TitleGroupTagSearchBar from './TitleGroupTagSearchBar.vue'
 import {
   applyTagToTitleGroup,
@@ -158,10 +160,9 @@ const removeTag = async (tag_name: string) => {
 .p-galleria {
   border: none;
   width: 100%;
-  .p-image {
-    display: block;
-    width: 100%;
-  }
+}
+.cover {
+  width: 100%;
 }
 .affiliated-artists {
   display: flex;
@@ -194,12 +195,5 @@ const removeTag = async (tag_name: string) => {
     width: 0.6em;
     cursor: pointer;
   }
-}
-</style>
-<style>
-#title-group-sidebar .p-galleria-content img {
-  /* height: 20em !important; */
-  width: 100% !important;
-  border-radius: 7px;
 }
 </style>

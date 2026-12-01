@@ -31,7 +31,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .require_permission(user.sub, &UserPermission::RequestReseed, req.path())
         .await?;
 
-    let threshold_hours = arc.settings.lock().unwrap().reseed_requestable_after_hours;
+    let threshold_hours = arc.settings.lock().reseed_requestable_after_hours;
 
     arc.pool
         .request_reseed(path.into_inner(), user.sub, threshold_hours)

@@ -19,6 +19,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(arc: Data<Arcadia<R>>) -> Res
     let sheets = arc.pool.find_css_sheets().await?;
     Ok(HttpResponse::Ok().json(CssSheetsEnriched {
         css_sheets: sheets,
-        default_sheet_name: arc.settings.lock().unwrap().default_css_sheet_name.clone(),
+        default_sheet_name: arc.settings.lock().default_css_sheet_name.clone(),
     }))
 }

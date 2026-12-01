@@ -141,19 +141,28 @@ impl ConnectionPool {
         let info_hash = compute_torrent_info_hash(info, torrent_source_tag)?;
 
         // TODO: torrent metadata extraction should be done on the client side
-        let parent_folder = info.directory().map(|d| d.to_str().unwrap()).unwrap_or("");
+        let parent_folder = info
+            .directory()
+            .map(|d| d.to_string_lossy())
+            .unwrap_or_default();
         let files = info
             .files()
-            .map(|f| json!({"name": f.path().to_str().unwrap(), "size": f.length()}))
+            .map(|f| json!({"name": f.path().to_string_lossy(), "size": f.length()}))
             .collect::<Vec<_>>();
 
         let file_list = json!({"parent_folder": parent_folder, "files": files});
 
         let file_amount_per_type = json!(
             info.files()
-                .flat_map(|file| file.path().to_str().unwrap().split('.').next_back())
+                .flat_map(|file| {
+                    file.path()
+                        .to_string_lossy()
+                        .split('.')
+                        .next_back()
+                        .map(str::to_owned)
+                })
                 .fold(std::collections::HashMap::new(), |mut acc, ext| {
-                    *acc.entry(ext.to_string()).or_insert(0) += 1;
+                    *acc.entry(ext).or_insert(0) += 1;
                     acc
                 })
         );
@@ -896,7 +905,7 @@ impl ConnectionPool {
         // amount of results for pagination
         let total_title_groups_count = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(DISTINCT title_group_id)
+            SELECT COUNT(DISTINCT title_group_id) AS "count!"
             FROM title_group_hierarchy_lite tgh
             WHERE ($1::BOOLEAN IS NULL OR tgh.torrent_staff_checked = $1)
               AND ($2::BOOLEAN IS NULL OR tgh.torrent_reported = $2)
@@ -987,10 +996,9 @@ impl ConnectionPool {
             can_see_anonymous_uploads,
             form.torrent_trumpable
         )
-        .fetch_optional(&self.pool)
+        .fetch_one(&self.pool)
         .await
-        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?
-        .unwrap_or(Some(0));
+        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
 
         // second: get the edition groups that match the edition group filters, that are within the title groups
         // from the previous step
@@ -1209,7 +1217,7 @@ impl ConnectionPool {
             results: title_groups,
             page: form.page as u32,
             page_size: form.page_size as u32,
-            total_items: total_title_groups_count.unwrap_or(0),
+            total_items: total_title_groups_count,
         })
     }
 
@@ -1586,7 +1594,7 @@ impl ConnectionPool {
         // Step 2: Count total torrent activities
         let total_count = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM title_group_hierarchy_lite tgh
             INNER JOIN torrent_activities ta ON ta.torrent_id = tgh.torrent_id
             WHERE ta.user_id = $1
@@ -1602,17 +1610,16 @@ impl ConnectionPool {
             user_id,
             query.include_unseeded_torrents
         )
-        .fetch_optional(&self.pool)
+        .fetch_one(&self.pool)
         .await
-        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?
-        .unwrap_or(Some(0));
+        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
 
         if activity_refs.is_empty() {
             return Ok(PaginatedResults {
                 results: Vec::new(),
                 page: query.page,
                 page_size: query.page_size,
-                total_items: total_count.unwrap_or(0),
+                total_items: total_count,
             });
         }
 
@@ -1872,7 +1879,7 @@ impl ConnectionPool {
             results,
             page: query.page,
             page_size: query.page_size,
-            total_items: total_count.unwrap_or(0),
+            total_items: total_count,
         })
     }
 

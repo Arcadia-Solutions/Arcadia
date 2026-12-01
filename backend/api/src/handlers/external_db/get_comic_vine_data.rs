@@ -15,7 +15,7 @@ use arcadia_storage::{
     redis::RedisPoolInterface,
 };
 use chrono::NaiveDate;
-use regex::Regex;
+use lazy_regex::regex;
 use reqwest::Client;
 use serde::Deserialize;
 
@@ -167,8 +167,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         arc.tracker.name, arc.api.frontend_url, "contact@example.com"
     );
 
-    let (entity_type, id) = Regex::new(r"comicvine.gamespot.com/.*?/(40(00|50))-([0-9]+)/?$")
-        .expect("Regex error for Comic Vine URL")
+    let (entity_type, id) = regex!(r"comicvine.gamespot.com/.*?/(40(00|50))-([0-9]+)/?$")
         .captures(url)
         .map(|caps| {
             (

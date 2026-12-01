@@ -160,17 +160,15 @@ impl ConnectionPool {
         let offset = (form.page - 1) * form.page_size;
 
         let total_items: i64 = query_scalar!(
-            "
-            SELECT COUNT(*)
+            r#"
+            SELECT COUNT(*) AS "count!"
             FROM collage c
             WHERE (c.name ILIKE '%' || $1 || '%')
-            ",
+            "#,
             form.name,
         )
         .fetch_one(&self.pool)
-        .await
-        .unwrap()
-        .unwrap();
+        .await?;
 
         let results = query_as_unchecked!(
             CollageSearchResult,
@@ -279,14 +277,13 @@ impl ConnectionPool {
     pub async fn delete_collage(&self, collage_id: i64) -> Result<()> {
         let entry_count: i64 = query_scalar!(
             r#"
-            SELECT COUNT(*) FROM collage_entry WHERE collage_id = $1
+            SELECT COUNT(*) AS "count!" FROM collage_entry WHERE collage_id = $1
             "#,
             collage_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotDeleteCollage)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotDeleteCollage)?;
 
         if entry_count > 0 {
             return Err(Error::CollageHasEntries);

@@ -15,14 +15,16 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_shared::tracker::models::user::{APIInsertUser, APIUpdateUserMaxSnatchesPerDay};
+use arcadia_shared::tracker::models::user::{
+    APIInsertUser, APIUpdateUserMaxSnatchesPerDay, Passkey,
+};
 use chrono::{DateTime, Utc};
 use reqwest::Method;
 use sqlx::types::ipnetwork::IpNetwork;
 
 struct UnbannedUser {
     id: i32,
-    passkey: String,
+    passkey: Passkey,
     max_snatches_per_day: Option<i32>,
 }
 
@@ -391,7 +393,7 @@ impl ConnectionPool {
         Ok(user_warning)
     }
 
-    pub async fn find_user_warnings(&self, user_id: i32) -> Vec<UserWarning> {
+    pub async fn find_user_warnings(&self, user_id: i32) -> Result<Vec<UserWarning>> {
         sqlx::query_as!(
             UserWarning,
             r#"
@@ -402,7 +404,7 @@ impl ConnectionPool {
         )
         .fetch_all(&self.pool)
         .await
-        .expect("failed to get user warnings")
+        .map_err(Error::from)
     }
 
     /// Sets `warned = false` and `banned = false` (if the warning had `ban = true`)
@@ -424,7 +426,7 @@ impl ConnectionPool {
                 GROUP BY user_id
                 HAVING COUNT(*) FILTER (WHERE expires_at IS NULL OR expires_at > NOW()) = 0
             )
-            RETURNING id, passkey, max_snatches_per_day
+            RETURNING id, passkey AS "passkey: Passkey", max_snatches_per_day
             "#,
         )
         .fetch_all(&mut *tx)
@@ -480,7 +482,7 @@ impl ConnectionPool {
                 UPDATE users
                 SET warned = false, banned = false
                 WHERE id = $1
-                RETURNING id, passkey, max_snatches_per_day
+                RETURNING id, passkey AS "passkey: Passkey", max_snatches_per_day
             "#,
             user_id
         )
@@ -501,7 +503,7 @@ impl ConnectionPool {
         for user in users {
             let payload = APIInsertUser {
                 id: user.id as u32,
-                passkey: user.passkey.parse().expect("invalid passkey format"),
+                passkey: user.passkey,
                 max_snatches_per_day: user.max_snatches_per_day.map(|x| x as u32),
             };
 

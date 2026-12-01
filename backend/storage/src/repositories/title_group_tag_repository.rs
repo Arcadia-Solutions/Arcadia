@@ -476,7 +476,7 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)::BIGINT
+            SELECT COUNT(*)::BIGINT AS "count!"
             FROM title_group_tags
             WHERE
                 deleted_at IS NULL
@@ -492,8 +492,7 @@ impl ConnectionPool {
             query
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let results = sqlx::query_as!(
             TitleGroupTagLite,
@@ -540,7 +539,7 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)::BIGINT
+            SELECT COUNT(*)::BIGINT AS "count!"
             FROM title_group_tags t
             WHERE
                 ($2 OR t.deleted_at IS NULL)
@@ -557,8 +556,7 @@ impl ConnectionPool {
             query.show_deleted
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let results = sqlx::query_as!(
             TitleGroupTagEnriched,
@@ -643,7 +641,7 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)::BIGINT
+            SELECT COUNT(*)::BIGINT AS "count!"
             FROM title_group_applied_tags applied_tag
             JOIN title_group_tags tag ON tag.id = applied_tag.tag_id
             JOIN users u ON u.id = applied_tag.created_by_id
@@ -661,8 +659,7 @@ impl ConnectionPool {
             query.exclude_title_group_creator
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let rows = sqlx::query!(
             r#"

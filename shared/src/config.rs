@@ -28,36 +28,28 @@ pub fn find_configuration_file() -> Option<PathBuf> {
     None
 }
 
-fn set_nested_value(root: &mut yaml_serde::Value, segments: &[String], val: String) {
-    if segments.is_empty() {
+/// Sets `val` at the path of `segments` under `value`, turning every non-mapping value on that path
+/// into a mapping. `val` stays a string when it replaces a string, otherwise it is parsed as YAML.
+fn set_nested_value(value: &mut yaml_serde::Value, segments: &[String], val: String) {
+    let Some((segment, rest)) = segments.split_first() else {
+        *value = match value {
+            yaml_serde::Value::String(_) => yaml_serde::Value::String(val),
+            _ => yaml_serde::from_str(&val).unwrap_or(yaml_serde::Value::String(val)),
+        };
         return;
-    }
-    if !root.is_mapping() {
-        *root = yaml_serde::Value::Mapping(yaml_serde::Mapping::new());
-    }
-    let mut current = root;
-    for (i, segment) in segments.iter().enumerate() {
-        let is_last = i == segments.len() - 1;
-        let mapping = current.as_mapping_mut().unwrap();
-        let key = yaml_serde::Value::String(segment.clone());
-        if is_last {
-            let parsed_val = match mapping.get(&key) {
-                Some(yaml_serde::Value::String(_)) => yaml_serde::Value::String(val),
-                _ => yaml_serde::from_str::<yaml_serde::Value>(&val)
-                    .unwrap_or(yaml_serde::Value::String(val)),
-            };
-            mapping.insert(key, parsed_val);
-            return;
-        } else {
-            if !mapping.contains_key(&key) || !mapping[&key].is_mapping() {
-                mapping.insert(
-                    key.clone(),
-                    yaml_serde::Value::Mapping(yaml_serde::Mapping::new()),
-                );
-            }
-            current = mapping.get_mut(&key).unwrap();
-        }
-    }
+    };
+    let mut mapping = match std::mem::take(value) {
+        yaml_serde::Value::Mapping(mapping) => mapping,
+        _ => yaml_serde::Mapping::new(),
+    };
+    set_nested_value(
+        mapping
+            .entry(yaml_serde::Value::String(segment.clone()))
+            .or_insert(yaml_serde::Value::Null),
+        rest,
+        val,
+    );
+    *value = yaml_serde::Value::Mapping(mapping);
 }
 
 /// Overlays environment variables onto a `yaml_serde::Value` configuration tree.

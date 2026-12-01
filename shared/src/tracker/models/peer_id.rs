@@ -25,13 +25,6 @@ impl From<[u8; 20]> for PeerId {
     }
 }
 
-impl From<&[u8]> for PeerId {
-    fn from(slice: &[u8]) -> Self {
-        let peer_id: [u8; 20] = slice.try_into().expect("Invalid peer id.");
-        PeerId(peer_id)
-    }
-}
-
 impl<'r, DB: Database> Decode<'r, DB> for PeerId
 where
     &'r [u8]: Decode<'r, DB>,
@@ -40,9 +33,7 @@ where
     fn decode(
         value: <DB as Database>::ValueRef<'r>,
     ) -> Result<PeerId, Box<dyn std::error::Error + 'static + Send + Sync>> {
-        let value = <&[u8] as Decode<DB>>::decode(value)?;
-
-        Ok(value.into())
+        Ok(PeerId(<&[u8] as Decode<DB>>::decode(value)?.try_into()?))
     }
 }
 

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT COUNT(*) AS \"count!\"\n            FROM title_group_hierarchy_lite tgh\n            INNER JOIN torrent_activities ta ON ta.torrent_id = tgh.torrent_id\n            WHERE ta.user_id = $1\n              AND tgh.torrent_id IS NOT NULL\n              AND ($2::BOOLEAN OR EXISTS (\n                  SELECT 1 FROM peers p\n                  WHERE p.torrent_id = tgh.torrent_id\n                    AND p.user_id = $1\n                    AND p.seeder = true\n                    AND p.active = true\n              ))\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7259f3acd0cde4df3e5691d68c53bce0c606ea7c89f23d049e2995cf4c15e43d"
+}

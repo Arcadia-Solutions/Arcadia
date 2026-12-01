@@ -950,15 +950,14 @@ impl ConnectionPool {
         let offset = if let Some(post_id) = form.post_id {
             let position = sqlx::query_scalar!(
                 r#"
-                SELECT COUNT(*)::BIGINT FROM forum_posts
+                SELECT COUNT(*)::BIGINT AS "count!" FROM forum_posts
                 WHERE forum_thread_id = $1 AND id < $2
                 "#,
                 form.thread_id,
                 post_id
             )
             .fetch_one(&self.pool)
-            .await?
-            .unwrap_or(0);
+            .await?;
 
             // i64 ceil division is unstable as of now
             current_page = ((position + 1) as u64).div_ceil(form.page_size as u64) as u32;
@@ -994,13 +993,12 @@ impl ConnectionPool {
         .map_err(Error::CouldNotFindForumThread)?;
 
         let total_forum_posts_in_thread = sqlx::query_scalar!(
-            r#"SELECT COUNT(id) FROM forum_posts WHERE forum_thread_id = $1"#,
+            r#"SELECT COUNT(id) AS "count!" FROM forum_posts WHERE forum_thread_id = $1"#,
             form.thread_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotFindForumThread)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotFindForumThread)?;
 
         // Track the last post ID on this page for read markers
         if let Some(last_post) = posts.last() {
@@ -1129,15 +1127,14 @@ impl ConnectionPool {
         .map_err(Error::CouldNotFindForumThreadsFirstPost)?;
 
         let total_results = sqlx::query!(
-            "SELECT COUNT(*) AS total FROM forum_threads ft WHERE ft.name ILIKE '%' || $1 || '%' AND ft.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($2))",
+            r#"SELECT COUNT(*) AS "total!" FROM forum_threads ft WHERE ft.name ILIKE '%' || $1 || '%' AND ft.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($2))"#,
             form.thread_name,
             user_id
         )
         .fetch_one(&self.pool)
         .await
         .map_err(Error::CouldNotSearchForumThreads)?
-        .total
-        .unwrap_or(0);
+        .total;
 
         Ok(PaginatedResults {
             results,
@@ -1216,15 +1213,14 @@ impl ConnectionPool {
             .collect();
 
         let total_results = sqlx::query!(
-            "SELECT COUNT(*) AS total FROM forum_posts fp JOIN forum_threads ft ON ft.id = fp.forum_thread_id WHERE fp.created_by_id = $1 AND ft.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($2))",
+            r#"SELECT COUNT(*) AS "total!" FROM forum_posts fp JOIN forum_threads ft ON ft.id = fp.forum_thread_id WHERE fp.created_by_id = $1 AND ft.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($2))"#,
             form.created_by_id,
             viewer_id
         )
         .fetch_one(&self.pool)
         .await
         .map_err(Error::CouldNotSearchForumPosts)?
-        .total
-        .unwrap_or(0);
+        .total;
 
         Ok(PaginatedResults {
             results,
@@ -1464,13 +1460,12 @@ impl ConnectionPool {
     pub async fn delete_forum_category(&self, category_id: i32) -> Result<()> {
         // Check if category has any sub-categories
         let sub_category_count = sqlx::query_scalar!(
-            r#"SELECT COUNT(*) FROM forum_sub_categories WHERE forum_category_id = $1"#,
+            r#"SELECT COUNT(*) AS "count!" FROM forum_sub_categories WHERE forum_category_id = $1"#,
             category_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotDeleteForumCategory)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotDeleteForumCategory)?;
 
         if sub_category_count > 0 {
             return Err(Error::ForumCategoryHasSubCategories);
@@ -1492,13 +1487,12 @@ impl ConnectionPool {
     pub async fn delete_forum_sub_category(&self, sub_category_id: i32) -> Result<()> {
         // Check if sub-category has any threads
         let thread_count = sqlx::query_scalar!(
-            r#"SELECT COUNT(*) FROM forum_threads WHERE forum_sub_category_id = $1"#,
+            r#"SELECT COUNT(*) AS "count!" FROM forum_threads WHERE forum_sub_category_id = $1"#,
             sub_category_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotDeleteForumSubCategory)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotDeleteForumSubCategory)?;
 
         if thread_count > 0 {
             return Err(Error::ForumSubCategoryHasThreads);

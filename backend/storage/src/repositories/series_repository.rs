@@ -100,16 +100,14 @@ impl ConnectionPool {
 
         let total_items: i64 = query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM series s
             WHERE (s.name ILIKE '%' || $1 || '%')
             "#,
             form.name,
         )
         .fetch_one(&self.pool)
-        .await
-        .unwrap()
-        .unwrap();
+        .await?;
 
         let results = query_as_unchecked!(
             SeriesSearchResult,

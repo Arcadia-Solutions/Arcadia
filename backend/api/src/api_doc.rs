@@ -580,8 +580,7 @@ struct SecurityAddon;
 
 impl Modify for SecurityAddon {
     fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
-        // we can unwrap safely since there already is components registered.
-        let components = openapi.components.as_mut().unwrap();
+        let components = openapi.components.get_or_insert_default();
         components.add_security_scheme(
             "http",
             SecurityScheme::Http(
@@ -643,7 +642,7 @@ struct SideEffectsResponseModifier;
 
 impl Modify for SideEffectsResponseModifier {
     fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
-        let components = openapi.components.as_mut().unwrap();
+        let components = openapi.components.get_or_insert_default();
         components
             .schemas
             .insert("SideEffect".to_string(), SideEffect::schema());

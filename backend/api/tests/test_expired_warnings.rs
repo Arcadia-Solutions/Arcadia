@@ -13,7 +13,7 @@ async fn test_clears_warned_for_user_with_only_expired_warnings(pool: PgPool) {
     assert!(!pool.is_user_warned(300).await.unwrap());
 
     // Warning row should still exist
-    let warnings = pool.find_user_warnings(300).await;
+    let warnings = pool.find_user_warnings(300).await.unwrap();
     assert_eq!(warnings.len(), 1);
 }
 
@@ -48,7 +48,7 @@ async fn test_unbans_user_with_only_expired_ban_warning(pool: PgPool) {
     assert!(!pool.is_user_warned(303).await.unwrap());
 
     // Warning row should still exist
-    let warnings = pool.find_user_warnings(303).await;
+    let warnings = pool.find_user_warnings(303).await.unwrap();
     assert_eq!(warnings.len(), 1);
 }
 
@@ -73,7 +73,7 @@ async fn test_keeps_warned_when_mixed_expired_and_active_warnings(pool: PgPool) 
     assert!(pool.is_user_warned(306).await.unwrap());
 
     // Both warning rows should still exist
-    let warnings = pool.find_user_warnings(306).await;
+    let warnings = pool.find_user_warnings(306).await.unwrap();
     assert_eq!(warnings.len(), 2);
 }
 

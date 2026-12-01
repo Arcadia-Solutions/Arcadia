@@ -1,3 +1,8 @@
+#![expect(
+    clippy::expect_used,
+    reason = "panicking is acceptable in test-only code"
+)]
+
 mod common;
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};

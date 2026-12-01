@@ -29,7 +29,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         freeleech_token_discount_tiers,
         available_shop_items,
     ) = {
-        let settings = arc.settings.lock().unwrap();
+        let settings = arc.settings.lock();
         (
             settings.shop_upload_base_price_per_gb,
             serde_json::from_value::<Vec<UploadDiscountTier>>(

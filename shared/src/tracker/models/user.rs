@@ -43,15 +43,10 @@ impl FromStr for Passkey {
     type Err = anyhow::Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let mut bytes = s.bytes();
-
-        if bytes.len() != 32 {
-            bail!("Invalid passkey length.");
+        match s.as_bytes().try_into() {
+            Ok(array) => Ok(Passkey(array)),
+            Err(_) => bail!("Invalid passkey length."),
         }
-
-        let array = [(); 32].map(|_| bytes.next().unwrap());
-
-        Ok(Passkey(array))
     }
 }
 
@@ -62,12 +57,7 @@ where
     fn decode(
         value: <DB as Database>::ValueRef<'r>,
     ) -> Result<Passkey, Box<dyn std::error::Error + 'static + Send + Sync>> {
-        let value = <&str as Decode<DB>>::decode(value)?;
-        let mut bytes = value.bytes();
-
-        let array = [(); 32].map(|_| bytes.next().expect("Invalid passkey length."));
-
-        Ok(Passkey(array))
+        Ok(<&str as Decode<DB>>::decode(value)?.parse()?)
     }
 }
 
@@ -120,6 +110,10 @@ pub struct DBImportUser {
 }
 
 impl Map {
+    #[expect(
+        clippy::expect_used,
+        reason = "the tracker can not start without its state loaded from the database"
+    )]
     pub async fn from_database(db: &PgPool) -> Self {
         let rows = sqlx::query_as!(
             DBImportUser,

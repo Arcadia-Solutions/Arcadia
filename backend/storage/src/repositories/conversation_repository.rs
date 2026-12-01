@@ -226,7 +226,7 @@ impl ConnectionPool {
 
         let total_results = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM conversations AS c
             JOIN users AS co ON (CASE WHEN c.sender_id = $1 THEN c.receiver_id ELSE c.sender_id END) = co.id
             WHERE
@@ -251,8 +251,7 @@ impl ConnectionPool {
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotSearchConversations)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotSearchConversations)?;
 
         Ok(PaginatedResults {
             results,
@@ -313,7 +312,7 @@ impl ConnectionPool {
                             'warned', u_msg.warned
                         )
                     ) ORDER BY m.created_at ASC)
-                ) AS conversation_details
+                ) AS "conversation_details!"
             FROM
                 conversations c
             INNER JOIN
@@ -360,7 +359,7 @@ impl ConnectionPool {
         .execute(&self.pool)
         .await?;
 
-        Ok(conversation_with_messages.conversation_details.unwrap())
+        Ok(conversation_with_messages.conversation_details)
     }
 
     /// Sends a message from a sender to multiple recipients, creating a new conversation for each.

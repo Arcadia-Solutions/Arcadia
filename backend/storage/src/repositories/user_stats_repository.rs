@@ -57,12 +57,12 @@ impl ConnectionPool {
             r#"
             SELECT
                 agent,
-                COUNT(DISTINCT user_id)::BIGINT AS count
+                COUNT(DISTINCT user_id)::BIGINT AS "count!"
             FROM peers
             WHERE created_at < ($2::DATE + INTERVAL '1 day')
               AND updated_at >= $1::DATE
             GROUP BY agent
-            ORDER BY count DESC
+            ORDER BY "count!" DESC
             "#,
             query.from,
             query.to,
@@ -72,7 +72,7 @@ impl ConnectionPool {
         .into_iter()
         .map(|row| TorrentClientStatsDataPoint {
             client: row.agent,
-            count: row.count.unwrap_or(0),
+            count: row.count,
         })
         .collect();
 

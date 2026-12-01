@@ -78,13 +78,12 @@ impl ConnectionPool {
 
     pub async fn delete_user_badge_category(&self, category_id: i32) -> Result<()> {
         let badge_count = sqlx::query_scalar!(
-            r#"SELECT COUNT(*) FROM user_badges WHERE category_id = $1"#,
+            r#"SELECT COUNT(*) AS "count!" FROM user_badges WHERE category_id = $1"#,
             category_id
         )
         .fetch_one(&self.pool)
         .await
-        .map_err(Error::CouldNotDeleteUserBadgeCategory)?
-        .unwrap_or(0);
+        .map_err(Error::CouldNotDeleteUserBadgeCategory)?;
 
         if badge_count > 0 {
             return Err(Error::UserBadgeCategoryHasBadges);

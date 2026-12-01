@@ -120,7 +120,7 @@ impl ConnectionPool {
 
         let total_items = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM invitations i
             LEFT JOIN users u ON i.receiver_id = u.id
             WHERE (i.sender_id = $1 OR $3 = true)
@@ -131,8 +131,7 @@ impl ConnectionPool {
             show_foreign_invitations,
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let rows = sqlx::query!(
             r#"

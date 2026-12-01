@@ -27,6 +27,10 @@ pub struct DBImportInfohash2Id {
 }
 
 impl Map {
+    #[expect(
+        clippy::expect_used,
+        reason = "the tracker can not start without its state loaded from the database"
+    )]
     pub async fn from_database(db: &PgPool) -> Self {
         let rows = sqlx::query_as!(
             DBImportInfohash2Id,

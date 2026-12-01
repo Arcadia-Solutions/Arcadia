@@ -107,6 +107,7 @@ async fn validate_bearer_auth<R: RedisPoolInterface + 'static>(
     req: ServiceRequest,
     bearer: BearerAuth,
 ) -> std::result::Result<ServiceRequest, (actix_web::Error, ServiceRequest)> {
+    #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let arc = req.app_data::<Data<Arcadia<R>>>().expect("app data set");
 
     let user_id = match validate_token::<R>(bearer.token(), arc).await {
@@ -126,6 +127,7 @@ async fn validate_user_api_key<R: RedisPoolInterface + 'static>(
     req: ServiceRequest,
     api_key: &str,
 ) -> std::result::Result<ServiceRequest, (actix_web::Error, ServiceRequest)> {
+    #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let arc = req.app_data::<Data<Arcadia<R>>>().expect("app data set");
 
     let (user_id, scopes) = match arc.pool.find_user_id_and_scopes_with_api_key(api_key).await {

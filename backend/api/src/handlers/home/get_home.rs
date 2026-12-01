@@ -84,7 +84,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         arc.pool.find_enabled_site_highlights_for_home(),
     )?;
 
-    let bonus_points_alias = arc.settings.lock().unwrap().bonus_points_alias.clone();
+    let bonus_points_alias = arc.settings.lock().bonus_points_alias.clone();
 
     Ok(HttpResponse::Created().json(json!({
         "recent_announcements":recent_announcements,

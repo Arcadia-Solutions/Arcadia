@@ -50,7 +50,7 @@ impl ConnectionPool {
     ) -> Result<PaginatedResults<UserEditChangeLogResult>> {
         let total_items: i64 = sqlx::query_scalar!(
             r#"
-            SELECT COUNT(*)
+            SELECT COUNT(*) AS "count!"
             FROM user_edit_change_logs
             WHERE ($1::INT IS NULL OR edited_by_id = $1)
               AND ($2::TEXT IS NULL OR item_type = $2)
@@ -59,8 +59,7 @@ impl ConnectionPool {
             query.item_type
         )
         .fetch_one(&self.pool)
-        .await?
-        .unwrap_or(0);
+        .await?;
 
         let rows = sqlx::query!(
             r#"

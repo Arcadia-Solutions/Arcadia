@@ -15,6 +15,7 @@ use arcadia_storage::{
     },
     redis::RedisPoolInterface,
 };
+use lazy_regex::regex;
 use musicbrainz_rs::{
     Fetch, FetchCoverart,
     api_bindium::{
@@ -28,7 +29,6 @@ use musicbrainz_rs::{
         release_group::{ReleaseGroup, ReleaseGroupPrimaryType},
     },
 };
-use regex::Regex;
 use serde_json::json;
 
 async fn get_musicbrainz_release_group_data(
@@ -63,13 +63,13 @@ async fn get_musicbrainz_release_group_data(
         name: musicbrainz_title_group.title,
         name_aliases: musicbrainz_title_group
             .aliases
-            .unwrap()
+            .unwrap_or_default()
             .iter()
             .map(|alias| alias.name.clone())
             .collect(),
         tags: musicbrainz_title_group
             .tags
-            .unwrap()
+            .unwrap_or_default()
             .iter()
             .map(|tag| tag.name.clone().replace(" ", "."))
             .collect(),
@@ -130,12 +130,14 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: &Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
-    let (entity_type, id) = Regex::new(r"musicbrainz.org/(release|release-group)/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
-        .expect("Regex error")
+    let (entity_type, id) = regex!(r"musicbrainz.org/(release|release-group)/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
         .captures(url).map(|caps| (match caps[1].as_ref() { "release" => MusicBrainzResourceType::Release, _ => MusicBrainzResourceType::ReleaseGroup }, caps[2].to_string()))
         .ok_or_else(|| Error::InvalidMusicbrainzUrl)?;
-    // .expect("No MusicBrainz release/release-group match found in URL");
     // musicbrainz_rs uses its own ureq agent instead of reqwest, so the proxy is set on it directly
+    #[expect(
+        clippy::expect_used,
+        reason = "the same http_proxy already parsed at startup when building the http client"
+    )]
     let agent_config = Config::builder()
         .user_agent(format!("{} ({})", arc.tracker.name, arc.api.frontend_url))
         .proxy(arc.api.http_proxy.as_deref().map(|proxy_url| {

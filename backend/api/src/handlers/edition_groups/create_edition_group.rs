@@ -34,7 +34,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .require_permission(user.sub, &UserPermission::UploadTorrent, req.path())
         .await?;
 
-    if arc.settings.lock().unwrap().uploads_disabled {
+    if arc.settings.lock().uploads_disabled {
         return Err(Error::UploadsDisabled);
     }
     arc.validate_image_urls(&form.covers)?;

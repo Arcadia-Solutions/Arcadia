@@ -15,6 +15,10 @@ use utoipa_swagger_ui::SwaggerUi;
 const OTEL_SERVICE_NAME: &str = "arcadia-api";
 
 #[tokio::main]
+#[expect(
+    clippy::expect_used,
+    reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
+)]
 async fn main() -> std::io::Result<()> {
     // `arcadia-api openapi` prints the spec without needing a config or database,
     // so CI can check the generated frontend client against it.

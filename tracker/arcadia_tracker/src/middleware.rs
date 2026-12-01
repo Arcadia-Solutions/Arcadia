@@ -12,6 +12,7 @@ pub async fn authenticate_backend(
     req: ServiceRequest,
     _: (),
 ) -> Result<ServiceRequest, (Error, ServiceRequest)> {
+    #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let api_key = &req
         .app_data::<Data<Tracker>>()
         .expect("app data set")

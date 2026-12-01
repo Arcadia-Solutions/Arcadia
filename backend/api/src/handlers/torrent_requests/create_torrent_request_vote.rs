@@ -26,12 +26,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
-    let vote_currencies = arc
-        .settings
-        .lock()
-        .unwrap()
-        .torrent_request_vote_currencies
-        .clone();
+    let vote_currencies = arc.settings.lock().torrent_request_vote_currencies.clone();
 
     let vote = arc
         .pool

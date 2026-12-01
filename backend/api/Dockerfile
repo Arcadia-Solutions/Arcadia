@@ -70,7 +70,7 @@ RUN --mount=type=cache,id=arcadia-api-target,target=/app/target,sharing=locked \
     SQLX_OFFLINE=true cargo build --bin arcadia-api && mv /app/target/debug/arcadia-api /usr/local/bin; \
     fi
 
-FROM debian:bookworm-slim AS runtime
+FROM debian:trixie-slim AS runtime
 
 WORKDIR /app
 

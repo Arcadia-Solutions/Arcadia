@@ -11,7 +11,7 @@
   >
     <div id="create-torrent-request">
       <div>
-        <div class="wrapper-center" style="color: red">{{ t('torrent_request.creation_explanation') }}</div>
+        <div class="wrapper-center" style="color: var(--p-red-400)">{{ t('torrent_request.creation_explanation') }}</div>
         <div class="line">
           <div>
             <FloatLabel>

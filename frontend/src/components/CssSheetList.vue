@@ -1,7 +1,7 @@
 <template>
   <div class="actions wrapper-center">
     <RouterLink to="/css-sheets/new" v-if="showStaffActions">
-      <i class="pi pi-plus" style="color: white" v-tooltip.top="t('css_sheet.create_sheet')" />
+      <i class="pi pi-plus" style="color: var(--p-text-color)" v-tooltip.top="t('css_sheet.create_sheet')" />
     </RouterLink>
   </div>
   <div class="sheets">
@@ -10,7 +10,12 @@
       <div class="name">
         {{ sheet.name }} <span v-if="defaultSheetName === sheet.name">({{ t('general.default') }})</span>
         <RouterLink :to="{ name: 'EditCssSheet', params: { name: sheet.name } }">
-          <i v-if="showStaffActions" class="pi pi-pen-to-square" style="color: white; margin-left: 4px" v-tooltip.top="t('user_settings.edit_css_sheet')" />
+          <i
+            v-if="showStaffActions"
+            class="pi pi-pen-to-square"
+            style="color: var(--p-text-color); margin-left: 4px"
+            v-tooltip.top="t('user_settings.edit_css_sheet')"
+          />
         </RouterLink>
       </div>
     </div>

@@ -67,7 +67,7 @@ h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: white;
+  color: var(--p-text-color);
   min-height: 100vh;
 }
 
@@ -91,7 +91,7 @@ a {
 }
 
 .bg-unread {
-  background-color: #241b30 !important;
+  background-color: color-mix(in srgb, var(--color-secondary) 15%, var(--p-surface-900)) !important;
 }
 
 .wrapper-center {
@@ -138,10 +138,10 @@ a {
   font-weight: bold;
 }
 .warning {
-  color: rgb(213, 128, 31);
+  color: var(--p-orange-400);
 }
 .danger {
-  color: rgb(214, 52, 52);
+  color: var(--p-red-400);
 }
 .no-color {
   color: unset;

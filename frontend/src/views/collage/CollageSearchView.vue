@@ -31,7 +31,7 @@ const gotResults = (collageSearchResponse: PaginatedResultsCollageSearchResult) 
 .actions {
   i {
     margin: 10px;
-    color: white;
+    color: var(--p-text-color);
   }
 }
 .main-content {

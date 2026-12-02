@@ -564,7 +564,7 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
 }
 .actions i {
   margin: 0px 0.5em;
-  color: white;
+  color: var(--p-text-color);
   cursor: pointer;
 }
 .actions i.slashed {
@@ -577,7 +577,7 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
   left: -15%;
   width: 130%;
   height: 2px;
-  background-color: white;
+  background-color: var(--p-text-color);
   transform: rotate(-45deg);
 }
 .icon-letter {
@@ -595,7 +595,7 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
 }
 .similar-titles .pi-plus {
   cursor: pointer;
-  color: white;
+  color: var(--p-text-color);
 }
 .similar-titles-list {
   display: flex;
@@ -616,7 +616,7 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
   top: 3px;
   right: 3px;
   cursor: pointer;
-  color: white;
+  color: var(--p-text-color);
 }
 .embedded-links {
   margin-top: 20px;

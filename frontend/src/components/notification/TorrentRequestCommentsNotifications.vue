@@ -9,7 +9,7 @@
           <RouterLink
             :to="`/torrent-request/${slotProps.data.torrent_request_id}?post_id=${slotProps.data.torrent_request_comment_id}#post-${slotProps.data.torrent_request_comment_id}`"
           >
-            <i class="pi pi-arrow-right" style="color: white; font-size: 0.7em; margin-left: 5px" />
+            <i class="pi pi-arrow-right" style="color: var(--p-text-color); font-size: 0.7em; margin-left: 5px" />
           </RouterLink>
         </div>
       </template>

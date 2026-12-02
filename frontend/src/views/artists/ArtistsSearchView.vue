@@ -99,6 +99,6 @@ watch(
 <style scoped>
 .actions i {
   margin: 10px;
-  color: white;
+  color: var(--p-text-color);
 }
 </style>

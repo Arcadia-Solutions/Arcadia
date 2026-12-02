@@ -1,6 +1,6 @@
 <template>
   <div class="site-highlights-manager">
-    <div class="wrapper-center" style="color: white; margin-bottom: 20px">
+    <div class="wrapper-center" style="color: var(--p-text-color); margin-bottom: 20px">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('site_highlights.add_new')" @click="openDialog()" />
     </div>
     <DataTable :value="highlights" size="small" dataKey="id">

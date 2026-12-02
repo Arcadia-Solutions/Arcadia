@@ -30,8 +30,8 @@
             </Column>
             <Column :header="t('user_badge.is_secret')" style="width: 80px">
               <template #body="{ data }">
-                <i v-if="data.is_secret" class="pi pi-check" style="color: green" />
-                <i v-else class="pi pi-times" style="color: red" />
+                <i v-if="data.is_secret" class="pi pi-check" style="color: var(--p-green-400)" />
+                <i v-else class="pi pi-times" style="color: var(--p-red-400)" />
               </template>
             </Column>
             <Column style="width: 80px">
@@ -257,7 +257,7 @@ onMounted(() => {
   margin-top: 20px;
 }
 .actions {
-  color: white;
+  color: var(--p-text-color);
   margin-bottom: 15px;
   display: flex;
   justify-content: center;

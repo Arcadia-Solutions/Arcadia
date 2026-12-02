@@ -1,6 +1,6 @@
 <template>
   <div class="user-classes-table">
-    <div class="actions wrapper-center" style="color: white; margin-bottom: 20px">
+    <div class="actions wrapper-center" style="color: var(--p-text-color); margin-bottom: 20px">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_class.create_user_class')" @click="openDialog()" />
     </div>
     <div style="max-width: 100%; overflow: hidden">
@@ -20,8 +20,8 @@
           </template>
           <template #body="slotProps">
             <span v-if="slotProps.data.type === 'boolean'">
-              <i v-if="slotProps.data[userClass.name]" class="pi pi-check" style="color: green" />
-              <i v-else class="pi pi-times" style="color: red" />
+              <i v-if="slotProps.data[userClass.name]" class="pi pi-check" style="color: var(--p-green-400)" />
+              <i v-else class="pi pi-times" style="color: var(--p-red-400)" />
             </span>
             <span v-else-if="slotProps.data.type === 'bytes'">
               {{ bytesToReadable(slotProps.data[userClass.name]) }}

@@ -147,7 +147,7 @@ const deleteComment = async () => {
   margin-top: 7px;
 }
 .comment-container :deep(.top) {
-  background-color: #111111;
+  background-color: var(--p-surface-950);
 }
 .top-left {
   margin-top: -5px;

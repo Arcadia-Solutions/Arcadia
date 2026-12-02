@@ -18,7 +18,7 @@ const { t } = useI18n()
 .actions {
   margin-bottom: 15px;
   a {
-    color: white;
+    color: var(--p-text-color);
   }
 }
 </style>

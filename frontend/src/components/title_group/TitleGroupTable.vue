@@ -44,7 +44,7 @@
             v-tooltip.top="t('edition_group.edit_edition_group')"
             @click="editEditionGroup(slotProps.data.edition_group_id)"
             class="action pi pi-pen-to-square"
-            style="color: white; margin-left: 3px; font-size: 0.8em"
+            style="color: var(--p-text-color); margin-left: 3px; font-size: 0.8em"
           />
           <i
             v-if="
@@ -54,7 +54,7 @@
             v-tooltip.top="t('edition_group.delete_edition_group')"
             @click="openDeleteEditionGroupDialog(slotProps.data.edition_group_id)"
             class="action pi pi-trash"
-            style="color: white; margin-left: 3px; font-size: 0.8em"
+            style="color: var(--p-text-color); margin-left: 3px; font-size: 0.8em"
           />
         </template>
         <template v-else-if="groupBy === 'video_resolution'">{{ slotProps.data.video_resolution }}</template>

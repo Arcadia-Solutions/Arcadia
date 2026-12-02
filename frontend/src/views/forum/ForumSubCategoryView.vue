@@ -176,7 +176,7 @@ const onSubCategoryDeleted = () => {
   margin-bottom: 10px;
   .actions {
     i {
-      color: white;
+      color: var(--p-text-color);
       margin-left: 7px;
     }
   }

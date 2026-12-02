@@ -30,7 +30,7 @@
         @click="emit('download', torrent)"
       />
       <i v-tooltip.top="t('general.report')" class="action pi pi-flag" @click="emit('report', torrent.id)" />
-      <RouterLink :to="`/title-group/${titleGroup.id}?torrentId=${torrent.id}`" style="color: white">
+      <RouterLink :to="`/title-group/${titleGroup.id}?torrentId=${torrent.id}`" style="color: var(--p-text-color)">
         <i v-tooltip.top="t('torrent.permalink')" class="action pi pi-link" />
       </RouterLink>
       <i
@@ -80,7 +80,7 @@
       <span v-tooltip.top="t('torrent.times_completed', 2)">{{ formatNumber(torrent.times_completed) }}</span>
     </div>
     <div class="cell cell-stat">
-      <span style="color: green" v-tooltip.top="t('torrent.seeders')">{{ formatNumber(torrent.seeders) }}</span>
+      <span style="color: var(--p-green-400)" v-tooltip.top="t('torrent.seeders')">{{ formatNumber(torrent.seeders) }}</span>
     </div>
     <div class="cell cell-stat">
       <span v-tooltip.top="t('torrent.leecher', 2)">{{ formatNumber(torrent.leechers) }}</span>
@@ -141,7 +141,7 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 }
 
 .cell-bp {
-  color: yellow;
+  color: var(--p-yellow-400);
 }
 
 .cell-actions {

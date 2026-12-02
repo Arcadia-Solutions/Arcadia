@@ -128,7 +128,7 @@ watch(
   text-align: center;
   i {
     margin: 15px 10px;
-    color: white;
+    color: var(--p-text-color);
   }
 }
 </style>

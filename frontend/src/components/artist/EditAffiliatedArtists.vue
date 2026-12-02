@@ -140,7 +140,7 @@ onMounted(() => {
 .artist-creation-hint {
   margin-right: 5px;
   &.new {
-    color: green;
+    color: var(--p-green-400);
   }
 }
 .select {

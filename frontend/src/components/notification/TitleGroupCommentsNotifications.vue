@@ -13,7 +13,7 @@
                 : `/title-group/${slotProps.data.title_group_id}?post_id=${slotProps.data.title_group_comment_id}#post-${slotProps.data.title_group_comment_id}`
             "
           >
-            <i class="pi pi-arrow-right" style="color: white; font-size: 0.7em; margin-left: 5px" />
+            <i class="pi pi-arrow-right" style="color: var(--p-text-color); font-size: 0.7em; margin-left: 5px" />
           </RouterLink>
         </div>
       </template>

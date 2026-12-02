@@ -11,7 +11,7 @@
     <ContentContainer :containerTitle="wikiArticle.title" class="main-content">
       <template v-if="userStore.permissions.includes('edit_wiki_article')" #top-right>
         <RouterLink :to="`/wiki/article/${wikiArticle.id}/edit`" v-tooltip.top="t('wiki.edit_article')">
-          <i class="pi pi-pen-to-square" style="color: white" />
+          <i class="pi pi-pen-to-square" style="color: var(--p-text-color)" />
         </RouterLink>
       </template>
       <BBCodeRenderer :content="wikiArticle.body" />
@@ -22,7 +22,12 @@
       class="sidebar"
     >
       <template v-if="canLinkSimilarArticles" #top-right>
-        <i class="pi pi-plus cursor-pointer" style="color: white" v-tooltip.top="t('wiki.link_similar_article')" @click="linkDialogVisible = true" />
+        <i
+          class="pi pi-plus cursor-pointer"
+          style="color: var(--p-text-color)"
+          v-tooltip.top="t('wiki.link_similar_article')"
+          @click="linkDialogVisible = true"
+        />
       </template>
       <ul v-if="wikiArticle.similar_wiki_articles.length > 0" class="similar-list">
         <li v-for="similar in wikiArticle.similar_wiki_articles" :key="similar.id">
@@ -121,7 +126,7 @@ watch(() => route.params.id, fetchWikiArticle, { immediate: true })
 .actions {
   i {
     margin: 0 5px;
-    color: white;
+    color: var(--p-text-color);
   }
 }
 @media (max-width: 768px) {

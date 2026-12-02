@@ -142,22 +142,22 @@ const computedSlug = computed(() => {
   font-weight: 300;
 }
 .seeding-indicator {
-  color: green;
+  color: var(--p-green-400);
 }
 .leeching-indicator {
-  color: orange;
+  color: var(--p-orange-400);
 }
 .grabbed-indicator {
-  color: blue;
+  color: var(--p-blue-400);
 }
 .snatched-indicator {
-  color: red;
+  color: var(--p-red-400);
 }
 .warning {
-  color: orange;
+  color: var(--p-orange-400);
 }
 .up-down-factor {
-  color: green;
+  color: var(--p-green-400);
   i {
     font-size: 0.8em;
     margin-right: -2px;

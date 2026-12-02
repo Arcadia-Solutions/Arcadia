@@ -1,6 +1,6 @@
 <template>
   <div class="donations-table">
-    <div class="actions wrapper-center" v-if="userStore.permissions.includes('create_donation')" style="color: white; margin-bottom: 20px">
+    <div class="actions wrapper-center" v-if="userStore.permissions.includes('create_donation')" style="color: var(--p-text-color); margin-bottom: 20px">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('donation.create_donation')" @click="openDialog()" />
     </div>
     <DonationSearchForm v-if="initialForm" ref="searchFormRef" :loading :initialForm />

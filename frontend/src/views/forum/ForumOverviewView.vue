@@ -19,7 +19,7 @@
       <i
         v-if="userStore.permissions.includes('edit_forum_category')"
         class="pi pi-arrow-right-arrow-left"
-        style="cursor: pointer; color: white"
+        style="cursor: pointer; color: var(--p-text-color)"
         v-tooltip.top="t('forum.reorder_categories')"
         @click="reorderCategoriesDialogVisible = true"
       />
@@ -73,7 +73,7 @@ const onCategoriesReordered = () => {
   justify-content: center;
   > a {
     margin: 0 10px;
-    color: white;
+    color: var(--p-text-color);
   }
 }
 .forum-category {

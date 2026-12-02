@@ -282,7 +282,7 @@ watch(() => route.params.id, fetchTorrentRequest, { immediate: true })
 }
 .actions i {
   margin: 0px 0.5em;
-  color: white;
+  color: var(--p-text-color);
   cursor: pointer;
 }
 .icon-letter {

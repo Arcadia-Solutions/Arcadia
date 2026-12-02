@@ -1,5 +1,5 @@
 <template>
-  <ContentContainer class="comment-container" :id="`post-${comment.id}`">
+  <ContentContainer :class="['comment-container', { highlighted: route.query.post_id === String(comment.id) }]" :id="`post-${comment.id}`">
     <template #top-right>
       <div class="actions">
         <slot name="top-right" />
@@ -90,6 +90,7 @@ import EditCommentDialog from './EditCommentDialog.vue'
 import SendGiftDialog from '@/components/user/SendGiftDialog.vue'
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { showToast } from '@/main'
 
 const props = defineProps<{
@@ -109,6 +110,7 @@ const emit = defineEmits<{
 }>()
 
 const userStore = useUserStore()
+const route = useRoute()
 const { t } = useI18n()
 const editCommentDialogVisible = ref(false)
 const deleteCommentDialogVisible = ref(false)
@@ -150,6 +152,9 @@ const deleteComment = async () => {
 <style scoped>
 .comment-container {
   margin-top: 0.5rem;
+}
+.comment-container.highlighted {
+  outline: 2px solid var(--p-primary-color);
 }
 .comment-container :deep(.top) {
   background-color: var(--p-surface-950);

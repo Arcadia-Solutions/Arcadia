@@ -20,6 +20,8 @@ declare module 'vue-router' {
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // hash targets are scrolled to by the pages once their content has loaded
+  scrollBehavior: (to, _from, savedPosition) => savedPosition ?? (to.hash ? false : { top: 0 }),
   routes: [
     {
       path: '/login',

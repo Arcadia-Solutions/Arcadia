@@ -22,13 +22,11 @@
         { label: 'Torrents', url: '/torrents' },
         { label: 'Artists', url: '/artists' },
         ...(user.permissions.includes('search_users') ? [{ label: 'Users', url: '/users' }] : []),
-        { label: 'Collages', url: '' },
+        { label: 'Collages', url: '/collages' },
         { label: 'Requests', url: '/torrent-requests' },
         { label: 'Forum', url: '/forum' },
-        { label: 'IRC', url: '' },
-        { label: 'Top', url: '' },
         { label: 'Rules', url: '/wiki/article/1' },
-        { label: 'Wiki', url: '/wiki/article/1' },
+        { label: 'Wiki', url: '/wiki/article/2' },
       ]"
     >
       <template #item="{ item }">

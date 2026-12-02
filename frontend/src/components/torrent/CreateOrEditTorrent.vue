@@ -81,7 +81,7 @@
             <label for="description">{{ t('general.description') }}</label>
           </FloatLabel>
           <Message v-if="$form.description?.invalid" severity="error" size="small" variant="simple">
-            {{ $form.release_name.error?.message }}
+            {{ $form.description.error?.message }}
           </Message>
         </div>
         <div class="line">

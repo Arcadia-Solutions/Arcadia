@@ -86,7 +86,6 @@ const ircGuestNicknameRegex = /^guest-/i
 
 const resolver = ({ values }: FormResolverOptions) => {
   const errors: Partial<Record<keyof Register, { message: string }[]>> = {}
-  console.log(values)
 
   // Email validation
   if (!emailRegex.test(values.email)) {

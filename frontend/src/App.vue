@@ -122,11 +122,15 @@ const getAppReady = async (forceGetUser: boolean = false) => {
           usePublicArcadiaSettingsStore().setSettings(publicArcadiaSettings)
           // load custom css sheet
           const head = document.getElementsByTagName('head')[0]
-          const style = document.createElement('link')
+          let style = document.querySelector<HTMLLinkElement>('link#arcadia-custom-css')
+          if (!style) {
+            style = document.createElement('link')
+            style.id = 'arcadia-custom-css'
+            style.type = 'text/css'
+            style.rel = 'stylesheet'
+            head.append(style)
+          }
           style.href = `${config.api_base_url}/api/css/${profile.user.css_sheet_name}.css`
-          style.type = 'text/css'
-          style.rel = 'stylesheet'
-          head.append(style)
           // inject custom JS configured by arcadia_settings
           if (publicArcadiaSettings.custom_js_code && !document.getElementById('arcadia-custom-js')) {
             const script = document.createElement('script')

@@ -187,7 +187,7 @@ const pinThread = async () => {
 }
 
 const editForumPostMethod = async (post: EditedForumPost) => {
-  editForumPost(post)
+  return editForumPost(post)
 }
 
 const postEdited = (editedPost: EditedForumPost) => {

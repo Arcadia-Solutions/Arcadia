@@ -348,7 +348,8 @@ const fetchTitleGroup = () => {
     const resolutionInSortingOptions = selectableSortingOptions.includes('video_resolution')
     const contentTypeShouldHaveResolution = isAttributeUsed('video_resolution', titleGroupAndAssociatedData.value.title_group.content_type)
     if (contentTypeShouldHaveResolution && !resolutionInSortingOptions) selectableSortingOptions.unshift('video_resolution')
-    else if (!contentTypeShouldHaveResolution && resolutionInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('resolution'), 1)
+    else if (!contentTypeShouldHaveResolution && resolutionInSortingOptions)
+      selectableSortingOptions.splice(selectableSortingOptions.indexOf('video_resolution'), 1)
     /*
       For series, the title group name just holds the season name (i.e. 'Season 1')
       so we want to show the series name itself in the document title as well.

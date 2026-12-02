@@ -8,7 +8,8 @@
         @artistEdited="artist = $event"
         @artistDeleted="onArtistDeleted"
       />
-      <PaginatedResults :totalItems :pageSize :totalPages :initialPage="page" @changePage="goToPage($event.page)">
+      <TorrentSearchInputs ref="searchInputsRef" class="mb-4" :loading :initialForm :totalResults="totalItems" />
+      <PaginatedResults :totalItems :pageSize :totalPages :initialPage="initialForm.page" @changePage="searchInputsRef?.changePage($event.page)">
         <TitleGroupList :titleGroups :titleGroupPreview :skeletonCount="loading ? pageSize : 0" />
       </PaginatedResults>
     </div>
@@ -21,22 +22,16 @@
 
 <script setup lang="ts">
 import { config } from '@/config'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import ArtistSidebar from '@/components/artist/ArtistSidebar.vue'
 import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
 import ArtistSlimHeader from '@/components/artist/ArtistSlimHeader.vue'
-import {
-  getArtist,
-  type Artist,
-  type RelatedForumThread,
-  type TitleGroupStatsResponse,
-  TorrentSearchOrderByColumn,
-  OrderByDirection,
-} from '@/services/api-schema'
-import { useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
+import TorrentSearchInputs from '@/components/torrent/TorrentSearchInputs.vue'
+import { getArtist, type Artist, type RelatedForumThread, type TitleGroupStatsResponse, TorrentSearchOrderByColumn } from '@/services/api-schema'
+import { torrentSearchFromQuery, useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,25 +42,13 @@ const titleGroupStats = ref<TitleGroupStatsResponse>()
 const relatedThreads = ref<RelatedForumThread[]>([])
 const isSubscribedToTitleGroups = ref(false)
 const titleGroupPreview = ref<titleGroupPreviewMode>('table')
-const page = ref(1)
-const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(100)
+const PAGE_SIZE = 50
+const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(PAGE_SIZE)
+const searchInputsRef = ref<InstanceType<typeof TorrentSearchInputs>>()
+const initialForm = computed(() =>
+  torrentSearchFromQuery(route.query, { page_size: PAGE_SIZE, order_by_column: TorrentSearchOrderByColumn.TitleGroupOriginalReleaseDate }),
+)
 const siteName = config.site_name
-
-const searchTitleGroups = (artistId: number) => {
-  search({
-    artist_id: artistId,
-    page: page.value,
-    page_size: pageSize.value,
-    title_group_include_empty_groups: false,
-    order_by_column: TorrentSearchOrderByColumn.TitleGroupOriginalReleaseDate,
-    order_by_direction: OrderByDirection.Desc,
-  })
-}
-
-const goToPage = (newPage: number) => {
-  page.value = newPage
-  searchTitleGroups(parseInt(route.params.id.toString()))
-}
 
 const fetchArtist = () => {
   const id = parseInt(route.params.id.toString())
@@ -78,16 +61,27 @@ const fetchArtist = () => {
     isSubscribedToTitleGroups.value = data.is_subscribed_to_title_groups
     document.title = `${data.artist.name} - ${siteName}`
   })
-
-  page.value = 1
-  searchTitleGroups(id)
 }
 
 const onArtistDeleted = () => {
   router.push('/artists')
 }
 
-watch(() => route.params.id, fetchArtist, { immediate: true })
+// the route changes before this view is unmounted when navigating away from it, hence the route name checks
+watch(
+  () => route.params.id,
+  () => {
+    if (route.name === 'Artist') fetchArtist()
+  },
+  { immediate: true },
+)
+watch(
+  [() => route.params.id, initialForm],
+  ([id, form]) => {
+    if (route.name === 'Artist') search({ ...form, artist_id: parseInt(id.toString()) })
+  },
+  { immediate: true },
+)
 </script>
 
 <style scoped>

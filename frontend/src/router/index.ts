@@ -5,6 +5,7 @@ export interface RouteNamedMap {
   TitleGroup: RouteRecordInfo<'TitleGroup', '/title-group/:id', { id: string | number }>
   Series: RouteRecordInfo<'Series', '/series/:id', { id: string | number }, { id: string }>
   Artist: RouteRecordInfo<'Artist', '/artist/:id', { id: string | number }, { id: string }>
+  Collage: RouteRecordInfo<'Collage', '/collage/:id', { id: string | number }, { id: string }>
   UploadTorrent: RouteRecordInfo<'UploadTorrent', '/upload'>
   NewTorrentRequest: RouteRecordInfo<'NewTorrentRequest', '/new-torrent-request'>
   EditCssSheet: RouteRecordInfo<'EditCssSheet', '/css-sheets/:name/edit', { name: string }>

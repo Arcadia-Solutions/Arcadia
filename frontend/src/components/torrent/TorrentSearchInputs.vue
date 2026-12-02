@@ -377,7 +377,7 @@ defineExpose({
 watch(
   () => props.initialForm,
   (newForm) => {
-    searchForm.value = newForm
+    searchForm.value = { ...newForm }
   },
   { immediate: true },
 )

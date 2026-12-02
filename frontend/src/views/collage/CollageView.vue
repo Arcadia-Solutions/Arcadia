@@ -27,7 +27,8 @@
           <i @click="addEntriesModalVisible = true" v-tooltip.top="t('collage.add_entry_to_collage', 2)" class="pi pi-plus cursor-pointer" />
         </div>
       </div>
-      <PaginatedResults :totalPages :initialPage :totalItems :pageSize @change-page="changePage($event.page)">
+      <TorrentSearchInputs ref="searchInputsRef" class="mb-4" :loading :initialForm :totalResults="totalItems" />
+      <PaginatedResults :totalPages :initialPage="initialForm.page" :totalItems :pageSize @changePage="searchInputsRef?.changePage($event.page)">
         <TitleGroupList
           :titleGroups
           :titleGroupPreview
@@ -80,9 +81,10 @@
 </template>
 <script setup lang="ts">
 import { config } from '@/config'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CollageSidebar from '@/components/collage/CollageSidebar.vue'
+import TorrentSearchInputs from '@/components/torrent/TorrentSearchInputs.vue'
 import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
 import { Dialog } from 'primevue'
 import AddEntriesToCollageDialog from '@/components/collage/AddEntriesToCollageDialog.vue'
@@ -103,10 +105,8 @@ import {
   type Collage,
   type TitleGroupStatsResponse,
   TorrentSearchOrderByColumn,
-  OrderByDirection,
 } from '@/services/api-schema'
-import { useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
-import { routeValue } from '@/services/helpers'
+import { torrentSearchFromQuery, useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
 
 type CollageWithSubscription = Collage & {
   is_subscribed: boolean
@@ -120,8 +120,10 @@ const collage = ref<CollageWithSubscription>()
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const togglingSubscription = ref(false)
 const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
-const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(10)
-let initialPage: number | null = null
+const PAGE_SIZE = 50
+const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(PAGE_SIZE)
+const searchInputsRef = ref<InstanceType<typeof TorrentSearchInputs>>()
+const initialForm = computed(() => torrentSearchFromQuery(route.query, { page_size: PAGE_SIZE, order_by_column: TorrentSearchOrderByColumn.TorrentCreatedAt }))
 
 const addEntriesModalVisible = ref(false)
 const editCollageDialogVisible = ref(false)
@@ -168,23 +170,10 @@ const onEntryDeleted = () => {
   fetchCollageEntries()
 }
 
-const fetchCollageEntries = () => {
-  const page = route.query.page ? parseInt(routeValue(route.query.page)) : 1
-  if (!initialPage) {
-    initialPage = page
-  }
-  return search({
-    collage_id: parseInt(route.params.id.toString()),
-    page,
-    page_size: pageSize.value,
-    title_group_include_empty_groups: false,
-    order_by_column: TorrentSearchOrderByColumn.TorrentCreatedAt,
-    order_by_direction: OrderByDirection.Desc,
-  })
-}
+const fetchCollageEntries = () => search({ ...initialForm.value, collage_id: parseInt(route.params.id.toString()) })
 
 const fetchCollage = () => {
-  Promise.all([getCollage(parseInt(route.params.id.toString())), fetchCollageEntries()]).then(([collageResponse]) => {
+  getCollage(parseInt(route.params.id.toString())).then((collageResponse) => {
     collage.value = {
       ...collageResponse.collage,
       is_subscribed: collageResponse.is_subscribed,
@@ -194,18 +183,20 @@ const fetchCollage = () => {
   })
 }
 
-const changePage = (page: number) => {
-  router.push({ query: { page } })
-}
-
-watch(() => route.params.id, fetchCollage, { immediate: true })
-
+// the route changes before this view is unmounted when navigating away from it, hence the route name checks
 watch(
-  () => route.query,
+  () => route.params.id,
   () => {
-    fetchCollageEntries()
+    if (route.name === 'Collage') fetchCollage()
   },
-  { deep: true },
+  { immediate: true },
+)
+watch(
+  [() => route.params.id, initialForm],
+  () => {
+    if (route.name === 'Collage') fetchCollageEntries()
+  },
+  { immediate: true },
 )
 </script>
 <style scoped>

@@ -38,11 +38,14 @@ pub struct ForumCategory {
     #[schema(value_type = String, format = DateTime)]
     pub created_at: DateTime<Local>,
     pub created_by_id: i32,
+    /// only users of this class or of a class promoted from it see the category, every class when null
+    pub minimum_user_class_name: Option<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 pub struct UserCreatedForumCategory {
     pub name: String,
+    pub minimum_user_class_name: Option<String>,
     pub allowed_user_ids: Vec<i32>,
 }
 
@@ -50,24 +53,16 @@ pub struct UserCreatedForumCategory {
 pub struct EditedForumCategory {
     pub id: i32,
     pub name: String,
+    pub minimum_user_class_name: Option<String>,
     pub allowed_user_ids: Vec<i32>,
 }
 
-/// A forum category along with who can see it
+/// A forum category along with the users allowed in it regardless of their class
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 pub struct ForumCategoryEnriched {
     #[serde(flatten)]
     pub category: ForumCategory,
     pub allowed_users: Vec<UserLite>,
-    pub class_visibility: ForumItemClassVisibility,
-}
-
-/// The user classes that can and cannot see a forum item, a sub category being hidden from the
-/// classes its category is hidden from
-#[derive(Debug, Deserialize, Serialize, ToSchema)]
-pub struct ForumItemClassVisibility {
-    pub visible_to_class_names: Vec<String>,
-    pub hidden_from_class_names: Vec<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]
@@ -84,6 +79,8 @@ pub struct ForumSubCategory {
     pub new_threads_restricted: bool,
     pub thread_sort_by: ForumThreadSortBy,
     pub thread_sort_direction: ForumThreadSortDirection,
+    /// only users of this class or of a class promoted from it see the sub category, every class when null
+    pub minimum_user_class_name: Option<String>,
 }
 
 /// The value threads within a forum sub-category are sorted by. Defaults to `LatestPost`
@@ -123,6 +120,7 @@ pub struct UserCreatedForumSubCategory {
     pub forum_category_id: i32,
     pub name: String,
     pub new_threads_restricted: bool,
+    pub minimum_user_class_name: Option<String>,
     pub allowed_user_ids: Vec<i32>,
 }
 
@@ -133,6 +131,7 @@ pub struct EditedForumSubCategory {
     pub new_threads_restricted: bool,
     pub thread_sort_by: ForumThreadSortBy,
     pub thread_sort_direction: ForumThreadSortDirection,
+    pub minimum_user_class_name: Option<String>,
     pub allowed_user_ids: Vec<i32>,
 }
 
@@ -257,10 +256,9 @@ pub struct ForumSubCategoryHierarchy {
     pub thread_sort_direction: ForumThreadSortDirection,
     pub is_allowed_poster: bool,
     pub is_subscribed: bool,
+    pub minimum_user_class_name: Option<String>,
     /// only filled for users who can edit the sub category
     pub allowed_users: Option<Vec<UserLite>>,
-    /// only filled for users who can edit the sub category
-    pub class_visibility: Option<ForumItemClassVisibility>,
     pub latest_post_in_thread: Option<ForumThreadPostLite>,
     pub threads: Option<Vec<ForumThreadHierarchy>>,
     pub category: ForumCategoryLite,
@@ -460,19 +458,6 @@ pub struct GetForumSubCategoryAllowedPostersQuery {
 pub enum ForumItemId {
     Category(i32),
     SubCategory(i32),
-}
-
-/// Forum items hidden from a user class, limited to the ones the requesting user can see
-#[derive(Debug, Deserialize, Serialize, ToSchema)]
-pub struct UserClassForbiddenForumItems {
-    pub categories: Vec<ForumCategoryLite>,
-    pub sub_categories: Vec<ForumSubCategoryLite>,
-}
-
-#[derive(Debug, Deserialize, Serialize, ToSchema)]
-pub struct EditedUserClassForbiddenForumItems {
-    pub category_ids: Vec<i32>,
-    pub sub_category_ids: Vec<i32>,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]

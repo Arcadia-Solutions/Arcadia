@@ -49,7 +49,7 @@
         </FloatLabel>
       </div>
       <div v-if="userStore.permissions.includes('edit_forum_sub_category')" class="allowed-users-field">
-        <ForumItemClassVisibility v-if="classVisibility" :classVisibility />
+        <MinimumUserClassSelect v-model="formData.minimum_user_class_name" />
         <div>{{ t('forum.allowed_users_sub_category') }}</div>
         <AllowedUsersEditor v-model="allowedUsers" />
       </div>
@@ -68,15 +68,10 @@ import { Button, Checkbox, Dropdown, FloatLabel, InputText, Message } from 'prim
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import ContentContainer from '@/components/ContentContainer.vue'
 import AllowedUsersEditor from '@/components/forum/AllowedUsersEditor.vue'
-import ForumItemClassVisibility from '@/components/forum/ForumItemClassVisibility.vue'
+import MinimumUserClassSelect from '@/components/forum/MinimumUserClassSelect.vue'
 import { useUserStore } from '@/stores/user'
 import { createForumSubCategory, editForumSubCategory, getForumSubCategoryThreads } from '@/services/api-schema/api'
-import {
-  ForumThreadSortBy,
-  ForumThreadSortDirection,
-  type ForumItemClassVisibility as ForumItemClassVisibilityType,
-  type UserLite,
-} from '@/services/api-schema'
+import { ForumThreadSortBy, ForumThreadSortDirection, type UserLite } from '@/services/api-schema'
 import { showToast } from '@/main'
 
 const { t } = useI18n()
@@ -94,14 +89,15 @@ const formData = ref<{
   new_threads_restricted: boolean
   thread_sort_by: ForumThreadSortBy
   thread_sort_direction: ForumThreadSortDirection
+  minimum_user_class_name: string | null
 }>({
   name: '',
   new_threads_restricted: false,
+  minimum_user_class_name: null,
   thread_sort_by: ForumThreadSortBy.LatestPost,
   thread_sort_direction: ForumThreadSortDirection.Descending,
 })
 const allowedUsers = ref<UserLite[]>([])
-const classVisibility = ref<ForumItemClassVisibilityType | null>(null)
 
 const pageTitle = computed(() => {
   if (isEditMode.value) {
@@ -133,12 +129,14 @@ const onFormSubmit = ({ valid }: FormSubmitEvent) => {
         new_threads_restricted: formData.value.new_threads_restricted,
         thread_sort_by: formData.value.thread_sort_by,
         thread_sort_direction: formData.value.thread_sort_direction,
+        minimum_user_class_name: formData.value.minimum_user_class_name,
         allowed_user_ids: allowedUserIds,
       })
     : createForumSubCategory({
         forum_category_id: formData.value.forum_category_id!,
         name: formData.value.name,
         new_threads_restricted: formData.value.new_threads_restricted,
+        minimum_user_class_name: formData.value.minimum_user_class_name,
         allowed_user_ids: allowedUserIds,
       })
   savedSubCategory.then(() => router.go(-1)).finally(() => (loading.value = false))
@@ -155,9 +153,9 @@ onMounted(() => {
           new_threads_restricted: subCategory.new_threads_restricted,
           thread_sort_by: subCategory.thread_sort_by,
           thread_sort_direction: subCategory.thread_sort_direction,
+          minimum_user_class_name: subCategory.minimum_user_class_name ?? null,
         }
         allowedUsers.value = subCategory.allowed_users ?? []
-        classVisibility.value = subCategory.class_visibility ?? null
         categoryName.value = subCategory.category.name
       })
       .catch(() => router.push('/forum'))

@@ -2,10 +2,13 @@ use crate::{common, mocks};
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
-use arcadia_storage::models::common::PaginatedResults;
+use arcadia_storage::models::common::{OrderByDirection, PaginatedResults};
 use arcadia_storage::models::forum::{
-    EditedForumSubCategory, EditedUserClassForbiddenForumItems, ForumItemId, ForumSearchResult,
-    ForumThreadSortBy, ForumThreadSortDirection, UserClassForbiddenForumItems,
+    EditedForumCategory, EditedForumSubCategory, ForumItemId, ForumSearchResult, ForumThreadSortBy,
+    ForumThreadSortDirection,
+};
+use arcadia_storage::models::user_edit_change_log::{
+    SearchUserEditChangeLogsQuery, UserEditChangeLogSortByColumn,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
 use mocks::mock_redis::MockRedisPool;
@@ -78,12 +81,16 @@ async fn test_hidden_forum_items_are_not_listed_nor_reachable(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 }
 
-fn edited_sub_category_101(allowed_user_ids: Vec<i32>) -> EditedForumSubCategory {
+fn edited_sub_category_101(
+    minimum_user_class_name: Option<&str>,
+    allowed_user_ids: Vec<i32>,
+) -> EditedForumSubCategory {
     EditedForumSubCategory {
         id: 101,
         name: "Test Sub Category 2".into(),
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: minimum_user_class_name.map(Into::into),
         allowed_user_ids,
         new_threads_restricted: false,
     }
@@ -110,7 +117,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor.token))
-        .set_json(edited_sub_category_101(vec![]))
+        .set_json(edited_sub_category_101(Some("member"), vec![]))
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::FORBIDDEN);
@@ -118,13 +125,13 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor.token))
-        .set_json(edited_sub_category_101(vec![110, 999_999]))
+        .set_json(edited_sub_category_101(Some("member"), vec![110, 999_999]))
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 
     // a failing edit leaves the allowed users untouched
-    let mut edit_with_empty_name = edited_sub_category_101(vec![110, 100]);
+    let mut edit_with_empty_name = edited_sub_category_101(Some("member"), vec![110, 100]);
     edit_with_empty_name.name = " ".into();
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
@@ -143,7 +150,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor.token))
-        .set_json(edited_sub_category_101(vec![110, 100]))
+        .set_json(edited_sub_category_101(Some("member"), vec![110, 100]))
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::OK);
@@ -154,10 +161,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
         .to_request();
     let sub_category: Value =
         common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
-    assert_eq!(
-        sub_category["class_visibility"]["hidden_from_class_names"],
-        serde_json::json!(["newbie"])
-    );
+    assert_eq!(sub_category["minimum_user_class_name"], "member");
 
     // user_basic now sees thread 103, but not who else is allowed in its sub category
     let (service, user) =
@@ -171,7 +175,6 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let sub_category: Value =
         common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
     assert!(sub_category["allowed_users"].is_null());
-    assert!(sub_category["class_visibility"].is_null());
 
     // an editor who can't see the sub category can't change who is allowed in it
     let (service, editor_without_access) = create_test_app_and_login(
@@ -183,7 +186,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor_without_access.token))
-        .set_json(edited_sub_category_101(vec![]))
+        .set_json(edited_sub_category_101(Some("member"), vec![]))
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
@@ -197,60 +200,117 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     "with_test_forum_post",
     "with_test_forum_access_restrictions"
 ))]
-async fn test_editing_forbidden_forum_items_of_a_user_class(pool: PgPool) {
+async fn test_minimum_user_class_of_a_forum_item(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+
+    // user_basic (100) is promoted to elite, which comes after member
+    pool.change_user_class(100, "elite", false).await.unwrap();
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let resp = test::call_service(&service, get_forum_thread_103(&user.token)).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+
     let (service, editor) = create_test_app_and_login(
         pool.clone(),
         MockRedisPool::default(),
-        TestUser::EditUserClass,
+        TestUser::EditForumSubCategory,
     )
     .await;
-
-    // the editor is a newbie, but sees the items hidden from newbies since they can edit user classes
-    let req = test::TestRequest::get()
-        .uri("/api/user-classes/newbie/forbidden-forum-items")
+    let req = test::TestRequest::put()
+        .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor.token))
-        .to_request();
-    let forbidden: UserClassForbiddenForumItems =
-        common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
-    let forbidden_sub_category_ids: Vec<i32> = forbidden
-        .sub_categories
-        .iter()
-        .map(|sub_category| sub_category.id)
-        .collect();
-    assert_eq!(forbidden_sub_category_ids, [101]);
-
-    let req = test::TestRequest::get()
-        .uri("/api/user-classes/unknown/forbidden-forum-items")
-        .insert_header(auth_header(&editor.token))
+        .set_json(edited_sub_category_101(Some("unknown"), vec![110]))
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 
-    let req = test::TestRequest::put()
-        .uri("/api/user-classes/newbie/forbidden-forum-items")
-        .insert_header(auth_header(&editor.token))
-        .set_json(EditedUserClassForbiddenForumItems {
-            category_ids: vec![],
-            sub_category_ids: vec![999_999],
-        })
-        .to_request();
-    let resp = test::call_service(&service, req).await;
-    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+    // deleting member restricts its forum items to the class its users are moved to
+    pool.delete_user_class("member", "elite").await.unwrap();
+    let sub_category = pool.find_forum_sub_category_raw(101).await.unwrap();
+    assert_eq!(
+        sub_category.minimum_user_class_name.as_deref(),
+        Some("elite")
+    );
 
-    // hiding category 100 from newbies, its sub category 101 too
+    // clearing the minimum user class shows the sub category to every class
+    let (flow_service, newbie) = create_test_app_and_login(
+        pool.clone(),
+        MockRedisPool::default(),
+        TestUser::ForumSubCategoryFlow,
+    )
+    .await;
+    let resp = test::call_service(&flow_service, get_forum_thread_103(&newbie.token)).await;
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
     let req = test::TestRequest::put()
-        .uri("/api/user-classes/newbie/forbidden-forum-items")
+        .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor.token))
-        .set_json(EditedUserClassForbiddenForumItems {
-            category_ids: vec![100],
-            sub_category_ids: vec![101],
-        })
+        .set_json(edited_sub_category_101(None, vec![110]))
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::OK);
+    let resp = test::call_service(&flow_service, get_forum_thread_103(&newbie.token)).await;
+    assert_eq!(resp.status(), StatusCode::OK);
 
-    let resp = test::call_service(&service, get_forum_thread_103(&editor.token)).await;
+    // elite was promoted from the deleted member, it is now promoted from newbie
+    let req = test::TestRequest::put()
+        .uri("/api/forum/sub-category")
+        .insert_header(auth_header(&editor.token))
+        .set_json(edited_sub_category_101(Some("newbie"), vec![110]))
+        .to_request();
+    let resp = test::call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let (elite_service, elite) =
+        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let resp = test::call_service(&elite_service, get_forum_thread_103(&elite.token)).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    let change_logs = pool
+        .search_user_edit_change_logs(SearchUserEditChangeLogsQuery {
+            user_id: Some(110),
+            item_type: Some("forum_sub_category".into()),
+            sort_by_column: UserEditChangeLogSortByColumn::EditedAt,
+            sort_by_direction: OrderByDirection::Desc,
+            page: 1,
+            page_size: 1,
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        change_logs.results[0].edits["minimum_user_class_name"],
+        serde_json::json!({"old": null, "new": "newbie"})
+    );
+
+    // restricting category 100 to elites hides it from its newbie editor
+    let (service, category_editor) = create_test_app_and_login(
+        pool.clone(),
+        MockRedisPool::default(),
+        TestUser::EditForumCategory,
+    )
+    .await;
+    let req = test::TestRequest::put()
+        .uri("/api/forum/category")
+        .insert_header(auth_header(&category_editor.token))
+        .set_json(EditedForumCategory {
+            id: 100,
+            name: "Test Category".into(),
+            minimum_user_class_name: Some("elite".into()),
+            allowed_user_ids: vec![],
+        })
+        .to_request();
+    let resp = test::call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+    let req = test::TestRequest::put()
+        .uri("/api/forum/category")
+        .insert_header(auth_header(&category_editor.token))
+        .set_json(EditedForumCategory {
+            id: 100,
+            name: "Test Category".into(),
+            minimum_user_class_name: Some("elite".into()),
+            allowed_user_ids: vec![108],
+        })
+        .to_request();
+    let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::OK);
 
     // being allowed in sub category 101 doesn't override its hidden category

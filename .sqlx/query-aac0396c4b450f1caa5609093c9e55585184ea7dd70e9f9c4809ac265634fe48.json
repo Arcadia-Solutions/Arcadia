@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                UPDATE forum_sub_categories\n                SET name = $1, new_threads_restricted = $2, thread_sort_by = $3, thread_sort_direction = $4\n                WHERE id = $5\n                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS \"thread_sort_by: ForumThreadSortBy\", thread_sort_direction AS \"thread_sort_direction: ForumThreadSortDirection\"\n            ",
+  "query": "\n            SELECT\n                fsc.id,\n                fsc.forum_category_id,\n                fsc.name,\n                fsc.sort_order,\n                fsc.created_at,\n                fsc.created_by_id,\n                fsc.new_threads_restricted,\n                fsc.thread_sort_by AS \"thread_sort_by: ForumThreadSortBy\",\n                fsc.thread_sort_direction AS \"thread_sort_direction: ForumThreadSortDirection\",\n                fsc.minimum_user_class_name,\n                (SELECT COUNT(*) FROM forum_threads ft WHERE ft.forum_sub_category_id = fsc.id) AS \"threads_amount!\",\n                (SELECT COUNT(*) FROM forum_posts fp JOIN forum_threads ft ON fp.forum_thread_id = ft.id WHERE ft.forum_sub_category_id = fsc.id) AS \"posts_amount!\"\n            FROM forum_sub_categories fsc\n            WHERE fsc.id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -71,28 +71,6 @@
       },
       {
         "ordinal": 6,
-        "name": "threads_amount",
-        "type_info": "Int8",
-        "origin": {
-          "Table": {
-            "table": "forum_sub_categories",
-            "name": "threads_amount"
-          }
-        }
-      },
-      {
-        "ordinal": 7,
-        "name": "posts_amount",
-        "type_info": "Int8",
-        "origin": {
-          "Table": {
-            "table": "forum_sub_categories",
-            "name": "posts_amount"
-          }
-        }
-      },
-      {
-        "ordinal": 8,
         "name": "new_threads_restricted",
         "type_info": "Bool",
         "origin": {
@@ -103,7 +81,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 7,
         "name": "thread_sort_by: ForumThreadSortBy",
         "type_info": {
           "Custom": {
@@ -127,7 +105,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 8,
         "name": "thread_sort_direction: ForumThreadSortDirection",
         "type_info": {
           "Custom": {
@@ -146,37 +124,33 @@
             "name": "thread_sort_direction"
           }
         }
+      },
+      {
+        "ordinal": 9,
+        "name": "minimum_user_class_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "forum_sub_categories",
+            "name": "minimum_user_class_name"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "threads_amount!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "posts_amount!",
+        "type_info": "Int8",
+        "origin": "Expression"
       }
     ],
     "parameters": {
       "Left": [
-        "Text",
-        "Bool",
-        {
-          "Custom": {
-            "name": "forum_thread_sort_by_enum",
-            "kind": {
-              "Enum": [
-                "latest_post",
-                "created_at",
-                "name",
-                "posts_amount",
-                "views_count"
-              ]
-            }
-          }
-        },
-        {
-          "Custom": {
-            "name": "forum_thread_sort_direction_enum",
-            "kind": {
-              "Enum": [
-                "ascending",
-                "descending"
-              ]
-            }
-          }
-        },
         "Int4"
       ]
     },
@@ -190,9 +164,10 @@
       false,
       false,
       false,
-      false,
-      false
+      true,
+      null,
+      null
     ]
   },
-  "hash": "f6ea3ea027712c0da409c908dea2332940c82ae6de4b57537d6bddace3909fa1"
+  "hash": "aac0396c4b450f1caa5609093c9e55585184ea7dd70e9f9c4809ac265634fe48"
 }

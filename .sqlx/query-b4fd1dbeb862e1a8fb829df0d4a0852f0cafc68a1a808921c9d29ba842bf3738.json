@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name, sort_order, created_at, created_by_id FROM forum_categories WHERE id = $1",
+  "query": "SELECT id, name, sort_order, created_at, created_by_id, minimum_user_class_name FROM forum_categories WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -57,6 +57,17 @@
             "name": "created_by_id"
           }
         }
+      },
+      {
+        "ordinal": 5,
+        "name": "minimum_user_class_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "forum_categories",
+            "name": "minimum_user_class_name"
+          }
+        }
       }
     ],
     "parameters": {
@@ -69,8 +80,9 @@
       false,
       false,
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "512c2b43f33c1bd0e02d83d1e83cade5aeac6b850f8ccee4e6e095f8daeb53b5"
+  "hash": "b4fd1dbeb862e1a8fb829df0d4a0852f0cafc68a1a808921c9d29ba842bf3738"
 }

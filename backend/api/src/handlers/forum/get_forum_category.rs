@@ -46,11 +46,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let category = arc.pool.find_forum_category(query.id).await?;
     let allowed_users = arc.pool.find_forum_item_allowed_users(item).await?;
-    let class_visibility = arc.pool.find_forum_item_class_visibility(item).await?;
 
     Ok(HttpResponse::Ok().json(ForumCategoryEnriched {
         category,
         allowed_users,
-        class_visibility,
     }))
 }

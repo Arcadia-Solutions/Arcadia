@@ -44,8 +44,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             ForumItemId::Category(forum_sub_category.forum_category_id),
         )
         .await?;
-    // choosing the allowed users is part of editing the item
-    if !forum_sub_category.allowed_user_ids.is_empty() {
+    // choosing who can see the item is part of editing it
+    if forum_sub_category.minimum_user_class_name.is_some()
+        || !forum_sub_category.allowed_user_ids.is_empty()
+    {
         arc.pool
             .require_permission(user.sub, &UserPermission::EditForumSubCategory, req.path())
             .await?;

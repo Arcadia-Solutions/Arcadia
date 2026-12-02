@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                UPDATE forum_categories\n                SET name = $1\n                WHERE id = $2\n                RETURNING id, name, sort_order, created_at, created_by_id\n            ",
+  "query": "\n                UPDATE forum_categories\n                SET name = $1, minimum_user_class_name = $2\n                WHERE id = $3\n                RETURNING id, name, sort_order, created_at, created_by_id, minimum_user_class_name\n            ",
   "describe": {
     "columns": [
       {
@@ -57,11 +57,23 @@
             "name": "created_by_id"
           }
         }
+      },
+      {
+        "ordinal": 5,
+        "name": "minimum_user_class_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "forum_categories",
+            "name": "minimum_user_class_name"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
         "Text",
+        "Varchar",
         "Int4"
       ]
     },
@@ -70,8 +82,9 @@
       false,
       false,
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "456bf302eb8a719aa35be293a9a165f0987169f94089df822bd92fe7b6e6740e"
+  "hash": "f2f8e54d972aa9614988074e5076f094b5f1348c437f3df97b51857fc124f688"
 }

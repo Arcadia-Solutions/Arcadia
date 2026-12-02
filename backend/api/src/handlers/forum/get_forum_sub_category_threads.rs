@@ -48,9 +48,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     {
         let item = ForumItemId::SubCategory(query.id);
         let allowed_users = arc.pool.find_forum_item_allowed_users(item).await?;
-        let class_visibility = arc.pool.find_forum_item_class_visibility(item).await?;
         sub_category.insert("allowed_users".into(), json!(allowed_users));
-        sub_category.insert("class_visibility".into(), json!(class_visibility));
     }
 
     Ok(HttpResponse::Ok().json(sub_category))

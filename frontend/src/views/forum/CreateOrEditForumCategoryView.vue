@@ -10,7 +10,7 @@
       </Message>
 
       <div v-if="userStore.permissions.includes('edit_forum_category')" class="allowed-users-field">
-        <ForumItemClassVisibility v-if="classVisibility" :classVisibility />
+        <MinimumUserClassSelect v-model="formData.minimum_user_class_name" />
         <div>{{ t('forum.allowed_users') }}</div>
         <AllowedUsersEditor v-model="allowedUsers" />
       </div>
@@ -30,15 +30,9 @@ import { Button, FloatLabel, InputText, Message } from 'primevue'
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import ContentContainer from '@/components/ContentContainer.vue'
 import AllowedUsersEditor from '@/components/forum/AllowedUsersEditor.vue'
-import ForumItemClassVisibility from '@/components/forum/ForumItemClassVisibility.vue'
+import MinimumUserClassSelect from '@/components/forum/MinimumUserClassSelect.vue'
 import { useUserStore } from '@/stores/user'
-import {
-  createForumCategory,
-  editForumCategory,
-  getForumCategory,
-  type ForumItemClassVisibility as ForumItemClassVisibilityType,
-  type UserLite,
-} from '@/services/api-schema/api'
+import { createForumCategory, editForumCategory, getForumCategory, type UserLite } from '@/services/api-schema/api'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -47,11 +41,11 @@ const userStore = useUserStore()
 
 const isEditMode = computed(() => route.path.includes('/edit'))
 const loading = ref(false)
-const formData = ref<{ id?: number; name: string }>({
+const formData = ref<{ id?: number; name: string; minimum_user_class_name: string | null }>({
   name: '',
+  minimum_user_class_name: null,
 })
 const allowedUsers = ref<UserLite[]>([])
-const classVisibility = ref<ForumItemClassVisibilityType | null>(null)
 
 const resolver = ({ values }: FormResolverOptions) => {
   const errors: Record<string, { message: string }[]> = {}
@@ -68,10 +62,13 @@ const resolver = ({ values }: FormResolverOptions) => {
 const onFormSubmit = ({ valid }: FormSubmitEvent) => {
   if (!valid) return
   loading.value = true
-  const allowedUserIds = allowedUsers.value.map((user) => user.id)
+  const visibility = {
+    minimum_user_class_name: formData.value.minimum_user_class_name,
+    allowed_user_ids: allowedUsers.value.map((user) => user.id),
+  }
   const savedCategory = isEditMode.value
-    ? editForumCategory({ id: formData.value.id!, name: formData.value.name, allowed_user_ids: allowedUserIds })
-    : createForumCategory({ name: formData.value.name, allowed_user_ids: allowedUserIds })
+    ? editForumCategory({ id: formData.value.id!, name: formData.value.name, ...visibility })
+    : createForumCategory({ name: formData.value.name, ...visibility })
   savedCategory.then(() => router.push('/forum')).finally(() => (loading.value = false))
 }
 
@@ -82,9 +79,9 @@ onMounted(() => {
         formData.value = {
           id: category.id,
           name: category.name,
+          minimum_user_class_name: category.minimum_user_class_name ?? null,
         }
         allowedUsers.value = category.allowed_users
-        classVisibility.value = category.class_visibility
       })
       .catch(() => router.push('/forum'))
   }

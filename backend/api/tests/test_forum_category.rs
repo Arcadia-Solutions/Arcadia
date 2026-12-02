@@ -27,6 +27,7 @@ async fn test_staff_can_create_category(pool: PgPool) {
 
     let create_body = UserCreatedForumCategory {
         name: "New Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -41,6 +42,20 @@ async fn test_staff_can_create_category(pool: PgPool) {
 
     assert_eq!(category.name, "New Category");
     assert_eq!(category.created_by_id, 107);
+
+    // choosing the minimum user class requires edit_forum_category
+    let create_body = UserCreatedForumCategory {
+        name: "Restricted Category".into(),
+        minimum_user_class_name: Some("newbie".into()),
+        allowed_user_ids: vec![],
+    };
+    let req = test::TestRequest::post()
+        .uri("/api/forum/category")
+        .insert_header(auth_header(&staff.token))
+        .set_json(&create_body)
+        .to_request();
+    let resp = test::call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -51,6 +66,7 @@ async fn test_non_staff_cannot_create_category(pool: PgPool) {
 
     let create_body = UserCreatedForumCategory {
         name: "New Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -71,6 +87,7 @@ async fn test_create_category_without_auth(pool: PgPool) {
 
     let create_body = UserCreatedForumCategory {
         name: "New Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -95,6 +112,7 @@ async fn test_create_category_with_empty_name(pool: PgPool) {
 
     let create_body = UserCreatedForumCategory {
         name: "".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -120,6 +138,7 @@ async fn test_create_category_with_whitespace_only_name(pool: PgPool) {
 
     let create_body = UserCreatedForumCategory {
         name: "   ".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -147,6 +166,7 @@ async fn test_staff_can_edit_category(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: 100,
         name: "Updated Category Name".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -172,6 +192,7 @@ async fn test_non_staff_cannot_edit_category(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: 100,
         name: "Updated Category Name".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -193,6 +214,7 @@ async fn test_edit_category_without_auth(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: 100,
         name: "Updated Category Name".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -215,6 +237,7 @@ async fn test_edit_nonexistent_category(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: 999,
         name: "Updated Category Name".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -238,6 +261,7 @@ async fn test_edit_category_with_empty_name(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: 100,
         name: "".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -261,6 +285,7 @@ async fn test_edit_category_with_whitespace_only_name(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: 100,
         name: "   ".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -288,6 +313,7 @@ async fn test_create_and_edit_category_flow(pool: PgPool) {
     // Create a category
     let create_body = UserCreatedForumCategory {
         name: "Initial Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -307,6 +333,7 @@ async fn test_create_and_edit_category_flow(pool: PgPool) {
     let edit_body = EditedForumCategory {
         id: category_id,
         name: "Edited Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 

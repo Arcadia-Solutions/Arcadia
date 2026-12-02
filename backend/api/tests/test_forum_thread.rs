@@ -1122,6 +1122,7 @@ async fn set_thread_sort_by<S>(
         new_threads_restricted: false,
         thread_sort_by,
         thread_sort_direction,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 

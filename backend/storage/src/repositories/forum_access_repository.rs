@@ -1,12 +1,6 @@
 use crate::{
     connection_pool::ConnectionPool,
-    models::{
-        forum::{
-            EditedUserClassForbiddenForumItems, ForumCategoryLite, ForumItemClassVisibility,
-            ForumItemId, ForumSubCategoryLite, UserClassForbiddenForumItems,
-        },
-        user::UserLite,
-    },
+    models::{forum::ForumItemId, user::UserLite},
 };
 use arcadia_common::error::{Error, Result};
 use sqlx::PgConnection;
@@ -103,179 +97,6 @@ impl ConnectionPool {
 
         Ok(users)
     }
-
-    pub async fn find_forum_item_class_visibility(
-        &self,
-        item: ForumItemId,
-    ) -> Result<ForumItemClassVisibility> {
-        let classes = match item {
-            ForumItemId::Category(id) => {
-                sqlx::query!(
-                    r#"
-                    SELECT uc.name, EXISTS (
-                        SELECT 1 FROM forum_category_forbidden_classes forbidden
-                        WHERE forbidden.forum_category_id = $1 AND forbidden.user_class_name = uc.name
-                    ) AS "hidden!"
-                    FROM user_classes uc
-                    ORDER BY uc.name
-                    "#,
-                    id
-                )
-                .fetch_all(&self.pool)
-                .await?
-                .into_iter()
-                .map(|class| (class.name, class.hidden))
-                .collect::<Vec<_>>()
-            }
-            ForumItemId::SubCategory(id) => {
-                sqlx::query!(
-                    r#"
-                    SELECT uc.name, (
-                        EXISTS (
-                            SELECT 1 FROM forum_sub_category_forbidden_classes forbidden
-                            WHERE forbidden.forum_sub_category_id = $1 AND forbidden.user_class_name = uc.name
-                        )
-                        OR EXISTS (
-                            SELECT 1 FROM forum_sub_categories fsc
-                            JOIN forum_category_forbidden_classes forbidden ON forbidden.forum_category_id = fsc.forum_category_id
-                            WHERE fsc.id = $1 AND forbidden.user_class_name = uc.name
-                        )
-                    ) AS "hidden!"
-                    FROM user_classes uc
-                    ORDER BY uc.name
-                    "#,
-                    id
-                )
-                .fetch_all(&self.pool)
-                .await?
-                .into_iter()
-                .map(|class| (class.name, class.hidden))
-                .collect()
-            }
-        };
-
-        let mut class_visibility = ForumItemClassVisibility {
-            visible_to_class_names: Vec::new(),
-            hidden_from_class_names: Vec::new(),
-        };
-        for (name, hidden) in classes {
-            if hidden {
-                class_visibility.hidden_from_class_names.push(name);
-            } else {
-                class_visibility.visible_to_class_names.push(name);
-            }
-        }
-
-        Ok(class_visibility)
-    }
-
-    pub async fn find_user_class_forbidden_forum_items(
-        &self,
-        user_class_name: &str,
-    ) -> Result<UserClassForbiddenForumItems> {
-        let categories = sqlx::query_as!(
-            ForumCategoryLite,
-            r#"
-            SELECT fc.id, fc.name
-            FROM forum_category_forbidden_classes forbidden
-            JOIN forum_categories fc ON fc.id = forbidden.forum_category_id
-            WHERE forbidden.user_class_name = $1
-            ORDER BY fc.name
-            "#,
-            user_class_name
-        )
-        .fetch_all(&self.pool)
-        .await?;
-
-        let sub_categories = sqlx::query_as!(
-            ForumSubCategoryLite,
-            r#"
-            SELECT fsc.id, fsc.name
-            FROM forum_sub_category_forbidden_classes forbidden
-            JOIN forum_sub_categories fsc ON fsc.id = forbidden.forum_sub_category_id
-            WHERE forbidden.user_class_name = $1
-            ORDER BY fsc.name
-            "#,
-            user_class_name
-        )
-        .fetch_all(&self.pool)
-        .await?;
-
-        Ok(UserClassForbiddenForumItems {
-            categories,
-            sub_categories,
-        })
-    }
-
-    /// Sets the forum items hidden from a user class, refused when one of them doesn't exist.
-    /// The editor can edit user classes, so every existing item is visible to them.
-    pub async fn update_user_class_forbidden_forum_items(
-        &self,
-        user_class_name: &str,
-        edited: &EditedUserClassForbiddenForumItems,
-        editor_id: i32,
-    ) -> Result<()> {
-        let mut transaction = self.pool.begin().await?;
-
-        if let Some(missing_item) = first_hidden_forum_item(
-            &mut transaction,
-            editor_id,
-            &edited.category_ids,
-            &edited.sub_category_ids,
-        )
-        .await?
-        {
-            return Err(forum_item_not_found_error(missing_item));
-        }
-
-        sqlx::query!(
-            r#"
-            DELETE FROM forum_category_forbidden_classes
-            WHERE user_class_name = $1 AND NOT forum_category_id = ANY($2)
-            "#,
-            user_class_name,
-            &edited.category_ids
-        )
-        .execute(&mut *transaction)
-        .await?;
-        sqlx::query!(
-            r#"
-            INSERT INTO forum_category_forbidden_classes (user_class_name, forum_category_id)
-            SELECT $1, UNNEST($2::int[])
-            ON CONFLICT DO NOTHING
-            "#,
-            user_class_name,
-            &edited.category_ids
-        )
-        .execute(&mut *transaction)
-        .await?;
-
-        sqlx::query!(
-            r#"
-            DELETE FROM forum_sub_category_forbidden_classes
-            WHERE user_class_name = $1 AND NOT forum_sub_category_id = ANY($2)
-            "#,
-            user_class_name,
-            &edited.sub_category_ids
-        )
-        .execute(&mut *transaction)
-        .await?;
-        sqlx::query!(
-            r#"
-            INSERT INTO forum_sub_category_forbidden_classes (user_class_name, forum_sub_category_id)
-            SELECT $1, UNNEST($2::int[])
-            ON CONFLICT DO NOTHING
-            "#,
-            user_class_name,
-            &edited.sub_category_ids
-        )
-        .execute(&mut *transaction)
-        .await?;
-
-        transaction.commit().await?;
-
-        Ok(())
-    }
 }
 
 pub(crate) async fn ensure_forum_thread_visible_with(
@@ -370,13 +191,25 @@ async fn first_hidden_forum_item(
     Ok(None)
 }
 
+/// Refuses a forum item's creation or edit when the editor wouldn't see the item afterwards
+pub(crate) async fn ensure_forum_item_visible_to_editor(
+    connection: &mut PgConnection,
+    item: ForumItemId,
+    editor_id: i32,
+) -> Result<()> {
+    if is_forum_item_visible(connection, editor_id, item).await? {
+        Ok(())
+    } else {
+        Err(Error::ForumItemWouldBeHiddenFromEditor)
+    }
+}
+
 /// Replaces the users allowed in a forum item regardless of their class, as part of the
-/// item's creation or edit. Refused when the editor wouldn't see the item anymore after the change.
+/// item's creation or edit
 pub(crate) async fn replace_forum_item_allowed_users(
     connection: &mut PgConnection,
     item: ForumItemId,
     allowed_user_ids: &[i32],
-    editor_id: i32,
 ) -> Result<()> {
     let unknown_user_id = sqlx::query_scalar!(
         r#"
@@ -432,10 +265,6 @@ pub(crate) async fn replace_forum_item_allowed_users(
             .execute(&mut *connection)
             .await?;
         }
-    }
-
-    if !is_forum_item_visible(connection, editor_id, item).await? {
-        return Err(Error::ForumItemWouldBeHiddenFromEditor);
     }
 
     Ok(())

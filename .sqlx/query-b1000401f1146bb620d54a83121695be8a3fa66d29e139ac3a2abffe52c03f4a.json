@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                INSERT INTO forum_categories (name, created_by_id, sort_order)\n                VALUES ($1, $2, COALESCE((SELECT MAX(sort_order) FROM forum_categories), 0) + 1)\n                RETURNING id, name, sort_order, created_at, created_by_id\n            ",
+  "query": "\n                INSERT INTO forum_categories (name, created_by_id, minimum_user_class_name, sort_order)\n                VALUES ($1, $2, $3, COALESCE((SELECT MAX(sort_order) FROM forum_categories), 0) + 1)\n                RETURNING id, name, sort_order, created_at, created_by_id, minimum_user_class_name\n            ",
   "describe": {
     "columns": [
       {
@@ -57,12 +57,24 @@
             "name": "created_by_id"
           }
         }
+      },
+      {
+        "ordinal": 5,
+        "name": "minimum_user_class_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "forum_categories",
+            "name": "minimum_user_class_name"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
         "Text",
-        "Int4"
+        "Int4",
+        "Varchar"
       ]
     },
     "nullable": [
@@ -70,8 +82,9 @@
       false,
       false,
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "984b5a0fda6326e3f7128d152a0cd2c4fac17228111a1504f3de26c43bf8ce42"
+  "hash": "b1000401f1146bb620d54a83121695be8a3fa66d29e139ac3a2abffe52c03f4a"
 }

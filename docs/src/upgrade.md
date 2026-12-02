@@ -39,18 +39,19 @@ Use the following procedure to migrate your data into the updated schema.
 
 ### Step 0: Drop Removed Columns
 
-The dump lists every column explicitly, so a column that the new schema no longer has makes the restore fail. Drop the removed columns from the current database before dumping (`IF EXISTS` makes this safe to run on any version):
+The dump lists every column explicitly, so a column that the new schema no longer has makes the restore fail. Drop the removed columns and tables from the current database before dumping (`IF EXISTS` makes this safe to run on any version):
 
-- `forum_sub_categories.forbidden_classes`: never enforced, replaced by the `forum_sub_category_forbidden_classes` table
+- `forum_sub_categories.forbidden_classes`: never enforced
+- `forum_category_forbidden_classes` and `forum_sub_category_forbidden_classes` tables: replaced by the `minimum_user_class_name` of each forum category and sub category, which has to be set again on the restricted items after the upgrade
 
 **Docker:**
 ```bash
-docker compose exec -T db psql -U arcadia -d arcadia -c "ALTER TABLE forum_sub_categories DROP COLUMN IF EXISTS forbidden_classes;"
+docker compose exec -T db psql -U arcadia -d arcadia -c "ALTER TABLE forum_sub_categories DROP COLUMN IF EXISTS forbidden_classes; DROP TABLE IF EXISTS forum_category_forbidden_classes, forum_sub_category_forbidden_classes;"
 ```
 
 **Bare-Metal:**
 ```bash
-psql -U arcadia -d arcadia -c "ALTER TABLE forum_sub_categories DROP COLUMN IF EXISTS forbidden_classes;"
+psql -U arcadia -d arcadia -c "ALTER TABLE forum_sub_categories DROP COLUMN IF EXISTS forbidden_classes; DROP TABLE IF EXISTS forum_category_forbidden_classes, forum_sub_category_forbidden_classes;"
 ```
 
 ### Step 1: Dump Existing Data

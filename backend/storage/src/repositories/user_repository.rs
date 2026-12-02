@@ -902,6 +902,8 @@ impl ConnectionPool {
         // Verify target class exists
         self.get_user_class_by_name(target_class_name).await?;
 
+        let mut transaction = self.pool.begin().await?;
+
         // Migrate all users from the deleted class to the target class
         sqlx::query!(
             r#"
@@ -912,18 +914,57 @@ impl ConnectionPool {
             name,
             target_class_name
         )
-        .execute(&self.pool)
+        .execute(&mut *transaction)
+        .await?;
+
+        // The classes promoted from the deleted class are now promoted from its previous class,
+        // so that the forum items restricted to a class below it stay visible to them
+        sqlx::query!(
+            r#"
+                UPDATE user_classes
+                SET previous_user_class = (SELECT previous_user_class FROM user_classes WHERE name = $1)
+                WHERE previous_user_class = $1
+            "#,
+            name
+        )
+        .execute(&mut *transaction)
+        .await?;
+
+        // The forum items restricted to the deleted class become restricted to the target class
+        sqlx::query!(
+            r#"
+                UPDATE forum_categories
+                SET minimum_user_class_name = $2
+                WHERE minimum_user_class_name = $1
+            "#,
+            name,
+            target_class_name
+        )
+        .execute(&mut *transaction)
+        .await?;
+        sqlx::query!(
+            r#"
+                UPDATE forum_sub_categories
+                SET minimum_user_class_name = $2
+                WHERE minimum_user_class_name = $1
+            "#,
+            name,
+            target_class_name
+        )
+        .execute(&mut *transaction)
         .await?;
 
         // Delete the user class
         let result = sqlx::query!(r#"DELETE FROM user_classes WHERE name = $1"#, name)
-            .execute(&self.pool)
+            .execute(&mut *transaction)
             .await
             .map_err(Error::CouldNotDeleteUserClass)?;
 
         if result.rows_affected() == 0 {
             return Err(Error::UserClassNotFound(name.to_string()));
         }
+
+        transaction.commit().await?;
 
         Ok(())
     }

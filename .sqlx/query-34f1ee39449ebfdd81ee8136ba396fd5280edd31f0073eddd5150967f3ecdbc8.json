@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                INSERT INTO forum_sub_categories (name, forum_category_id, created_by_id, new_threads_restricted, sort_order)\n                VALUES ($1, $2, $3, $4, COALESCE((SELECT MAX(sort_order) FROM forum_sub_categories WHERE forum_category_id = $2), 0) + 1)\n                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS \"thread_sort_by: ForumThreadSortBy\", thread_sort_direction AS \"thread_sort_direction: ForumThreadSortDirection\"\n            ",
+  "query": "\n                UPDATE forum_sub_categories\n                SET name = $1, new_threads_restricted = $2, thread_sort_by = $3, thread_sort_direction = $4, minimum_user_class_name = $5\n                WHERE id = $6\n                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS \"thread_sort_by: ForumThreadSortBy\", thread_sort_direction AS \"thread_sort_direction: ForumThreadSortDirection\", minimum_user_class_name\n            ",
   "describe": {
     "columns": [
       {
@@ -146,14 +146,50 @@
             "name": "thread_sort_direction"
           }
         }
+      },
+      {
+        "ordinal": 11,
+        "name": "minimum_user_class_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "forum_sub_categories",
+            "name": "minimum_user_class_name"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
         "Text",
-        "Int4",
-        "Int4",
-        "Bool"
+        "Bool",
+        {
+          "Custom": {
+            "name": "forum_thread_sort_by_enum",
+            "kind": {
+              "Enum": [
+                "latest_post",
+                "created_at",
+                "name",
+                "posts_amount",
+                "views_count"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "forum_thread_sort_direction_enum",
+            "kind": {
+              "Enum": [
+                "ascending",
+                "descending"
+              ]
+            }
+          }
+        },
+        "Varchar",
+        "Int4"
       ]
     },
     "nullable": [
@@ -167,8 +203,9 @@
       false,
       false,
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "b15e0095d645abf514ffad0af9dda0e44f9221af17998cb24a299d1ad299d5ff"
+  "hash": "34f1ee39449ebfdd81ee8136ba396fd5280edd31f0073eddd5150967f3ecdbc8"
 }

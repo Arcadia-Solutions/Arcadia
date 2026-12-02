@@ -1144,6 +1144,7 @@ export interface EditedEmojiForm {
 export interface EditedForumCategory {
     'allowed_user_ids': Array<number>;
     'id': number;
+    'minimum_user_class_name'?: string | null;
     'name': string;
 }
 export interface EditedForumPost {
@@ -1155,6 +1156,7 @@ export interface EditedForumPost {
 export interface EditedForumSubCategory {
     'allowed_user_ids': Array<number>;
     'id': number;
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'new_threads_restricted': boolean;
     'thread_sort_by': ForumThreadSortBy;
@@ -1288,10 +1290,6 @@ export interface EditedUserClass {
     'required_torrent_uploads': number;
     'required_torrent_uploads_in_unique_title_groups': number;
     'required_uploaded': number;
-}
-export interface EditedUserClassForbiddenForumItems {
-    'category_ids': Array<number>;
-    'sub_category_ids': Array<number>;
 }
 export interface EditedUserStaffNote {
     'content': string;
@@ -1474,20 +1472,27 @@ export interface ForumCategory {
     'created_at': string;
     'created_by_id': number;
     'id': number;
+    /**
+     * only users of this class or of a class promoted from it see the category, every class when null
+     */
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'sort_order': number;
 }
 /**
- * A forum category along with who can see it
+ * A forum category along with the users allowed in it regardless of their class
  */
 export interface ForumCategoryEnriched {
     'created_at': string;
     'created_by_id': number;
     'id': number;
+    /**
+     * only users of this class or of a class promoted from it see the category, every class when null
+     */
+    'minimum_user_class_name'?: string;
     'name': string;
     'sort_order': number;
     'allowed_users': Array<UserLite>;
-    'class_visibility': ForumItemClassVisibility;
 }
 export interface ForumCategoryHierarchy {
     'id': number;
@@ -1497,13 +1502,6 @@ export interface ForumCategoryHierarchy {
 export interface ForumCategoryLite {
     'id': number;
     'name': string;
-}
-/**
- * The user classes that can and cannot see a forum item, a sub category being hidden from the classes its category is hidden from
- */
-export interface ForumItemClassVisibility {
-    'hidden_from_class_names': Array<string>;
-    'visible_to_class_names': Array<string>;
 }
 export interface ForumOverview {
     'forum_categories': Array<ForumCategoryHierarchy>;
@@ -1669,6 +1667,10 @@ export interface ForumSubCategory {
     'created_by_id': number;
     'forum_category_id': number;
     'id': number;
+    /**
+     * only users of this class or of a class promoted from it see the sub category, every class when null
+     */
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'new_threads_restricted': boolean;
     'posts_amount': number;
@@ -1689,14 +1691,11 @@ export interface ForumSubCategoryHierarchy {
      */
     'allowed_users'?: Array<UserLite> | null;
     'category': ForumCategoryLite;
-    /**
-     * only filled for users who can edit the sub category
-     */
-    'class_visibility'?: ForumItemClassVisibility | null;
     'id': number;
     'is_allowed_poster': boolean;
     'is_subscribed': boolean;
     'latest_post_in_thread'?: ForumThreadPostLite | null;
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'new_threads_restricted': boolean;
     'posts_amount': number;
@@ -2021,10 +2020,6 @@ export interface GetUserApplicationsQuery {
 }
 
 
-export interface GetUserClassForbiddenForumItems200Response {
-    'data': UserClassForbiddenForumItems;
-    'side_effects': Array<SideEffect>;
-}
 export interface GetUserPermissions200Response {
     'data': Array<UserPermission>;
     'side_effects': Array<SideEffect>;
@@ -5246,13 +5241,6 @@ export interface UserClass {
 export interface UserClassChange {
     'class_name': string;
 }
-/**
- * Forum items hidden from a user class, limited to the ones the requesting user can see
- */
-export interface UserClassForbiddenForumItems {
-    'categories': Array<ForumCategoryLite>;
-    'sub_categories': Array<ForumSubCategoryLite>;
-}
 export interface UserClassLockStatus {
     'class_locked': boolean;
 }
@@ -5377,6 +5365,7 @@ export interface UserCreatedEmojiForm {
 }
 export interface UserCreatedForumCategory {
     'allowed_user_ids': Array<number>;
+    'minimum_user_class_name'?: string | null;
     'name': string;
 }
 export interface UserCreatedForumPoll {
@@ -5399,6 +5388,7 @@ export interface UserCreatedForumPostReaction {
 export interface UserCreatedForumSubCategory {
     'allowed_user_ids': Array<number>;
     'forum_category_id': number;
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'new_threads_restricted': boolean;
 }
@@ -9912,24 +9902,6 @@ export const editUserClass = async (request: EditUserClassRequest, options?: Raw
 };
 
 
-export interface EditUserClassForbiddenForumItemsRequest {
-    'name': string;
-    'EditedUserClassForbiddenForumItems': EditedUserClassForbiddenForumItems;
-}
-
-
-
-export const editUserClassForbiddenForumItems = async (request: EditUserClassForbiddenForumItemsRequest, options?: RawAxiosRequestConfig): Promise<GetUserClassForbiddenForumItems200Response['data']> => {
-    const response = await globalAxios.request<GetUserClassForbiddenForumItems200Response>({
-        url: `/api/user-classes/{name}/forbidden-forum-items`.replace('{' + 'name' + '}', String(request['name'])),
-        method: 'PUT',
-        data: request['EditedUserClassForbiddenForumItems'],
-        ...options
-    });
-    return response.data.data;
-};
-
-
 
 
 export const getAllUserClasses = async (options?: RawAxiosRequestConfig): Promise<GetAllUserClasses200Response['data']> => {
@@ -9940,18 +9912,6 @@ export const getAllUserClasses = async (options?: RawAxiosRequestConfig): Promis
     });
     return response.data.data;
 };
-
-
-export const getUserClassForbiddenForumItems = async (name: string, options?: RawAxiosRequestConfig): Promise<GetUserClassForbiddenForumItems200Response['data']> => {
-    const response = await globalAxios.request<GetUserClassForbiddenForumItems200Response>({
-        url: `/api/user-classes/{name}/forbidden-forum-items`.replace('{' + 'name' + '}', String(name)),
-        method: 'GET',
-        ...options
-    });
-    return response.data.data;
-};
-
-
 
 
 

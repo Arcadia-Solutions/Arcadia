@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE user_classes\n                SET previous_user_class = (SELECT previous_user_class FROM user_classes WHERE name = $1)\n                WHERE previous_user_class = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7f3bca68cfe6c466ef57bba2c06b0326ff531d2a6171cdd35a876d363b874511"
+}

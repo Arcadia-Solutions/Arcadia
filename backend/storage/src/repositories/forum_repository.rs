@@ -21,7 +21,10 @@ use crate::{
     },
     repositories::notification_repository::{MentionParent, MentionSource},
     repositories::{
-        forum_access_repository::{is_forum_item_visible, replace_forum_item_allowed_users},
+        forum_access_repository::{
+            ensure_forum_item_visible_to_editor, is_forum_item_visible,
+            replace_forum_item_allowed_users,
+        },
         user_edit_change_log_repository::insert_user_edit_change_log,
     },
 };
@@ -29,6 +32,25 @@ use arcadia_common::error::{Error, Result};
 use chrono::Local;
 use serde_json::Value;
 use sqlx::{PgConnection, Postgres, Transaction};
+
+/// Maps a forum item write rejected because its minimum user class doesn't exist to the unknown
+/// class error, and any other failure with `other_error`
+fn map_forum_item_write_error(
+    error: sqlx::Error,
+    minimum_user_class_name: &Option<String>,
+    other_error: fn(sqlx::Error) -> Error,
+) -> Error {
+    if let sqlx::Error::Database(database_error) = &error
+        && database_error.is_foreign_key_violation()
+        && database_error
+            .constraint()
+            .is_some_and(|constraint| constraint.ends_with("_minimum_user_class_name_fkey"))
+        && let Some(class_name) = minimum_user_class_name
+    {
+        return Error::UserClassNotFound(class_name.clone());
+    }
+    other_error(error)
+}
 
 impl ConnectionPool {
     pub async fn create_forum_post(
@@ -480,7 +502,7 @@ impl ConnectionPool {
             SELECT fsc.id, fsc.name, fsc.threads_amount, fsc.posts_amount,
                    fsc.new_threads_restricted, fsc.thread_sort_by AS "thread_sort_by: ForumThreadSortBy",
                    fsc.thread_sort_direction AS "thread_sort_direction: ForumThreadSortDirection",
-                   fsc.forum_category_id, fc.name AS category_name,
+                   fsc.minimum_user_class_name, fsc.forum_category_id, fc.name AS category_name,
                    fp.id AS "latest_post_id?", ft.id AS "thread_id?", ft.name AS "thread_name?", fp.created_at AS "latest_post_created_at?",
                    CASE WHEN u.id IS NOT NULL THEN ROW(u.id, u.username, u.warned, u.banned) END AS "latest_post_created_by?: UserLite"
             FROM forum_sub_categories fsc
@@ -519,8 +541,8 @@ impl ConnectionPool {
                 // these are not needed on this endpoint, which saves us joins
                 is_allowed_poster: false,
                 is_subscribed: false,
+                minimum_user_class_name: sc.minimum_user_class_name,
                 allowed_users: None,
-                class_visibility: None,
                 latest_post_in_thread: match (
                     sc.latest_post_id,
                     sc.thread_id,
@@ -581,6 +603,7 @@ impl ConnectionPool {
                         'new_threads_restricted', fsc.new_threads_restricted,
                         'thread_sort_by', fsc.thread_sort_by,
                         'thread_sort_direction', fsc.thread_sort_direction,
+                        'minimum_user_class_name', fsc.minimum_user_class_name,
                         'is_allowed_poster', (
                             NOT fsc.new_threads_restricted
                             OR EXISTS (
@@ -1267,7 +1290,7 @@ impl ConnectionPool {
     pub async fn find_forum_category(&self, category_id: i32) -> Result<ForumCategory> {
         sqlx::query_as!(
             ForumCategory,
-            r#"SELECT id, name, sort_order, created_at, created_by_id FROM forum_categories WHERE id = $1"#,
+            r#"SELECT id, name, sort_order, created_at, created_by_id, minimum_user_class_name FROM forum_categories WHERE id = $1"#,
             category_id
         )
         .fetch_optional(&self.pool)
@@ -1292,6 +1315,7 @@ impl ConnectionPool {
                 fsc.new_threads_restricted,
                 fsc.thread_sort_by AS "thread_sort_by: ForumThreadSortBy",
                 fsc.thread_sort_direction AS "thread_sort_direction: ForumThreadSortDirection",
+                fsc.minimum_user_class_name,
                 (SELECT COUNT(*) FROM forum_threads ft WHERE ft.forum_sub_category_id = fsc.id) AS "threads_amount!",
                 (SELECT COUNT(*) FROM forum_posts fp JOIN forum_threads ft ON fp.forum_thread_id = ft.id WHERE ft.forum_sub_category_id = fsc.id) AS "posts_amount!"
             FROM forum_sub_categories fsc
@@ -1318,25 +1342,32 @@ impl ConnectionPool {
         let created_category = sqlx::query_as!(
             ForumCategory,
             r#"
-                INSERT INTO forum_categories (name, created_by_id, sort_order)
-                VALUES ($1, $2, COALESCE((SELECT MAX(sort_order) FROM forum_categories), 0) + 1)
-                RETURNING id, name, sort_order, created_at, created_by_id
+                INSERT INTO forum_categories (name, created_by_id, minimum_user_class_name, sort_order)
+                VALUES ($1, $2, $3, COALESCE((SELECT MAX(sort_order) FROM forum_categories), 0) + 1)
+                RETURNING id, name, sort_order, created_at, created_by_id, minimum_user_class_name
             "#,
             forum_category.name,
-            current_user_id
+            current_user_id,
+            forum_category.minimum_user_class_name
         )
         .fetch_one(&mut *tx)
         .await
-        .map_err(Error::CouldNotCreateForumCategory)?;
-
-        if !forum_category.allowed_user_ids.is_empty() {
-            replace_forum_item_allowed_users(
-                &mut tx,
-                ForumItemId::Category(created_category.id),
-                &forum_category.allowed_user_ids,
-                current_user_id,
+        .map_err(|error| {
+            map_forum_item_write_error(
+                error,
+                &forum_category.minimum_user_class_name,
+                Error::CouldNotCreateForumCategory,
             )
-            .await?;
+        })?;
+
+        let item = ForumItemId::Category(created_category.id);
+        if !forum_category.allowed_user_ids.is_empty() {
+            replace_forum_item_allowed_users(&mut tx, item, &forum_category.allowed_user_ids)
+                .await?;
+        }
+        // on creation, only a minimum user class can hide the item from its creator
+        if forum_category.minimum_user_class_name.is_some() {
+            ensure_forum_item_visible_to_editor(&mut tx, item, current_user_id).await?;
         }
 
         tx.commit().await?;
@@ -1362,29 +1393,31 @@ impl ConnectionPool {
             ForumCategory,
             r#"
                 UPDATE forum_categories
-                SET name = $1
-                WHERE id = $2
-                RETURNING id, name, sort_order, created_at, created_by_id
+                SET name = $1, minimum_user_class_name = $2
+                WHERE id = $3
+                RETURNING id, name, sort_order, created_at, created_by_id, minimum_user_class_name
             "#,
             edited_category.name,
+            edited_category.minimum_user_class_name,
             edited_category.id
         )
         .fetch_one(&mut *tx)
         .await
-        .map_err(|e| match e {
+        .map_err(|error| match error {
             sqlx::Error::RowNotFound => Error::ForumCategoryNotFound,
-            _ => Error::CouldNotUpdateForumCategory(e),
+            _ => map_forum_item_write_error(
+                error,
+                &edited_category.minimum_user_class_name,
+                Error::CouldNotUpdateForumCategory,
+            ),
         })?;
 
+        let item = ForumItemId::Category(edited_category.id);
         if allowed_users_changed {
-            replace_forum_item_allowed_users(
-                &mut tx,
-                ForumItemId::Category(edited_category.id),
-                &edited_category.allowed_user_ids,
-                editor_id,
-            )
-            .await?;
+            replace_forum_item_allowed_users(&mut tx, item, &edited_category.allowed_user_ids)
+                .await?;
         }
+        ensure_forum_item_visible_to_editor(&mut tx, item, editor_id).await?;
 
         if let Some(change_log) = change_log {
             insert_user_edit_change_log(&mut tx, change_log).await?;
@@ -1409,27 +1442,34 @@ impl ConnectionPool {
         let created_sub_category = sqlx::query_as!(
             ForumSubCategory,
             r#"
-                INSERT INTO forum_sub_categories (name, forum_category_id, created_by_id, new_threads_restricted, sort_order)
-                VALUES ($1, $2, $3, $4, COALESCE((SELECT MAX(sort_order) FROM forum_sub_categories WHERE forum_category_id = $2), 0) + 1)
-                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS "thread_sort_by: ForumThreadSortBy", thread_sort_direction AS "thread_sort_direction: ForumThreadSortDirection"
+                INSERT INTO forum_sub_categories (name, forum_category_id, created_by_id, new_threads_restricted, minimum_user_class_name, sort_order)
+                VALUES ($1, $2, $3, $4, $5, COALESCE((SELECT MAX(sort_order) FROM forum_sub_categories WHERE forum_category_id = $2), 0) + 1)
+                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS "thread_sort_by: ForumThreadSortBy", thread_sort_direction AS "thread_sort_direction: ForumThreadSortDirection", minimum_user_class_name
             "#,
             forum_sub_category.name,
             forum_sub_category.forum_category_id,
             current_user_id,
-            forum_sub_category.new_threads_restricted
+            forum_sub_category.new_threads_restricted,
+            forum_sub_category.minimum_user_class_name
         )
         .fetch_one(&mut *tx)
         .await
-        .map_err(Error::CouldNotCreateForumSubCategory)?;
-
-        if !forum_sub_category.allowed_user_ids.is_empty() {
-            replace_forum_item_allowed_users(
-                &mut tx,
-                ForumItemId::SubCategory(created_sub_category.id),
-                &forum_sub_category.allowed_user_ids,
-                current_user_id,
+        .map_err(|error| {
+            map_forum_item_write_error(
+                error,
+                &forum_sub_category.minimum_user_class_name,
+                Error::CouldNotCreateForumSubCategory,
             )
-            .await?;
+        })?;
+
+        let item = ForumItemId::SubCategory(created_sub_category.id);
+        if !forum_sub_category.allowed_user_ids.is_empty() {
+            replace_forum_item_allowed_users(&mut tx, item, &forum_sub_category.allowed_user_ids)
+                .await?;
+        }
+        // on creation, only a minimum user class can hide the item from its creator
+        if forum_sub_category.minimum_user_class_name.is_some() {
+            ensure_forum_item_visible_to_editor(&mut tx, item, current_user_id).await?;
         }
 
         tx.commit().await?;
@@ -1455,32 +1495,34 @@ impl ConnectionPool {
             ForumSubCategory,
             r#"
                 UPDATE forum_sub_categories
-                SET name = $1, new_threads_restricted = $2, thread_sort_by = $3, thread_sort_direction = $4
-                WHERE id = $5
-                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS "thread_sort_by: ForumThreadSortBy", thread_sort_direction AS "thread_sort_direction: ForumThreadSortDirection"
+                SET name = $1, new_threads_restricted = $2, thread_sort_by = $3, thread_sort_direction = $4, minimum_user_class_name = $5
+                WHERE id = $6
+                RETURNING id, forum_category_id, name, sort_order, created_at, created_by_id, threads_amount, posts_amount, new_threads_restricted, thread_sort_by AS "thread_sort_by: ForumThreadSortBy", thread_sort_direction AS "thread_sort_direction: ForumThreadSortDirection", minimum_user_class_name
             "#,
             edited_sub_category.name,
             edited_sub_category.new_threads_restricted,
             edited_sub_category.thread_sort_by as ForumThreadSortBy,
             edited_sub_category.thread_sort_direction as ForumThreadSortDirection,
+            edited_sub_category.minimum_user_class_name,
             edited_sub_category.id
         )
         .fetch_one(&mut *tx)
         .await
-        .map_err(|e| match e {
+        .map_err(|error| match error {
             sqlx::Error::RowNotFound => Error::ForumSubCategoryNotFound,
-            _ => Error::CouldNotUpdateForumSubCategory(e),
+            _ => map_forum_item_write_error(
+                error,
+                &edited_sub_category.minimum_user_class_name,
+                Error::CouldNotUpdateForumSubCategory,
+            ),
         })?;
 
+        let item = ForumItemId::SubCategory(edited_sub_category.id);
         if allowed_users_changed {
-            replace_forum_item_allowed_users(
-                &mut tx,
-                ForumItemId::SubCategory(edited_sub_category.id),
-                &edited_sub_category.allowed_user_ids,
-                editor_id,
-            )
-            .await?;
+            replace_forum_item_allowed_users(&mut tx, item, &edited_sub_category.allowed_user_ids)
+                .await?;
         }
+        ensure_forum_item_visible_to_editor(&mut tx, item, editor_id).await?;
 
         if let Some(change_log) = change_log {
             insert_user_edit_change_log(&mut tx, change_log).await?;

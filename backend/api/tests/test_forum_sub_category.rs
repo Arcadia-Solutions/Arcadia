@@ -29,6 +29,7 @@ async fn test_staff_can_create_sub_category(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "New Sub Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -52,20 +53,25 @@ async fn test_staff_can_create_sub_category(pool: PgPool) {
             .is_empty()
     );
 
-    // choosing the allowed users requires edit_forum_sub_category
-    let create_body = UserCreatedForumSubCategory {
-        forum_category_id: 100,
-        name: "Restricted Sub Category".into(),
-        allowed_user_ids: vec![109],
-        new_threads_restricted: false,
-    };
-    let req = test::TestRequest::post()
-        .uri("/api/forum/sub-category")
-        .insert_header(auth_header(&staff.token))
-        .set_json(&create_body)
-        .to_request();
-    let resp = test::call_service(&service, req).await;
-    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+    // choosing who can see the sub category requires edit_forum_sub_category
+    for (minimum_user_class_name, allowed_user_ids) in
+        [(None, vec![109]), (Some("newbie".to_string()), vec![])]
+    {
+        let create_body = UserCreatedForumSubCategory {
+            forum_category_id: 100,
+            name: "Restricted Sub Category".into(),
+            minimum_user_class_name,
+            allowed_user_ids,
+            new_threads_restricted: false,
+        };
+        let req = test::TestRequest::post()
+            .uri("/api/forum/sub-category")
+            .insert_header(auth_header(&staff.token))
+            .set_json(&create_body)
+            .to_request();
+        let resp = test::call_service(&service, req).await;
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+    }
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_category"))]
@@ -77,6 +83,7 @@ async fn test_non_staff_cannot_create_sub_category(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "New Sub Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -99,6 +106,7 @@ async fn test_create_sub_category_without_auth(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "New Sub Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -125,6 +133,7 @@ async fn test_create_sub_category_with_empty_name(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -152,6 +161,7 @@ async fn test_create_sub_category_with_whitespace_only_name(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "   ".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -190,6 +200,7 @@ async fn test_staff_can_edit_sub_category(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -222,6 +233,7 @@ async fn test_non_staff_cannot_edit_sub_category(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -250,6 +262,7 @@ async fn test_edit_sub_category_without_auth(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -278,6 +291,7 @@ async fn test_edit_nonexistent_sub_category(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -311,6 +325,7 @@ async fn test_edit_sub_category_with_empty_name(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -344,6 +359,7 @@ async fn test_edit_sub_category_with_whitespace_only_name(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -374,6 +390,7 @@ async fn test_new_sub_category_defaults_to_latest_post_sort(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "New Sub Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -417,6 +434,7 @@ async fn test_staff_can_change_thread_sort_direction(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Ascending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -455,6 +473,7 @@ async fn test_staff_can_change_thread_sort_by(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::PostsAmount,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 
@@ -491,6 +510,7 @@ async fn test_create_and_edit_sub_category_flow(pool: PgPool) {
     let create_body = UserCreatedForumSubCategory {
         forum_category_id: 100,
         name: "Initial Sub Category".into(),
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
         new_threads_restricted: false,
     };
@@ -515,6 +535,7 @@ async fn test_create_and_edit_sub_category_flow(pool: PgPool) {
         new_threads_restricted: false,
         thread_sort_by: ForumThreadSortBy::LatestPost,
         thread_sort_direction: ForumThreadSortDirection::Descending,
+        minimum_user_class_name: None,
         allowed_user_ids: vec![],
     };
 

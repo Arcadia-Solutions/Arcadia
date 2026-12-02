@@ -2126,7 +2126,7 @@ export interface HomePage {
     'latest_posts_in_threads': Array<ForumSearchResult>;
     'latest_title_group_comments': Array<TitleGroupCommentSearchResult>;
     'latest_title_group_ratings': Array<TitleGroupRatingWithTitleGroup>;
-    'latest_uploads': Array<TitleGroupLite>;
+    'latest_uploads': Array<TitleGroupHierarchyLite>;
     'recent_announcements': Array<ForumPostAndThreadName>;
     'site_highlights': Array<SiteHighlightForHome>;
     'stats': HomeStats;
@@ -4367,8 +4367,6 @@ export interface TitleGroupLite {
     'covers': Array<string>;
     'edition_groups': Array<EditionGroupInfoLite>;
     'id': number;
-    'latest_torrent_uploaded_at'?: string | null;
-    'latest_torrent_uploaded_by'?: UserLite | null;
     'name': string;
     'original_release_date': string | null;
     'original_release_date_only_year_known': boolean;

@@ -956,8 +956,6 @@ impl ConnectionPool {
                         edition_groups: vec![],
                         platform: row.tg_platform,
                         series: series.clone(),
-                        latest_torrent_uploaded_by: None,
-                        latest_torrent_uploaded_at: None,
                     },
                     affiliated_artists: grouped_artists
                         .get(&row.tg_id)

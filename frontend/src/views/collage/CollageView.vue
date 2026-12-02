@@ -27,11 +27,11 @@
           <i @click="addEntriesModalVisible = true" v-tooltip.top="t('collage.add_entry_to_collage', 2)" class="pi pi-plus cursor-pointer" />
         </div>
       </div>
-      <TorrentSearchInputs ref="searchInputsRef" class="mb-4" :loading :initialForm :totalResults="totalItems" />
+      <TorrentSearchInputs ref="searchInputsRef" class="mb-2" :loading :initialForm :totalResults="totalItems" />
+      <TitleGroupPreviewModeSelect />
       <PaginatedResults :totalPages :initialPage="initialForm.page" :totalItems :pageSize @changePage="searchInputsRef?.changePage($event.page)">
         <TitleGroupList
           :titleGroups
-          :titleGroupPreview
           :skeletonCount="loading ? pageSize : 0"
           :showDeleteBtn="userStore.permissions.includes('delete_collage_entry')"
           :deleteBtnTooltip="t('collage.remove_entry')"
@@ -72,7 +72,7 @@
     </Dialog>
   </div>
   <SidebarPageSkeleton v-else>
-    <TitleGroupList :titleGroups="[]" :titleGroupPreview :skeletonCount="pageSize" />
+    <TitleGroupList :titleGroups="[]" :skeletonCount="pageSize" />
     <template #sidebar>
       <!-- the description and the two stats charts -->
       <SkeletonList :count="3" height="12rem" class="gap-3" />
@@ -85,7 +85,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CollageSidebar from '@/components/collage/CollageSidebar.vue'
 import TorrentSearchInputs from '@/components/torrent/TorrentSearchInputs.vue'
-import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupList from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupPreviewModeSelect from '@/components/title_group/TitleGroupPreviewModeSelect.vue'
 import { Dialog } from 'primevue'
 import AddEntriesToCollageDialog from '@/components/collage/AddEntriesToCollageDialog.vue'
 import EditCollageDialog from '@/components/collage/EditCollageDialog.vue'
@@ -119,7 +120,6 @@ const siteName = config.site_name
 const collage = ref<CollageWithSubscription>()
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const togglingSubscription = ref(false)
-const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
 const PAGE_SIZE = 50
 const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(PAGE_SIZE)
 const searchInputsRef = ref<InstanceType<typeof TorrentSearchInputs>>()

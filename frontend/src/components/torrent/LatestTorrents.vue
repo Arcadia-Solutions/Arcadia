@@ -1,5 +1,5 @@
 <template>
-  <ContentContainer :containerTitle :containerTitleLink>
+  <ContentContainer :containerTitle :containerTitleLink class="latest-torrents">
     <template #top-right>
       <slot name="top-right"></slot>
     </template>
@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import type { TitleGroupLite } from '@/services/api-schema'
+import type { TitleGroupHierarchyLite } from '@/services/api-schema'
 import ContentContainer from '../ContentContainer.vue'
 import TitleGroupPreviewCoverOnly from '../title_group/TitleGroupPreviewCoverOnly.vue'
 import CoverSkeleton from '@/components/CoverSkeleton.vue'
@@ -38,7 +38,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 const props = defineProps<{
-  titleGroups: TitleGroupLite[]
+  titleGroups: TitleGroupHierarchyLite[]
   containerTitleLink: string
   containerTitle: string
   type?: 'snatches' | 'uploads'
@@ -54,7 +54,6 @@ const props = defineProps<{
   display: flex;
   justify-content: space-around;
   align-items: center;
-  overflow-y: scroll;
   .title-group {
     margin: 0 0.25rem;
   }
@@ -64,6 +63,10 @@ const props = defineProps<{
 }
 </style>
 <style scoped>
+/* lets the hover card of the covers on the first row go past the container's top edge */
+.latest-torrents.content-container {
+  overflow: visible;
+}
 /* The real cover row keeps a constant height: reserve the same 3 lines of info text the real
    items use (timeAgo + "by <uploader>"), so the block never grows once the data arrives. */
 .with-uploader .info-placeholder,

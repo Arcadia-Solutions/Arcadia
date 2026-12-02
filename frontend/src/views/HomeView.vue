@@ -125,7 +125,7 @@ import {
   type SiteHighlightForHome,
   type TitleGroupCommentSearchResult,
   type TitleGroupRatingWithTitleGroup,
-  type TitleGroupLite,
+  type TitleGroupHierarchyLite,
 } from '@/services/api-schema'
 import { siteHighlightLink, formatNumber } from '@/services/helpers'
 
@@ -136,7 +136,7 @@ const { t } = useI18n()
 
 const recentAnnouncements = ref<ForumPostAndThreadName[]>()
 const stats = ref<HomeStats>()
-const latestUploads = ref<TitleGroupLite[]>()
+const latestUploads = ref<TitleGroupHierarchyLite[]>()
 const homeLoading = ref(true)
 const latestPostsInThreads = ref<ForumSearchResult[]>([])
 const latestTitleGroupComments = ref<TitleGroupCommentSearchResult[]>([])

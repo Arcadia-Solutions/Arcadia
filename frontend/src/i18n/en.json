@@ -395,6 +395,8 @@
     "in_same_master_group": "In same master group"
   },
   "title_group": {
+    "list_view": "List view",
+    "cover_view": "Cover view",
     "supported_sources": "Supported sources:",
     "minimum_rating": "Minimum rating",
     "maximum_rating": "Maximum rating",

@@ -15,7 +15,7 @@ use super::{
 };
 use crate::models::{
     collage::CollageSearchResult, entity::AffiliatedEntityHierarchy, torrent::Language,
-    torrent_request::TorrentRequestHierarchyLite, user::UserLite,
+    torrent_request::TorrentRequestHierarchyLite,
 };
 
 #[derive(Debug, Serialize, Deserialize, sqlx::Type, ToSchema, Clone, PartialEq, Eq)]
@@ -251,9 +251,6 @@ pub struct TitleGroupLite {
     pub edition_groups: Vec<EditionGroupInfoLite>,
     pub platform: Option<Platform>,
     pub series: Option<SeriesLite>,
-    pub latest_torrent_uploaded_by: Option<UserLite>,
-    #[schema(value_type = String, format = DateTime, nullable = true, required = false)]
-    pub latest_torrent_uploaded_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema, sqlx::Decode)]

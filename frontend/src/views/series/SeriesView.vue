@@ -20,8 +20,9 @@
           <i @click="addTitleGroupModalVisible = true" v-tooltip.top="t('series.add_title_group_to_series')" class="pi pi-plus cursor-pointer" />
         </div>
       </div>
+      <TitleGroupPreviewModeSelect />
       <PaginatedResults :totalPages :initialPage :totalItems :pageSize @change-page="changePage($event.page)">
-        <TitleGroupList :titleGroups :titleGroupPreview :skeletonCount="loading ? pageSize : 0" />
+        <TitleGroupList :titleGroups :skeletonCount="loading ? pageSize : 0" />
       </PaginatedResults>
     </div>
     <SeriesSidebar :series :titleGroupStats v-model:relatedThreads="relatedThreads" class="sidebar" />
@@ -41,7 +42,7 @@
     </Dialog>
   </div>
   <SidebarPageSkeleton v-else>
-    <TitleGroupList :titleGroups="[]" :titleGroupPreview :skeletonCount="pageSize" />
+    <TitleGroupList :titleGroups="[]" :skeletonCount="pageSize" />
   </SidebarPageSkeleton>
 </template>
 
@@ -57,7 +58,8 @@ import SeriesSidebar from '@/components/series/SeriesSidebar.vue'
 import AddTitleGroupToSeriesDialog from '@/components/series/AddTitleGroupToSeriesDialog.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import CreateOrEditSeriesView from '@/views/series/CreateOrEditSeriesView.vue'
-import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupList from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupPreviewModeSelect from '@/components/title_group/TitleGroupPreviewModeSelect.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import {
@@ -81,7 +83,6 @@ const userStore = useUserStore()
 const series = ref<Series>()
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const relatedThreads = ref<RelatedForumThread[]>([])
-const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
 const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(25)
 let initialPage: number | null = null
 

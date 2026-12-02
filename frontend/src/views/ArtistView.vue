@@ -8,15 +8,16 @@
         @artistEdited="artist = $event"
         @artistDeleted="onArtistDeleted"
       />
-      <TorrentSearchInputs ref="searchInputsRef" class="mb-4" :loading :initialForm :totalResults="totalItems" />
+      <TorrentSearchInputs ref="searchInputsRef" class="mb-2" :loading :initialForm :totalResults="totalItems" />
+      <TitleGroupPreviewModeSelect />
       <PaginatedResults :totalItems :pageSize :totalPages :initialPage="initialForm.page" @changePage="searchInputsRef?.changePage($event.page)">
-        <TitleGroupList :titleGroups :titleGroupPreview :skeletonCount="loading ? pageSize : 0" />
+        <TitleGroupList :titleGroups :skeletonCount="loading ? pageSize : 0" />
       </PaginatedResults>
     </div>
     <ArtistSidebar :artist :tags :titleGroupStats v-model:relatedThreads="relatedThreads" class="sidebar" />
   </div>
   <SidebarPageSkeleton v-else>
-    <TitleGroupList :titleGroups="[]" :titleGroupPreview :skeletonCount="pageSize" />
+    <TitleGroupList :titleGroups="[]" :skeletonCount="pageSize" />
   </SidebarPageSkeleton>
 </template>
 
@@ -27,7 +28,8 @@ import { useRoute, useRouter } from 'vue-router'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import ArtistSidebar from '@/components/artist/ArtistSidebar.vue'
-import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupList from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupPreviewModeSelect from '@/components/title_group/TitleGroupPreviewModeSelect.vue'
 import ArtistSlimHeader from '@/components/artist/ArtistSlimHeader.vue'
 import TorrentSearchInputs from '@/components/torrent/TorrentSearchInputs.vue'
 import { getArtist, type Artist, type RelatedForumThread, type TitleGroupStatsResponse, TorrentSearchOrderByColumn } from '@/services/api-schema'
@@ -41,7 +43,6 @@ const tags = ref<{ [key: string]: number }>({})
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const relatedThreads = ref<RelatedForumThread[]>([])
 const isSubscribedToTitleGroups = ref(false)
-const titleGroupPreview = ref<titleGroupPreviewMode>('table')
 const PAGE_SIZE = 50
 const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(PAGE_SIZE)
 const searchInputsRef = ref<InstanceType<typeof TorrentSearchInputs>>()

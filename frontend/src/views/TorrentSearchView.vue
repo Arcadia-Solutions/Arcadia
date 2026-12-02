@@ -1,6 +1,7 @@
 <template>
   <div>
-    <TorrentSearchInputs v-if="initialForm" ref="searchInputsRef" class="mb-4" :loading :initialForm="initialForm" :totalResults="totalItems" />
+    <TorrentSearchInputs v-if="initialForm" ref="searchInputsRef" class="mb-2" :loading :initialForm="initialForm" :totalResults="totalItems" />
+    <TitleGroupPreviewModeSelect v-if="initialForm" />
     <PaginatedResults
       v-if="initialForm"
       :totalPages
@@ -9,7 +10,7 @@
       :pageSize
       @changePage="searchInputsRef.changePage($event.page)"
     >
-      <TitleGroupList :titleGroups :titleGroupPreview :skeletonCount="loading ? pageSize : 0" />
+      <TitleGroupList :titleGroups :skeletonCount="loading ? pageSize : 0" />
     </PaginatedResults>
   </div>
 </template>
@@ -18,7 +19,7 @@
 import { ref, onMounted, watch } from 'vue'
 import TorrentSearchInputs from '@/components/torrent/TorrentSearchInputs.vue'
 import TitleGroupList from '@/components/title_group/TitleGroupList.vue'
-import type { titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
+import TitleGroupPreviewModeSelect from '@/components/title_group/TitleGroupPreviewModeSelect.vue'
 import { useRoute } from 'vue-router'
 import type { VNodeRef } from 'vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
@@ -29,9 +30,8 @@ const route = useRoute()
 
 const searchInputsRef = ref<VNodeRef | null>(null)
 
-const PAGE_SIZE = 25
+const PAGE_SIZE = 50
 
-const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
 const initialForm = ref<TorrentSearch | null>(null)
 const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(PAGE_SIZE)
 

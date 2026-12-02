@@ -10,8 +10,17 @@
         <BBCodeRenderer :content="uploadInfo.upload_page_top_text" />
       </ContentContainer>
       <div class="announce-url">
-        <div class="explanation">{{ t('torrent.announce_url') }}:</div>
-        <div class="url" v-tooltip.top="t('general.click_to_copy')" @click="copyAnnounceUrl">{{ uploadInfo?.announce_url }}</div>
+        <label for="announce-url" class="bold">{{ t('torrent.announce_url') }}:</label>
+        <IconField>
+          <InputText
+            id="announce-url"
+            :modelValue="uploadInfo?.announce_url"
+            size="small"
+            readonly
+            :style="{ '--url-length': uploadInfo?.announce_url.length ?? 0 }"
+          />
+          <InputIcon class="pi pi-copy copy-icon" v-tooltip.top="t('general.copy')" @click="copyAnnounceUrl" />
+        </IconField>
       </div>
       <Accordion :value="titleGroupAccordionValue">
         <AccordionPanel value="0" :disabled="titleGroupDisabled">
@@ -68,6 +77,9 @@
 import { onUnmounted, ref } from 'vue'
 import Accordion from 'primevue/accordion'
 import Message from 'primevue/message'
+import IconField from 'primevue/iconfield'
+import InputIcon from 'primevue/inputicon'
+import InputText from 'primevue/inputtext'
 import AccordionPanel from 'primevue/accordionpanel'
 import AccordionHeader from 'primevue/accordionheader'
 import AccordionContent from 'primevue/accordioncontent'
@@ -188,15 +200,19 @@ onUnmounted(() => {
 .announce-url {
   display: flex;
   justify-content: center;
-  .explanation {
-    margin-right: 0.5rem;
-    font-weight: bold;
-  }
-  .url {
-    cursor: pointer;
-    &:hover {
-      color: var(--color-primary);
+  align-items: center;
+  gap: 0.5rem;
+  /* ch is wider than most URL characters, so field-sizing is preferred to fit the text exactly */
+  #announce-url {
+    width: calc((var(--url-length) + 2) * 1ch);
+    @supports (field-sizing: content) {
+      width: auto;
+      field-sizing: content;
     }
+  }
+  .copy-icon {
+    color: var(--p-text-color);
+    cursor: pointer;
   }
 }
 .title {

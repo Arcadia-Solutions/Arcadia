@@ -87,8 +87,8 @@
     "save": "Save",
     "create": "Create",
     "comment": "Comment",
-    "click_to_copy": "Click to copy",
     "copy": "Copy",
+    "or": "or",
     "subscribe_on_reply": "Subscribe to new replies",
     "results": "{0} result | {0} results"
   },
@@ -545,6 +545,7 @@
   },
   "edition_group": {
     "edition_group": "Edition group | Edition groups",
+    "new_edition": "New edition",
     "name_hint": "e.g. \"deluxe edition\", \"director's cut\"",
     "distributor": "Distributor",
     "label": "Label",

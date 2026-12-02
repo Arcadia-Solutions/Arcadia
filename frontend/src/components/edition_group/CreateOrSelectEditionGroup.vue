@@ -1,28 +1,23 @@
 <template>
-  <div id="select-edition-group" v-if="action == 'select'">
+  <div id="select-edition-group" class="flex gap-2 align-items-center" v-if="action == 'select'">
     <FloatLabel class="select-edition">
       <Select
         v-model="selectedEditionGroup"
         @value-change="editionGroupSelected"
         inputId="edition_group"
-        :options="[...titleGroupStore.edition_groups, t('general.create_new_one')]"
+        :options="titleGroupStore.edition_groups"
         size="small"
         class="select-existing-edition"
       >
         <template #value="slotProps">
-          <span v-if="slotProps.value && typeof slotProps.value !== 'string'">
-            {{ getEditionGroupSlug(slotProps.value) }}
-          </span>
+          <span v-if="slotProps.value">{{ getEditionGroupSlug(slotProps.value) }}</span>
         </template>
-        <template #option="slotProps">
-          <span v-if="typeof slotProps.option === 'string'"> {{ slotProps.option }}</span>
-          <span v-else>
-            {{ getEditionGroupSlug(slotProps.option) }}
-          </span>
-        </template>
+        <template #option="slotProps">{{ getEditionGroupSlug(slotProps.option) }}</template>
       </Select>
       <label for="edition_group">{{ t('torrent.edition') }}</label>
     </FloatLabel>
+    <span>{{ t('general.or') }}</span>
+    <Button :label="t('edition_group.new_edition')" size="small" icon="pi pi-plus" @click="action = 'create'" />
   </div>
   <div v-if="action === 'create'">
     <CreateOrEditEditionGroup
@@ -38,6 +33,7 @@
 import { ref } from 'vue'
 import FloatLabel from 'primevue/floatlabel'
 import Select from 'primevue/select'
+import Button from 'primevue/button'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import CreateOrEditEditionGroup from './CreateOrEditEditionGroup.vue'
 import { getEditionGroupSlug } from '@/services/helpers'
@@ -47,7 +43,7 @@ import { createEditionGroup, type EditionGroup, type EditionGroupInfoLite, type 
 const action = ref<'create' | 'select'>('select')
 
 const titleGroupStore = useTitleGroupStore()
-const selectedEditionGroup = ref<EditionGroupInfoLite | string | null>(null)
+const selectedEditionGroup = ref<EditionGroupInfoLite | null>(null)
 const creatingEditionGroup = ref(false)
 
 const { t } = useI18n()
@@ -57,12 +53,7 @@ const emit = defineEmits<{
   done: [editionGroup: EditionGroupInfoLite]
 }>()
 const editionGroupSelected = () => {
-  // this should be an invariant - TODO: should we emit a warning if the value is actually null?
-  if (typeof selectedEditionGroup.value === 'string') {
-    action.value = 'create'
-  } else if (selectedEditionGroup.value) {
-    emit('done', selectedEditionGroup.value)
-  }
+  if (selectedEditionGroup.value) emit('done', selectedEditionGroup.value)
 }
 const sendEditionGroup = (editionGroupForm?: UserCreatedEditionGroup) => {
   creatingEditionGroup.value = true

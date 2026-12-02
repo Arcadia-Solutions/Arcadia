@@ -104,10 +104,45 @@
         </template>
       </Button>
     </div>
-    <FloatLabel class="full-width" variant="in" v-if="!preview">
-      <Textarea ref="textareaRef" v-model="content" :rows class="full-width" @value-change="emit('valueChange', content)" :name="name" />
-      <label for="in_label">{{ label }}</label>
-    </FloatLabel>
+    <div ref="textareaWrapperRef" class="textarea-wrapper" v-if="!preview">
+      <FloatLabel class="full-width" variant="in">
+        <Textarea
+          ref="textareaRef"
+          v-model="content"
+          :rows
+          class="full-width"
+          @value-change="emit('valueChange', content)"
+          :name="name"
+          @input="onTextareaInput"
+          @keydown="onTextareaKeydown"
+          @blur="closeMentions"
+          aria-autocomplete="list"
+          :aria-controls="mentionSuggestions.length > 0 ? mentionListId : undefined"
+          :aria-activedescendant="mentionSuggestions.length > 0 ? `${mentionListId}-${activeMentionIndex}` : undefined"
+        />
+        <label for="in_label">{{ label }}</label>
+      </FloatLabel>
+      <ul
+        v-if="mentionSuggestions.length > 0"
+        :id="mentionListId"
+        role="listbox"
+        class="mention-suggestions"
+        :style="{ top: `${mentionPosition.top}px`, left: `${mentionPosition.left}px` }"
+      >
+        <!-- mousedown.prevent keeps the focus (and caret) in the textarea -->
+        <li
+          v-for="(user, index) in mentionSuggestions"
+          :id="`${mentionListId}-${index}`"
+          :key="user.id"
+          role="option"
+          :aria-selected="index === activeMentionIndex"
+          :class="{ active: index === activeMentionIndex }"
+          @mousedown.prevent="insertMention(user.username)"
+        >
+          {{ user.username }}
+        </li>
+      </ul>
+    </div>
     <div class="message">
       <slot name="message"></slot>
     </div>
@@ -130,8 +165,10 @@ import { watch } from 'vue'
 import Button from 'primevue/button'
 import { useI18n } from 'vue-i18n'
 import BBCodeRenderer from '../community/BBCodeRenderer.vue'
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted, useId } from 'vue'
 import { nextTick } from 'vue'
+import { debounce } from 'lodash-es'
+import { searchUsersLite, type UserLite } from '@/services/api-schema'
 
 const props = withDefaults(
   defineProps<{
@@ -157,10 +194,15 @@ const content = ref('')
 const preview = ref(false)
 
 const textareaRef = ref<InstanceType<typeof Textarea> | null>(null)
-const insertBoilerplate = (openTag: string, closeTag: string, cursorOffset: number = 0) => {
+const getTextareaEl = (): HTMLTextAreaElement | null => {
   // @ts-expect-error TODO: properly type the textarea ref
-  const textareaEl = textareaRef.value?.$el
-  if (!(textareaEl instanceof HTMLTextAreaElement)) return
+  const el = textareaRef.value?.$el
+  return el instanceof HTMLTextAreaElement ? el : null
+}
+
+const insertBoilerplate = (openTag: string, closeTag: string, cursorOffset: number = 0) => {
+  const textareaEl = getTextareaEl()
+  if (!textareaEl) return
 
   const start = textareaEl.selectionStart
   const end = textareaEl.selectionEnd
@@ -186,9 +228,132 @@ const insertBoilerplate = (openTag: string, closeTag: string, cursorOffset: numb
   })
 }
 
+// Like in the backend's mention parsing, the @ can't follow a username character nor a slash
+const MENTION_BEFORE_CARET = /(?:^|[^\w/-])@([\w-]{1,15})$/
+
+const textareaWrapperRef = ref<HTMLElement | null>(null)
+const mentionSuggestions = ref<UserLite[]>([])
+const mentionPosition = ref({ top: 0, left: 0 })
+const activeMentionIndex = ref(0)
+const mentionListId = useId()
+// The partial username being typed right before the caret, null when not typing a mention
+let mentionQuery: string | null = null
+const findMentionQuery = (textareaEl: HTMLTextAreaElement) => content.value.substring(0, textareaEl.selectionStart).match(MENTION_BEFORE_CARET)?.[1] ?? null
+
+// Textareas don't expose caret coordinates, so the text before the @ is laid out in an invisible
+// copy of the textarea and the position of a marker placed right after it is measured
+const CARET_MIRRORED_STYLES = [
+  'boxSizing',
+  'width',
+  'paddingTop',
+  'paddingRight',
+  'paddingBottom',
+  'paddingLeft',
+  'borderTopWidth',
+  'borderRightWidth',
+  'borderBottomWidth',
+  'borderLeftWidth',
+  'borderStyle',
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'fontStyle',
+  'letterSpacing',
+  'lineHeight',
+  'tabSize',
+  'textIndent',
+  'wordSpacing',
+] as const
+const updateMentionPosition = (textareaEl: HTMLTextAreaElement, mentionStart: number) => {
+  const wrapperEl = textareaWrapperRef.value
+  if (!wrapperEl) return
+  const style = getComputedStyle(textareaEl)
+  const mirror = document.createElement('div')
+  for (const property of CARET_MIRRORED_STYLES) mirror.style[property] = style[property]
+  Object.assign(mirror.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '0', whiteSpace: 'pre-wrap', overflowWrap: 'break-word' })
+  mirror.textContent = content.value.substring(0, mentionStart)
+  const marker = document.createElement('span')
+  marker.textContent = '@'
+  mirror.appendChild(marker)
+  document.body.appendChild(mirror)
+  const lineHeight = parseFloat(style.lineHeight) || marker.offsetHeight
+  const textareaRect = textareaEl.getBoundingClientRect()
+  const wrapperRect = wrapperEl.getBoundingClientRect()
+  mentionPosition.value = {
+    top: textareaRect.top - wrapperRect.top + marker.offsetTop - textareaEl.scrollTop + lineHeight,
+    left: textareaRect.left - wrapperRect.left + marker.offsetLeft - textareaEl.scrollLeft,
+  }
+  document.body.removeChild(mirror)
+}
+
+const searchMentionedUsers = debounce((query: string) => {
+  searchUsersLite(query).then((users) => {
+    // drop late results for a query the user has typed past
+    if (query !== mentionQuery) return
+    mentionSuggestions.value = users
+    activeMentionIndex.value = 0
+  })
+}, 300)
+
+// Also cancels the pending search so its results can't reopen the list
+const closeMentions = () => {
+  mentionQuery = null
+  searchMentionedUsers.cancel()
+  mentionSuggestions.value = []
+}
+
+const onTextareaInput = () => {
+  const textareaEl = getTextareaEl()
+  if (!textareaEl) return
+  mentionQuery = findMentionQuery(textareaEl)
+  if (mentionQuery) {
+    updateMentionPosition(textareaEl, textareaEl.selectionStart - mentionQuery.length - 1)
+    searchMentionedUsers(mentionQuery)
+  } else {
+    closeMentions()
+  }
+}
+
+const onTextareaKeydown = (event: KeyboardEvent) => {
+  const count = mentionSuggestions.value.length
+  if (count === 0) return
+  if (event.key === 'ArrowDown') {
+    activeMentionIndex.value = (activeMentionIndex.value + 1) % count
+  } else if (event.key === 'ArrowUp') {
+    activeMentionIndex.value = (activeMentionIndex.value - 1 + count) % count
+  } else if (event.key === 'Enter' || event.key === 'Tab') {
+    insertMention(mentionSuggestions.value[activeMentionIndex.value].username)
+  } else if (event.key === 'Escape') {
+    closeMentions()
+  } else {
+    return
+  }
+  event.preventDefault()
+}
+
+// Replaces the partial mention before the caret with the full username
+const insertMention = (username: string) => {
+  closeMentions()
+  const textareaEl = getTextareaEl()
+  // re-read the query in case the caret moved since the suggestions were fetched
+  const query = textareaEl && findMentionQuery(textareaEl)
+  if (!query) return
+  const caret = textareaEl.selectionStart
+  const start = caret - query.length
+  const replacement = `${username} `
+  content.value = content.value.substring(0, start) + replacement + content.value.substring(caret)
+  emit('valueChange', content.value)
+  nextTick(() => {
+    const newCaret = start + replacement.length
+    textareaEl.setSelectionRange(newCaret, newCaret)
+  })
+}
+
 onMounted(() => {
   content.value = props.initialValue ?? content.value
 })
+
+onUnmounted(() => searchMentionedUsers.cancel())
 
 watch(
   () => props.emptyInput,
@@ -215,6 +380,29 @@ watch(
 }
 .message {
   height: 0;
+}
+.textarea-wrapper {
+  position: relative;
+}
+.mention-suggestions {
+  position: absolute;
+  z-index: 10;
+  min-width: 12rem;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background-color: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  li {
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--p-content-border-radius);
+    cursor: pointer;
+    &.active,
+    &:hover {
+      background-color: var(--p-content-hover-background);
+    }
+  }
 }
 :deep(.full-width) {
   width: 100%;

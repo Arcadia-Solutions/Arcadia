@@ -580,7 +580,7 @@ const torrentEdited = (editedTorrent: Torrent) => {
   color: var(--color-primary);
 }
 .empty-edition-group-label {
-  color: grey;
+  color: var(--p-text-muted-color);
   font-style: italic;
 }
 .release-name,

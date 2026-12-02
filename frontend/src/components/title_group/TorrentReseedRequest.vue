@@ -71,7 +71,7 @@ const sendReseedRequest = () => {
 }
 
 .reseed-action--sent {
-  color: grey;
+  color: var(--p-text-muted-color);
   cursor: default;
 }
 </style>

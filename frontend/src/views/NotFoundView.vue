@@ -54,11 +54,11 @@ const { t } = useI18n()
 }
 
 .four {
-  color: var(--p-primary-color, #60a5fa);
+  color: var(--p-primary-color);
 }
 
 .zero {
-  color: var(--p-red-500, #ef4444);
+  color: var(--p-red-500);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,7 +89,7 @@ const { t } = useI18n()
 
 .error-message {
   font-size: 1.1rem;
-  color: var(--p-text-muted-color, #9ca3af);
+  color: var(--p-text-muted-color);
   margin-bottom: 1.5rem;
 }
 
@@ -108,11 +108,11 @@ const { t } = useI18n()
 }
 
 .seeders {
-  color: var(--p-green-500, #22c55e);
+  color: var(--p-green-500);
 }
 
 .leechers {
-  color: var(--p-red-500, #ef4444);
+  color: var(--p-red-500);
 }
 
 .home-button {
@@ -120,8 +120,8 @@ const { t } = useI18n()
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background-color: var(--p-primary-color, #60a5fa);
-  color: var(--p-primary-contrast-color, #fff);
+  background-color: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
   border-radius: 0.5rem;
   text-decoration: none;
   font-weight: 500;
@@ -129,6 +129,6 @@ const { t } = useI18n()
 }
 
 .home-button:hover {
-  background-color: var(--p-primary-hover-color, #3b82f6);
+  background-color: var(--p-primary-hover-color);
 }
 </style>

@@ -71,6 +71,18 @@ export default defineConfigWithVueTs(
           message: 'Display dates with the TimeAgo component, the timeAgo helper is for text embedded in other strings.',
         },
       ],
+      // Template counterpart of stylelint's color rules, which do not see inline styles and SVG attributes
+      'vue/no-restricted-static-attribute': [
+        'error',
+        {
+          key: 'style',
+          value:
+            '/#[0-9a-f]{3,8}\\b|\\b(rgb|hsl)a?\\(|\\b(color|background(-color)?|border(-color)?)\\s*:\\s*(?!(inherit|transparent|currentcolor|unset|initial|none)\\b)[a-z]+\\s*(;|$)/i',
+          message: 'Use a theme token (var(--p-...)) instead of a hardcoded color.',
+        },
+        { key: 'fill', value: '/^(?!none$|currentColor$)/', message: 'Use currentColor so the icon follows the theme.' },
+        { key: 'stroke', value: '/^(?!none$|currentColor$)/', message: 'Use currentColor so the icon follows the theme.' },
+      ],
     },
   },
 

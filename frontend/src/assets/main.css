@@ -1,6 +1,7 @@
 /* app colors are derived from the PrimeVue theme tokens (see main.ts) */
 :root {
   --color-primary: var(--p-primary-color);
+  /* stylelint-disable-next-line function-disallowed-list -- the secondary color is not part of the PrimeVue preset */
   --color-secondary: rgb(135, 110, 208);
   --color-background-primary: var(--p-surface-800);
   --color-background-secondary: var(--p-surface-900);
@@ -164,12 +165,6 @@ a {
 }
 .slim-header {
   margin-bottom: 10px;
-}
-
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
 }
 
 .p-tabs {

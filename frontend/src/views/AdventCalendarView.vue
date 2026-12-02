@@ -126,8 +126,10 @@ onMounted(fetchCalendar)
 .door.with-image .door-status {
   padding: 3px 8px;
   border-radius: 5px;
+  /* stylelint-disable function-disallowed-list, color-named -- stays readable over any door image */
   background-color: rgba(0, 0, 0, 0.65);
   color: white;
+  /* stylelint-enable function-disallowed-list, color-named */
 }
 .door.clickable {
   cursor: pointer;
@@ -151,8 +153,10 @@ onMounted(fetchCalendar)
   right: 3px;
 }
 .door.with-image .door-stats-button {
+  /* stylelint-disable function-disallowed-list, color-named -- stays readable over any door image */
   background-color: rgba(0, 0, 0, 0.65);
   color: white;
+  /* stylelint-enable function-disallowed-list, color-named */
 }
 .door-status {
   font-size: 0.85em;

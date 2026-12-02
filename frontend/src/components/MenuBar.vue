@@ -1,7 +1,7 @@
 <template>
   <div class="menu-bar">
     <RouterLink v-for="item in menuItems" :key="item.label" class="item" :to="item.route">
-      <Button :label="item.label" size="small" />
+      <Button :label="item.label" :icon="item.icon" size="small" />
     </RouterLink>
   </div>
 </template>
@@ -16,22 +16,22 @@ import type { UserPermission } from '@/services/api-schema'
 const userStore = useUserStore()
 
 const menuItems = ref([
-  { label: 'Torrents', route: '/torrents' },
-  { label: 'Artists', route: '/artists' },
-  { label: 'Series', route: '/series' },
-  { label: 'Collages', route: '/collages' },
-  { label: 'Requests', route: '/torrent-requests' },
-  { label: 'Forum', route: '/forum' },
+  { label: 'Torrents', icon: 'pi pi-list', route: '/torrents' },
+  { label: 'Artists', icon: 'pi pi-users', route: '/artists' },
+  { label: 'Series', icon: 'pi pi-th-large', route: '/series' },
+  { label: 'Collages', icon: 'pi pi-images', route: '/collages' },
+  { label: 'Requests', icon: 'pi pi-shopping-cart', route: '/torrent-requests' },
+  { label: 'Forum', icon: 'pi pi-comments', route: '/forum' },
   // { label: 'IRC', route: '' },
   // { label: 'Top', route: '' },
-  { label: 'Rules', route: '/wiki/article/1' },
-  { label: 'Wiki', route: '/wiki/article/2' },
-  { label: 'Tags', route: '/title-group-tags' },
+  { label: 'Rules', icon: 'pi pi-book', route: '/wiki/article/1' },
+  { label: 'Wiki', icon: 'pi pi-info-circle', route: '/wiki/article/2' },
+  { label: 'Tags', icon: 'pi pi-tags', route: '/title-group-tags' },
 ])
 
 onMounted(() => {
   if (userStore.permissions.includes('search_users')) {
-    menuItems.value.splice(6, 0, { label: 'Users', route: '/users' })
+    menuItems.value.splice(6, 0, { label: 'Users', icon: 'pi pi-id-card', route: '/users' })
   }
   // if the user can do one of those actions, they can access the staff dashboard
   const permissionsToSeeStaffDashboard: UserPermission[] = [
@@ -45,7 +45,7 @@ onMounted(() => {
     'manage_advent_calendars',
   ]
   if (permissionsToSeeStaffDashboard.some((x: UserPermission) => userStore.permissions.includes(x))) {
-    menuItems.value.push({ label: 'Staff Dashboard', route: '/staff-dashboard' })
+    menuItems.value.push({ label: 'Staff Dashboard', icon: 'pi pi-shield', route: '/staff-dashboard' })
   }
 })
 </script>

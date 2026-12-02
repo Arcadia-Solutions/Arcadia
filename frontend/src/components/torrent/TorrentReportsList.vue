@@ -7,7 +7,7 @@
       v-if="userStore.permissions.includes('delete_torrent_report')"
       v-tooltip.top="t('general.delete')"
       class="pi pi-trash delete-btn"
-      @click="deleteReport(report.id)"
+      @click="confirmAction(t('general.delete'), () => deleteReport(report.id))"
     />
   </div>
 </template>
@@ -15,12 +15,14 @@
 <script setup lang="ts">
 import TimeAgo from '@/components/TimeAgo.vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import { useUserStore } from '@/stores/user'
 import { deleteTorrentReport, type TorrentReport } from '@/services/api-schema'
 import { showToast } from '@/main'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 const userStore = useUserStore()
 
 defineProps<{

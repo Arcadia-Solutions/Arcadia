@@ -12,6 +12,7 @@ import './assets/main.css'
 import Tooltip from 'primevue/tooltip'
 import DataTable from 'primevue/datatable'
 import ToastService from 'primevue/toastservice'
+import ConfirmationService from 'primevue/confirmationservice'
 import type { ToastMessageOptions } from 'primevue/toast'
 import { definePreset } from '@primeuix/themes'
 import { createI18n } from 'vue-i18n'
@@ -80,6 +81,7 @@ app.use(PrimeVue, {
 app.use(router)
 app.use(i18n)
 app.use(ToastService)
+app.use(ConfirmationService)
 app.directive('tooltip', Tooltip)
 
 // clicking a column that isn't the sorted one sorts it descending first, on every table.

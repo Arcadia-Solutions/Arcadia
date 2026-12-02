@@ -161,7 +161,7 @@
               v-if="userStore.permissions.includes('unlink_similar_title_group')"
               class="pi pi-times-circle unlink-icon"
               v-tooltip.top="t('title_group.unlink_similar_title')"
-              @click="unlinkSimilarTitle(similar.id)"
+              @click="confirmAction(t('title_group.unlink_similar_title'), () => unlinkSimilarTitle(similar.id))"
             />
           </div>
         </div>
@@ -268,6 +268,7 @@ const CustomGalleria = defineAsyncComponent(() => import('@/components/CustomGal
 import { useRoute, useRouter } from 'vue-router'
 import { getEditionGroupSlug, isAttributeUsed } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import { showToast } from '@/main'
 const EditArtistsModal = defineAsyncComponent(() => import('@/components/artist/EditArtistsModal.vue'))
 import { Dialog } from 'primevue'
@@ -304,6 +305,7 @@ import {
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 
 const editAffiliatedArtistsDialogVisible = ref(false)
 const addCollagesDialogVisible = ref(false)

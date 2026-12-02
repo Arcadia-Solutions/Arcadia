@@ -14,7 +14,14 @@
         </Column>
         <Column style="width: 3rem">
           <template #body="{ data }">
-            <Button v-tooltip.top="t('subscription.unsubscribe')" icon="pi pi-bell-slash" severity="danger" size="small" text @click="unsubscribe(data.id)" />
+            <Button
+              v-tooltip.top="t('subscription.unsubscribe')"
+              icon="pi pi-bell-slash"
+              severity="danger"
+              size="small"
+              text
+              @click="confirmAction(t('subscription.unsubscribe'), () => unsubscribe(data.id))"
+            />
           </template>
         </Column>
       </DataTable>
@@ -28,6 +35,7 @@
 import { routeValue } from '@/services/helpers'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import { useRoute, useRouter } from 'vue-router'
 import { useSortQuery } from '@/composables/useSortQuery'
 import TimeAgo from '@/components/TimeAgo.vue'
@@ -44,6 +52,7 @@ import {
 } from '@/services/api-schema'
 
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 const route = useRoute()
 const router = useRouter()
 const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(

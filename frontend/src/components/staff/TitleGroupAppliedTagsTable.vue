@@ -105,7 +105,11 @@
         </Column>
         <Column style="width: 3em">
           <template #body="slotProps">
-            <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('title_group.remove_tag')" @click="removeTag(slotProps.data)" />
+            <i
+              class="pi pi-trash cursor-pointer"
+              v-tooltip.top="t('title_group.remove_tag')"
+              @click="confirmAction(t('title_group.remove_tag'), () => removeTag(slotProps.data))"
+            />
           </template>
         </Column>
       </DataTable>
@@ -116,6 +120,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import { AutoComplete, Button, Checkbox, Column, DataTable, DatePicker, InputText, Message, Select, type DataTableSortEvent } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
@@ -136,6 +141,7 @@ import {
 } from '@/services/api-schema'
 
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 
 const tagName = ref('')
 const username = ref('')

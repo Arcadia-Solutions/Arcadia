@@ -37,7 +37,7 @@
             class="pi pi-times-circle cursor-pointer ml-1"
             style="font-size: 0.8rem"
             v-tooltip.top="t('wiki.unlink_similar_article')"
-            @click="unlinkArticle(similar.id)"
+            @click="confirmAction(t('wiki.unlink_similar_article'), () => unlinkArticle(similar.id))"
           />
         </li>
       </ul>
@@ -63,11 +63,13 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import { getWikiArticle, unlinkSimilarWikiArticles, type WikiArticleHierarchy, type WikiSearchResult } from '@/services/api-schema'
 import { showToast } from '@/main'
 import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 const route = useRoute()
 const userStore = useUserStore()
 

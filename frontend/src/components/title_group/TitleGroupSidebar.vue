@@ -53,7 +53,7 @@
         <i
           v-if="userStore.permissions.includes('remove_title_group_from_series')"
           class="pi pi-times"
-          @click="removeSeries"
+          @click="confirmAction(t('title_group.remove_series'), removeSeries)"
           v-tooltip.top="t('title_group.remove_series')"
         />
       </div>
@@ -68,7 +68,7 @@
     <ContentContainer :container-title="t('general.tags')">
       <div class="tags" v-for="tag in title_group.tags" :key="tag">
         <RouterLink :to="{ path: '/torrents', query: { title_group_tags: tag } }">{{ tag }}</RouterLink>
-        <i class="pi pi-times" @click="removeTag(tag)" v-tooltip.top="t('title_group.remove_tag')" />
+        <i class="pi pi-times" @click="confirmAction(t('title_group.remove_tag'), () => removeTag(tag))" v-tooltip.top="t('title_group.remove_tag')" />
       </div>
       <div>
         <div class="mt-2">
@@ -88,6 +88,7 @@ import MasterGroupLink from '@/components/MasterGroupLink.vue'
 import ContentContainer from '../ContentContainer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import AffiliatedEntity from '../artist/AffiliatedEntity.vue'
 import LoadingImage from '../LoadingImage.vue'
 import TitleGroupTagSearchBar from './TitleGroupTagSearchBar.vue'
@@ -107,6 +108,7 @@ import {
 import { useUserStore } from '@/stores/user'
 
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 const userStore = useUserStore()
 
 const emit = defineEmits<{

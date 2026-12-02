@@ -1,5 +1,6 @@
 {
   "general": {
+    "are_you_sure": "Are you sure?",
     "unsaved_changes_warning": "You have unsaved changes, discard them?",
     "anonymous": "Anonymous",
     "subscribe": "Subscribe",

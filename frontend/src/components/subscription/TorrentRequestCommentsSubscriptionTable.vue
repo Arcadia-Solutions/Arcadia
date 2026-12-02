@@ -22,7 +22,7 @@
               severity="danger"
               size="small"
               text
-              @click="unsubscribe(data.torrent_request.torrent_request.id)"
+              @click="confirmAction(t('subscription.unsubscribe'), () => unsubscribe(data.torrent_request.torrent_request.id))"
             />
           </template>
         </Column>
@@ -36,6 +36,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfirmAction } from '@/composables/useConfirmAction'
 import { useRoute, useRouter } from 'vue-router'
 import { useSortQuery } from '@/composables/useSortQuery'
 import TimeAgo from '@/components/TimeAgo.vue'
@@ -54,6 +55,7 @@ import {
 import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
+const confirmAction = useConfirmAction()
 const route = useRoute()
 const router = useRouter()
 const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(

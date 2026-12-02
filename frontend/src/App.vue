@@ -11,6 +11,7 @@
       <router-view></router-view>
     </div>
     <NotificationToasts />
+    <ConfirmDialog />
     <FooterBar />
   </div>
 </template>
@@ -22,7 +23,7 @@ import MenuBar from './components/MenuBar.vue'
 import TopBar from './components/TopBar.vue'
 import SearchBars from './components/SearchBars.vue'
 import NotificationToasts from './components/NotificationToasts.vue'
-import { Toast, type ToastPassThroughOptions } from 'primevue'
+import { ConfirmDialog, Toast, type ToastPassThroughOptions } from 'primevue'
 import { useUserStore } from './stores/user'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'

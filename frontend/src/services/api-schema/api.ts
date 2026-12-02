@@ -1496,6 +1496,7 @@ export interface ForumCategoryEnriched {
 }
 export interface ForumCategoryHierarchy {
     'id': number;
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'sub_categories': Array<ForumSubCategoryHierarchy>;
 }

@@ -5,7 +5,12 @@
     </div>
     <div class="overflow-hidden" style="max-width: 100%">
       <DataTable :value="tableRows" :loading="loading" scrollable scrollHeight="80vh" size="small" class="flipped-table" tableStyle="table-layout: fixed">
-        <Column field="attribute" :header="t('user_class.user_class', 1)" frozen style="width: 15em" bodyStyle="font-weight: bold" />
+        <Column field="attribute" :header="t('user_class.user_class', 1)" frozen style="width: 15em" bodyStyle="font-weight: bold">
+          <template #body="slotProps">
+            {{ slotProps.data.attribute }}
+            <p v-if="slotProps.data.type === 'forum_items'" class="hint">{{ t('user_class.allowed_forum_items_hint') }}</p>
+          </template>
+        </Column>
         <Column v-for="userClass in userClasses" :key="userClass.name" style="width: 17em" bodyStyle="text-align:right">
           <template #header>
             <div class="class-header text-right w-full">
@@ -37,6 +42,9 @@
                 {{ t(`user_permissions.${permission}`) }}
               </div>
             </div>
+            <div v-else-if="slotProps.data.type === 'forum_items'" class="permissions-list">
+              <div v-for="item in slotProps.data[userClass.name]" :key="item">{{ item }}</div>
+            </div>
             <span v-else>
               {{ slotProps.data[userClass.name] }}
             </span>
@@ -54,7 +62,7 @@
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Column, DataTable, Dialog } from 'primevue'
-import { getAllUserClasses, type UserClass } from '@/services/api-schema'
+import { getAllUserClasses, getForum, type ForumCategoryHierarchy, type UserClass } from '@/services/api-schema'
 import { bytesToReadable, rawToDisplayBp } from '@/services/helpers'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import CreateOrEditUserClassDialog from '@/components/user/CreateOrEditUserClassDialog.vue'
@@ -64,13 +72,14 @@ const { t } = useI18n()
 const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 
 const userClasses = ref<UserClass[]>([])
+const forumCategories = ref<ForumCategoryHierarchy[]>([])
 const loading = ref(true)
 const dialogVisible = ref(false)
 const userClassBeingEdited = ref<UserClass>()
 
 interface TableRow {
   attribute: string
-  type: 'boolean' | 'number' | 'bytes' | 'ratio' | 'text' | 'array' | 'bonus_points'
+  type: 'boolean' | 'number' | 'bytes' | 'ratio' | 'text' | 'array' | 'bonus_points' | 'forum_items'
   [key: string]: UserClass[keyof UserClass]
 }
 
@@ -91,6 +100,25 @@ const onUserClassSaved = (savedClass: UserClass) => {
   }
   buildTableRows()
   dialogVisible.value = false
+}
+
+// the restricted forum items visible to the class, mirroring the backend: an item restricted to a class is visible
+// to it and to the classes promoted from it, and a sub category is hidden whenever its category is
+const allowedRestrictedForumItems = (userClass: UserClass): string[] => {
+  const classAndPreviousClasses = new Set<string>()
+  for (let name: string | null | undefined = userClass.name; name && !classAndPreviousClasses.has(name);) {
+    classAndPreviousClasses.add(name)
+    name = userClasses.value.find((uc) => uc.name === name)?.previous_user_class
+  }
+  const isAllowed = (minimumUserClassName?: string | null) => !minimumUserClassName || classAndPreviousClasses.has(minimumUserClassName)
+  return forumCategories.value
+    .filter((category) => isAllowed(category.minimum_user_class_name))
+    .flatMap((category) => [
+      ...(category.minimum_user_class_name ? [category.name] : []),
+      ...category.sub_categories
+        .filter((subCategory) => subCategory.minimum_user_class_name && isAllowed(subCategory.minimum_user_class_name))
+        .map((subCategory) => `${category.name} / ${subCategory.name}`),
+    ])
 }
 
 const buildTableRows = () => {
@@ -120,11 +148,17 @@ const buildTableRows = () => {
     type: attr.type,
     ...Object.fromEntries(userClasses.value.map((uc) => [uc.name, uc[attr.key]])),
   }))
+  tableRows.value.push({
+    attribute: t('user_class.allowed_forum_items'),
+    type: 'forum_items',
+    ...Object.fromEntries(userClasses.value.map((uc) => [uc.name, allowedRestrictedForumItems(uc)])),
+  })
 }
 
 onMounted(() => {
-  getAllUserClasses().then((data) => {
-    userClasses.value = data
+  Promise.all([getAllUserClasses(), getForum()]).then(([classes, forum]) => {
+    userClasses.value = classes
+    forumCategories.value = forum.forum_categories
     buildTableRows()
     loading.value = false
   })
@@ -134,6 +168,12 @@ onMounted(() => {
 <style scoped>
 .user-classes-table {
   margin-top: 1rem;
+}
+
+.hint {
+  font-size: 0.875rem;
+  font-weight: normal;
+  opacity: 0.7;
 }
 
 .action {

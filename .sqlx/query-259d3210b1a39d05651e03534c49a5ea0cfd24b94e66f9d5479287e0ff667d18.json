@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, name FROM forum_categories WHERE id NOT IN (SELECT * FROM forum_hidden_category_ids($1)) ORDER BY sort_order, id",
+  "query": "SELECT id, name, minimum_user_class_name FROM forum_categories WHERE id NOT IN (SELECT * FROM forum_hidden_category_ids($1)) ORDER BY sort_order, id",
   "describe": {
     "columns": [
       {
@@ -24,6 +24,17 @@
             "name": "name"
           }
         }
+      },
+      {
+        "ordinal": 2,
+        "name": "minimum_user_class_name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "forum_categories",
+            "name": "minimum_user_class_name"
+          }
+        }
       }
     ],
     "parameters": {
@@ -33,8 +44,9 @@
     },
     "nullable": [
       false,
-      false
+      false,
+      true
     ]
   },
-  "hash": "43b13e0b31867355816f6de642909f83d80296f249fd1e146b173b35d8a08ba3"
+  "hash": "259d3210b1a39d05651e03534c49a5ea0cfd24b94e66f9d5479287e0ff667d18"
 }

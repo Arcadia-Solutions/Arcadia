@@ -230,6 +230,7 @@ pub struct ForumOverview {
 pub struct ForumCategoryHierarchy {
     pub id: i32,
     pub name: String,
+    pub minimum_user_class_name: Option<String>,
     pub sub_categories: Vec<ForumSubCategoryHierarchy>,
 }
 

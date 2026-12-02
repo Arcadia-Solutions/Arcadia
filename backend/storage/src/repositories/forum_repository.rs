@@ -487,9 +487,8 @@ impl ConnectionPool {
         user_id: i32,
     ) -> Result<Vec<ForumCategoryHierarchy>> {
         // Query all categories at once
-        let categories = sqlx::query_as!(
-            ForumCategoryLite,
-            "SELECT id, name FROM forum_categories WHERE id NOT IN (SELECT * FROM forum_hidden_category_ids($1)) ORDER BY sort_order, id",
+        let categories = sqlx::query!(
+            "SELECT id, name, minimum_user_class_name FROM forum_categories WHERE id NOT IN (SELECT * FROM forum_hidden_category_ids($1)) ORDER BY sort_order, id",
             user_id
         )
         .fetch_all(&self.pool)
@@ -579,6 +578,7 @@ impl ConnectionPool {
             .map(|category| ForumCategoryHierarchy {
                 id: category.id,
                 name: category.name,
+                minimum_user_class_name: category.minimum_user_class_name,
                 sub_categories: category_map.remove(&category.id).unwrap_or_default(),
             })
             .collect();

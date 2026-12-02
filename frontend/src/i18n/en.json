@@ -971,7 +971,9 @@
     "user_class_created_success": "User class created successfully",
     "user_class_edited_success": "User class edited successfully",
     "max_snatches_per_day": "Max snatches per day",
-    "promotion_cost": "Promotion cost"
+    "promotion_cost": "Promotion cost",
+    "allowed_forum_items": "Allowed restricted forum items",
+    "allowed_forum_items_hint": "Can only be edited by editing each forum category or sub-category, through its minimum user class."
   },
   "user_badge": {
     "user_badge": "Badge | Badges",

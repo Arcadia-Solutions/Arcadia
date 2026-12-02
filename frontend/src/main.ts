@@ -23,15 +23,38 @@ app.config.globalProperties.$referrerPolicy = referrerPolicy
 
 const CustomThemePreset = definePreset(Aura, {
   semantic: {
+    // Aura's dark scheme uses 400 as the primary color, 300 on hover and 200 when active
     primary: {
-      200: '#BD3333',
-      300: '#5fe1ab', //primary
-      400: '#876ED0', //secondary
-      500: '#BD3333',
-      600: '#BD3333',
-      700: '#BD3333',
-      800: '#BD3333',
-      900: '#BD3333',
+      50: '#eefcf6',
+      100: '#d8f8eb',
+      200: '#b6f1d9',
+      300: '#8be9c2',
+      400: '#5fe1ab',
+      500: '#29d68e',
+      600: '#21b074',
+      700: '#22875d',
+      800: '#1b6a49',
+      900: '#15563b',
+      950: '#0c3122',
+    },
+    colorScheme: {
+      dark: {
+        // 800 is the page background and 900 the container/content background
+        surface: {
+          0: '#ffffff',
+          50: '{neutral.50}',
+          100: '{neutral.100}',
+          200: '{neutral.200}',
+          300: '{neutral.300}',
+          400: '{neutral.400}',
+          500: '{neutral.500}',
+          600: '{neutral.600}',
+          700: '#3f3f3f',
+          800: '#2f2f2f',
+          900: '#1d1d1d',
+          950: '#121212',
+        },
+      },
     },
   },
 })

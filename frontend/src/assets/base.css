@@ -23,10 +23,10 @@
 
 /* semantic color variables for this project */
 :root {
-  --color-primary: #5fe1ab;
+  --color-primary: var(--p-primary-color);
   --color-secondary: rgb(135, 110, 208);
-  --color-background-primary: #2f2f2f;
-  --color-background-secondary: rgb(29, 29, 29);
+  --color-background-primary: var(--p-surface-800);
+  --color-background-secondary: var(--p-surface-900);
 
   --color-background: var(--vt-c-white);
   --color-background-soft: var(--vt-c-white-soft);

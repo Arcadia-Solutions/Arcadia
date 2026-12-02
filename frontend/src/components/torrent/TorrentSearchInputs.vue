@@ -1,11 +1,16 @@
 <template>
   <ContentContainer>
-    <div id="torrent-search-inputs">
+    <div id="torrent-search-inputs" @keydown.enter="submitOnEnter">
       <div class="line">
         <FloatLabel>
           <InputText class="title-group-name" size="small" v-model="searchForm.title_group_name" name="title_group_name" />
           <label for="title_group_name">{{ t('general.search_terms') }}</label>
         </FloatLabel>
+        <SelectButton v-model="advancedFiltersOpen" :options="[false, true]" :allowEmpty="false" size="small" class="ml-auto">
+          <template #option="{ option }">
+            <i :class="option ? 'pi pi-sliders-h' : 'pi pi-search'" v-tooltip.top="t(option ? 'general.advanced_filters' : 'general.basic_filters')" />
+          </template>
+        </SelectButton>
       </div>
       <div class="line">
         <div class="tag-query-wrapper">
@@ -40,75 +45,9 @@
           </Listbox>
         </div>
       </div>
-      <div class="line">
-        <FloatLabel>
-          <InputNumber size="small" v-model="searchForm.torrent_snatched_by_id" name="snatched_by_user_id" />
-          <label for="snatched_by_user_id">{{ t('torrent.snatched_by_user_id') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <InputNumber size="small" v-model="searchForm.torrent_created_by_id" name="uploaded_by_user_id" />
-          <label for="uploaded_by_user_id">{{ t('torrent.uploaded_by_user_id') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <MultiSelect
-            v-model="searchForm.title_group_content_type"
-            :options="contentTypeOptions"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="contentTypeSelect"
-            display="chip"
-            class="scrollable-chips"
-          />
-          <label for="contentTypeSelect">{{ t('title_group.content_type.content_type') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <MultiSelect
-            v-model="searchForm.title_group_category"
-            :options="getSelectableTitleGroupCategories()"
-            size="small"
-            input-id="categorySelect"
-            display="chip"
-            class="scrollable-chips"
-          />
-          <label for="categorySelect">{{ t('general.category') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <MultiSelect
-            v-model="searchForm.edition_group_source"
-            :options="getSelectableSources()"
-            size="small"
-            input-id="sourceSelect"
-            display="chip"
-            class="scrollable-chips"
-          />
-          <label for="sourceSelect">{{ t('edition_group.source') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <MultiSelect
-            v-model="searchForm.torrent_video_resolution"
-            :options="getSelectableVideoResolutions()"
-            size="small"
-            input-id="videoResolutionSelect"
-            display="chip"
-            class="scrollable-chips"
-          />
-          <label for="videoResolutionSelect">{{ t('torrent.video_resolution') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <MultiSelect
-            v-model="searchForm.torrent_language"
-            :options="getLanguages()"
-            size="small"
-            input-id="languageSelect"
-            display="chip"
-            filter
-            class="scrollable-chips"
-          />
-          <label for="languageSelect">{{ t('general.language', 2) }}</label>
-        </FloatLabel>
-      </div>
-      <div class="line">
+      <div class="line" :id="simpleSortLineId" />
+      <!-- the sorting stays below the tags in the simple search, and in its own line among the advanced filters -->
+      <Teleport defer :to="advancedFiltersOpen ? `#${advancedSortLineId}` : `#${simpleSortLineId}`">
         <FloatLabel>
           <Dropdown v-model="sortBy" :options="sortByOptions" optionLabel="label" size="small" input-id="sortByDropdown" />
           <label for="sortByDropdown">{{ t('general.sort_by') }}</label>
@@ -124,57 +63,132 @@
           />
           <label for="orderDropdown">{{ t('general.order_by') }}</label>
         </FloatLabel>
+      </Teleport>
+      <div v-if="activeFilters.length > 0" class="flex flex-wrap gap-2">
+        <Chip v-for="filter in activeFilters" :key="filter.label" :label="`${filter.label}: ${filter.value}`" removable @remove="removeFilter(filter)" />
       </div>
-      <div class="line">
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.torrent_staff_checked"
-            :options="staffOptionChoices"
-            optionLabel="label"
-            optionValue="value"
-            :placeholder="t('general.both')"
-            size="small"
-            style="width: 10em"
-            class="p-inputwrapper-filled"
+      <div v-show="advancedFiltersOpen">
+        <div class="line">
+          <FloatLabel>
+            <InputNumber size="small" v-model="searchForm.torrent_snatched_by_id" name="snatched_by_user_id" />
+            <label for="snatched_by_user_id">{{ t('torrent.snatched_by_user_id') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <InputNumber size="small" v-model="searchForm.torrent_created_by_id" name="uploaded_by_user_id" />
+            <label for="uploaded_by_user_id">{{ t('torrent.uploaded_by_user_id') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <MultiSelect
+              v-model="searchForm.title_group_content_type"
+              :options="contentTypeOptions"
+              optionLabel="label"
+              optionValue="value"
+              size="small"
+              input-id="contentTypeSelect"
+              display="chip"
+              class="scrollable-chips"
+            />
+            <label for="contentTypeSelect">{{ t('title_group.content_type.content_type') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <MultiSelect
+              v-model="searchForm.title_group_category"
+              :options="getSelectableTitleGroupCategories()"
+              size="small"
+              input-id="categorySelect"
+              display="chip"
+              class="scrollable-chips"
+            />
+            <label for="categorySelect">{{ t('general.category') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <MultiSelect
+              v-model="searchForm.edition_group_source"
+              :options="getSelectableSources()"
+              size="small"
+              input-id="sourceSelect"
+              display="chip"
+              class="scrollable-chips"
+            />
+            <label for="sourceSelect">{{ t('edition_group.source') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <MultiSelect
+              v-model="searchForm.torrent_video_resolution"
+              :options="getSelectableVideoResolutions()"
+              size="small"
+              input-id="videoResolutionSelect"
+              display="chip"
+              class="scrollable-chips"
+            />
+            <label for="videoResolutionSelect">{{ t('torrent.video_resolution') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <MultiSelect
+              v-model="searchForm.torrent_language"
+              :options="getLanguages()"
+              size="small"
+              input-id="languageSelect"
+              display="chip"
+              filter
+              class="scrollable-chips"
+            />
+            <label for="languageSelect">{{ t('general.language', 2) }}</label>
+          </FloatLabel>
+        </div>
+        <div class="line" :id="advancedSortLineId" />
+        <div class="line">
+          <FloatLabel>
+            <Dropdown
+              v-model="searchForm.torrent_staff_checked"
+              :options="staffOptionChoices"
+              optionLabel="label"
+              optionValue="value"
+              :placeholder="t('general.both')"
+              size="small"
+              style="width: 10em"
+              class="p-inputwrapper-filled"
+            />
+            <label>{{ t('torrent.staff_checked') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <Dropdown
+              v-model="searchForm.torrent_reported"
+              :options="staffOptionChoices"
+              optionLabel="label"
+              optionValue="value"
+              :placeholder="t('general.both')"
+              size="small"
+              class="p-inputwrapper-filled"
+            />
+            <label>{{ t('general.reported') }}</label>
+          </FloatLabel>
+          <FloatLabel>
+            <Dropdown
+              v-model="searchForm.torrent_trumpable"
+              :options="staffOptionChoices"
+              optionLabel="label"
+              optionValue="value"
+              :placeholder="t('general.both')"
+              size="small"
+              class="p-inputwrapper-filled"
+            />
+            <label>{{ t('torrent.trumpable') }}</label>
+          </FloatLabel>
+        </div>
+        <div class="flex align-items-center gap-2 mt-1">
+          <Checkbox
+            v-model="searchForm.title_group_include_empty_groups"
+            binary
+            inputId="title_group_include_empty_groups"
+            name="title_group_include_empty_groups"
           />
-          <label>{{ t('torrent.staff_checked') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.torrent_reported"
-            :options="staffOptionChoices"
-            optionLabel="label"
-            optionValue="value"
-            :placeholder="t('general.both')"
-            size="small"
-            class="p-inputwrapper-filled"
-          />
-          <label>{{ t('general.reported') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.torrent_trumpable"
-            :options="staffOptionChoices"
-            optionLabel="label"
-            optionValue="value"
-            :placeholder="t('general.both')"
-            size="small"
-            class="p-inputwrapper-filled"
-          />
-          <label>{{ t('torrent.trumpable') }}</label>
-        </FloatLabel>
+          <label for="title_group_include_empty_groups">{{ t('title_group.include_empty_title_groups') }}</label>
+        </div>
       </div>
-      <div class="flex align-items-center gap-2 mt-1">
-        <Checkbox
-          v-model="searchForm.title_group_include_empty_groups"
-          binary
-          inputId="title_group_include_empty_groups"
-          name="title_group_include_empty_groups"
-        />
-        <label for="title_group_include_empty_groups">{{ t('title_group.include_empty_title_groups') }}</label>
-      </div>
-      <div class="flex justify-content-center mt-3" v-if="!displaySearchButton">
+      <div class="flex justify-content-center gap-2 mt-3" v-if="!hideSearchButton">
         <Button :loading :label="t('general.search')" @click="search" />
+        <Button :label="t('general.reset')" severity="secondary" @click="reset" />
       </div>
       <div class="flex justify-content-left" v-if="props.totalResults !== undefined">
         {{ t('general.results', [props.totalResults], props.totalResults) }}
@@ -184,13 +198,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContentContainer from '../ContentContainer.vue'
 import InputText from 'primevue/inputtext'
 import FloatLabel from 'primevue/floatlabel'
 import Button from 'primevue/button'
-import { Checkbox, Dropdown, InputNumber, Listbox, MultiSelect, Textarea } from 'primevue'
+import { Checkbox, Chip, Dropdown, InputNumber, Listbox, MultiSelect, SelectButton, Textarea } from 'primevue'
 import { useRouter } from 'vue-router'
 import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch } from '@/services/api-schema'
 import { getOrderByDirectionOptions, getSelectableContentTypes, getSelectableVideoResolutions, getLanguages } from '@/services/helpers'
@@ -209,7 +223,7 @@ const getSelectableTitleGroupCategories = () => Object.values(TitleGroupCategory
 const props = defineProps<{
   loading: boolean
   initialForm: TorrentSearch
-  displaySearchButton?: boolean
+  hideSearchButton?: boolean
   totalResults?: number
 }>()
 
@@ -358,6 +372,61 @@ const sortBy = computed({
     searchForm.value.order_by_public_rating_domain = option.domain
   },
 })
+
+// the criteria form of a badge has no search button, so it stays open and never searches
+const advancedFiltersOpen = ref(props.hideSearchButton)
+const simpleSortLineId = useId()
+const advancedSortLineId = useId()
+
+type ActiveFilter = { label: string; value: string | null; clear: () => void }
+const activeFilters = computed(() => {
+  const form = searchForm.value
+  const list = (values: string[] | undefined) => (values && values.length > 0 ? values.join(', ') : null)
+  const yesNo = (value: boolean | null | undefined) => (value == null ? null : t(value ? 'general.yes' : 'general.no'))
+  const filters: ActiveFilter[] = [
+    { label: t('torrent.snatched_by_user_id'), value: form.torrent_snatched_by_id?.toString() ?? null, clear: () => (form.torrent_snatched_by_id = null) },
+    { label: t('torrent.uploaded_by_user_id'), value: form.torrent_created_by_id?.toString() ?? null, clear: () => (form.torrent_created_by_id = null) },
+    {
+      label: t('title_group.content_type.content_type'),
+      value: list(form.title_group_content_type?.map((ct) => t(`title_group.content_type.${ct}`))),
+      clear: () => (form.title_group_content_type = []),
+    },
+    { label: t('general.category'), value: list(form.title_group_category), clear: () => (form.title_group_category = []) },
+    { label: t('edition_group.source'), value: list(form.edition_group_source), clear: () => (form.edition_group_source = []) },
+    { label: t('torrent.video_resolution'), value: list(form.torrent_video_resolution), clear: () => (form.torrent_video_resolution = []) },
+    { label: t('general.language', 2), value: list(form.torrent_language), clear: () => (form.torrent_language = []) },
+    { label: t('torrent.staff_checked'), value: yesNo(form.torrent_staff_checked), clear: () => (form.torrent_staff_checked = null) },
+    { label: t('general.reported'), value: yesNo(form.torrent_reported), clear: () => (form.torrent_reported = null) },
+    { label: t('torrent.trumpable'), value: yesNo(form.torrent_trumpable), clear: () => (form.torrent_trumpable = null) },
+    {
+      label: t('title_group.include_empty_title_groups'),
+      value: form.title_group_include_empty_groups ? t('general.yes') : null,
+      clear: () => (form.title_group_include_empty_groups = false),
+    },
+  ]
+  return filters.filter(({ value }) => value !== null)
+})
+const removeFilter = (filter: ActiveFilter) => {
+  filter.clear()
+  if (!props.hideSearchButton) {
+    changePage(1)
+  }
+}
+
+// the dropdowns prevent the default action of the Enter key when they handle it, and Shift+Enter adds a line to the tags
+const submitOnEnter = (event: KeyboardEvent) => {
+  if (props.hideSearchButton || event.defaultPrevented || event.shiftKey || event.target instanceof HTMLButtonElement) {
+    return
+  }
+  event.preventDefault()
+  search()
+}
+
+// the views fill the form from the url query, an empty one gives their defaults
+const reset = () => {
+  searchForm.value = { ...props.initialForm }
+  router.push({ query: {} })
+}
 
 const changePage = (page: number) => {
   searchForm.value.page = page

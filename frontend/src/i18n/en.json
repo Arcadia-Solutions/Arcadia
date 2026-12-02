@@ -63,6 +63,8 @@
     "confirm": "Confirm",
     "check": "Check",
     "reset": "Reset",
+    "basic_filters": "Basic filters",
+    "advanced_filters": "Advanced filters",
     "sent": "Sent",
     "any": "Any",
     "created_by": "Created by",

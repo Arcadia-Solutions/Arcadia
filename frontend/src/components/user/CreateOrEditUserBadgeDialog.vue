@@ -66,7 +66,7 @@
         <InputNumber v-model="torrentsUploadedCriteria.minimum_title_group_amount" :min="1" />
         <label>{{ t('user_badge.minimum_title_group_amount') }}</label>
       </FloatLabel>
-      <TorrentSearchInputs :loading="false" :initialForm="torrentsUploadedCriteria.search" displaySearchButton />
+      <TorrentSearchInputs :loading="false" :initialForm="torrentsUploadedCriteria.search" hideSearchButton />
     </template>
 
     <template v-else-if="badge.badge_type === UserBadgeType.ForumPosts && forumPostsCriteria">
@@ -139,7 +139,7 @@
         <InputNumber v-model="titleGroupRatingsCriteria.maximum_rating" :min="0" :max="100" size="small" />
         <label>{{ t('user_badge.maximum_rating') }}</label>
       </FloatLabel>
-      <TorrentSearchInputs :loading="false" :initialForm="titleGroupRatingsCriteria.search" displaySearchButton />
+      <TorrentSearchInputs :loading="false" :initialForm="titleGroupRatingsCriteria.search" hideSearchButton />
     </template>
 
     <div class="wrapper-center mt-3">

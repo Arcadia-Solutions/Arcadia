@@ -108,6 +108,14 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             .filter(|_| self.config.image_host.rehost_external_images)
     }
 
+    /// Refuses the actions that would break the demo for the other visitors.
+    pub fn ensure_not_demo_mode(&self) -> arcadia_common::error::Result<()> {
+        if self.api.demo_mode {
+            return Err(arcadia_common::error::Error::DisabledInDemoMode);
+        }
+        Ok(())
+    }
+
     /// Rejects any url whose host is not in the `approved_image_hosts` setting.
     pub fn validate_image_urls<'a>(
         &self,

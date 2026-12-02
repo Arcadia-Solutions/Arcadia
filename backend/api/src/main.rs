@@ -5,9 +5,12 @@ use actix_web::{
 };
 use arcadia_api::handlers::health::health_check;
 use arcadia_api::routes::init;
+use arcadia_api::services::demo_service::{DEMO_FIXTURES, DEMO_RESET_SCHEDULE, reset_demo};
 use arcadia_api::services::public_rating_service::run_public_ratings_periodic_task;
 use arcadia_api::{Arcadia, api_doc::ApiDoc, config::Config};
-use arcadia_periodic_tasks::periodic_tasks::scheduler::{repeated_job, run_periodic_tasks};
+use arcadia_periodic_tasks::periodic_tasks::scheduler::{
+    cron_job, repeated_job, run_periodic_tasks,
+};
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::redis::{RedisPool, RedisPoolInterface};
 use std::io::Write;
@@ -52,7 +55,13 @@ async fn main() -> std::io::Result<()> {
         log::warn!("api.tmdb_api_key is not set. TMDB data fetching won't be available");
     }
 
-    if config.smtp.is_enabled() {
+    if config.api.demo_mode {
+        log::info!(
+            "Demo mode enabled, the database is reset to the fixtures every day at midnight UTC"
+        );
+    }
+
+    if config.emails_enabled() {
         log::info!("Email service configured and enabled");
     } else {
         log::info!("Email service not configured - emails will be skipped");
@@ -136,6 +145,23 @@ async fn main() -> std::io::Result<()> {
         )
         .await
         .expect("Failed to schedule the public ratings fetch task");
+
+    if arc.api.demo_mode {
+        let fixtures = DEMO_FIXTURES.expect(
+            "api.demo_mode is enabled but the API was built without it, rebuild it to embed the fixtures",
+        );
+        let demo_arc = arc.clone();
+        scheduler
+            .add(
+                cron_job(DEMO_RESET_SCHEDULE, "demo_reset", move || {
+                    let arc = demo_arc.clone();
+                    async move { reset_demo(&arc, fixtures).await }
+                })
+                .expect("Failed to create the demo reset task"),
+            )
+            .await
+            .expect("Failed to schedule the demo reset task");
+    }
     let server = HttpServer::new(move || {
         let cors = Cors::permissive();
         App::new()

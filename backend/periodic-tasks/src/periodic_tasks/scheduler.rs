@@ -49,6 +49,28 @@ where
     )
 }
 
+/// A job running `task` on the cron `schedule` (with seconds, in UTC), instrumented under
+/// `task_name`.
+pub fn cron_job<Task, TaskFuture, TaskError>(
+    schedule: &str,
+    task_name: &'static str,
+    task: Task,
+) -> Result<Job, JobSchedulerError>
+where
+    Task: Fn() -> TaskFuture + Send + Sync + 'static,
+    TaskFuture: Future<Output = Result<u64, TaskError>> + Send + 'static,
+    TaskError: std::fmt::Display + 'static,
+{
+    Job::new_async(schedule, move |_job_id, _job_scheduler| {
+        let task_future = task();
+        Box::pin(instrument_periodic_task(
+            instruments(),
+            task_name,
+            move || task_future,
+        ))
+    })
+}
+
 /// The pools and the configuration are the ones of the service running the tasks.
 pub async fn run_periodic_tasks(
     pool: Arc<ConnectionPool>,

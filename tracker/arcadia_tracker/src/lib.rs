@@ -52,6 +52,10 @@ impl Deref for Tracker {
 }
 
 impl Tracker {
+    #[expect(
+        clippy::expect_used,
+        reason = "the tracker can not start without its state loaded from the database"
+    )]
     pub async fn new(config: Config) -> Self {
         log::info!("[Setup] Connecting to database...");
         let pool = connect_to_database(&config.database).await;
@@ -61,21 +65,27 @@ impl Tracker {
         log::info!("[Setup] Got settings: {:?}", settings);
 
         log::info!("[Setup] Getting users...");
-        let users = arcadia_shared::tracker::models::user::Map::from_database(&pool).await;
+        let users = arcadia_shared::tracker::models::user::Map::from_database(&pool)
+            .await
+            .expect("could not load the tracker state");
         log::info!("[Setup] Got {:?} users", users.len());
 
         log::info!("[Setup] Getting passkey2id...");
-        let passkey2id =
-            arcadia_shared::tracker::models::passkey_2_id::Map::from_database(&pool).await;
+        let passkey2id = arcadia_shared::tracker::models::passkey_2_id::Map::from_database(&pool)
+            .await
+            .expect("could not load the tracker state");
         log::info!("[Setup] Got {:?} passkey2ids", passkey2id.len());
 
         log::info!("[Setup] Getting infohash2id...");
-        let infohash2id =
-            arcadia_shared::tracker::models::infohash_2_id::Map::from_database(&pool).await;
+        let infohash2id = arcadia_shared::tracker::models::infohash_2_id::Map::from_database(&pool)
+            .await
+            .expect("could not load the tracker state");
         log::info!("[Setup] Got {:?} infohash2ids", infohash2id.len());
 
         log::info!("[Setup] Getting torrents...");
-        let torrents = arcadia_shared::tracker::models::torrent::Map::from_database(&pool).await;
+        let torrents = arcadia_shared::tracker::models::torrent::Map::from_database(&pool)
+            .await
+            .expect("could not load the tracker state");
         log::info!("[Setup] Got {:?} torrents", torrents.len());
 
         Self {
@@ -95,6 +105,27 @@ impl Tracker {
                 AnnounceErrorUpdate,
             >::default()),
         }
+    }
+
+    /// Replaces the users and torrents with the ones of the database, dropping the updates not
+    /// flushed yet, after the database was reset (demo mode).
+    pub async fn reload(&self) -> sqlx::Result<()> {
+        use arcadia_shared::tracker::models::{infohash_2_id, passkey_2_id, torrent, user};
+
+        let users = user::Map::from_database(&self.pool).await?;
+        let passkey2id = passkey_2_id::Map::from_database(&self.pool).await?;
+        let infohash2id = infohash_2_id::Map::from_database(&self.pool).await?;
+        let torrents = torrent::Map::from_database(&self.pool).await?;
+
+        *self.users.write() = users;
+        *self.passkey2id.write() = passkey2id;
+        *self.infohash2id.write() = infohash2id;
+        *self.torrents.lock() = torrents;
+        *self.user_updates.lock() = Queue::default();
+        *self.torrent_updates.lock() = Queue::default();
+        *self.peer_updates.lock() = Queue::default();
+        *self.announce_error_updates.lock() = Queue::default();
+        Ok(())
     }
 }
 

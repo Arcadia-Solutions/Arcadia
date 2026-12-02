@@ -1,5 +1,6 @@
 use crate::connection_pool::ConnectionPool;
 use arcadia_common::error::Result;
+use sqlx::Connection;
 
 impl ConnectionPool {
     /// Recomputes every "cached SQL COUNT" attribute from its source tables.
@@ -300,5 +301,48 @@ impl ConnectionPool {
         tx.commit().await?;
 
         Ok(())
+    }
+
+    /// Replaces the whole database with the `fixtures` (demo mode), returning the highest user id
+    /// it held before, so the tokens of the users it removed can be invalidated.
+    pub async fn reset_database_to_fixtures(&self, fixtures: &'static str) -> Result<i32> {
+        // Detached, as it is closed at the end instead of going back to the pool
+        let mut connection = self.pool.acquire().await?.detach();
+        let mut tx = connection.begin().await?;
+
+        let highest_user_id = sqlx::query_scalar!("SELECT MAX(id) FROM users")
+            .fetch_one(&mut *tx)
+            .await?
+            .unwrap_or(0);
+
+        // In a single transaction, so the site never sees a half reset database
+        sqlx::raw_sql("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+            .execute(&mut *tx)
+            .await?;
+        // run_direct, as run's future is not Send. Each migration's own transaction becomes a
+        // savepoint of this one
+        sqlx::migrate!("./migrations")
+            .run_direct(None, &mut *tx, false)
+            .await
+            .map_err(sqlx::Error::from)?;
+        sqlx::raw_sql(fixtures).execute(&mut *tx).await?;
+        sqlx::query!("REFRESH MATERIALIZED VIEW title_group_hierarchy_lite")
+            .execute(&mut *tx)
+            .await?;
+
+        tx.commit().await?;
+
+        // The recreated types got new oids, while every connection (of this pool and of the
+        // tracker) cached the previous ones, so they are all closed to be opened again
+        sqlx::query!(
+            "SELECT pg_terminate_backend(pid)
+             FROM pg_stat_activity
+             WHERE datname = current_database() AND pid <> pg_backend_pid()"
+        )
+        .fetch_all(&mut connection)
+        .await?;
+        connection.close().await?;
+
+        Ok(highest_user_id)
     }
 }

@@ -110,11 +110,7 @@ pub struct DBImportUser {
 }
 
 impl Map {
-    #[expect(
-        clippy::expect_used,
-        reason = "the tracker can not start without its state loaded from the database"
-    )]
-    pub async fn from_database(db: &PgPool) -> Self {
+    pub async fn from_database(db: &PgPool) -> sqlx::Result<Self> {
         let rows = sqlx::query_as!(
             DBImportUser,
             r#"
@@ -128,8 +124,7 @@ impl Map {
             "#
         )
         .fetch_all(db)
-        .await
-        .expect("could not get users");
+        .await?;
 
         let mut map: Map = Map(IndexMap::with_capacity(rows.len()));
         for r in rows {
@@ -142,6 +137,6 @@ impl Map {
             map.insert(r.id as u32, user);
         }
 
-        map
+        Ok(map)
     }
 }

@@ -17,6 +17,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: web::Data<Arcadia<R>>,
     auth: Authdata,
 ) -> Result<HttpResponse> {
-    arc.auth.invalidate(auth.sub).await?;
+    // The demo accounts are shared, logging out of one must not log out the other visitors
+    if !arc.api.demo_mode {
+        arc.auth.invalidate(auth.sub).await?;
+    }
     Ok(HttpResponse::Ok().finish())
 }

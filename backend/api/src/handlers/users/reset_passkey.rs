@@ -26,6 +26,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
+    arc.ensure_not_demo_mode()?;
+
     let passkey = arc.pool.reset_passkey(user.sub).await?;
 
     Ok(HttpResponse::Ok().json(ResetPasskeyResponse { passkey }))

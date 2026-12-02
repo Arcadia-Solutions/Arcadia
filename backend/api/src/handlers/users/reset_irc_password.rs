@@ -23,6 +23,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
+    arc.ensure_not_demo_mode()?;
+
     if !arc.ergo.is_enabled() {
         return Err(Error::IrcNotEnabled);
     }

@@ -35,12 +35,24 @@ pub(crate) fn test_config() -> Config {
 }
 
 /// Tracker with its stores loaded from the test database
+#[expect(
+    clippy::expect_used,
+    reason = "panicking is acceptable in test-only code"
+)]
 pub(crate) async fn create_test_tracker(pool: PgPool, config: Config) -> web::Data<Tracker> {
     let settings = ArcadiaSettingsForTracker::from_database(&pool).await;
-    let users = user::Map::from_database(&pool).await;
-    let passkey2id = passkey_2_id::Map::from_database(&pool).await;
-    let infohash2id = infohash_2_id::Map::from_database(&pool).await;
-    let torrents = torrent::Map::from_database(&pool).await;
+    let users = user::Map::from_database(&pool)
+        .await
+        .expect("could not load the tracker state");
+    let passkey2id = passkey_2_id::Map::from_database(&pool)
+        .await
+        .expect("could not load the tracker state");
+    let infohash2id = infohash_2_id::Map::from_database(&pool)
+        .await
+        .expect("could not load the tracker state");
+    let torrents = torrent::Map::from_database(&pool)
+        .await
+        .expect("could not load the tracker state");
 
     web::Data::new(Tracker {
         config,

@@ -35,6 +35,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    arc.ensure_not_demo_mode()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::EditArcadiaSettings, req.path())
         .await?;

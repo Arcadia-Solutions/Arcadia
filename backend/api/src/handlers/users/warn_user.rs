@@ -32,6 +32,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
 
     if form.ban {
+        arc.ensure_not_demo_mode()?;
         arc.pool
             .require_permission(user.sub, &UserPermission::BanUser, req.path())
             .await?;

@@ -33,6 +33,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let current_user = arc.pool.find_user_with_id(user.sub).await?;
     if form.email != current_user.email {
+        arc.ensure_not_demo_mode()?;
         validate_email(&form.email)?;
         verify_password(
             form.current_password

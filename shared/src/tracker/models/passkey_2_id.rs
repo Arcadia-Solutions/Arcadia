@@ -26,11 +26,7 @@ pub struct DBImportPasskey2Id {
 }
 
 impl Map {
-    #[expect(
-        clippy::expect_used,
-        reason = "the tracker can not start without its state loaded from the database"
-    )]
-    pub async fn from_database(db: &sqlx::PgPool) -> Self {
+    pub async fn from_database(db: &sqlx::PgPool) -> sqlx::Result<Self> {
         let rows = sqlx::query_as!(
             DBImportPasskey2Id,
             r#"
@@ -42,14 +38,13 @@ impl Map {
                 "#
         )
         .fetch_all(db)
-        .await
-        .expect("could not get passkeys2ids");
+        .await?;
 
         let mut map: Map = Map(IndexMap::with_capacity(rows.len()));
         for r in rows {
             map.insert(r.passkey, r.id as u32);
         }
 
-        map
+        Ok(map)
     }
 }

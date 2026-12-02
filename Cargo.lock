@@ -386,6 +386,7 @@ dependencies = [
  "urlencoding",
  "utoipa",
  "utoipa-swagger-ui",
+ "yaml_serde",
  "zip",
 ]
 

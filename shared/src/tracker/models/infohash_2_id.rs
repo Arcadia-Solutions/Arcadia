@@ -27,11 +27,7 @@ pub struct DBImportInfohash2Id {
 }
 
 impl Map {
-    #[expect(
-        clippy::expect_used,
-        reason = "the tracker can not start without its state loaded from the database"
-    )]
-    pub async fn from_database(db: &PgPool) -> Self {
+    pub async fn from_database(db: &PgPool) -> sqlx::Result<Self> {
         let rows = sqlx::query_as!(
             DBImportInfohash2Id,
             r#"
@@ -42,14 +38,13 @@ impl Map {
                 "#
         )
         .fetch_all(db)
-        .await
-        .expect("could not get infohashes2ids");
+        .await?;
 
         let mut map: Map = Map(IndexMap::with_capacity(rows.len()));
         for r in rows {
             map.insert(r.info_hash, r.id as u32);
         }
 
-        map
+        Ok(map)
     }
 }

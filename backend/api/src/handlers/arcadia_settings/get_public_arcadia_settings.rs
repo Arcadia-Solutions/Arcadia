@@ -36,7 +36,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         displayable_user_stats: settings.displayable_user_stats,
         torrent_request_vote_currencies: settings.torrent_request_vote_currencies,
         available_shop_items: settings.available_shop_items,
-        emails_enabled: arc.smtp.is_enabled(),
+        emails_enabled: arc.emails_enabled(),
         irc_enabled: arc.ergo.is_enabled(),
         display_image_host_drag_and_drop: settings.display_image_host_drag_and_drop,
         irc_webchat_enabled: settings.irc_webchat_enabled && arc.ergo.is_enabled(),

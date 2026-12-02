@@ -49,6 +49,10 @@ url = { workspace = true, features = ["serde"] }
 sha2.workspace = true
 parking_lot.workspace = true
 
+[build-dependencies]
+serde = { workspace = true, features = ["derive"] }
+yaml_serde.workspace = true
+
 [dev-dependencies]
 actix-multipart-rfc7578.workspace = true
 bytes.workspace = true

@@ -16,6 +16,12 @@ pub struct EmailService {
 
 impl EmailService {
     pub fn new<R: RedisPoolInterface>(arcadia: &Arcadia<R>) -> Result<Self> {
+        if !arcadia.emails_enabled() {
+            return Err(Error::EmailConfigurationError(
+                "emails are disabled".to_string(),
+            ));
+        }
+
         // Check if all required SMTP configuration is present
         let smtp_host = arcadia.smtp.host.as_ref().ok_or_else(|| {
             Error::EmailConfigurationError("smtp.host not configured".to_string())

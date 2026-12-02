@@ -37,6 +37,13 @@ pub struct Config {
     pub frontend: FrontendConfig,
 }
 
+impl Config {
+    /// Emails are not sent in demo mode, whatever the smtp section holds.
+    pub fn emails_enabled(&self) -> bool {
+        self.smtp.is_enabled() && !self.api.demo_mode
+    }
+}
+
 /// The only part of the frontend section the API needs.
 #[derive(Clone, Default, Deserialize)]
 pub struct FrontendConfig {
@@ -111,6 +118,10 @@ pub struct ApiConfig {
     /// ip address when there is no reverse proxy.
     #[serde(default)]
     pub reverse_proxy_client_ip_header_name: Option<String>,
+    /// Demo mode: the database is reset to the fixtures every day, emails are not sent
+    /// and the actions that would break the demo for the other visitors are refused.
+    #[serde(default)]
+    pub demo_mode: bool,
 }
 
 fn default_redis_port() -> u16 {

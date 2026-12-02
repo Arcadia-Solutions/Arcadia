@@ -30,6 +30,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     current_user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
+    arc.ensure_not_demo_mode()?;
+
     // a user only ever changes their own password. staff members with the
     // `GenerateResetPasswordToken` permission hand out a password reset link instead
     let target_user_id = current_user.sub;

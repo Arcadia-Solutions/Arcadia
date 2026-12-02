@@ -1,10 +1,11 @@
-use actix_web::web::{self, delete, put, resource, scope};
+use actix_web::web::{self, delete, post, put, resource, scope};
 
 use crate::{
     announce::handlers::announce::{
         config as AnnouncesConfig, legacy_config as LegacyAnnouncesConfig,
     },
     handlers::{
+        reload,
         settings::update_settings,
         torrents::{delete_torrent, update_torrent_factors, upsert_torrent},
         users::{update_user_max_snatches_per_day, upsert_user},
@@ -29,7 +30,8 @@ pub fn init(cfg: &mut web::ServiceConfig) {
                 resource("/users/{id}/max-snatches-per-day")
                     .route(put().to(update_user_max_snatches_per_day::exec)),
             )
-            .service(resource("/settings").route(put().to(update_settings::exec))),
+            .service(resource("/settings").route(put().to(update_settings::exec)))
+            .service(resource("/reload").route(post().to(reload::exec))),
     );
     // Primary announce route: /announce/{passkey}
     cfg.service(scope("/announce").configure(AnnouncesConfig));

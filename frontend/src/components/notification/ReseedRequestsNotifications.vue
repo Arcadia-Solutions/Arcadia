@@ -1,5 +1,5 @@
 <template>
-  <DataTable v-if="visibleNotifications.length > 0" :value="visibleNotifications" data-key="torrent_id" size="small">
+  <DataTable v-if="visibleNotifications.length > 0" :value="visibleNotifications" data-key="torrent_id" size="small" tableStyle="table-layout: fixed">
     <Column :header="t('title_group.title')">
       <template #body="slotProps">
         <div>
@@ -19,12 +19,12 @@
         </span>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')">
+    <Column :header="t('notification.notified_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
-    <Column header-style="width: 3rem">
+    <Column style="width: 3em">
       <template #body="slotProps">
         <i v-tooltip.top="t('notification.mark_as_read')" class="pi pi-eye mark-as-read" @click="markAsRead(slotProps.data.torrent_id)" />
       </template>

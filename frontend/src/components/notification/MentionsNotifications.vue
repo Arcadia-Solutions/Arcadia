@@ -1,6 +1,6 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small">
-    <Column :header="t('notification.mentioned_by')">
+  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('notification.mentioned_by')" style="width: 12em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.mentioned_by" />
       </template>
@@ -12,7 +12,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')">
+    <Column :header="t('notification.notified_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

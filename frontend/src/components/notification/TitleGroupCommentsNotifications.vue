@@ -1,5 +1,5 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small">
+  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
     <Column :header="t('title_group.title')">
       <template #body="slotProps">
         <div @click="slotProps.data.read_status ? null : (notificationsStore.title_group_comments -= 1)">
@@ -18,7 +18,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')">
+    <Column :header="t('notification.notified_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

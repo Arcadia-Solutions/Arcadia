@@ -39,6 +39,7 @@
           :sortOrder="searchForm.order_by_direction === OrderByDirection.Asc ? 1 : -1"
           @sort="onSort"
           removableSort
+          tableStyle="table-layout: fixed"
         >
           <Column :header="t('conversation.subject')" sortable :sortField="ConversationSearchOrderByColumn.Subject">
             <template #body="slotProps">
@@ -47,7 +48,7 @@
               </RouterLink>
             </template>
           </Column>
-          <Column :header="t('conversation.sender')">
+          <Column :header="t('conversation.sender')" style="width: 12em">
             <template #body="slotProps">
               <UsernameEnriched
                 :user="{
@@ -59,7 +60,7 @@
               />
             </template>
           </Column>
-          <Column :header="t('conversation.receiver')">
+          <Column :header="t('conversation.receiver')" style="width: 12em">
             <template #body="slotProps">
               <UsernameEnriched
                 :user="{
@@ -71,7 +72,7 @@
               />
             </template>
           </Column>
-          <Column :header="t('conversation.last_message')" sortable :sortField="ConversationSearchOrderByColumn.LastMessage">
+          <Column :header="t('conversation.last_message')" sortable :sortField="ConversationSearchOrderByColumn.LastMessage" style="width: 18em">
             <template #body="slotProps">
               <TimeAgo :date="slotProps.data.last_message_created_at" />
               {{ t('general.by') }}
@@ -85,12 +86,18 @@
               />
             </template>
           </Column>
-          <Column :header="t('general.created_at')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt">
+          <Column :header="t('general.created_at')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt" style="width: 10em">
             <template #body="slotProps">
               <TimeAgo :date="slotProps.data.conversation_created_at" />
             </template>
           </Column>
-          <Column :header="t('conversation.messages_amount')" field="messages_amount" sortable :sortField="ConversationSearchOrderByColumn.MessagesAmount" />
+          <Column
+            :header="t('conversation.messages_amount')"
+            field="messages_amount"
+            sortable
+            :sortField="ConversationSearchOrderByColumn.MessagesAmount"
+            style="width: 9em"
+          />
         </DataTable>
       </div>
     </PaginatedResults>

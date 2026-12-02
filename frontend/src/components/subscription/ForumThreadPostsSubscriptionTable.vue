@@ -1,7 +1,7 @@
 <template>
   <div class="subscription-table">
     <PaginatedResults v-if="results" :totalPages :initialPage="page" :totalItems :pageSize @changePage="onPageChange($event.page)">
-      <DataTable v-if="results.length > 0" :value="results" size="small">
+      <DataTable v-if="results.length > 0" :value="results" size="small" tableStyle="table-layout: fixed">
         <Column :header="t('forum.thread_name')">
           <template #body="{ data }">
             <RouterLink :to="`/forum/thread/${data.id}`">{{ data.name }}</RouterLink>

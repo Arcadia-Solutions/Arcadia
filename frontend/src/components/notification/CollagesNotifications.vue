@@ -1,5 +1,5 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small">
+  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
     <Column :header="t('collage.collage')">
       <template #body="slotProps">
         <div @click="markCollageAsRead(slotProps.data.collage_id)">
@@ -16,7 +16,7 @@
         </RouterLink>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')">
+    <Column :header="t('notification.notified_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

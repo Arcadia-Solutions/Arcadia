@@ -8,14 +8,14 @@
       class="mb-2"
       @click="clearSelected"
     />
-    <DataTable v-model:selection="selected" :value="visibleNotifications" data-key="torrent_id" size="small">
+    <DataTable v-model:selection="selected" :value="visibleNotifications" data-key="torrent_id" size="small" tableStyle="table-layout: fixed">
       <Column selection-mode="multiple" header-style="width: 3rem" />
       <Column :header="t('title_group.title')">
         <template #body="slotProps">
           {{ slotProps.data.title_group_name }}
         </template>
       </Column>
-      <Column :header="t('notification.deletion_reason')">
+      <Column :header="t('notification.deletion_reason')" style="width: 8em">
         <template #body="slotProps">
           {{ t(`notification.deletion_reason_${slotProps.data.deletion_reason}`) }}
         </template>
@@ -25,14 +25,14 @@
           {{ slotProps.data.extra_information ?? '' }}
         </template>
       </Column>
-      <Column :header="t('notification.replacement')">
+      <Column :header="t('notification.replacement')" style="width: 9em">
         <template #body="slotProps">
           <RouterLink v-if="slotProps.data.replacement_torrent_id" :to="`/torrent/${slotProps.data.replacement_torrent_id}`">
             #{{ slotProps.data.replacement_torrent_id }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('notification.deleted_at')">
+      <Column :header="t('notification.deleted_at')" style="width: 9em">
         <template #body="slotProps">
           <TimeAgo :date="slotProps.data.deleted_at" />
         </template>

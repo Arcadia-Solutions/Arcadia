@@ -1,7 +1,7 @@
 <template>
   <div class="bonus-points-endpoint-editor">
-    <DataTable :value="endpoints" size="small">
-      <Column :header="t('arcadia_settings.bp_endpoint_method')">
+    <DataTable :value="endpoints" size="small" tableStyle="table-layout: fixed">
+      <Column :header="t('arcadia_settings.bp_endpoint_method')" style="width: 10em">
         <template #body="slotProps">
           <Select v-model="slotProps.data.method" :options="Object.values(HttpMethod)" size="small" @update:modelValue="emitUpdate" />
         </template>
@@ -11,7 +11,7 @@
           <InputText v-model="slotProps.data.path_prefix" size="small" @update:modelValue="emitUpdate" />
         </template>
       </Column>
-      <Column :header="t('arcadia_settings.bp_endpoint_amount')">
+      <Column :header="t('arcadia_settings.bp_endpoint_amount')" style="width: 14em">
         <template #body="slotProps">
           <InputNumber
             :modelValue="rawToDisplayBp(slotProps.data.amount, props.bpDecimalPlaces)"
@@ -27,7 +27,7 @@
           />
         </template>
       </Column>
-      <Column :header="t('arcadia_settings.bp_endpoint_probability')">
+      <Column :header="t('arcadia_settings.bp_endpoint_probability')" style="width: 14em">
         <template #body="slotProps">
           <InputNumber
             v-model="slotProps.data.probability"
@@ -41,7 +41,7 @@
           />
         </template>
       </Column>
-      <Column>
+      <Column style="width: 4em">
         <template #body="slotProps">
           <Button icon="pi pi-trash" severity="danger" size="small" text @click="removeEndpoint(slotProps.index)" />
         </template>

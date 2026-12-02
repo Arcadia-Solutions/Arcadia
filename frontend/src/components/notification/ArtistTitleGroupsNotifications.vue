@@ -1,6 +1,6 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small">
-    <Column :header="t('artist.artist', 1)">
+  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('artist.artist', 1)" style="width: 15em">
       <template #body="slotProps">
         <RouterLink :to="`/artist/${slotProps.data.artist_id}`">
           {{ slotProps.data.artist_name }}
@@ -16,7 +16,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')">
+    <Column :header="t('notification.notified_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

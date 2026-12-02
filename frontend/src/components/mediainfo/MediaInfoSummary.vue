@@ -2,14 +2,14 @@
   <div class="mi-row">
     <div class="mi-card">
       <div class="mi-card__header">General</div>
-      <DataTable :value="summary.general" size="small" class="no-header mi-nowrap-table">
+      <DataTable :value="summary.general" size="small" tableStyle="table-layout: fixed" class="no-header mi-nowrap-table">
         <Column field="label" header="Label" body-class="font-medium w-1/2" />
         <Column field="value" header="Value" />
       </DataTable>
     </div>
     <div class="mi-card">
       <div class="mi-card__header">Video</div>
-      <DataTable :value="summary.video" size="small" class="no-header mi-nowrap-table">
+      <DataTable :value="summary.video" size="small" tableStyle="table-layout: fixed" class="no-header mi-nowrap-table">
         <Column field="label" header="Label" body-class="font-medium w-1/2" />
         <Column field="value" header="Value" />
       </DataTable>

@@ -3,30 +3,30 @@
     <div class="wrapper-center mb-3" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('site_highlights.add_new')" @click="openDialog()" />
     </div>
-    <DataTable :value="highlights" size="small" dataKey="id">
+    <DataTable :value="highlights" size="small" dataKey="id" tableStyle="table-layout: fixed">
       <Column :header="t('site_highlights.alias')" field="alias" />
-      <Column :header="t('site_highlights.item_type')" field="item_type" />
-      <Column :header="t('site_highlights.item_id')">
+      <Column :header="t('site_highlights.item_type')" field="item_type" style="width: 10em" />
+      <Column :header="t('site_highlights.item_id')" style="width: 7em">
         <template #body="slotProps">
           <RouterLink :to="siteHighlightLink(slotProps.data.item_type, itemIdOf(slotProps.data) ?? 0)">
             {{ itemIdOf(slotProps.data) }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('site_highlights.forum_thread_id')">
+      <Column :header="t('site_highlights.forum_thread_id')" style="width: 10em">
         <template #body="slotProps">
           <RouterLink :to="`/forum/thread/${slotProps.data.forum_thread_id}`">
             {{ slotProps.data.forum_thread_id }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('site_highlights.position')" field="position" />
-      <Column :header="t('site_highlights.enabled')">
+      <Column :header="t('site_highlights.position')" field="position" style="width: 7em" />
+      <Column :header="t('site_highlights.enabled')" style="width: 7em">
         <template #body="slotProps">
           <i :class="slotProps.data.enabled ? 'pi pi-check' : 'pi pi-times'" />
         </template>
       </Column>
-      <Column :header="t('general.action', 2)">
+      <Column :header="t('general.action', 2)" style="width: 6em">
         <template #body="slotProps">
           <i class="pi pi-pen-to-square cursor-pointer mr-2" v-tooltip.top="t('general.edit')" @click="openDialog(slotProps.data)" />
           <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('general.delete')" @click="removeHighlight(slotProps.data)" />

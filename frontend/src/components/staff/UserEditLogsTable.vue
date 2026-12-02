@@ -12,18 +12,18 @@
       <div v-if="canDelete && records.length > 0" class="delete-all-container">
         <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('user_edit_log.delete_all')" @click="deleteAllDialogVisible = true" />
       </div>
-      <DataTable :value="records" scrollable scrollHeight="70vh" size="small">
-        <Column field="edited_by.username" :header="t('user_edit_log.edited_by')">
+      <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed">
+        <Column field="edited_by.username" :header="t('user_edit_log.edited_by')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.edited_by" />
           </template>
         </Column>
-        <Column field="item_type" :header="t('user_edit_log.item_type')">
+        <Column field="item_type" :header="t('user_edit_log.item_type')" style="width: 10em">
           <template #body="slotProps">
             {{ slotProps.data.item_type }}
           </template>
         </Column>
-        <Column field="item_id" :header="t('user_edit_log.item_id')">
+        <Column field="item_id" :header="t('user_edit_log.item_id')" style="width: 7em">
           <template #body="slotProps">
             <RouterLink
               v-if="getItemLink(slotProps.data.item_type, slotProps.data.item_id)"
@@ -39,12 +39,12 @@
             <DiffViewer :edits="slotProps.data.edits" />
           </template>
         </Column>
-        <Column field="edited_at" :header="t('user_edit_log.edited_at')">
+        <Column field="edited_at" :header="t('user_edit_log.edited_at')" style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.edited_at" />
           </template>
         </Column>
-        <Column v-if="canDelete" :header="t('user_edit_log.actions')">
+        <Column v-if="canDelete" :header="t('user_edit_log.actions')" style="width: 6em">
           <template #body="slotProps">
             <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('general.delete')" @click="openDeleteDialog(slotProps.data.id)" />
           </template>

@@ -9,13 +9,13 @@
       :pageSize
       @changePage="searchFormRef.changePage($event.page)"
     >
-      <DataTable :value="records" scrollable scrollHeight="70vh" size="small">
-        <Column field="user.username" :header="t('user.user')">
+      <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed">
+        <Column field="user.username" :header="t('user.user')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.user" />
           </template>
         </Column>
-        <Column field="missing_permission" :header="t('unauthorized_access.missing_permission')">
+        <Column field="missing_permission" :header="t('unauthorized_access.missing_permission')" style="width: 14em">
           <template #body="slotProps">
             {{ slotProps.data.missing_permission }}
           </template>
@@ -25,7 +25,7 @@
             {{ slotProps.data.path }}
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')">
+        <Column field="created_at" :header="t('general.created_at')" style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>

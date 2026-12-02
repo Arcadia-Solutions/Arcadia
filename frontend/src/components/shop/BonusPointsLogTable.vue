@@ -34,21 +34,21 @@
       <Button :label="t('general.search')" size="small" @click="applyFilters" :loading="loading" />
     </div>
     <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="onPageChange">
-      <DataTable :value="logs" :loading="loading" size="small" lazy :sortField :sortOrder @sort="onSort">
+      <DataTable :value="logs" :loading="loading" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
         <template #empty>
           <div class="empty-message">{{ t('shop.no_bonus_points_log_entries', { alias: publicArcadiaSettings.bonus_points_alias }) }}</div>
         </template>
-        <Column field="created_at" :header="t('general.time')" sortable>
+        <Column field="created_at" :header="t('general.time')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
         </Column>
-        <Column field="action" :header="t('shop.action')" sortable>
+        <Column field="action" :header="t('shop.action')" sortable style="width: 16em">
           <template #body="slotProps">
             {{ t(`shop.action_${slotProps.data.action}`) }}
           </template>
         </Column>
-        <Column field="amount" :header="t('shop.amount')" sortable>
+        <Column field="amount" :header="t('shop.amount')" sortable style="width: 9em">
           <template #body="slotProps">
             <span :class="slotProps.data.amount >= 0 ? 'positive' : 'negative'">
               {{ slotProps.data.amount >= 0 ? '+' : '' }}{{ formatBp(slotProps.data.amount) }}

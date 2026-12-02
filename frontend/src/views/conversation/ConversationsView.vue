@@ -40,6 +40,7 @@
         :sortOrder="searchForm.order_by_direction === OrderByDirection.Asc ? 1 : -1"
         @sort="onSort"
         removableSort
+        tableStyle="table-layout: fixed"
       >
         <template #empty>
           <SkeletonList v-if="loading" :count="searchForm.page_size" height="1.5rem" class="gap-2" />
@@ -54,7 +55,7 @@
             </RouterLink>
           </template>
         </Column>
-        <Column :header="t('conversation.last_message')" sortable :sortField="ConversationSearchOrderByColumn.LastMessage">
+        <Column :header="t('conversation.last_message')" sortable :sortField="ConversationSearchOrderByColumn.LastMessage" style="width: 19em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.last_message_created_at" />
             {{ t('general.by') }}
@@ -63,12 +64,12 @@
             />
           </template>
         </Column>
-        <Column :header="t('general.started')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt">
+        <Column :header="t('general.started')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt" style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.conversation_created_at" />
           </template>
         </Column>
-        <Column :header="t('conversation.correspondent')">
+        <Column :header="t('conversation.correspondent')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched
               :user="{

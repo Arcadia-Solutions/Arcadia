@@ -2,7 +2,7 @@
   <Message severity="info" icon="pi pi-info-circle" :closable="false">
     {{ t('notification.announce_errors_info') }}
   </Message>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small">
+  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
     <Column :header="t('title_group.title')">
       <template #body="slotProps">
         <RouterLink v-if="slotProps.data.title_group_id" :to="`/title-group/${slotProps.data.title_group_id}`">
@@ -17,13 +17,13 @@
         {{ t(`notification.announce_error_${slotProps.data.error_code}`, [publicArcadiaSettings.bonus_points_alias]) }}
       </template>
     </Column>
-    <Column :header="t('notification.occurrences')" field="occurrences" />
-    <Column :header="t('notification.first_seen_at')">
+    <Column :header="t('notification.occurrences')" field="occurrences" style="width: 8em" />
+    <Column :header="t('notification.first_seen_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.first_seen_at" />
       </template>
     </Column>
-    <Column :header="t('notification.last_seen_at')">
+    <Column :header="t('notification.last_seen_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.last_seen_at" />
       </template>

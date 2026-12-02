@@ -1,13 +1,13 @@
 <template>
-  <DataTable :value="[check]" size="small">
-    <Column field="provider" :header="t('user_registration_ip.provider')" />
+  <DataTable :value="[check]" size="small" tableStyle="table-layout: fixed">
+    <Column field="provider" :header="t('user_registration_ip.provider')" style="width: 8em" />
     <Column :header="t('user_registration_ip.location')">
       <template #body="{ data }">{{ location(data) }}</template>
     </Column>
     <Column :header="t('user_registration_ip.network')">
       <template #body="{ data }">{{ [data.asn, data.organization].filter(Boolean).join(' ') }}</template>
     </Column>
-    <Column v-for="flag in flags" :key="flag" :header="t(`user_registration_ip.${flag}`)">
+    <Column v-for="flag in flags" :key="flag" :header="t(`user_registration_ip.${flag}`)" style="width: 5em">
       <template #body="{ data }">
         <span :class="{ flagged: data[flag] }">{{ flagLabel(data[flag]) }}</span>
       </template>

@@ -1,10 +1,10 @@
 <template>
-  <DataTable :value="skeletonCount ? [] : artists" size="small" id="artists-table" lazy :sortField :sortOrder @sort="onSort">
+  <DataTable :value="skeletonCount ? [] : artists" size="small" tableStyle="table-layout: fixed" id="artists-table" lazy :sortField :sortOrder @sort="onSort">
     <template #empty>
       <!-- a row is as tall as the artist picture -->
       <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="7.75rem" class="gap-2" />
     </template>
-    <Column style="width: 2em">
+    <Column style="width: 6.5em">
       <template #body="slotProps">
         <LoadingImage :imageLink="slotProps.data.pictures[0]" :fallback="defaultArtistPicture" />
       </template>
@@ -17,8 +17,8 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('artist.title_groups')" field="title_groups_amount" sortable />
-    <Column :header="t('general.created_at')" field="created_at" sortable>
+    <Column :header="t('artist.title_groups')" field="title_groups_amount" sortable style="width: 9em" />
+    <Column :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

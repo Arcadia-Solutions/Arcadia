@@ -12,28 +12,28 @@
       :pageSize
       @changePage="searchFormRef.changePage($event.page)"
     >
-      <DataTable :value="donations" scrollable scrollHeight="70vh" size="small">
-        <Column field="amount" :header="t('donation.amount')">
+      <DataTable :value="donations" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed">
+        <Column field="amount" :header="t('donation.amount')" style="width: 11em">
           <template #body="slotProps">
             {{ slotProps.data.amount.toFixed(2) }}
           </template>
         </Column>
-        <Column field="donated_by.username" :header="t('donation.donated_by')">
+        <Column field="donated_by.username" :header="t('donation.donated_by')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.donated_by" />
           </template>
         </Column>
-        <Column field="donated_at" :header="t('donation.donated_at')">
+        <Column field="donated_at" :header="t('donation.donated_at')" style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.donated_at" />
           </template>
         </Column>
-        <Column field="created_by.username" :header="t('general.created_by')">
+        <Column field="created_by.username" :header="t('general.created_by')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.created_by" />
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')">
+        <Column field="created_at" :header="t('general.created_at')" style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
@@ -43,7 +43,7 @@
             {{ slotProps.data.note || '-' }}
           </template>
         </Column>
-        <Column :header="t('general.action', 2)">
+        <Column :header="t('general.action', 2)" style="width: 6em">
           <template #body="slotProps">
             <i
               v-if="canEdit(slotProps.data)"

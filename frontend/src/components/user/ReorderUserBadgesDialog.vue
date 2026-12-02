@@ -1,7 +1,7 @@
 <template>
   <div class="reorder-dialog">
     <Message severity="info" size="small">{{ t('user_badge.reorder_applies_to_everyone') }}</Message>
-    <DataTable :value="badges" size="small" @row-reorder="(event) => (badges = event.value)">
+    <DataTable :value="badges" size="small" @row-reorder="(event) => (badges = event.value)" tableStyle="table-layout: fixed">
       <Column rowReorder style="width: 2rem" />
       <Column style="width: 40px">
         <template #body="{ data }">

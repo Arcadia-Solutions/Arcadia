@@ -3,7 +3,15 @@
     <div class="page-title">{{ t('community.title_ratings') }}</div>
     <TitleGroupRatingFilters v-model="filters" :loading hideSorting @search="fetchRatings(1)" />
     <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="fetchRatings($event.page)">
-      <DataTable :value="loading ? [] : ratings" size="small" lazy :sortField="filters.order_by_column" :sortOrder @sort="onSort">
+      <DataTable
+        :value="loading ? [] : ratings"
+        size="small"
+        lazy
+        :sortField="filters.order_by_column"
+        :sortOrder
+        @sort="onSort"
+        tableStyle="table-layout: fixed"
+      >
         <template #empty>
           <SkeletonList v-if="loading" :count="pageSize" height="2rem" class="gap-2" />
         </template>
@@ -17,7 +25,7 @@
             />
           </template>
         </Column>
-        <Column :header="t('title_group.rating')" field="rating" sortable>
+        <Column :header="t('title_group.rating')" field="rating" sortable style="width: 7em">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <UserRatingDisplay :rating="data.rating" />
           </template>
@@ -27,12 +35,12 @@
             <BBCodeRenderer v-if="data.comment" :content="data.comment" />
           </template>
         </Column>
-        <Column :header="t('general.created_at')" field="created_at" sortable>
+        <Column :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <TimeAgo :date="data.created_at" />
           </template>
         </Column>
-        <Column v-if="isOwnPage || canDelete" :header="t('general.action', 2)" class="actions">
+        <Column v-if="isOwnPage || canDelete" :header="t('general.action', 2)" class="actions" style="width: 5em">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <i v-if="isOwnPage" v-tooltip.top="t('general.edit')" class="pi pi-pen-to-square cursor-pointer" @click="ratingToEdit = data" />
             <i v-if="canDelete" v-tooltip.top="t('general.delete')" class="pi pi-trash cursor-pointer" @click="ratingToDelete = data" />

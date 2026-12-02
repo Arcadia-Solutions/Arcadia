@@ -1,48 +1,59 @@
 <template>
   <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="onPageChange">
-    <DataTable :value="activities" :loading size="small" scrollable lazy :sortField :sortOrder @sort="onSort" class="torrent-activity-table">
+    <DataTable
+      :value="activities"
+      :loading
+      size="small"
+      scrollable
+      lazy
+      :sortField
+      :sortOrder
+      @sort="onSort"
+      tableStyle="table-layout: fixed"
+      class="torrent-activity-table"
+    >
       <template #empty>{{ t('shop.no_activities') }}</template>
-      <Column field="username" :header="t('user.user')" sortable>
+      <Column field="username" :header="t('user.user')" sortable style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched :user="slotProps.data.user" />
         </template>
       </Column>
-      <Column field="seeder" :header="t('torrent.status')" sortable>
+      <Column field="seeder" :header="t('torrent.status')" sortable style="width: 7em">
         <template #body="slotProps">
           {{ slotProps.data.seeder ? t('torrent.seeding') : '-' }}
         </template>
       </Column>
-      <Column field="uploaded" :header="t('general.uploaded')" sortable>
+      <Column field="uploaded" :header="t('general.uploaded')" sortable style="width: 8em">
         <template #body="slotProps">
           {{ bytesToReadable(slotProps.data.uploaded) }}
         </template>
       </Column>
-      <Column field="real_uploaded" :header="t('user.real_uploaded')" sortable>
+      <Column field="real_uploaded" :header="t('user.real_uploaded')" sortable style="width: 10em">
         <template #body="slotProps">
           {{ bytesToReadable(slotProps.data.real_uploaded) }}
         </template>
       </Column>
-      <Column field="downloaded" :header="t('general.downloaded')" sortable>
+      <Column field="downloaded" :header="t('general.downloaded')" sortable style="width: 9em">
         <template #body="slotProps">
           {{ bytesToReadable(slotProps.data.downloaded) }}
         </template>
       </Column>
-      <Column field="real_downloaded" :header="t('user.real_downloaded')" sortable>
+      <Column field="real_downloaded" :header="t('user.real_downloaded')" sortable style="width: 11em">
         <template #body="slotProps">
           {{ bytesToReadable(slotProps.data.real_downloaded) }}
         </template>
       </Column>
-      <Column field="total_seed_time" :header="t('shop.seed_time')" sortable>
+      <Column field="total_seed_time" :header="t('shop.seed_time')" sortable style="width: 8em">
         <template #body="slotProps">
           {{ secondsToReadable(slotProps.data.total_seed_time) }}
         </template>
       </Column>
-      <Column field="bonus_points" :header="publicArcadiaSettings.bonus_points_alias" sortable>
+      <Column field="bonus_points" :header="publicArcadiaSettings.bonus_points_alias" sortable style="width: 9em">
         <template #body="slotProps">
           {{ formatBp(slotProps.data.bonus_points, publicArcadiaSettings.bonus_points_decimal_places, true) }}
         </template>
       </Column>
-      <Column v-for="dateField in dateFields" :key="dateField.field" :field="dateField.field" :header="dateField.header" sortable>
+      <Column v-for="dateField in dateFields" :key="dateField.field" :field="dateField.field" :header="dateField.header" sortable style="width: 11em">
         <template #body="slotProps">
           <TimeAgo v-if="slotProps.data[dateField.field]" :date="slotProps.data[dateField.field]" /><template v-else>-</template>
         </template>

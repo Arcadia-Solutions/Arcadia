@@ -1,10 +1,19 @@
 <template>
-  <DataTable :value="skeletonCount ? [] : series" size="small" id="series-table" :sortField :sortOrder lazy @sort="(e: DataTableSortEvent) => emit('sort', e)">
+  <DataTable
+    :value="skeletonCount ? [] : series"
+    size="small"
+    id="series-table"
+    tableStyle="table-layout: fixed"
+    :sortField
+    :sortOrder
+    lazy
+    @sort="(e: DataTableSortEvent) => emit('sort', e)"
+  >
     <template #empty>
       <!-- a row is as tall as the series cover -->
       <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="7.75rem" class="gap-2" />
     </template>
-    <Column style="width: 2em">
+    <Column style="width: 6em">
       <template #body="slotProps">
         <LoadingImage :imageLink="slotProps.data.covers[0]" :fallback="defaultCover" />
       </template>
@@ -14,7 +23,7 @@
         <RouterLink :to="`/series/${slotProps.data.id}`">{{ slotProps.data.name }}</RouterLink>
       </template>
     </Column>
-    <Column :header="t('series.entry', 2)" field="title_groups_amount" sortable />
+    <Column :header="t('series.entry', 2)" field="title_groups_amount" sortable style="width: 7em" />
     <Column :header="t('general.tags')">
       <template #body="slotProps">
         {{ slotProps.data.tags.join(', ') }}

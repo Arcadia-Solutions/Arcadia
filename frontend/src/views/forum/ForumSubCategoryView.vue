@@ -36,11 +36,11 @@
         />
       </div>
     </div>
-    <DataTable :value="forumSubCategory?.threads ?? []">
+    <DataTable :value="forumSubCategory?.threads ?? []" tableStyle="table-layout: fixed">
       <template #empty>
         <SkeletonList v-if="!forumSubCategory" :count="10" height="2.4rem" class="gap-2" />
       </template>
-      <Column style="width: 1em">
+      <Column style="width: 3.5em">
         <template #body="slotProps">
           <div class="left-icon" v-tooltip.top="threadTooltip(slotProps.data)">
             <i
@@ -60,16 +60,16 @@
           </RouterLink>
         </template>
       </Column>
-      <Column field="latest_post" :header="t('forum.latest_post')">
+      <Column field="latest_post" :header="t('forum.latest_post')" style="width: 19em">
         <template #body="slotProps">
           <TimeAgo :date="slotProps.data.latest_post.created_at" /> {{ t('general.by') }}
           <UsernameEnriched :user="slotProps.data.latest_post.created_by" />
         </template>
       </Column>
-      <Column field="posts_amount" :header="t('forum.posts')">
+      <Column field="posts_amount" :header="t('forum.posts')" style="width: 6em">
         <template #body="slotProps">{{ formatNumber(slotProps.data.posts_amount) }}</template>
       </Column>
-      <Column field="views_count" :header="t('forum.views')">
+      <Column field="views_count" :header="t('forum.views')" style="width: 6em">
         <template #body="slotProps">{{ formatNumber(slotProps.data.views_count) }}</template>
       </Column>
     </DataTable>

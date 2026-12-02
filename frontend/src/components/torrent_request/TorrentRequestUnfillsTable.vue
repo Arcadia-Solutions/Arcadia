@@ -1,28 +1,28 @@
 <template>
   <ContentContainer :containerTitle="t('torrent_request.unfill', 2)">
-    <DataTable :value="unfills" size="small">
-      <Column :header="t('torrent_request.unfilled_by')">
+    <DataTable :value="unfills" size="small" tableStyle="table-layout: fixed">
+      <Column :header="t('torrent_request.unfilled_by')" style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched :user="slotProps.data.unfilled_by" />
         </template>
       </Column>
-      <Column :header="t('torrent_request.unfilled_at')">
+      <Column :header="t('torrent_request.unfilled_at')" style="width: 8em">
         <template #body="slotProps">
           <TimeAgo :date="slotProps.data.unfilled_at" />
         </template>
       </Column>
       <Column :header="t('general.reason')" field="reason" />
-      <Column :header="t('torrent.torrent')">
+      <Column :header="t('torrent.torrent')" style="width: 7em">
         <template #body="slotProps">
           <RouterLink :to="`/torrent/${slotProps.data.filled_by_torrent_id}`">#{{ slotProps.data.filled_by_torrent_id }}</RouterLink>
         </template>
       </Column>
-      <Column :header="t('torrent_request.filled_by')">
+      <Column :header="t('torrent_request.filled_by')" style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched :user="slotProps.data.filled_by_user" />
         </template>
       </Column>
-      <Column :header="t('torrent_request.filled_at')">
+      <Column :header="t('torrent_request.filled_at')" style="width: 8em">
         <template #body="slotProps">
           <TimeAgo :date="slotProps.data.filled_at" />
         </template>

@@ -1,17 +1,17 @@
 <template>
   <div class="discount-tiers-editor">
-    <DataTable :value="tiers" size="small">
+    <DataTable :value="tiers" size="small" tableStyle="table-layout: fixed">
       <Column :header="thresholdLabel">
         <template #body="slotProps">
           <InputNumber v-model="slotProps.data[thresholdKey]" :min="1" size="small" @update:modelValue="emitUpdate" />
         </template>
       </Column>
-      <Column :header="t('arcadia_settings.discount_percent')">
+      <Column :header="t('arcadia_settings.discount_percent')" style="width: 14em">
         <template #body="slotProps">
           <InputNumber v-model="slotProps.data.discount_percent" :min="0" :max="100" size="small" suffix="%" @update:modelValue="emitUpdate" />
         </template>
       </Column>
-      <Column>
+      <Column style="width: 4em">
         <template #body="slotProps">
           <Button icon="pi pi-trash" severity="danger" size="small" text @click="removeTier(slotProps.index)" />
         </template>

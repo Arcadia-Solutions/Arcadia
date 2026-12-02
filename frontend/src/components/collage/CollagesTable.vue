@@ -1,31 +1,31 @@
 <template>
-  <DataTable :value="skeletonCount ? [] : collages" size="small">
+  <DataTable :value="skeletonCount ? [] : collages" size="small" tableStyle="table-layout: fixed">
     <template #empty>
       <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="1.5rem" class="gap-2" />
     </template>
-    <Column :header="t('collage.category')" field="category" />
+    <Column :header="t('collage.category')" field="category" style="width: 9em" />
     <Column :header="t('general.name')">
       <template #body="slotProps">
         <RouterLink :to="`/collage/${slotProps.data.id}`">{{ slotProps.data.name }}</RouterLink>
       </template>
     </Column>
-    <Column :header="t('collage.entry', 2)" field="entries_amount" />
+    <Column :header="t('collage.entry', 2)" field="entries_amount" style="width: 6em" />
     <Column v-if="showTags" :header="t('general.tags')">
       <template #body="slotProps">
         {{ slotProps.data.tags.join(', ') }}
       </template>
     </Column>
-    <Column :header="t('general.started_by')">
+    <Column :header="t('general.started_by')" style="width: 12em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" />
       </template>
     </Column>
-    <Column :header="t('general.created_at')">
+    <Column :header="t('general.created_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
-    <Column :header="t('collage.last_entry_at')">
+    <Column :header="t('collage.last_entry_at')" style="width: 9em">
       <template #body="slotProps">
         <TimeAgo v-if="slotProps.data.last_entry_at" :date="slotProps.data.last_entry_at" />
       </template>

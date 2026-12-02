@@ -1,5 +1,5 @@
 <template>
-  <DataTable :value="skeletonCount ? [] : torrentRequests" size="small" :sortField :sortOrder lazy @sort="onSort">
+  <DataTable :value="skeletonCount ? [] : torrentRequests" size="small" :sortField :sortOrder lazy @sort="onSort" tableStyle="table-layout: fixed">
     <template #empty>
       <!-- a row holds the title group and the request details -->
       <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="2.9rem" class="gap-2" />
@@ -35,6 +35,7 @@
       field="upload"
       :header="t('user.upload')"
       :sortable="sortable"
+      style="width: 8em"
     >
       <template #body="slotProps">{{ bytesToReadable(getTorrentRequest(slotProps.data).bounty.upload) }}</template>
     </Column>
@@ -43,28 +44,29 @@
       field="bonus_points"
       :header="publicArcadiaSettings.bonus_points_alias"
       :sortable="sortable"
+      style="width: 8em"
     >
       <template #body="slotProps">{{
         formatBp(getTorrentRequest(slotProps.data).bounty.bonus_points, publicArcadiaSettings.bonus_points_decimal_places)
       }}</template>
     </Column>
-    <Column field="voters" :header="t('torrent_request.voter', 2)" :sortable="sortable">
+    <Column field="voters" :header="t('torrent_request.voter', 2)" :sortable="sortable" style="width: 6em">
       <template #body="slotProps">{{ formatNumber(getTorrentRequest(slotProps.data).user_votes_amount) }}</template>
     </Column>
-    <Column field="created_at" :header="t('general.created_at')" :sortable="sortable">
+    <Column field="created_at" :header="t('general.created_at')" :sortable="sortable" style="width: 9em">
       <template #body="slotProps"><TimeAgo :date="getTorrentRequest(slotProps.data).torrent_request.created_at" /></template>
     </Column>
-    <Column :header="t('torrent_request.requested_by')">
+    <Column :header="t('torrent_request.requested_by')" style="width: 11em">
       <template #body="slotProps">
         <UsernameEnriched :user="getTorrentRequest(slotProps.data).created_by" />
       </template>
     </Column>
-    <Column v-if="displayFilled" :header="t('torrent_request.filled_at')">
+    <Column v-if="displayFilled" :header="t('torrent_request.filled_at')" style="width: 8em">
       <template #body="slotProps">
         <TimeAgo v-if="getTorrentRequest(slotProps.data).torrent_request.filled_at" :date="getTorrentRequest(slotProps.data).torrent_request.filled_at!" />
       </template>
     </Column>
-    <Column v-if="displayFilled" :header="t('torrent_request.filled_by')">
+    <Column v-if="displayFilled" :header="t('torrent_request.filled_by')" style="width: 11em">
       <template #body="slotProps">
         <UsernameEnriched v-if="getTorrentRequest(slotProps.data).filled_by" :user="getTorrentRequest(slotProps.data).filled_by" />
       </template>

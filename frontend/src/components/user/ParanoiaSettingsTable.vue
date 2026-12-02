@@ -1,13 +1,13 @@
 <template>
   <div>
     <p>{{ t('user_settings.paranoia_explanation') }}</p>
-    <DataTable :value="rows" size="small">
+    <DataTable :value="rows" size="small" tableStyle="table-layout: fixed">
       <Column :header="t('user_settings.paranoia_information')">
         <template #body="{ data }">
           <label :for="`paranoia_count_${data.stat}`">{{ userStatLabel(data.stat) }}</label>
         </template>
       </Column>
-      <Column :header="t('user_settings.paranoia_show_count')">
+      <Column :header="t('user_settings.paranoia_show_count')" style="width: 8em">
         <template #body="{ data }">
           <Checkbox
             binary
@@ -18,7 +18,7 @@
           />
         </template>
       </Column>
-      <Column :header="t('user_settings.paranoia_show_list')">
+      <Column :header="t('user_settings.paranoia_show_list')" style="width: 8em">
         <template #body="{ data }">
           <Checkbox
             v-if="data.list"

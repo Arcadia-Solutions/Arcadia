@@ -1,8 +1,8 @@
 <template>
   <div class="emojis-manager">
     <p>{{ t('emoji_management.description') }}</p>
-    <DataTable :value="emojis" size="small" dataKey="id" :rowClass="(emoji) => (emoji.enabled ? '' : 'emoji-disabled')">
-      <Column :header="t('arcadia_settings.emoji_preview')">
+    <DataTable :value="emojis" size="small" dataKey="id" :rowClass="(emoji) => (emoji.enabled ? '' : 'emoji-disabled')" tableStyle="table-layout: fixed">
+      <Column :header="t('arcadia_settings.emoji_preview')" style="width: 6em">
         <template #body="slotProps">
           <img
             v-if="!slotProps.data.unicode_character"
@@ -14,10 +14,10 @@
         </template>
       </Column>
       <Column :header="t('arcadia_settings.emoji_name')" field="name" />
-      <Column :header="t('general.uses')">
+      <Column :header="t('general.uses')" style="width: 6em">
         <template #body="slotProps">{{ reactionsAmountOf(slotProps.data.id) }}</template>
       </Column>
-      <Column :header="t('emoji_management.enabled')">
+      <Column :header="t('emoji_management.enabled')" style="width: 7em">
         <template #body="slotProps">
           <ToggleSwitch
             :modelValue="slotProps.data.enabled"
@@ -27,7 +27,7 @@
           />
         </template>
       </Column>
-      <Column :header="t('emoji_management.order')">
+      <Column :header="t('emoji_management.order')" style="width: 7em">
         <template #body="slotProps">
           <Button
             icon="pi pi-arrow-up"
@@ -49,7 +49,7 @@
           />
         </template>
       </Column>
-      <Column :header="t('general.action', 2)">
+      <Column :header="t('general.action', 2)" style="width: 6em">
         <template #body="slotProps">
           <i class="pi pi-pen-to-square cursor-pointer mr-2" v-tooltip.top="t('general.edit')" @click="startEditing(slotProps.data)" />
           <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('general.delete')" @click="openDeleteDialog(slotProps.data)" />

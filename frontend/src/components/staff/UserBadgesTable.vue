@@ -10,20 +10,20 @@
           <div class="actions" v-if="canCreateBadge">
             <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_badge.create_user_badge')" @click="openBadgeDialog()" />
           </div>
-          <DataTable :value="visibleBadges" :loading="loadingBadges" size="small">
+          <DataTable :value="visibleBadges" :loading="loadingBadges" size="small" tableStyle="table-layout: fixed">
             <Column :header="t('user_badge.image_url')" style="width: 80px">
               <template #body="{ data }">
                 <img v-if="data.image_url" :src="data.image_url" class="badge-thumb" :alt="data.name" />
               </template>
             </Column>
-            <Column field="name" :header="t('general.name')" />
+            <Column field="name" :header="t('general.name')" style="width: 14em" />
             <Column field="description" :header="t('general.description')" />
-            <Column :header="t('user_badge.category')">
+            <Column :header="t('user_badge.category')" style="width: 10em">
               <template #body="{ data }">
                 {{ categories.find((c) => c.id === data.category_id)?.name ?? '' }}
               </template>
             </Column>
-            <Column :header="t('user_badge.badge_type')">
+            <Column :header="t('user_badge.badge_type')" style="width: 8em">
               <template #body="{ data }">
                 {{ t(`user_badge.type_${data.badge_type}`) }}
               </template>
@@ -53,9 +53,9 @@
           <div class="actions" v-if="canCreateCategory">
             <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_badge.create_user_badge_category')" @click="openCategoryDialog()" />
           </div>
-          <DataTable :value="categories" :loading="loadingCategories" size="small" stripedRows>
+          <DataTable :value="categories" :loading="loadingCategories" size="small" stripedRows tableStyle="table-layout: fixed">
             <Column field="name" :header="t('general.name')" />
-            <Column field="created_at" :header="t('general.created_at')">
+            <Column field="created_at" :header="t('general.created_at')" style="width: 8em">
               <template #body="{ data }"><TimeAgo :date="data.created_at" /></template>
             </Column>
             <Column style="width: 80px">

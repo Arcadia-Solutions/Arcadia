@@ -20,23 +20,31 @@
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <DataTable :value="loading ? [] : searchResults" size="small" lazy :sortField="searchForm.order_by_column" :sortOrder @sort="onSort">
+    <DataTable
+      :value="loading ? [] : searchResults"
+      size="small"
+      lazy
+      :sortField="searchForm.order_by_column"
+      :sortOrder
+      @sort="onSort"
+      tableStyle="table-layout: fixed"
+    >
       <template #empty>
         <SkeletonList v-if="loading" :count="searchForm.page_size" height="1.5rem" class="gap-2" />
       </template>
-      <Column :header="t('general.name')" field="name" sortable>
+      <Column :header="t('general.name')" field="name" sortable style="width: 14em">
         <template #body="slotProps">
           <RouterLink :to="{ path: '/torrents', query: { title_group_tags: slotProps.data.name } }">
             {{ slotProps.data.name }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('general.created_by')" field="created_by" sortable>
+      <Column :header="t('general.created_by')" field="created_by" sortable style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched :user="slotProps.data.created_by" />
         </template>
       </Column>
-      <Column :header="t('general.uses')" field="uses" sortable>
+      <Column :header="t('general.uses')" field="uses" sortable style="width: 6em">
         <template #body="slotProps">
           {{ slotProps.data.uses }}
         </template>
@@ -48,19 +56,19 @@
           </span>
         </template>
       </Column>
-      <Column :header="t('general.created_at')" field="created_at" sortable>
+      <Column :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
         <template #body="slotProps">
           <span>
             <TimeAgo :date="slotProps.data.created_at" />
           </span>
         </template>
       </Column>
-      <Column v-if="deletedColumnsVisible" :header="t('general.deleted_by')" field="deleted_by" sortable>
+      <Column v-if="deletedColumnsVisible" :header="t('general.deleted_by')" field="deleted_by" sortable style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched v-if="slotProps.data.deleted_by" :user="slotProps.data.deleted_by" />
         </template>
       </Column>
-      <Column v-if="deletedColumnsVisible" :header="t('general.deleted_at')" field="deleted_at" sortable>
+      <Column v-if="deletedColumnsVisible" :header="t('general.deleted_at')" field="deleted_at" sortable style="width: 9em">
         <template #body="slotProps">
           <span v-if="slotProps.data.deleted_at">
             <TimeAgo :date="slotProps.data.deleted_at" />
@@ -72,7 +80,7 @@
           {{ slotProps.data.deletion_reason }}
         </template>
       </Column>
-      <Column :header="t('general.action', 2)" class="actions">
+      <Column :header="t('general.action', 2)" class="actions" style="width: 6em">
         <template #body="slotProps">
           <i
             class="pi pi-pen-to-square cursor-pointer"

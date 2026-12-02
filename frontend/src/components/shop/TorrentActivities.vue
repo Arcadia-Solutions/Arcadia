@@ -48,7 +48,7 @@
     </div>
 
     <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="onPageChange">
-      <DataTable :value="activities" :loading="loading" size="small" lazy :sortField :sortOrder @sort="onSort">
+      <DataTable :value="activities" :loading="loading" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
         <template #empty>
           <div class="empty-message">{{ t('shop.no_activities') }}</div>
         </template>
@@ -71,62 +71,62 @@
             </span>
           </template>
         </Column>
-        <Column field="total_seed_time" :header="t('shop.seed_time')" sortable>
+        <Column field="total_seed_time" :header="t('shop.seed_time')" sortable style="width: 8em">
           <template #body="slotProps">
             {{ formatSeedTime(slotProps.data.torrent_activity.total_seed_time) }}
           </template>
         </Column>
-        <Column field="uploaded" :header="t('general.uploaded')" sortable>
+        <Column field="uploaded" :header="t('general.uploaded')" sortable style="width: 8em">
           <template #body="slotProps">
             {{ bytesToReadable(slotProps.data.torrent_activity.uploaded) }}
           </template>
         </Column>
-        <Column field="downloaded" :header="t('general.downloaded')" sortable>
+        <Column field="downloaded" :header="t('general.downloaded')" sortable style="width: 9em">
           <template #body="slotProps">
             {{ bytesToReadable(slotProps.data.torrent_activity.downloaded) }}
           </template>
         </Column>
-        <Column field="torrent_size" :header="t('torrent.size')" sortable>
+        <Column field="torrent_size" :header="t('torrent.size')" sortable style="width: 7em">
           <template #body="slotProps">
             {{ bytesToReadable(slotProps.data.title_group.edition_groups[0].torrents[0].size) }}
           </template>
         </Column>
-        <Column field="torrent_seeders" :header="t('torrent.seeders')" sortable>
+        <Column field="torrent_seeders" :header="t('torrent.seeders')" sortable style="width: 7em">
           <template #body="slotProps">
             {{ formatNumber(slotProps.data.title_group.edition_groups[0].torrents[0].seeders) }}
           </template>
         </Column>
-        <Column field="bonus_points" :header="bpAlias" sortable>
+        <Column field="bonus_points" :header="bpAlias" sortable style="width: 7em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/h`">
+        <Column :header="`${bpAlias}/h`" style="width: 6em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day / 24) }}
           </template>
         </Column>
-        <Column field="bonus_points_per_day" :header="`${bpAlias}/d`" sortable>
+        <Column field="bonus_points_per_day" :header="`${bpAlias}/d`" sortable style="width: 7em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/w`">
+        <Column :header="`${bpAlias}/w`" style="width: 6em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day * 7) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/m`">
+        <Column :header="`${bpAlias}/m`" style="width: 6em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day * 28) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/y`">
+        <Column :header="`${bpAlias}/y`" style="width: 7em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day * 365) }}
           </template>
         </Column>
-        <Column field="grabbed_at" :header="t('shop.grabbed_at')" sortable>
+        <Column field="grabbed_at" :header="t('shop.grabbed_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo v-if="slotProps.data.torrent_activity.grabbed_at" :date="slotProps.data.torrent_activity.grabbed_at" /><template v-else>-</template>
           </template>

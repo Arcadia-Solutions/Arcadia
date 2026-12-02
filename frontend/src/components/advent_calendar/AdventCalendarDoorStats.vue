@@ -7,9 +7,9 @@
       </div>
       <InputText v-model="username" size="small" :placeholder="t('user.username')" @keyup.enter="fetchStats(1)" />
       <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="fetchStats($event.page)">
-        <DataTable :value="openers" :loading size="small" lazy :sortField :sortOrder @sort="onSort">
+        <DataTable :value="openers" :loading size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
           <template #empty>{{ t('advent_calendar.no_openers') }}</template>
-          <Column style="width: 50px">
+          <Column style="width: 4em">
             <template #body="slotProps">
               <LoadingImage
                 noPreview
@@ -25,22 +25,32 @@
               <UsernameEnriched :user="slotProps.data.user" />
             </template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.OpenedAt" :header="t('advent_calendar.opened_at')" sortable>
+          <Column :field="AdventCalendarDoorOpenerOrderByColumn.OpenedAt" :header="t('advent_calendar.opened_at')" sortable style="width: 9em">
             <template #body="slotProps">
               <TimeAgo :date="slotProps.data.opened_at" />
             </template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.Upload" :header="t('advent_calendar.reward_upload')" sortable>
+          <Column :field="AdventCalendarDoorOpenerOrderByColumn.Upload" :header="t('advent_calendar.reward_upload')" sortable style="width: 8em">
             <template #body="slotProps">{{ bytesToReadable(slotProps.data.upload) }}</template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.DownloadRemoved" :header="t('advent_calendar.reward_download_removed')" sortable>
+          <Column
+            :field="AdventCalendarDoorOpenerOrderByColumn.DownloadRemoved"
+            :header="t('advent_calendar.reward_download_removed')"
+            sortable
+            style="width: 11em"
+          >
             <template #body="slotProps">{{ bytesToReadable(slotProps.data.download_removed) }}</template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.BonusPoints" :header="publicArcadiaSettings.bonus_points_alias" sortable>
+          <Column :field="AdventCalendarDoorOpenerOrderByColumn.BonusPoints" :header="publicArcadiaSettings.bonus_points_alias" sortable style="width: 9em">
             <template #body="slotProps">{{ formatBp(slotProps.data.bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}</template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.FreeleechTokens" :header="t('advent_calendar.reward_freeleech_tokens')" sortable />
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.Invitations" :header="t('advent_calendar.reward_invitations')" sortable />
+          <Column
+            :field="AdventCalendarDoorOpenerOrderByColumn.FreeleechTokens"
+            :header="t('advent_calendar.reward_freeleech_tokens')"
+            sortable
+            style="width: 11em"
+          />
+          <Column :field="AdventCalendarDoorOpenerOrderByColumn.Invitations" :header="t('advent_calendar.reward_invitations')" sortable style="width: 8em" />
         </DataTable>
       </PaginatedResults>
     </div>

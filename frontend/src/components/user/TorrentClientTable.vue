@@ -1,24 +1,24 @@
 <template>
-  <DataTable :value="clients">
-    <Column field="first_seen_at" header="First seen">
+  <DataTable :value="clients" tableStyle="table-layout: fixed">
+    <Column field="first_seen_at" header="First seen" style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.first_seen_at" />
       </template>
     </Column>
-    <Column field="last_seen_at" header="Last seen">
+    <Column field="last_seen_at" header="Last seen" style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.last_seen_at" />
       </template>
     </Column>
     <Column field="ip" header="IP"></Column>
-    <Column field="port" header="Port"></Column>
+    <Column field="port" header="Port" style="width: 5em"></Column>
     <Column field="agent" header="User Agent"></Column>
-    <Column field="real_downloaded" :header="t('user.real_downloaded')">
+    <Column field="real_downloaded" :header="t('user.real_downloaded')" style="width: 9em">
       <template #body="slotProps">
         {{ bytesToReadable(slotProps.data.real_downloaded) }}
       </template>
     </Column>
-    <Column field="real_uploaded" :header="t('user.real_uploaded')">
+    <Column field="real_uploaded" :header="t('user.real_uploaded')" style="width: 9em">
       <template #body="slotProps">
         {{ bytesToReadable(slotProps.data.real_uploaded) }}
       </template>

@@ -18,7 +18,7 @@
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <DataTable :value="loading ? [] : searchResults" size="small">
+    <DataTable :value="loading ? [] : searchResults" size="small" tableStyle="table-layout: fixed">
       <template #empty>
         <SkeletonList v-if="loading" :count="pageSize" height="1.5rem" class="gap-2" />
       </template>
@@ -27,10 +27,10 @@
           <RouterLink :to="`/wiki/article/${slotProps.data.id}`">{{ slotProps.data.title }}</RouterLink>
         </template>
       </Column>
-      <Column field="created_at" :header="t('general.created_at')">
+      <Column field="created_at" :header="t('general.created_at')" style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
       </Column>
-      <Column field="updated_at" :header="t('general.updated_at')">
+      <Column field="updated_at" :header="t('general.updated_at')" style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.updated_at" /></template>
       </Column>
     </DataTable>

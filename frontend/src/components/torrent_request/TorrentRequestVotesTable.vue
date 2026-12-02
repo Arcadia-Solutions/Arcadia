@@ -1,11 +1,15 @@
 <template>
-  <DataTable :value="votes" size="small">
+  <DataTable :value="votes" size="small" tableStyle="table-layout: fixed">
     <Column :header="t('torrent_request.voter')">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" />
       </template>
     </Column>
-    <Column v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)" :header="t('user.upload')">
+    <Column
+      v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)"
+      :header="t('user.upload')"
+      style="width: 8em"
+    >
       <template #body="slotProps">
         {{ bytesToReadable(slotProps.data.bounty_upload) }}
       </template>
@@ -13,12 +17,13 @@
     <Column
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.BonusPoints)"
       :header="publicArcadiaSettings.bonus_points_alias"
+      style="width: 10em"
     >
       <template #body="slotProps">
         {{ formatBp(slotProps.data.bounty_bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}
       </template>
     </Column>
-    <Column :header="t('torrent_request.voted_at')">
+    <Column :header="t('torrent_request.voted_at')" style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

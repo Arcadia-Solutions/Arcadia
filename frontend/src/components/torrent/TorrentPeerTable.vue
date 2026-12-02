@@ -1,34 +1,34 @@
 <template>
   <ProgressSpinner v-if="loading" />
   <div v-else-if="peers.length === 0">{{ t('torrent.no_peers') }}</div>
-  <DataTable v-else :value="peers">
-    <Column field="user" :header="t('user.user')">
+  <DataTable v-else :value="peers" tableStyle="table-layout: fixed">
+    <Column field="user" :header="t('user.user')" style="width: 12em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.user" />
       </template>
     </Column>
-    <Column field="seeder" :header="t('torrent.status')">
+    <Column field="seeder" :header="t('torrent.status')" style="width: 7em">
       <template #body="slotProps">
         {{ slotProps.data.seeder ? t('torrent.seeding') : t('torrent.leeching') }}
       </template>
     </Column>
-    <Column field="uploaded" :header="t('torrent.uploaded_session')">
+    <Column field="uploaded" :header="t('torrent.uploaded_session')" style="width: 10em">
       <template #body="slotProps">
         {{ bytesToReadable(slotProps.data.uploaded) }}
       </template>
     </Column>
-    <Column field="downloaded" :header="t('torrent.downloaded_session')">
+    <Column field="downloaded" :header="t('torrent.downloaded_session')" style="width: 11em">
       <template #body="slotProps">
         {{ bytesToReadable(slotProps.data.downloaded) }}
       </template>
     </Column>
     <Column field="agent" :header="t('torrent.user_agent')"></Column>
-    <Column field="ip" :header="t('torrent.ip')">
+    <Column field="ip" :header="t('torrent.ip')" style="width: 16em">
       <template #body="slotProps">
         {{ slotProps.data.ip ?? '-' }}
       </template>
     </Column>
-    <Column field="port" :header="t('torrent.port')">
+    <Column field="port" :header="t('torrent.port')" style="width: 5em">
       <template #body="slotProps">
         {{ slotProps.data.port ?? '-' }}
       </template>

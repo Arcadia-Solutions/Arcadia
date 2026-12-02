@@ -1,5 +1,5 @@
 <template>
-  <DataTable :value="loading ? [] : staffPMs" :rowClass="(pm) => (isPMReadOrResolved(pm) ? '' : 'bg-unread')">
+  <DataTable :value="loading ? [] : staffPMs" :rowClass="(pm) => (isPMReadOrResolved(pm) ? '' : 'bg-unread')" tableStyle="table-layout: fixed">
     <template #empty>
       <SkeletonList v-if="loading" :count="10" height="2.5rem" class="gap-2" />
     </template>
@@ -10,24 +10,24 @@
         </RouterLink>
       </template>
     </Column>
-    <Column :header="t('conversation.last_message')">
+    <Column :header="t('conversation.last_message')" style="width: 22em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.last_message.created_at" />
         {{ t('general.by') }}
         <UsernameEnriched :user="slotProps.data.last_message.created_by" displayAllInfo />
       </template>
     </Column>
-    <Column :header="t('general.started')">
+    <Column :header="t('general.started')" style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
-    <Column :header="t('general.created_by')">
+    <Column :header="t('general.created_by')" style="width: 14em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" displayAllInfo />
       </template>
     </Column>
-    <Column :header="t('staff_pm.resolved')">
+    <Column :header="t('staff_pm.resolved')" style="width: 7em">
       <template #body="slotProps">
         <i v-if="slotProps.data.resolved" class="pi pi-check" />
         <i v-else class="pi pi-times" />

@@ -3,21 +3,21 @@
     <div class="wrapper-center mb-3">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('advent_calendar.add_new')" @click="openEditor()" />
     </div>
-    <DataTable :value="calendars" size="small" dataKey="id">
+    <DataTable :value="calendars" size="small" dataKey="id" tableStyle="table-layout: fixed">
       <Column :header="t('general.name')" field="name" />
-      <Column :header="t('advent_calendar.starts_at')">
+      <Column :header="t('advent_calendar.starts_at')" style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.starts_at" /></template>
       </Column>
-      <Column :header="t('advent_calendar.ends_at')">
+      <Column :header="t('advent_calendar.ends_at')" style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="calendarEnd(slotProps.data)" /></template>
       </Column>
-      <Column :header="t('advent_calendar.door', 2)" field="door_count" />
-      <Column :header="t('advent_calendar.published')">
+      <Column :header="t('advent_calendar.door', 2)" field="door_count" style="width: 6em" />
+      <Column :header="t('advent_calendar.published')" style="width: 7em">
         <template #body="slotProps">
           <i :class="slotProps.data.published ? 'pi pi-check' : 'pi pi-times'" />
         </template>
       </Column>
-      <Column :header="t('general.action', 2)">
+      <Column :header="t('general.action', 2)" style="width: 7em">
         <template #body="slotProps">
           <i class="pi pi-pen-to-square cursor-pointer mr-2" v-tooltip.top="t('general.edit')" @click="openEditor(slotProps.data)" />
           <i class="pi pi-trash cursor-pointer mr-2" v-tooltip.top="t('general.delete')" @click="calendarBeingDeleted = slotProps.data" />

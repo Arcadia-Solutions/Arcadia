@@ -7,10 +7,10 @@
         <Button :label="t('general.copy')" size="small" severity="secondary" @click="copyCreatedApiKey" />
       </div>
     </Message>
-    <DataTable :value="apiKeys" size="small" :loading>
+    <DataTable :value="apiKeys" size="small" :loading tableStyle="table-layout: fixed">
       <template #empty>{{ t('user_settings.no_api_keys') }}</template>
       <Column :header="t('user_settings.api_key_name')" field="name" />
-      <Column :header="t('user_settings.api_key_value')">
+      <Column :header="t('user_settings.api_key_value')" style="width: 7em">
         <template #body="{ data }">
           <code>••••{{ data.last_four }}</code>
         </template>
@@ -20,15 +20,15 @@
           <Tag v-for="scope in data.scopes" :key="scope" :value="t(`user_settings.api_key_scope.${scope}`)" severity="secondary" class="scope" />
         </template>
       </Column>
-      <Column :header="t('user_settings.api_key_created_at')">
+      <Column :header="t('user_settings.api_key_created_at')" style="width: 8em">
         <template #body="{ data }"><TimeAgo :date="data.created_at" /></template>
       </Column>
-      <Column :header="t('user_settings.api_key_last_used_at')">
+      <Column :header="t('user_settings.api_key_last_used_at')" style="width: 8em">
         <template #body="{ data }"
           ><TimeAgo v-if="data.last_used_at" :date="data.last_used_at" /><template v-else>{{ t('user_settings.api_key_never_used') }}</template></template
         >
       </Column>
-      <Column>
+      <Column style="width: 4em">
         <template #body="{ data }">
           <Button icon="pi pi-trash" size="small" severity="danger" text @click="apiKeyToDelete = data" />
         </template>

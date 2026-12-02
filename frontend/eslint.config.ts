@@ -4,6 +4,7 @@ import pluginVitest from '@vitest/eslint-plugin'
 import pluginPlaywright from 'eslint-plugin-playwright'
 import oxlint from 'eslint-plugin-oxlint'
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
+import type { AST } from 'vue-eslint-parser'
 
 // To allow more languages other than `ts` in `.vue` files, uncomment the following lines:
 // import { configureVueProject } from '@vue/eslint-config-typescript'
@@ -89,6 +90,35 @@ export default defineConfigWithVueTs(
         { key: 'stroke', value: '/^(?!none$|currentColor$)/', message: 'Use currentColor so the icon follows the theme.' },
       ],
     },
+  },
+
+  {
+    name: 'app/fixed-table-layout',
+    files: ['**/*.vue'],
+    // The torrent table sizes its single column from the row component
+    ignores: ['src/components/title_group/TitleGroupTable.vue'],
+    plugins: {
+      local: {
+        rules: {
+          // esquery's :has does not traverse Vue template nodes, so the attribute check cannot be a no-restricted-syntax selector
+          'fixed-table-layout': {
+            create: (context) =>
+              context.sourceCode.parserServices.defineTemplateBodyVisitor({
+                "VElement[rawName='DataTable']"(node: AST.VElement) {
+                  const tableStyle = node.startTag.attributes.find((a): a is AST.VAttribute => !a.directive && a.key.rawName === 'tableStyle')
+                  if (!/table-layout:\s*fixed/.test(String(tableStyle?.value?.value))) {
+                    context.report({
+                      node: node.startTag,
+                      message: 'Set tableStyle="table-layout: fixed" and column widths, so the columns do not resize with their content.',
+                    })
+                  }
+                },
+              }),
+          },
+        },
+      },
+    },
+    rules: { 'local/fixed-table-layout': 'error' },
   },
 
   {

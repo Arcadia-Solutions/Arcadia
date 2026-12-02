@@ -1,6 +1,6 @@
 <template>
   <div class="reorder-dialog">
-    <DataTable :value="items" @row-reorder="onRowReorder">
+    <DataTable :value="items" tableStyle="table-layout: fixed" @row-reorder="onRowReorder">
       <Column rowReorder style="width: 2rem" />
       <Column field="name" :header="t('general.name')" />
     </DataTable>

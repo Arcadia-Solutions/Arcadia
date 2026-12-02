@@ -301,8 +301,8 @@
         </div>
 
         <label>{{ t('arcadia_settings.rating_icons') }}</label>
-        <DataTable :value="settings.rating_icons" size="small">
-          <Column :header="t('arcadia_settings.minimum_rating')">
+        <DataTable :value="settings.rating_icons" size="small" tableStyle="table-layout: fixed">
+          <Column :header="t('arcadia_settings.minimum_rating')" style="width: 14em">
             <template #body="{ data }">
               <InputNumber v-model="data.minimum_rating" :min="0" :max="100" suffix="%" size="small" />
             </template>
@@ -312,12 +312,12 @@
               <InputText v-model="data.icon_url" size="small" style="width: 30em" />
             </template>
           </Column>
-          <Column>
+          <Column style="width: 4em">
             <template #body="{ data }">
               <img v-if="data.icon_url" :src="data.icon_url" alt="rating icon" class="rating-icon-preview" />
             </template>
           </Column>
-          <Column>
+          <Column style="width: 4em">
             <template #body="{ index }">
               <Button icon="pi pi-trash" severity="danger" size="small" text @click="settings.rating_icons.splice(index, 1)" />
             </template>

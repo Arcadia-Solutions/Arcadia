@@ -11,7 +11,7 @@
   >
     <div id="create-torrent-request">
       <div>
-        <div class="wrapper-center" style="color: var(--p-red-400)">{{ t('torrent_request.creation_explanation') }}</div>
+        <Message severity="info" size="small">{{ t('torrent_request.creation_explanation') }}</Message>
         <div class="line">
           <div>
             <FloatLabel>

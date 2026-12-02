@@ -1,21 +1,28 @@
 <template>
-  <div v-if="search_results">
-    <TorrentSearchInputs v-if="initialForm" ref="searchInputsRef" class="torrent-search-inputs" :loading :initialForm="initialForm" :totalResults />
+  <div>
+    <TorrentSearchInputs
+      v-if="initialForm"
+      ref="searchInputsRef"
+      class="torrent-search-inputs"
+      :loading
+      :initialForm="initialForm"
+      :totalResults="totalItems"
+    />
     <PaginatedResults
       v-if="initialForm"
       :totalPages
       :initialPage="initialForm.page"
-      :totalItems="totalResults"
+      :totalItems
       :pageSize
       @changePage="searchInputsRef.changePage($event.page)"
     >
-      <TitleGroupList :titleGroups="search_results" :titleGroupPreview />
+      <TitleGroupList :titleGroups :titleGroupPreview :skeletonCount="loading ? pageSize : 0" />
     </PaginatedResults>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import TorrentSearchInputs from '@/components/torrent/TorrentSearchInputs.vue'
 import TitleGroupList from '@/components/title_group/TitleGroupList.vue'
 import type { titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
@@ -23,32 +30,16 @@ import { useRoute, type LocationQueryValue } from 'vue-router'
 import type { VNodeRef } from 'vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import { routeValue } from '@/services/helpers'
-import { searchTorrents, type TitleGroupHierarchyLite, type TorrentSearch } from '@/services/api-schema'
+import { type TorrentSearch } from '@/services/api-schema'
+import { useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
 
 const route = useRoute()
 
 const searchInputsRef = ref<VNodeRef | null>(null)
 
-const search_results = ref<TitleGroupHierarchyLite[]>([])
 const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
-const loading = ref(false)
 const initialForm = ref<TorrentSearch | null>(null)
-const totalResults = ref(0)
-const pageSize = ref(0)
-const totalPages = computed(() => Math.ceil(totalResults.value / pageSize.value))
-
-const search = (torrentSearch: TorrentSearch) => {
-  searchTorrents(torrentSearch)
-    .finally(() => {
-      loading.value = false
-    })
-    .then((results) => {
-      // page.value = torrentSearch.page
-      pageSize.value = torrentSearch.page_size
-      totalResults.value = results.total_items
-      search_results.value = results.results
-    })
-}
+const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(25)
 
 const parseArrayParam = (param: LocationQueryValue | LocationQueryValue[] | undefined): string[] => {
   if (!param) return []
@@ -57,7 +48,6 @@ const parseArrayParam = (param: LocationQueryValue | LocationQueryValue[] | unde
 }
 
 const loadFormFromUrl = () => {
-  loading.value = true
   const form: TorrentSearch = {
     title_group_name: route.query.title_group_name?.toString() ?? '',
     title_group_tags: route.query.title_group_tags?.toString() || null,
@@ -87,8 +77,7 @@ const loadFormFromUrl = () => {
     torrent_video_resolution: parseArrayParam(route.query.torrent_video_resolution),
   }
   initialForm.value = form
-  pageSize.value = initialForm.value.page_size
-  search(initialForm.value)
+  search(form)
 }
 
 onMounted(() => {

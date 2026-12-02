@@ -97,6 +97,8 @@
       </div>
     </Form>
   </div>
+  <!-- mt-6 stands for the title bar -->
+  <SkeletonList v-else :count="pageSize" :height="commentSkeletonHeight" class="gap-2 mt-6" />
   <Dialog closeOnEscape modal :header="t('forum.edit_thread')" v-model:visible="editThreadDialogVisible">
     <EditForumThreadDialog v-if="forumThread" :forumThread="forumThread" @done="threadEdited" />
   </Dialog>
@@ -116,7 +118,7 @@ import { config } from '@/config'
 import { onMounted } from 'vue'
 import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import GeneralComment from '@/components/community/GeneralComment.vue'
+import GeneralComment, { commentSkeletonHeight } from '@/components/community/GeneralComment.vue'
 import type { FormSubmitEvent } from '@primevue/forms'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
@@ -124,6 +126,7 @@ import { Form } from '@primevue/forms'
 import { Button, Checkbox, Message, Dialog } from 'primevue'
 import BBCodeEditor from '@/components/community/BBCodeEditor.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import EditForumThreadDialog from '@/components/forum/EditForumThreadDialog.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import ForumPoll from '@/components/forum/ForumPoll.vue'

@@ -15,6 +15,7 @@
       </DataTable>
       <div v-else class="wrapper-center">{{ t('subscription.no_subscription') }}</div>
     </PaginatedResults>
+    <SkeletonList v-else :count="pageSize" height="2.25rem" class="gap-2" />
   </div>
 </template>
 
@@ -26,6 +27,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Button, Column, DataTable } from 'primevue'
 import { showToast } from '@/main'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { getArtistTitleGroupsSubscriptions, removeArtistTitleGroupsSubscription, type ArtistLite, OrderByDirection } from '@/services/api-schema'
 
 const { t } = useI18n()

@@ -1,5 +1,4 @@
 <template>
-  <!-- TODO: use skeletons while the data is loading -->
   <div v-if="titleGroupAndAssociatedData" id="title-group-view" class="with-sidebar">
     <div class="main flex flex-column gap-3">
       <div>
@@ -237,11 +236,16 @@
       <BookmarkTitleGroupDialog :titleGroupId="titleGroupAndAssociatedData.title_group.id" @bookmarked="titleGroupBookmarked" />
     </Dialog>
   </div>
+  <SidebarPageSkeleton v-else>
+    <SkeletonList :count="3" height="12rem" class="gap-3" />
+  </SidebarPageSkeleton>
 </template>
 
 <script setup lang="ts">
 import defaultCover from '@/assets/default_cover'
 import LoadingImage from '@/components/LoadingImage.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
+import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { config, isRatableLink } from '@/config'
 import { defineAsyncComponent, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/user'

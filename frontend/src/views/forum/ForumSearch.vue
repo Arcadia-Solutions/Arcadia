@@ -9,13 +9,13 @@
     </div>
   </ContentContainer>
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="searchForm.page_size"
     :initialPage="searchForm.page"
     :totalPages="totalPages"
   >
-    <ForumSearchResults :searchResults />
+    <ForumSearchResults :searchResults :skeletonCount="loading ? searchForm.page_size : 0" />
   </PaginatedResults>
 </template>
 

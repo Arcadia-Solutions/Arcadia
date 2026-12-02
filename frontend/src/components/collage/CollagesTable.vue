@@ -1,5 +1,8 @@
 <template>
-  <DataTable :value="collages" size="small">
+  <DataTable :value="skeletonCount ? [] : collages" size="small">
+    <template #empty>
+      <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="1.5rem" class="gap-2" />
+    </template>
     <Column :header="t('collage.category')" field="category" />
     <Column :header="t('general.name')">
       <template #body="slotProps">
@@ -36,11 +39,14 @@ import { Column, DataTable } from 'primevue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
+import SkeletonList from '../SkeletonList.vue'
 import type { CollageSearchResult } from '@/services/api-schema'
 
 defineProps<{
   collages: CollageSearchResult[]
   showTags?: boolean
+  /** Shows this many placeholder rows instead of the results while they load */
+  skeletonCount?: number
 }>()
 
 const { t } = useI18n()

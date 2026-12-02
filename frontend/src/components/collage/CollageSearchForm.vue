@@ -11,6 +11,10 @@
     </Form>
   </ContentContainer>
 </template>
+<script lang="ts">
+export const collageSearchPageSize = 50
+</script>
+
 <script setup lang="ts">
 import ContentContainer from '../ContentContainer.vue'
 import { InputText, Button, FloatLabel } from 'primevue'
@@ -24,10 +28,10 @@ const { t } = useI18n()
 const form = ref<SearchCollagesQuery>({
   name: '',
   page: 1,
-  page_size: 50,
+  page_size: collageSearchPageSize,
   tags: [],
 })
-const loading = ref(false)
+const loading = defineModel<boolean>('loading', { default: false })
 const collageSearchResponse = ref<PaginatedResultsCollageSearchResult>()
 
 onMounted(() => {

@@ -7,7 +7,7 @@
          covers) so this block does not push the content below it down once the data arrives. -->
     <div class="last-uploads" :class="{ 'with-uploader': showUploader }" v-if="loading" aria-hidden="true">
       <div class="title-group" v-for="n in 5" :key="n">
-        <Skeleton class="cover-placeholder" width="100%" height="auto" borderRadius="7px" />
+        <CoverSkeleton />
         <div class="info-placeholder">&nbsp;</div>
       </div>
     </div>
@@ -32,7 +32,7 @@
 import type { TitleGroupLite } from '@/services/api-schema'
 import ContentContainer from '../ContentContainer.vue'
 import TitleGroupPreviewCoverOnly from '../title_group/TitleGroupPreviewCoverOnly.vue'
-import Skeleton from 'primevue/skeleton'
+import CoverSkeleton from '@/components/CoverSkeleton.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -64,9 +64,6 @@ const props = defineProps<{
 }
 </style>
 <style scoped>
-.cover-placeholder {
-  aspect-ratio: 2 / 3;
-}
 /* The real cover row keeps a constant height: reserve the same 3 lines of info text the real
    items use (timeAgo + "by <uploader>"), so the block never grows once the data arrives. */
 .with-uploader .info-placeholder,

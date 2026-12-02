@@ -11,14 +11,17 @@
     </div>
   </ContentContainer>
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="pageSize"
     :initialPage="page"
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <DataTable :value="searchResults" size="small">
+    <DataTable :value="loading ? [] : searchResults" size="small">
+      <template #empty>
+        <SkeletonList v-if="loading" :count="pageSize" height="1.5rem" class="gap-2" />
+      </template>
       <Column field="title" :header="t('general.title')">
         <template #body="slotProps">
           <RouterLink :to="`/wiki/article/${slotProps.data.id}`">{{ slotProps.data.title }}</RouterLink>
@@ -42,6 +45,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { Button, FloatLabel, InputText, DataTable, Column, Checkbox } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { searchWikiArticles, type WikiSearchResult } from '@/services/api-schema'
 
 const { t } = useI18n()

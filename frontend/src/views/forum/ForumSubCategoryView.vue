@@ -1,12 +1,12 @@
 <template>
-  <div v-if="forumSubCategory">
-    <div class="top-bar">
+  <div>
+    <div v-if="forumSubCategory" class="top-bar">
       <div class="title">
         <RouterLink to="/forum">{{ forumSubCategory.category.name }}</RouterLink> >
         <RouterLink to="">{{ forumSubCategory.name }}</RouterLink>
       </div>
       <div class="actions">
-        <RouterLink :to="`/forum/sub-category/${route.params.id}/edit`" v-if="forumSubCategory && userStore.permissions.includes('edit_forum_sub_category')">
+        <RouterLink :to="`/forum/sub-category/${route.params.id}/edit`" v-if="userStore.permissions.includes('edit_forum_sub_category')">
           <i v-tooltip.top="t('forum.edit_subcategory')" class="pi pi-pen-to-square cursor-pointer" />
         </RouterLink>
         <i
@@ -36,7 +36,10 @@
         />
       </div>
     </div>
-    <DataTable :value="forumSubCategory.threads">
+    <DataTable :value="forumSubCategory?.threads ?? []">
+      <template #empty>
+        <SkeletonList v-if="!forumSubCategory" :count="10" height="2.4rem" class="gap-2" />
+      </template>
       <Column style="width: 1em">
         <template #body="slotProps">
           <div class="left-icon" v-tooltip.top="threadTooltip(slotProps.data)">
@@ -106,6 +109,7 @@ import {
 import { useUserStore } from '@/stores/user'
 import { useNotificationsStore } from '@/stores/notifications'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { Dialog } from 'primevue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import ManageAllowedPostersDialog from '@/components/forum/ManageAllowedPostersDialog.vue'

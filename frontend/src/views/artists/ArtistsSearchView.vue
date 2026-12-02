@@ -12,7 +12,7 @@
       :pageSize
       @changePage="searchFormRef.changePage($event.page)"
     >
-      <ArtistsTable :artists :sortField="initialForm.order_by_column" :sortOrder @sort="onSort" />
+      <ArtistsTable :artists :skeletonCount="loading ? pageSize : 0" :sortField="initialForm.order_by_column" :sortOrder @sort="onSort" />
     </PaginatedResults>
   </div>
 </template>

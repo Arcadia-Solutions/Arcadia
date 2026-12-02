@@ -27,10 +27,11 @@
           <i @click="addEntriesModalVisible = true" v-tooltip.top="t('collage.add_entry_to_collage', 2)" class="pi pi-plus cursor-pointer" />
         </div>
       </div>
-      <PaginatedResults v-if="entries" :totalPages :initialPage :totalItems="entries.total_items" :pageSize @change-page="changePage($event.page)">
+      <PaginatedResults :totalPages :initialPage :totalItems :pageSize @change-page="changePage($event.page)">
         <TitleGroupList
-          :titleGroups="entries.results"
+          :titleGroups
           :titleGroupPreview
+          :skeletonCount="loading ? pageSize : 0"
           :showDeleteBtn="userStore.permissions.includes('delete_collage_entry')"
           :deleteBtnTooltip="t('collage.remove_entry')"
           @delete="onDeleteEntry"
@@ -69,10 +70,17 @@
       />
     </Dialog>
   </div>
+  <SidebarPageSkeleton v-else>
+    <TitleGroupList :titleGroups="[]" :titleGroupPreview :skeletonCount="pageSize" />
+    <template #sidebar>
+      <!-- the description and the two stats charts -->
+      <SkeletonList :count="3" height="12rem" class="gap-3" />
+    </template>
+  </SidebarPageSkeleton>
 </template>
 <script setup lang="ts">
 import { config } from '@/config'
-import { ref, computed, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CollageSidebar from '@/components/collage/CollageSidebar.vue'
 import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
@@ -82,6 +90,8 @@ import EditCollageDialog from '@/components/collage/EditCollageDialog.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import { useI18n } from 'vue-i18n'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
+import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/main'
 import {
@@ -90,13 +100,12 @@ import {
   deleteCollage,
   deleteCollageEntry,
   getCollage,
-  searchTorrents,
   type Collage,
-  type PaginatedResultsTitleGroupHierarchyLite,
   type TitleGroupStatsResponse,
   TorrentSearchOrderByColumn,
   OrderByDirection,
 } from '@/services/api-schema'
+import { useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
 import { routeValue } from '@/services/helpers'
 
 type CollageWithSubscription = Collage & {
@@ -110,10 +119,8 @@ const siteName = config.site_name
 const collage = ref<CollageWithSubscription>()
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const togglingSubscription = ref(false)
-const entries = ref<PaginatedResultsTitleGroupHierarchyLite>()
 const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
-const pageSize = ref(10)
-const totalPages = computed(() => (entries.value ? Math.ceil(entries.value.total_items / pageSize.value) : 0))
+const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(10)
 let initialPage: number | null = null
 
 const addEntriesModalVisible = ref(false)
@@ -166,20 +173,13 @@ const fetchCollageEntries = () => {
   if (!initialPage) {
     initialPage = page
   }
-  return searchTorrents({
+  return search({
     collage_id: parseInt(route.params.id.toString()),
     page,
     page_size: pageSize.value,
     title_group_include_empty_groups: false,
-    title_group_content_type: [],
-    title_group_category: [],
-    edition_group_source: [],
-    torrent_video_resolution: [],
-    torrent_language: [],
     order_by_column: TorrentSearchOrderByColumn.TorrentCreatedAt,
     order_by_direction: OrderByDirection.Desc,
-  }).then((data) => {
-    entries.value = data
   })
 }
 

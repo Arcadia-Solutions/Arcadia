@@ -42,6 +42,7 @@ export function useConversationSearch(options: { tab?: string; allConversations?
   const filterUsername = ref('')
   const searchResults = ref<PaginatedResultsConversationSearchResultResultsInner[]>([])
   const totalResults = ref(0)
+  const loading = ref(false)
   const totalPages = computed(() => Math.ceil(totalResults.value / searchForm.value.page_size))
 
   const updateUrl = () => {
@@ -90,6 +91,7 @@ export function useConversationSearch(options: { tab?: string; allConversations?
     searchForm.value.order_by_column = isOrderByColumn(route.query.order_by_column) ? route.query.order_by_column : ConversationSearchOrderByColumn.LastMessage
     searchForm.value.order_by_direction = isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc
 
+    loading.value = true
     searchConversations({
       search_term: searchForm.value.search_term || undefined,
       search_titles_only: searchForm.value.search_titles_only,
@@ -99,10 +101,12 @@ export function useConversationSearch(options: { tab?: string; allConversations?
       page: searchForm.value.page,
       page_size: searchForm.value.page_size,
       all_conversations: allConversations,
-    }).then((response) => {
-      searchResults.value = response.results
-      totalResults.value = response.total_items
     })
+      .then((response) => {
+        searchResults.value = response.results
+        totalResults.value = response.total_items
+      })
+      .finally(() => (loading.value = false))
   }
 
   onMounted(fetchConversations)
@@ -122,6 +126,7 @@ export function useConversationSearch(options: { tab?: string; allConversations?
     filterUsername,
     searchResults,
     totalResults,
+    loading,
     totalPages,
     updateUrl,
     onChangePage,

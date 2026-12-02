@@ -1,5 +1,9 @@
 <template>
-  <DataTable :value="searchResults" size="small" tableStyle="table-layout: fixed">
+  <DataTable :value="skeletonCount ? [] : searchResults" size="small" tableStyle="table-layout: fixed">
+    <template #empty>
+      <!-- a row holds a single line -->
+      <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="1.9rem" class="gap-2" />
+    </template>
     <Column :header="t('title_group.title')" style="width: 25%">
       <template #body="slotProps">
         <RouterLink :to="`/title-group/${slotProps.data.title_group.id}`">
@@ -41,6 +45,7 @@
 import TimeAgo from '@/components/TimeAgo.vue'
 import UserRatingDisplay from './UserRatingDisplay.vue'
 import { Column, DataTable } from 'primevue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { useI18n } from 'vue-i18n'
 import type { TitleGroupRatingWithTitleGroup } from '@/services/api-schema'
 
@@ -48,5 +53,7 @@ const { t } = useI18n()
 
 defineProps<{
   searchResults: TitleGroupRatingWithTitleGroup[]
+  /** Shows this many placeholder rows instead of the results while they load */
+  skeletonCount?: number
 }>()
 </script>

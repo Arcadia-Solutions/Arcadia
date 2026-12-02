@@ -101,6 +101,9 @@
       />
     </div>
   </div>
+  <SidebarPageSkeleton v-else>
+    <SkeletonList :count="3" height="12rem" class="gap-3" />
+  </SidebarPageSkeleton>
 </template>
 
 <script setup lang="ts">
@@ -112,6 +115,8 @@ import UnfillTorrentRequestDialog from '@/components/torrent_request/UnfillTorre
 import TorrentRequestUnfillsTable from '@/components/torrent_request/TorrentRequestUnfillsTable.vue'
 import TitleGroupSidebar from '@/components/title_group/TitleGroupSidebar.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
+import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import TorrentRequestVotesTable from '@/components/torrent_request/TorrentRequestVotesTable.vue'
 import TitleGroupSlimHeader from '@/components/title_group/TitleGroupSlimHeader.vue'
 import { useRoute, useRouter } from 'vue-router'

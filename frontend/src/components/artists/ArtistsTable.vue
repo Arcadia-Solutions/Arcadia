@@ -1,5 +1,9 @@
 <template>
-  <DataTable :value="artists" size="small" id="artists-table" lazy :sortField :sortOrder @sort="onSort">
+  <DataTable :value="skeletonCount ? [] : artists" size="small" id="artists-table" lazy :sortField :sortOrder @sort="onSort">
+    <template #empty>
+      <!-- a row is as tall as the artist picture -->
+      <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="7.75rem" class="gap-2" />
+    </template>
     <Column style="width: 2em">
       <template #body="slotProps">
         <LoadingImage :imageLink="slotProps.data.pictures[0]" :fallback="defaultArtistPicture" />
@@ -29,6 +33,7 @@ import { Column, DataTable } from 'primevue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import LoadingImage from '../LoadingImage.vue'
+import SkeletonList from '../SkeletonList.vue'
 import type { ArtistSearchResult, ArtistSearchOrderByColumn } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
 
@@ -36,6 +41,8 @@ defineProps<{
   artists: ArtistSearchResult[]
   sortField: ArtistSearchOrderByColumn
   sortOrder: 1 | -1
+  /** Shows this many placeholder rows instead of the results while they load */
+  skeletonCount?: number
 }>()
 
 const emit = defineEmits<{

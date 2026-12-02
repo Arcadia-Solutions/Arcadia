@@ -13,14 +13,17 @@
     </div>
   </ContentContainer>
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="searchForm.page_size"
     :initialPage="searchForm.page"
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <DataTable :value="searchResults" size="small" lazy :sortField="searchForm.order_by_column" :sortOrder @sort="onSort">
+    <DataTable :value="loading ? [] : searchResults" size="small" lazy :sortField="searchForm.order_by_column" :sortOrder @sort="onSort">
+      <template #empty>
+        <SkeletonList v-if="loading" :count="searchForm.page_size" height="1.5rem" class="gap-2" />
+      </template>
       <Column :header="t('general.name')" field="name" sortable>
         <template #body="slotProps">
           <RouterLink :to="{ path: '/torrents', query: { title_group_tags: slotProps.data.name } }">
@@ -118,6 +121,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { Button, Checkbox, FloatLabel, InputText, DataTable, Column, Dialog } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { useUserStore } from '@/stores/user'
 import EditTitleGroupTagDialog from '@/components/title_group_tag/EditTitleGroupTagDialog.vue'
 import DeleteTitleGroupTagDialog from '@/components/title_group_tag/DeleteTitleGroupTagDialog.vue'

@@ -1,7 +1,8 @@
 <template>
-  <div v-if="forumOverview" class="flex flex-column gap-3">
+  <div class="flex flex-column gap-3">
     <ContentContainer :container-title="t('forum.latest_post', 2)">
-      <ForumSearchResults :search-results="forumOverview.latest_posts_in_threads" />
+      <!-- the backend always returns the 5 latest posts -->
+      <ForumSearchResults :search-results="forumOverview?.latest_posts_in_threads ?? []" :skeletonCount="forumOverview ? 0 : 5" />
     </ContentContainer>
     <div class="actions">
       <RouterLink to="">
@@ -24,10 +25,10 @@
         @click="reorderCategoriesDialogVisible = true"
       />
     </div>
-    <ForumCategoryOverview v-for="category in forumOverview.forum_categories" :key="category.id" :forum-category="category" />
+    <ForumCategoryOverview v-for="category in forumOverview?.forum_categories" :key="category.id" :forum-category="category" />
     <Dialog closeOnEscape modal :header="t('forum.reorder_categories')" v-model:visible="reorderCategoriesDialogVisible">
       <ReorderForumCategoryOrSubCategoryDialog
-        v-if="reorderCategoriesDialogVisible"
+        v-if="reorderCategoriesDialogVisible && forumOverview"
         mode="categories"
         :initial-items="forumOverview.forum_categories.map((c) => ({ id: c.id, name: c.name }))"
         @reordered="onCategoriesReordered"

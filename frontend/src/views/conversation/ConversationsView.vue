@@ -24,7 +24,7 @@
     <Button :label="t('general.search')" icon="pi pi-search" size="small" @click="updateUrl" />
   </ContentContainer>
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="searchForm.page_size"
     :initialPage="searchForm.page"
@@ -33,7 +33,7 @@
   >
     <div class="card">
       <DataTable
-        :value="searchResults"
+        :value="loading ? [] : searchResults"
         size="small"
         :rowClass="(conversation) => (isConversationRead(conversation) ? '' : 'bg-unread')"
         :sortField="searchForm.order_by_column"
@@ -41,6 +41,9 @@
         @sort="onSort"
         removableSort
       >
+        <template #empty>
+          <SkeletonList v-if="loading" :count="searchForm.page_size" height="1.5rem" class="gap-2" />
+        </template>
         <Column :header="t('conversation.subject')" sortable :sortField="ConversationSearchOrderByColumn.Subject">
           <template #body="slotProps">
             <RouterLink
@@ -95,13 +98,15 @@ import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { Button, Checkbox, InputText } from 'primevue'
 import { useConversationSearch } from '@/composables/useConversationSearch'
 
 const { t } = useI18n()
 const notificationsStore = useNotificationsStore()
 
-const { searchForm, filterUsername, searchResults, totalResults, totalPages, updateUrl, onChangePage, onSort, onUserSelected } = useConversationSearch()
+const { searchForm, filterUsername, searchResults, totalResults, loading, totalPages, updateUrl, onChangePage, onSort, onUserSelected } =
+  useConversationSearch()
 
 const isConversationRead = (c: PaginatedResultsConversationSearchResultResultsInner) => {
   const userId = useUserStore().id

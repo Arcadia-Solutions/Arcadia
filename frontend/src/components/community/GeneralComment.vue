@@ -62,6 +62,11 @@
   </Dialog>
 </template>
 
+<script lang="ts">
+// header plus the 9em avatar, the minimum height of a comment
+export const commentSkeletonHeight = 'calc(10.5em + 25px + 0.5rem)'
+</script>
+
 <script setup lang="ts">
 import defaultUserAvatar from '@/assets/default_user_avatar'
 import LoadingImage from '@/components/LoadingImage.vue'

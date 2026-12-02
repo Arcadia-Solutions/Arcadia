@@ -20,6 +20,7 @@
       <TorrentRequestsTable
         :torrentRequests="searchResults"
         displayTitleGroup
+        :skeletonCount="loading ? pageSize : 0"
         :displayFilled="initialForm.include_filled"
         sortable
         :sortField="initialForm.order_by"

@@ -1,10 +1,15 @@
 <template>
   <ContentContainer v-if="titleGroupPreview === 'cover-only'">
-    <div class="title-groups-cover-only">
+    <!-- row-gap-3 stands for the line of text under each real cover -->
+    <div v-if="skeletonCount" class="title-groups-cover-only row-gap-3">
+      <CoverSkeleton v-for="n in skeletonCount" :key="n" width="17%" />
+    </div>
+    <div v-else class="title-groups-cover-only">
       <TitleGroupPreviewCoverOnly v-for="title_group in titleGroups" :key="title_group.id" :titleGroup="title_group" />
     </div>
   </ContentContainer>
-  <template v-if="titleGroupPreview === 'table'">
+  <SkeletonList v-else-if="skeletonCount" :count="skeletonCount" :height="titleGroupPreviewSkeletonHeight" class="gap-1" />
+  <template v-else>
     <LazyTitleGroupPreviewTable
       v-for="title_group in titleGroups"
       :key="title_group.id"
@@ -20,24 +25,22 @@
 <script setup lang="ts">
 import type { TitleGroupHierarchyLite, TitleGroupLite } from '@/services/api-schema'
 import ContentContainer from '../ContentContainer.vue'
+import SkeletonList from '../SkeletonList.vue'
+import CoverSkeleton from '@/components/CoverSkeleton.vue'
 import TitleGroupPreviewCoverOnly from './TitleGroupPreviewCoverOnly.vue'
-import LazyTitleGroupPreviewTable from './LazyTitleGroupPreviewTable.vue'
+import LazyTitleGroupPreviewTable, { titleGroupPreviewSkeletonHeight } from './LazyTitleGroupPreviewTable.vue'
 
 export type titleGroupPreviewMode = 'table' | 'cover-only'
 
 defineProps<
-  | {
-      titleGroups: TitleGroupHierarchyLite[]
-      titleGroupPreview: 'table' | 'cover-only'
-      showDeleteBtn?: boolean
-      deleteBtnTooltip?: string
-    }
-  | {
-      titleGroups: TitleGroupLite[]
-      titleGroupPreview: 'cover-only'
-      showDeleteBtn?: boolean
-      deleteBtnTooltip?: string
-    }
+  {
+    showDeleteBtn?: boolean
+    deleteBtnTooltip?: string
+    /** Shows this many placeholders instead of the title groups while they load */
+    skeletonCount?: number
+  } & (
+    { titleGroups: TitleGroupHierarchyLite[]; titleGroupPreview: 'table' | 'cover-only' } | { titleGroups: TitleGroupLite[]; titleGroupPreview: 'cover-only' }
+  )
 >()
 
 const emit = defineEmits<{

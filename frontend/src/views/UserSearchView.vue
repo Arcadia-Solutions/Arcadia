@@ -54,14 +54,18 @@
     </div>
   </ContentContainer>
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="searchForm.page_size"
     :initialPage="searchForm.page"
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <DataTable :value="searchResults" size="small" :sortField="searchForm.order_by" :sortOrder="sortOrder" lazy @sort="onSort">
+    <DataTable :value="loading ? [] : searchResults" size="small" :sortField="searchForm.order_by" :sortOrder="sortOrder" lazy @sort="onSort">
+      <template #empty>
+        <!-- a row is as tall as the user avatar -->
+        <SkeletonList v-if="loading" :count="searchForm.page_size" height="3.4rem" class="gap-2" />
+      </template>
       <Column style="width: 50px">
         <template #body="slotProps">
           <LoadingImage noPreview :imageLink="slotProps.data.avatar" :fallback="defaultUserAvatar" class="avatar" />
@@ -111,6 +115,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { Button, FloatLabel, InputText, DataTable, Column, DatePicker, MultiSelect, Select } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import {
   searchUsers,

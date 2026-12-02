@@ -99,6 +99,9 @@
     </div>
     <UserSidebar :user class="sidebar" />
   </div>
+  <SidebarPageSkeleton v-else>
+    <SkeletonList :count="3" height="15rem" class="gap-3" />
+  </SidebarPageSkeleton>
   <Dialog closeOnEscape modal :header="t('user.warn_user')" v-model:visible="warnUserDialogVisible">
     <WarnUserDialog @warned="warningCreated" />
   </Dialog>
@@ -148,6 +151,8 @@ import { useRoute } from 'vue-router'
 import UserSidebar from '@/components/user/UserSidebar.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
+import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { useI18n } from 'vue-i18n'
 import WarnUserDialog from '@/components/user/WarnUserDialog.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'

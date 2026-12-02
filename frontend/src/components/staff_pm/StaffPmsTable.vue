@@ -1,5 +1,8 @@
 <template>
-  <DataTable :value="staffPMs" :rowClass="(pm) => (isPMReadOrResolved(pm) ? '' : 'bg-unread')">
+  <DataTable :value="loading ? [] : staffPMs" :rowClass="(pm) => (isPMReadOrResolved(pm) ? '' : 'bg-unread')">
+    <template #empty>
+      <SkeletonList v-if="loading" :count="10" height="2.5rem" class="gap-2" />
+    </template>
     <Column :header="t('conversation.subject')">
       <template #body="slotProps">
         <RouterLink :to="`/staff-pm/${slotProps.data.id}`" @click="isPMReadOrResolved(slotProps.data) ? null : (notificationsStore.staff_pm_messages -= 1)">
@@ -43,6 +46,7 @@ import { ref } from 'vue'
 import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
+import SkeletonList from '../SkeletonList.vue'
 
 const { t } = useI18n()
 const notificationsStore = useNotificationsStore()

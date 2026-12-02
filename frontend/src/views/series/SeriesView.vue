@@ -20,8 +20,8 @@
           <i @click="addTitleGroupModalVisible = true" v-tooltip.top="t('series.add_title_group_to_series')" class="pi pi-plus cursor-pointer" />
         </div>
       </div>
-      <PaginatedResults v-if="entries" :totalPages :initialPage :totalItems="entries.total_items" :pageSize @change-page="changePage($event.page)">
-        <TitleGroupList :titleGroups="entries.results" :titleGroupPreview />
+      <PaginatedResults :totalPages :initialPage :totalItems :pageSize @change-page="changePage($event.page)">
+        <TitleGroupList :titleGroups :titleGroupPreview :skeletonCount="loading ? pageSize : 0" />
       </PaginatedResults>
     </div>
     <SeriesSidebar :series :titleGroupStats v-model:relatedThreads="relatedThreads" class="sidebar" />
@@ -40,12 +40,15 @@
       />
     </Dialog>
   </div>
+  <SidebarPageSkeleton v-else>
+    <TitleGroupList :titleGroups="[]" :titleGroupPreview :skeletonCount="pageSize" />
+  </SidebarPageSkeleton>
 </template>
 
 <script setup lang="ts">
 import { routeValue } from '@/services/helpers'
 import { config } from '@/config'
-import { ref, computed, watch, toRaw } from 'vue'
+import { ref, watch, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Dialog } from 'primevue'
@@ -56,17 +59,17 @@ import DeleteDialog from '@/components/DeleteDialog.vue'
 import CreateOrEditSeriesView from '@/views/series/CreateOrEditSeriesView.vue'
 import TitleGroupList, { type titleGroupPreviewMode } from '@/components/title_group/TitleGroupList.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import {
   deleteSeries,
   getSeries,
-  searchTorrents,
   type RelatedForumThread,
   type Series,
-  type PaginatedResultsTitleGroupHierarchyLite,
   type TitleGroupStatsResponse,
   TorrentSearchOrderByColumn,
   OrderByDirection,
 } from '@/services/api-schema'
+import { useTitleGroupSearch } from '@/composables/useTitleGroupSearch'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/main'
 
@@ -78,10 +81,8 @@ const userStore = useUserStore()
 const series = ref<Series>()
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const relatedThreads = ref<RelatedForumThread[]>([])
-const entries = ref<PaginatedResultsTitleGroupHierarchyLite>()
 const titleGroupPreview = ref<titleGroupPreviewMode>('table') // TODO: make a select button to switch from cover-only to table
-const pageSize = ref(25)
-const totalPages = computed(() => (entries.value ? Math.ceil(entries.value.total_items / pageSize.value) : 0))
+const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(25)
 let initialPage: number | null = null
 
 const siteName = config.site_name
@@ -94,20 +95,13 @@ const fetchSeriesEntries = () => {
   if (!initialPage) {
     initialPage = page
   }
-  searchTorrents({
+  return search({
     series_id: parseInt(route.params.id.toString()),
     page,
     page_size: pageSize.value,
     title_group_include_empty_groups: false,
-    title_group_content_type: [],
-    title_group_category: [],
-    edition_group_source: [],
-    torrent_video_resolution: [],
-    torrent_language: [],
     order_by_column: TorrentSearchOrderByColumn.TitleGroupOriginalReleaseDate,
     order_by_direction: OrderByDirection.Desc,
-  }).then((data) => {
-    entries.value = data
   })
 }
 

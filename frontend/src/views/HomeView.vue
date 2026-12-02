@@ -19,21 +19,27 @@
         </TabList>
         <TabPanels>
           <TabPanel value="0">
-            <ForumSearchResults :search-results="latestPostsInThreads" />
+            <ForumSearchResults :search-results="latestPostsInThreads" :skeletonCount="homeLoading ? 5 : 0" />
           </TabPanel>
           <TabPanel value="1">
-            <TitleGroupCommentSearchResults :search-results="latestTitleGroupComments" />
+            <TitleGroupCommentSearchResults :search-results="latestTitleGroupComments" :skeletonCount="homeLoading ? 5 : 0" />
           </TabPanel>
           <TabPanel value="2">
-            <TitleGroupRatingSearchResults :search-results="latestTitleGroupRatings" />
+            <TitleGroupRatingSearchResults :search-results="latestTitleGroupRatings" :skeletonCount="homeLoading ? 5 : 0" />
           </TabPanel>
         </TabPanels>
       </Tabs>
-      <div class="flex flex-column gap-3">
+      <SkeletonList v-if="homeLoading" :count="5" height="10rem" class="gap-3" />
+      <div v-else class="flex flex-column gap-3">
         <AnnouncementComponent v-for="announcement in recentAnnouncements" :key="announcement.id" :announcement />
       </div>
     </div>
     <div class="sidebar flex flex-column gap-3">
+      <template v-if="homeLoading">
+        <!-- a site highlight's 2:3 image, then the two stats containers (a title and about ten lines each) -->
+        <CoverSkeleton borderRadius="10px" />
+        <SkeletonList :count="2" height="calc(17.6em + 0.5rem + 25px)" class="gap-3" />
+      </template>
       <ContentContainer
         v-for="highlight in siteHighlights"
         :key="highlight.id"
@@ -100,6 +106,8 @@
 import { onMounted, ref } from 'vue'
 import AnnouncementComponent from '@/components/forum/AnnouncementComponent.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
+import CoverSkeleton from '@/components/CoverSkeleton.vue'
 import { useI18n } from 'vue-i18n'
 import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primevue'
 import LatestTorrents from '@/components/torrent/LatestTorrents.vue'

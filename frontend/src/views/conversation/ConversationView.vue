@@ -21,6 +21,8 @@
       </BBCodeEditor>
     </Form>
   </div>
+  <!-- mt-6 stands for the title bar -->
+  <SkeletonList v-else :count="3" :height="commentSkeletonHeight" class="gap-2 mt-6" />
 </template>
 
 <script lang="ts" setup>
@@ -32,6 +34,8 @@ import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 import ConversationMessages from '@/components/conversation/conversationMessages.vue'
 import BBCodeEditor from '@/components/community/BBCodeEditor.vue'
+import { commentSkeletonHeight } from '@/components/community/GeneralComment.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { Button } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'

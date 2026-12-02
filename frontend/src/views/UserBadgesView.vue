@@ -5,6 +5,10 @@
         <UsernameEnriched :user />
       </template>
     </I18nT>
+    <!-- a badge is its title bar above its 64px image -->
+    <div v-if="loading && !categoriesWithBadges.length" class="badges-grid" aria-hidden="true">
+      <Skeleton v-for="n in 6" :key="n" height="calc(64px + 25px + 1.5em + 0.5rem)" borderRadius="10px" />
+    </div>
     <div v-for="category in categoriesWithBadges" :key="category.id">
       <div class="category-name">
         {{ category.name }}
@@ -50,7 +54,7 @@
 import { computed, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { Dialog } from 'primevue'
+import { Dialog, Skeleton } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import ReorderUserBadgesDialog from '@/components/user/ReorderUserBadgesDialog.vue'

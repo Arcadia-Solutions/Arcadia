@@ -3,7 +3,10 @@
     <div class="page-title">{{ t('community.title_ratings') }}</div>
     <TitleGroupRatingFilters v-model="filters" :loading hideSorting @search="fetchRatings(1)" />
     <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="fetchRatings($event.page)">
-      <DataTable :value="ratings" size="small" lazy :sortField="filters.order_by_column" :sortOrder @sort="onSort">
+      <DataTable :value="loading ? [] : ratings" size="small" lazy :sortField="filters.order_by_column" :sortOrder @sort="onSort">
+        <template #empty>
+          <SkeletonList v-if="loading" :count="pageSize" height="2rem" class="gap-2" />
+        </template>
         <Column :header="t('title_group.title')">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <TitleGroupSlimHeader
@@ -62,6 +65,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { Column, DataTable, Dialog, type DataTableSortEvent } from 'primevue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import TitleGroupVoteForm from '@/components/title_group/TitleGroupVoteForm.vue'

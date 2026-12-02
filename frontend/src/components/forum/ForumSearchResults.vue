@@ -1,5 +1,9 @@
 <template>
-  <DataTable :value="searchResults" size="small" tableStyle="table-layout: fixed">
+  <DataTable :value="skeletonCount ? [] : searchResults" size="small" tableStyle="table-layout: fixed">
+    <template #empty>
+      <!-- a row holds the thread name and a line of the post -->
+      <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="2.9rem" class="gap-2" />
+    </template>
     <Column :header="`${t('forum.category')} > ${t('forum.subcategory')}`" style="width: 17%">
       <template #body="slotProps">
         <RouterLink to="/forum">
@@ -45,11 +49,14 @@ import { Column, DataTable } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import ForumThreadName from './ForumThreadName.vue'
 import type { ForumSearchResult } from '@/services/api-schema'
+import SkeletonList from '../SkeletonList.vue'
 
 const { t } = useI18n()
 
 defineProps<{
   searchResults: ForumSearchResult[]
+  /** Shows this many placeholder rows instead of the results while they load */
+  skeletonCount?: number
 }>()
 </script>
 

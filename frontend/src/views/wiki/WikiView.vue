@@ -43,6 +43,7 @@
       </ul>
     </ContentContainer>
   </div>
+  <Skeleton v-else height="20rem" borderRadius="10px" class="my-3" aria-hidden="true" />
 
   <LinkSimilarWikiArticleDialog
     v-if="wikiArticle"
@@ -56,6 +57,7 @@
 <script setup lang="ts">
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
+import { Skeleton } from 'primevue'
 import LinkSimilarWikiArticleDialog from '@/components/wiki/LinkSimilarWikiArticleDialog.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'

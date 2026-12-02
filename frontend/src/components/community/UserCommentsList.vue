@@ -1,5 +1,7 @@
 <template>
-  <div v-if="comments.length > 0">
+  <!-- mt-5 stands for the title, each comment also has its location line above it -->
+  <SkeletonList v-if="loading" :count="pageSize" :height="`calc(${commentSkeletonHeight} + 2rem)`" class="gap-3 mt-5" />
+  <div v-else-if="comments.length > 0">
     <I18nT :keypath="titleKey" tag="div" scope="global" class="page-title">
       <template #username>
         <UsernameEnriched :user="comments[0].created_by" />
@@ -22,6 +24,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { I18nT } from 'vue-i18n'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
+import { commentSkeletonHeight } from '@/components/community/GeneralComment.vue'
 import type { UserLiteAvatar } from '@/services/api-schema'
 import { routeValue } from '@/services/helpers'
 import { showToast } from '@/main'
@@ -42,6 +46,7 @@ const pageSize = 10
 const page = ref(1)
 const comments = shallowRef<T[]>([])
 const totalComments = ref(0)
+const loading = ref(true)
 const totalPages = computed(() => Math.ceil(totalComments.value / pageSize))
 
 const commentEdited = (commentId: number, changes: Partial<T>) => {
@@ -58,6 +63,7 @@ const commentDeleted = (commentId: number) => {
 
 const fetchCommentsFromUrl = () => {
   page.value = route.query.page ? parseInt(routeValue(route.query.page)) : 1
+  loading.value = true
   props
     .searchComments({
       created_by_id: parseInt(routeValue(route.query.created_by_id)),
@@ -68,6 +74,7 @@ const fetchCommentsFromUrl = () => {
       comments.value = paginatedComments.results
       totalComments.value = paginatedComments.total_items
     })
+    .finally(() => (loading.value = false))
 }
 
 const changePage = (newPage: number) => {

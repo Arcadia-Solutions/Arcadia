@@ -1,5 +1,9 @@
 <template>
-  <DataTable :value="torrentRequests" size="small" :sortField :sortOrder lazy @sort="onSort">
+  <DataTable :value="skeletonCount ? [] : torrentRequests" size="small" :sortField :sortOrder lazy @sort="onSort">
+    <template #empty>
+      <!-- a row holds the title group and the request details -->
+      <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="2.9rem" class="gap-2" />
+    </template>
     <Column :header="t('torrent_request.request')">
       <template #body="slotProps">
         <template v-if="displayTitleGroup">
@@ -74,6 +78,7 @@ import { Column, DataTable } from 'primevue'
 import TorrentRequestSlug from './TorrentRequestSlug.vue'
 import TitleGroupSlimHeader from '../title_group/TitleGroupSlimHeader.vue'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
+import SkeletonList from '../SkeletonList.vue'
 import { RouterLink } from 'vue-router'
 import { bytesToReadable, formatBp, formatNumber } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
@@ -90,6 +95,8 @@ defineProps<{
   sortable?: boolean
   sortField?: TorrentRequestSearchOrderBy
   sortOrder?: number
+  /** Shows this many placeholder rows instead of the results while they load */
+  skeletonCount?: number
 }>()
 
 // this component accepts 2 types. one of which contains title group information, and the other does not.

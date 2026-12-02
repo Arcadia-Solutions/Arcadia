@@ -36,10 +36,12 @@
     <AdventCalendarDoorStats v-model:doorId="doorIdForStats" />
   </div>
   <div v-else-if="notFound" class="wrapper-center">{{ t('advent_calendar.no_calendar') }}</div>
+  <!-- the calendar name plus about three rows of doors -->
+  <Skeleton v-else height="calc(4em + 3 * (140px + 1rem) + 25px)" borderRadius="10px" aria-hidden="true" />
 </template>
 
 <script setup lang="ts">
-import { Button, Dialog } from 'primevue'
+import { Button, Dialog, Skeleton } from 'primevue'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'

@@ -19,7 +19,7 @@
     </div>
   </ContentContainer>
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="searchForm.page_size"
     :initialPage="searchForm.page"
@@ -27,7 +27,7 @@
     @changePage="onPageChange"
   >
     <DataTable
-      :value="searchResults"
+      :value="loading ? [] : searchResults"
       size="small"
       :sortField="searchForm.order_by_column"
       :sortOrder="sortOrder"
@@ -35,6 +35,10 @@
       @sort="onSort"
       tableStyle="table-layout: fixed"
     >
+      <template #empty>
+        <!-- a row is as tall as the receiver avatar -->
+        <SkeletonList v-if="loading" :count="searchForm.page_size" height="3.4rem" class="gap-2" />
+      </template>
       <Column field="receiver_email" :header="t('user.email')">
         <template #body="slotProps">{{ slotProps.data.receiver_email }}</template>
       </Column>
@@ -79,6 +83,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { Button, Checkbox, FloatLabel, InputText, DataTable, Column, Dialog } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import SendInvitationDialog from '@/components/user/SendInvitationDialog.vue'
 import {

@@ -21,6 +21,9 @@
       <TabPanel value="torrent_deletions"> <TorrentDeletionsNotifications :notifications="notifications.torrent_deletions" /> </TabPanel>
       <TabPanel value="announce_errors"> <AnnounceErrorsNotifications :notifications="notifications.announce_errors" /> </TabPanel>
     </TabPanels>
+    <TabPanels v-else>
+      <SkeletonList :count="10" height="1.5rem" class="gap-2" />
+    </TabPanels>
   </Tabs>
 </template>
 
@@ -37,6 +40,7 @@ import CollagesNotifications from '@/components/notification/CollagesNotificatio
 import TorrentRequestCommentsNotifications from '@/components/notification/TorrentRequestCommentsNotifications.vue'
 import TorrentDeletionsNotifications from '@/components/notification/TorrentDeletionsNotifications.vue'
 import AnnounceErrorsNotifications from '@/components/notification/AnnounceErrorsNotifications.vue'
+import SkeletonList from '@/components/SkeletonList.vue'
 import { useI18n } from 'vue-i18n'
 import { onMounted, computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'

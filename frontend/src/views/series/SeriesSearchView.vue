@@ -7,14 +7,14 @@
   </div>
   <SeriesSearchForm ref="searchFormRef" v-model:loading="loading" @search="fetchSeries(1)" class="mb-3" />
   <PaginatedResults
-    v-if="searchResults.length > 0"
+    v-if="loading || searchResults.length > 0"
     :totalItems="totalResults"
     :pageSize="pageSize"
     :initialPage="page"
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <SeriesTable :series="searchResults" :sortField="orderByColumn" :sortOrder="sortOrder" @sort="onSort" />
+    <SeriesTable :series="searchResults" :skeletonCount="loading ? pageSize : 0" :sortField="orderByColumn" :sortOrder="sortOrder" @sort="onSort" />
   </PaginatedResults>
 </template>
 <script setup lang="ts">

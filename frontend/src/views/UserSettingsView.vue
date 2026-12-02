@@ -133,7 +133,7 @@
 </template>
 <script setup lang="ts">
 import { isEqual } from 'lodash-es'
-import { onBeforeUnmount, onMounted, ref, toRaw } from 'vue'
+import { onMounted, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContentContainer from '@/components/ContentContainer.vue'
 import { Button, Checkbox, Dialog } from 'primevue'
@@ -146,6 +146,7 @@ import { showToast } from '@/main'
 import { useRouter, useRoute } from 'vue-router'
 import { getUserSettings, resetPasskey, updateUploadedTorrentsAnonymity, updateUserSettings, type CssSheet, type UserSettings } from '@/services/api-schema'
 import { useUserStore } from '@/stores/user'
+import { useUnsavedChangesGuard } from '@/composables/useUnsavedChangesGuard'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 
 const { t } = useI18n()
@@ -249,13 +250,7 @@ onMounted(() => {
     router.push({ query: {} })
   }
 })
-onBeforeUnmount(() => {
-  if (updatedSettings.value) {
-    if (!isEqual(initialSettings.value, updatedSettings.value)) {
-      // TODO: alert of unsaved settings
-    }
-  }
-})
+useUnsavedChangesGuard(() => updatedSettings.value !== undefined && !isEqual(initialSettings.value, updatedSettings.value))
 </script>
 
 <style scoped>

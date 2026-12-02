@@ -150,9 +150,9 @@
       <BBCodeRenderer :content />
     </ContentContainer>
     <slot name="belowInput"></slot>
-    <div class="actions">
+    <div ref="actionsRef" class="actions">
       <Button v-tooltip.top="t('general.preview')" :icon="`pi pi-eye${preview ? '-slash' : ''}`" @click="preview = !preview" />
-      <slot name="buttons"></slot>
+      <span class="custom-buttons" @click.capture="onCustomButtonsClick"><slot name="buttons"></slot></span>
     </div>
   </div>
 </template>
@@ -169,6 +169,8 @@ import { onMounted, onUnmounted, useId } from 'vue'
 import { nextTick } from 'vue'
 import { debounce } from 'lodash-es'
 import { searchUsersLite, type UserLite } from '@/services/api-schema'
+import { useRoute } from 'vue-router'
+import { useUnsavedChangesGuard } from '@/composables/useUnsavedChangesGuard'
 
 const props = withDefaults(
   defineProps<{
@@ -314,7 +316,32 @@ const onTextareaInput = () => {
   }
 }
 
+const BOILERPLATE_SHORTCUTS: Record<string, [string, string]> = { b: ['[b]', '[/b]'], i: ['[i]', '[/i]'], u: ['[u]', '[/u]'] }
+
+const submit = () => {
+  // the slot's last button is the submit one, editors without slot buttons submit their enclosing form if any
+  const buttons = actionsRef.value?.querySelectorAll<HTMLButtonElement>('.custom-buttons button')
+  if (buttons?.length) {
+    buttons[buttons.length - 1].click()
+  } else {
+    getTextareaEl()?.form?.requestSubmit()
+  }
+}
+
 const onTextareaKeydown = (event: KeyboardEvent) => {
+  if (event.ctrlKey || event.metaKey) {
+    const shortcut = BOILERPLATE_SHORTCUTS[event.key.toLowerCase()]
+    if (shortcut) {
+      insertBoilerplate(...shortcut)
+    } else if (event.key === 'Enter') {
+      closeMentions()
+      submit()
+    } else {
+      return
+    }
+    event.preventDefault()
+    return
+  }
   const count = mentionSuggestions.value.length
   if (count === 0) return
   if (event.key === 'ArrowDown') {
@@ -323,8 +350,6 @@ const onTextareaKeydown = (event: KeyboardEvent) => {
     activeMentionIndex.value = (activeMentionIndex.value - 1 + count) % count
   } else if (event.key === 'Enter' || event.key === 'Tab') {
     insertMention(mentionSuggestions.value[activeMentionIndex.value].username)
-  } else if (event.key === 'Escape') {
-    closeMentions()
   } else {
     return
   }
@@ -349,17 +374,68 @@ const insertMention = (username: string) => {
   })
 }
 
-onMounted(() => {
-  content.value = props.initialValue ?? content.value
+const actionsRef = ref<HTMLElement | null>(null)
+
+// Only new content (no initial value) is autosaved, edits of existing content would share the same key
+// ponytail: keyed by the path at mount, a draft follows the editor if the route component is reused for another path
+const draftKey = props.initialValue === undefined ? `bbcode-draft:${useRoute().path}:${props.name ?? props.label}` : null
+// content as last loaded or submitted, the editor is dirty when it differs
+let savedContent = ''
+let form: HTMLFormElement | null = null
+const isDirty = () => content.value.trim() !== savedContent.trim()
+const markSaved = () => {
+  savedContent = content.value
+  if (draftKey) localStorage.removeItem(draftKey)
+}
+const { confirmDiscard } = useUnsavedChangesGuard(isDirty)
+// the slot's buttons submit the content, so it is considered saved once one is clicked
+const onCustomButtonsClick = (event: MouseEvent) => {
+  if (event.target instanceof Element && event.target.closest('button')) markSaved()
+}
+
+watch(content, (value) => {
+  if (!draftKey || value === savedContent) return
+  if (value) localStorage.setItem(draftKey, value)
+  else localStorage.removeItem(draftKey)
 })
 
-onUnmounted(() => searchMentionedUsers.cancel())
+// Escape closes the mentions list, or the enclosing dialog (PrimeVue listens on the document)
+// once a dirty editor's changes are confirmed to be discarded
+const onEscape = (event: KeyboardEvent) => {
+  if (event.key !== 'Escape') return
+  if (mentionSuggestions.value.length > 0) {
+    closeMentions()
+  } else {
+    const inDialog = textareaWrapperRef.value?.closest('.p-dialog')
+    if (!inDialog || confirmDiscard()) return
+  }
+  event.stopImmediatePropagation()
+  event.preventDefault()
+}
+
+onMounted(() => {
+  savedContent = props.initialValue ?? ''
+  const draft = draftKey ? localStorage.getItem(draftKey) : null
+  content.value = draft ?? savedContent
+  if (draft) emit('valueChange', draft)
+  window.addEventListener('keydown', onEscape, true)
+  // editors inside a form are submitted with it
+  form = getTextareaEl()?.form ?? null
+  form?.addEventListener('submit', markSaved)
+})
+
+onUnmounted(() => {
+  searchMentionedUsers.cancel()
+  window.removeEventListener('keydown', onEscape, true)
+  form?.removeEventListener('submit', markSaved)
+})
 
 watch(
   () => props.emptyInput,
   (newVal) => {
     if (newVal) {
       content.value = ''
+      markSaved()
       emit('inputEmptied', true)
     }
   },
@@ -406,6 +482,9 @@ watch(
 }
 :deep(.full-width) {
   width: 100%;
+}
+.custom-buttons {
+  display: contents;
 }
 .actions {
   display: flex;

@@ -68,18 +68,18 @@ const sendWarning = () => {
 }
 .reason {
   width: 25em;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .expires-at {
   width: 25em;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .ban {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   display: flex;
   align-items: center;
   label {
-    margin-left: 5px;
+    margin-left: 0.25rem;
   }
 }
 </style>

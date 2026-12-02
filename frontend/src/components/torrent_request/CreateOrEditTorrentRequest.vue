@@ -420,7 +420,7 @@ onMounted(() => {
   min-width: 200px;
 }
 .bounty-section {
-  margin-top: 30px;
+  margin-top: 2rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -433,6 +433,6 @@ onMounted(() => {
   width: 100px;
 }
 .validate-button {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

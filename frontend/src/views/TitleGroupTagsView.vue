@@ -266,17 +266,17 @@ const restoreTag = (tag: TitleGroupTagEnriched) => {
 
 <style scoped>
 .search-form {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .show-deleted {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 10px;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
 }
 .actions {
   i {
-    margin-right: 5px;
+    margin-right: 0.25rem;
   }
 }
 </style>

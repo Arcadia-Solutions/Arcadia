@@ -161,24 +161,24 @@ table {
   }
 }
 .votes-amount {
-  margin-left: 4px;
+  margin-left: 0.25rem;
   font-size: 0.9em;
 }
 .new-vote {
-  margin-top: 40px;
+  margin-top: 2rem;
   display: flex;
   align-items: center;
 }
 .fill-request {
-  margin-top: 20px;
+  margin-top: 1rem;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .filled-info {
-  margin-top: 40px;
+  margin-top: 2rem;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 </style>

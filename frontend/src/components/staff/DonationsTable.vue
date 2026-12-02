@@ -1,6 +1,6 @@
 <template>
   <div class="donations-table">
-    <div class="actions wrapper-center" v-if="userStore.permissions.includes('create_donation')" style="color: var(--p-text-color); margin-bottom: 20px">
+    <div class="actions wrapper-center mb-3" v-if="userStore.permissions.includes('create_donation')" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('donation.create_donation')" @click="openDialog()" />
     </div>
     <DonationSearchForm v-if="initialForm" ref="searchFormRef" :loading :initialForm />
@@ -177,6 +177,6 @@ watch(
 
 <style scoped>
 .donations-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

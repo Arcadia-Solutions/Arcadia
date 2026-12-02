@@ -246,16 +246,16 @@ watch([timeRange, interval], () => {
 #user-stats-filters {
   display: flex;
   justify-content: center;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 #user-stats-summary {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 15px;
-  margin-bottom: 25px;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
   :deep(.content-body) {
     font-size: 1.2em;
     font-weight: bold;
@@ -273,7 +273,7 @@ watch([timeRange, interval], () => {
 
 h3 {
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
   font-weight: bold;
 }
 </style>

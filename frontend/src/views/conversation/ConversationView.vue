@@ -79,6 +79,6 @@ onMounted(() => {
 </script>
 <style scoped>
 .messages {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 </style>

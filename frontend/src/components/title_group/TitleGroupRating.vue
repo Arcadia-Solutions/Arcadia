@@ -50,7 +50,7 @@ const userStore = useUserStore()
 .header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.5rem;
 }
 .avatar {
   width: 5em;
@@ -59,7 +59,7 @@ const userStore = useUserStore()
 .author {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0.25rem;
   flex: 1;
   min-width: 0;
 }
@@ -76,7 +76,7 @@ const userStore = useUserStore()
   cursor: pointer;
 }
 .content {
-  margin-top: 10px;
+  margin-top: 0.5rem;
   overflow-wrap: anywhere;
 }
 </style>

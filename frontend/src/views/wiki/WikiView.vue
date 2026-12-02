@@ -34,8 +34,8 @@
           <RouterLink :to="`/wiki/article/${similar.id}`">{{ similar.title }}</RouterLink>
           <i
             v-if="canLinkSimilarArticles"
-            class="pi pi-times-circle cursor-pointer"
-            style="font-size: 0.8rem; margin-left: 5px"
+            class="pi pi-times-circle cursor-pointer ml-1"
+            style="font-size: 0.8rem"
             v-tooltip.top="t('wiki.unlink_similar_article')"
             @click="unlinkArticle(similar.id)"
           />
@@ -103,9 +103,9 @@ watch(() => route.params.id, fetchWikiArticle, { immediate: true })
 
 <style scoped>
 .wiki-article {
-  margin: 20px 0;
+  margin: 1rem 0;
   display: flex;
-  gap: 15px;
+  gap: 1rem;
   align-items: flex-start;
 }
 .main-content {
@@ -121,11 +121,11 @@ watch(() => route.params.id, fetchWikiArticle, { immediate: true })
   padding-left: 20px;
 }
 .similar-list li {
-  margin: 4px 0;
+  margin: 0.25rem 0;
 }
 .actions {
   i {
-    margin: 0 5px;
+    margin: 0 0.25rem;
     color: var(--p-text-color);
   }
 }

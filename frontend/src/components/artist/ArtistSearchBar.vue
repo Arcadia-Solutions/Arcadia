@@ -14,7 +14,7 @@
       <RouterLink
         v-if="clickableSeriesLink"
         :to="`/artist/${slotProps.option.id}`"
-        style="width: 100%"
+        class="w-full"
         v-tooltip.right="
           slotProps.option.aliases?.length > 0 ? `${t('general.alias', slotProps.option.aliases.length)}: ${slotProps.option.aliases.join(', ')}` : null
         "

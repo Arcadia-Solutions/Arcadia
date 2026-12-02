@@ -132,7 +132,7 @@ fetchNotes()
 .notes {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 1rem;
 }
 .note {
   padding: 8px 0;
@@ -144,8 +144,8 @@ fetchNotes()
 .note-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 5px;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
 }
 .note-date {
   opacity: 0.7;
@@ -154,7 +154,7 @@ fetchNotes()
 .note-actions {
   margin-left: auto;
   display: flex;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .empty {
   opacity: 0.7;

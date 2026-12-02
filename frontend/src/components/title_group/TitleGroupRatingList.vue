@@ -48,7 +48,7 @@ const ratingDeleted = () => {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: start;
-  gap: 10px;
+  gap: 0.5rem;
 }
 @media (max-width: 767px) {
   .ratings {

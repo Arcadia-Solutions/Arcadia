@@ -208,11 +208,11 @@ router.isReady().then(() => {
   width: 100%;
 }
 .menu-bar {
-  margin-top: 10px;
+  margin-top: 0.5rem;
 }
 .search-bars {
-  margin-top: 10px;
-  margin-bottom: 20px;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
 }
 #footer {
   margin-top: auto;

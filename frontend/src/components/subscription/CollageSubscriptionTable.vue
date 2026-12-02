@@ -76,6 +76,6 @@ watch(
 </script>
 <style scoped>
 .subscription-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

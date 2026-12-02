@@ -79,7 +79,7 @@ defineExpose({
   flex-direction: column;
   align-items: center;
   .p-floatlabel {
-    margin-left: 10px;
+    margin-left: 0.5rem;
   }
 }
 .inputs {
@@ -87,7 +87,7 @@ defineExpose({
   align-items: end;
 }
 .p-button {
-  margin-left: 10px;
+  margin-left: 0.5rem;
 }
 </style>
 <style>

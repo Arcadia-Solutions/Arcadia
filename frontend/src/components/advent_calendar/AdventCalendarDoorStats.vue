@@ -137,7 +137,7 @@ watch(
   font-weight: bold;
 }
 .reward-totals {
-  margin: 5px 0 10px;
+  margin: 0.25rem 0 0.5rem;
 }
 .avatar {
   width: 50px;

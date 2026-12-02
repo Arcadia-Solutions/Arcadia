@@ -1,5 +1,5 @@
 <template>
-  <div id="collage-sidebar">
+  <div class="flex flex-column gap-3">
     <ContentContainer :containerTitle="t('general.description')">{{ collage.description }}</ContentContainer>
     <CatalogStats :titleGroupStats />
   </div>
@@ -17,11 +17,3 @@ defineProps<{
   titleGroupStats: TitleGroupStatsResponse
 }>()
 </script>
-<style scoped>
-#collage-sidebar {
-  display: block;
-  > * {
-    margin-bottom: 10px;
-  }
-}
-</style>

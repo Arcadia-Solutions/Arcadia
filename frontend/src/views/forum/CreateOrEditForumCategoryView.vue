@@ -93,14 +93,14 @@ onMounted(() => {
 
 <style scoped>
 .allowed-users-field {
-  margin-top: 20px;
+  margin-top: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .actions {
-  margin-top: 20px;
+  margin-top: 1rem;
   display: flex;
-  gap: 10px;
+  gap: 0.5rem;
 }
 </style>

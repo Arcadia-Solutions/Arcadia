@@ -100,12 +100,12 @@ onMounted(fetchCalendar)
   margin-top: 0;
 }
 .top-message {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .doors {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 15px;
+  gap: 1rem;
 }
 .door {
   position: relative;
@@ -113,7 +113,7 @@ onMounted(fetchCalendar)
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 0.5rem;
   aspect-ratio: 1;
   padding: 10px;
   border-radius: 7px;

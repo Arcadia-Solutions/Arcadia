@@ -1,6 +1,6 @@
 <template>
-  <div id="home-page">
-    <div class="main">
+  <div id="home-page" class="with-sidebar">
+    <div class="main flex flex-column gap-3">
       <LatestTorrents
         v-if="homeLoading || latestUploads"
         :titleGroups="latestUploads ?? []"
@@ -11,7 +11,7 @@
         priority
       />
       <KiwiIrcChat v-if="userStore.id && publicSettings.irc_enabled && publicSettings.irc_webchat_enabled" containerTitleLink="/wiki/article/3" />
-      <Tabs value="0" size="small" style="margin: 10px 0">
+      <Tabs value="0" size="small">
         <TabList>
           <Tab value="0">{{ t('forum.latest_forum_post', 2) }}</Tab>
           <Tab value="1">{{ t('title_group.latest_title_comment', 2) }}</Tab>
@@ -29,17 +29,16 @@
           </TabPanel>
         </TabPanels>
       </Tabs>
-      <div class="announcements">
-        <AnnouncementComponent v-for="announcement in recentAnnouncements" :key="announcement.id" :announcement class="announcement" />
+      <div class="flex flex-column gap-3">
+        <AnnouncementComponent v-for="announcement in recentAnnouncements" :key="announcement.id" :announcement />
       </div>
     </div>
-    <div class="sidebar">
+    <div class="sidebar flex flex-column gap-3">
       <ContentContainer
         v-for="highlight in siteHighlights"
         :key="highlight.id"
         :containerTitle="highlight.alias"
         :containerTitleLink="`/forum/thread/${highlight.forum_thread_id}`"
-        style="margin-bottom: 10px"
       >
         <RouterLink v-if="highlight.item_image" class="site-highlight-link" :to="siteHighlightLink(highlight.item_type, highlight.item_id)">
           <img class="site-highlight-image" :src="highlight.item_image" />
@@ -74,7 +73,7 @@
         <div>{{ t('community.title_ratings') }}: {{ formatNumber(stats.title_group_ratings) }}</div>
         <div>{{ t('community.request_comments') }}: {{ formatNumber(stats.torrent_request_comments) }}</div>
       </ContentContainer>
-      <ContentContainer :containerTitle="t('statistics.library_stats')" v-if="stats" style="margin-top: 10px">
+      <ContentContainer :containerTitle="t('statistics.library_stats')" v-if="stats">
         <div>
           {{ t('statistics.torrents') }}: {{ formatNumber(stats.torrents) }}
           <RouterLink to="/stats?tab=torrents" v-if="userStore.permissions.includes('view_stats_details')"><i class="pi pi-chart-bar" /></RouterLink>
@@ -156,10 +155,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-#home-page {
-  display: flex;
-  justify-content: space-between;
-}
 .main {
   width: 77%;
 }
@@ -179,9 +174,5 @@ onMounted(() => {
   max-height: 100%;
   object-fit: contain;
   border-radius: 7px;
-}
-.announcement {
-  margin-top: 10px;
-  margin-bottom: 10px;
 }
 </style>

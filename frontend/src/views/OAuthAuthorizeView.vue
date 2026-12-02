@@ -25,7 +25,7 @@ onMounted(() => {
 
 <style scoped>
 .oauth-redirect {
-  margin: 4rem auto;
+  margin: 3rem auto;
   text-align: center;
 }
 </style>

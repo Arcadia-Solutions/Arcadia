@@ -10,7 +10,7 @@
     @input="onInput"
   >
     <template #option="slotProps">
-      <RouterLink v-if="clickableUserLink" :to="`/user/${slotProps.option.id}`" style="width: 100%">
+      <RouterLink v-if="clickableUserLink" :to="`/user/${slotProps.option.id}`" class="w-full">
         {{ slotProps.option.username }}
       </RouterLink>
       <span v-else>{{ slotProps.option.username }}</span>

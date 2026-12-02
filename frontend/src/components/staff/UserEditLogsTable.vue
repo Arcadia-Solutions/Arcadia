@@ -204,19 +204,19 @@ watch(
 
 <style scoped>
 .user-edit-logs-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 
 .delete-all-container {
   display: flex;
   justify-content: center;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .delete-dialog {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

@@ -113,16 +113,16 @@ const handleMerge = () => {
 .merge-dialog {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 1rem;
   width: 60vw;
 }
 .target-input {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .preview-section h4 {
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
 }
 .merge-warning {
   color: var(--p-red-400);

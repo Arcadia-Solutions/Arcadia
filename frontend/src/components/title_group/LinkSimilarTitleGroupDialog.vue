@@ -103,6 +103,6 @@ const link = () => {
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
 }
 </style>

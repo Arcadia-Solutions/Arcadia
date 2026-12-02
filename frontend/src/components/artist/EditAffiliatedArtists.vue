@@ -138,7 +138,7 @@ onMounted(() => {
   width: 230px;
 }
 .artist-creation-hint {
-  margin-right: 5px;
+  margin-right: 0.25rem;
   &.new {
     color: var(--p-green-400);
   }

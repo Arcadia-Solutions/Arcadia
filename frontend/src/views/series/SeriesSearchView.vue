@@ -5,7 +5,7 @@
     </RouterLink>
     <i class="pi pi-bookmark" v-tooltip.top="t('series.bookmarked_series')" />
   </div>
-  <SeriesSearchForm ref="searchFormRef" v-model:loading="loading" @search="fetchSeries(1)" style="margin-bottom: 15px" />
+  <SeriesSearchForm ref="searchFormRef" v-model:loading="loading" @search="fetchSeries(1)" class="mb-3" />
   <PaginatedResults
     v-if="searchResults.length > 0"
     :totalItems="totalResults"
@@ -81,7 +81,7 @@ onMounted(() => fetchSeries(1))
 <style scoped>
 .actions {
   i {
-    margin: 10px;
+    margin: 0.5rem;
     color: var(--p-text-color);
   }
 }

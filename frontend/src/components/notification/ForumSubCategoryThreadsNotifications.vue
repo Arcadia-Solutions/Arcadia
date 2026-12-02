@@ -44,7 +44,7 @@ const { t } = useI18n()
 
 <style scoped>
 .sub-category-label {
-  margin-left: 5px;
+  margin-left: 0.25rem;
   opacity: 0.7;
 }
 </style>

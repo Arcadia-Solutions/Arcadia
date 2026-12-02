@@ -122,10 +122,10 @@ onMounted(() => {
 
 <style scoped>
 .title {
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 .mass-message-hint {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .conversation-subject {
   .p-inputtext {
@@ -133,6 +133,6 @@ onMounted(() => {
   }
 }
 .bbcode-editor {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 </style>

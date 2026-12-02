@@ -49,7 +49,7 @@ onMounted(() => {
 .forbidden-forum-items-editor {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 .select {
   width: 100%;

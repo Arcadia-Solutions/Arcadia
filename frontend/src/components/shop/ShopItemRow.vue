@@ -7,7 +7,7 @@
       <div class="slider-section">
         <div class="quantity-input">
           <label>{{ sliderLabel }}:</label>
-          <InputNumber v-model="quantity" :min="min" :max="max" :step="step" size="small" style="margin-left: 4px" />
+          <InputNumber v-model="quantity" :min="min" :max="max" :step="step" size="small" class="ml-1" />
         </div>
         <Slider v-model="quantity" :min="min" :max="max" :step="step" />
       </div>
@@ -96,7 +96,7 @@ const totalPrice = computed(() => {
 
 <style scoped>
 .item-header {
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .item-title {
@@ -108,7 +108,7 @@ const totalPrice = computed(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
@@ -118,8 +118,8 @@ const totalPrice = computed(() => {
 }
 
 .quantity-input {
-  margin-bottom: 8px;
-  margin-left: 4px;
+  margin-bottom: 0.5rem;
+  margin-left: 0.25rem;
   :deep(input) {
     width: 7em !important;
   }
@@ -128,14 +128,14 @@ const totalPrice = computed(() => {
 .price-section {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 1rem;
 }
 
 .price-details {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 0.25rem;
   font-size: 0.9em;
 }
 
@@ -148,20 +148,20 @@ const totalPrice = computed(() => {
 }
 
 .discount-tiers {
-  margin-top: 15px;
+  margin-top: 1rem;
   padding-top: 10px;
   border-top: 1px solid var(--color-border);
 }
 
 .tiers-label {
   font-size: 0.85em;
-  margin-right: 10px;
+  margin-right: 0.5rem;
 }
 
 .tiers-list {
   display: inline-flex;
-  gap: 8px;
+  gap: 0.5rem;
   flex-wrap: wrap;
-  margin-top: 5px;
+  margin-top: 0.25rem;
 }
 </style>

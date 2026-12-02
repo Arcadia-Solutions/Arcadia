@@ -1,25 +1,25 @@
 <template>
-  <div>
+  <div class="flex flex-column gap-3">
     <div class="title">{{ t('torrent.upload_torrent') }}</div>
     <Message v-if="publicArcadiaSettings.uploads_disabled" severity="warn" :pt="{ content: { style: 'justify-content: center; text-align: center' } }">
       <BBCodeRenderer v-if="publicArcadiaSettings.uploads_disabled_message" :content="publicArcadiaSettings.uploads_disabled_message" />
       <template v-else>{{ t('torrent.uploads_disabled') }}</template>
     </Message>
     <template v-else>
-      <ContentContainer v-if="uploadInfo?.upload_page_top_text" style="margin-bottom: 20px">
+      <ContentContainer v-if="uploadInfo?.upload_page_top_text">
         <BBCodeRenderer :content="uploadInfo.upload_page_top_text" />
       </ContentContainer>
       <div class="announce-url">
         <div class="explanation">{{ t('torrent.announce_url') }}:</div>
         <div class="url" v-tooltip.top="t('general.click_to_copy')" @click="copyAnnounceUrl">{{ uploadInfo?.announce_url }}</div>
       </div>
-      <Accordion :value="titleGroupAccordionValue" class="upload-step-accordion">
+      <Accordion :value="titleGroupAccordionValue">
         <AccordionPanel value="0" :disabled="titleGroupDisabled">
           <AccordionHeader>
-            <div style="display: flex">
+            <div class="flex">
               {{ t('title_group.title') }}
-              <div v-if="titleGroupStore.id !== 0" style="display: flex">
-                :<TitleGroupSlimHeader style="margin-left: 5px" :titleGroup="titleGroupStore" :affiliatedArtists="[]" />
+              <div v-if="titleGroupStore.id !== 0" class="flex">
+                :<TitleGroupSlimHeader class="ml-1" :titleGroup="titleGroupStore" :affiliatedArtists="[]" />
               </div>
             </div>
           </AccordionHeader>
@@ -31,7 +31,6 @@
       </Accordion>
       <Accordion
         :value="editionGroupAccordionValue"
-        class="upload-step-accordion"
         v-tooltip.top="{
           value: t('edition_group.complete_title_group_first'),
           disabled: titleGroupDisabled,
@@ -50,7 +49,6 @@
       </Accordion>
       <Accordion
         :value="torrentAccordionValue"
-        class="upload-step-accordion"
         v-tooltip.top="{
           value: t('torrent.complete_edition_group_first'),
           disabled: editionGroupDisabled,
@@ -190,9 +188,8 @@ onUnmounted(() => {
 .announce-url {
   display: flex;
   justify-content: center;
-  margin-bottom: 15px;
   .explanation {
-    margin-right: 10px;
+    margin-right: 0.5rem;
     font-weight: bold;
   }
   .url {
@@ -202,14 +199,7 @@ onUnmounted(() => {
     }
   }
 }
-.form {
-  padding-top: 5px;
-}
 .title {
-  margin-bottom: 20px;
   color: var(--color-primary);
-}
-.upload-step-accordion {
-  margin-bottom: 20px;
 }
 </style>

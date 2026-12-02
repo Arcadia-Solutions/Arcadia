@@ -58,7 +58,7 @@ const saveClass = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 .class-select {
   min-width: 20em;

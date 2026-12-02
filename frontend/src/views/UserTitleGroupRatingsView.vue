@@ -148,9 +148,9 @@ watch(
 <style scoped>
 .page-title {
   font-size: 1.2em;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 .actions i {
-  margin-right: 5px;
+  margin-right: 0.25rem;
 }
 </style>

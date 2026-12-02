@@ -43,7 +43,7 @@ const deleteReport = (reportId: number) => {
 .report {
   display: flex;
   align-items: center;
-  gap: 0.5em;
+  gap: 0.5rem;
 }
 
 .delete-btn {

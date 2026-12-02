@@ -1,9 +1,9 @@
 <template>
-  <ContentContainer :containerTitle="t('irc.webchat')" :containerTitleLink style="margin-top: 10px">
+  <ContentContainer :containerTitle="t('irc.webchat')" :containerTitleLink>
     <template #top-right>
       <i
         :class="userStore.irc_site_embed_enabled ? 'pi pi-eye-slash' : 'pi pi-eye'"
-        style="cursor: pointer"
+        class="cursor-pointer"
         v-tooltip.top="userStore.irc_site_embed_enabled ? t('user_settings.hide_irc_on_homepage') : t('user_settings.show_irc_on_homepage')"
         @click="toggleIrcEmbed"
       />

@@ -10,7 +10,7 @@
     @input="onInput"
   >
     <template #option="slotProps">
-      <RouterLink v-if="clickableSeriesLink" :to="`/series/${slotProps.option.id}`" style="width: 100%">
+      <RouterLink v-if="clickableSeriesLink" :to="`/series/${slotProps.option.id}`" class="w-full">
         {{ slotProps.option.name }}
       </RouterLink>
       <div v-else>{{ slotProps.option.name }}</div>

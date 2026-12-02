@@ -4,7 +4,7 @@
       <span class="slash" v-if="itemIndex > 0"> / </span>
       <span>{{ item }}</span>
     </span>
-    <span style="margin: 0.5em">|</span>
+    <span class="m-2">|</span>
   </span>
 
   <span class="bold" v-if="torrent.extras.length > 0">
@@ -160,7 +160,7 @@ const computedSlug = computed(() => {
   color: var(--p-green-400);
   i {
     font-size: 0.8em;
-    margin-right: -2px;
+    margin-right: -0.25rem;
   }
 }
 </style>

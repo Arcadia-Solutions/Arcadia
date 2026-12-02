@@ -142,7 +142,7 @@ const handleLogout = () => {
 
 <style scoped>
 .actions .p-button {
-  margin-left: 7px;
+  margin-left: 0.5rem;
 }
 .user-action {
   padding: 5px 0;

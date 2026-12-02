@@ -1,7 +1,7 @@
 <template>
-  <div id="user-sidebar">
+  <div class="flex flex-column gap-3">
     <LoadingImage :imageLink="user.avatar" :fallback="defaultUserAvatar" :alt="user.username + '\'s avatar'" class="avatar full-width" />
-    <ContentContainer :container-title="t('community.statistics')" class="stats-container">
+    <ContentContainer :container-title="t('community.statistics')">
       <template v-for="row in statistics" :key="row.label">
         {{ row.label }}:
         <span v-if="row.tooltip" v-tooltip.top="row.tooltip">{{ row.text }}</span>
@@ -9,7 +9,7 @@
         <br />
       </template>
     </ContentContainer>
-    <ContentContainer :container-title="t('community.community')" class="stats-container">
+    <ContentContainer :container-title="t('community.community')">
       <template v-for="row in communityStatistics" :key="row.label">
         {{ row.label }}: {{ row.text }}
         <RouterLink v-if="row.link" :to="row.link">
@@ -141,9 +141,6 @@ const communityStatistics = computed(() => {
 .avatar {
   width: 100%;
   aspect-ratio: 1;
-}
-.stats-container {
-  margin-top: 10px;
 }
 .list-icon {
   font-size: 0.8em;

@@ -1,11 +1,11 @@
 <template>
-  <div class="edit-collage">
-    <FloatLabel style="margin-bottom: 30px">
-      <InputText name="name" v-model="editedCollage.name" style="width: 100%" />
+  <div class="edit-collage flex flex-column gap-4">
+    <FloatLabel>
+      <InputText name="name" v-model="editedCollage.name" class="w-full" />
       <label for="name">{{ t('general.name') }}</label>
     </FloatLabel>
-    <FloatLabel style="margin-bottom: 30px">
-      <Select v-model="editedCollage.category" inputId="category" :options="getCollageCategories()" style="width: 100%" size="small" />
+    <FloatLabel>
+      <Select v-model="editedCollage.category" inputId="category" :options="getCollageCategories()" class="w-full" size="small" />
       <label for="category">{{ t('general.category') }}</label>
     </FloatLabel>
     <BBCodeEditor
@@ -13,8 +13,8 @@
       :label="t('general.description')"
       @valueChange="(val: string) => (editedCollage.description = val)"
     />
-    <FloatLabel style="margin-top: 20px; margin-bottom: 20px">
-      <InputText name="cover" v-model="editedCollage.cover" style="width: 100%" />
+    <FloatLabel>
+      <InputText name="cover" v-model="editedCollage.cover" class="w-full" />
       <label for="cover">{{ t('collage.cover_url') }}</label>
     </FloatLabel>
     <div class="wrapper-center">

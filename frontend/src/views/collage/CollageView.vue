@@ -1,5 +1,5 @@
 <template>
-  <div v-if="collage && titleGroupStats" id="collage-view">
+  <div v-if="collage && titleGroupStats" id="collage-view" class="with-sidebar">
     <div class="main-content">
       <div class="top">
         <div class="title">{{ collage.name }}</div>
@@ -209,12 +209,8 @@ watch(
 )
 </script>
 <style scoped>
-#collage-view {
-  display: flex;
-}
 .main-content {
   width: 75%;
-  margin-right: 10px;
 }
 .sidebar {
   width: 25%;
@@ -225,7 +221,7 @@ watch(
   align-items: flex-end;
   position: relative;
   z-index: 1;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .title {
   transform: translateY(14px);
@@ -234,9 +230,9 @@ watch(
   display: flex;
   align-items: center;
   transform: translateY(3px);
-  margin-right: 20px;
+  margin-right: 1rem;
   i {
-    margin-left: 8px;
+    margin-left: 0.5rem;
   }
 }
 </style>

@@ -57,7 +57,7 @@ onMounted(() => {
 }
 
 .item {
-  margin: 0px 7px;
+  margin: 0 0.5rem;
 }
 
 @media only screen and (min-width: 768px) {

@@ -1,44 +1,38 @@
 <template>
   <div class="title">{{ t('user_settings.settings') }}</div>
-  <div class="settings" v-if="updatedSettings">
-    <ContentContainer class="section" :container-title="t('user_settings.appearance')">
+  <div class="flex flex-column gap-3" v-if="updatedSettings">
+    <ContentContainer :container-title="t('user_settings.appearance')">
       <div class="line">
         {{ t('user_settings.css_sheet') }}:
         <Button
           :label="updatedSettings.css_sheet_name ?? 'Default'"
           size="small"
-          style="margin-left: 5px"
+          class="ml-1"
           v-tooltip.top="t('user_settings.change_css_sheet')"
           @click="changeCssSheetDialogVisible = true"
         />
       </div>
-      <div class="line" style="margin-top: 10px">
-        <Checkbox
-          v-model="updatedSettings.show_upload_method"
-          name="show_upload_method"
-          :binary="true"
-          inputId="show_upload_method"
-          style="margin-right: 5px"
-        />
+      <div class="line mt-2">
+        <Checkbox v-model="updatedSettings.show_upload_method" name="show_upload_method" :binary="true" inputId="show_upload_method" class="mr-1" />
         <label for="show_upload_method">{{ t('user_settings.show_upload_method') }}</label>
       </div>
     </ContentContainer>
-    <ContentContainer class="section" :container-title="t('user_settings.security')">
+    <ContentContainer :container-title="t('user_settings.security')">
       <div class="line">
         {{ t('user_settings.password') }}:
-        <Button :label="t('user.change_password')" size="small" style="margin-left: 5px" @click="changePasswordDialogVisible = true" />
+        <Button :label="t('user.change_password')" size="small" class="ml-1" @click="changePasswordDialogVisible = true" />
       </div>
-      <div class="line" style="margin-top: 10px">
+      <div class="line mt-2">
         {{ t('user_settings.api_keys') }}:
-        <Button :label="t('user_settings.manage_api_keys')" size="small" style="margin-left: 5px" @click="apiKeysDialogVisible = true" />
+        <Button :label="t('user_settings.manage_api_keys')" size="small" class="ml-1" @click="apiKeysDialogVisible = true" />
       </div>
-      <div class="line" style="margin-top: 10px">
+      <div class="line mt-2">
         {{ t('user_settings.passkey') }}:
-        <Button :label="t('user_settings.reset_passkey')" size="small" severity="warn" style="margin-left: 5px" @click="resetPasskeyDialogVisible = true" />
+        <Button :label="t('user_settings.reset_passkey')" size="small" severity="warn" class="ml-1" @click="resetPasskeyDialogVisible = true" />
       </div>
     </ContentContainer>
-    <ContentContainer class="section" :container-title="t('user_settings.privacy')">
-      <div class="line anonymous" style="margin-bottom: 15px">
+    <ContentContainer :container-title="t('user_settings.privacy')">
+      <div class="line anonymous mb-3">
         <Button
           :label="t('user_settings.paranoia_make_all_uploads_anonymous')"
           size="small"
@@ -57,15 +51,9 @@
       </div>
       <ParanoiaSettingsTable v-model="updatedSettings" />
     </ContentContainer>
-    <ContentContainer v-if="publicSettings.irc_enabled" class="section" :container-title="t('user_settings.irc')">
-      <div class="line" v-if="publicSettings.irc_webchat_enabled" style="margin-bottom: 10px">
-        <Checkbox
-          v-model="updatedSettings.irc_site_embed_enabled"
-          name="irc_site_embed_enabled"
-          :binary="true"
-          inputId="irc_site_embed_enabled"
-          style="margin-right: 5px"
-        />
+    <ContentContainer v-if="publicSettings.irc_enabled" :container-title="t('user_settings.irc')">
+      <div class="line mb-2" v-if="publicSettings.irc_webchat_enabled">
+        <Checkbox v-model="updatedSettings.irc_site_embed_enabled" name="irc_site_embed_enabled" :binary="true" inputId="irc_site_embed_enabled" class="mr-1" />
         <label for="irc_site_embed_enabled">{{ t('user_settings.show_irc_on_homepage') }}</label>
       </div>
       <div class="line">
@@ -75,29 +63,29 @@
           :label="t('user_settings.reset_irc_password')"
           size="small"
           severity="warn"
-          style="margin-left: 5px"
+          class="ml-1"
           @click="ircDialogVisible = true"
         />
-        <Button v-else :label="t('user_settings.create_irc_account')" size="small" style="margin-left: 5px" @click="ircDialogVisible = true" />
+        <Button v-else :label="t('user_settings.create_irc_account')" size="small" class="ml-1" @click="ircDialogVisible = true" />
       </div>
-      <div v-if="userStore.irc_password" class="line" style="margin-top: 10px">
+      <div v-if="userStore.irc_password" class="line mt-2">
         <b>{{ t('user_settings.irc_username_label') }}:</b> {{ userStore.username }}
       </div>
-      <div v-if="userStore.irc_password" class="line" style="margin-top: 5px">
+      <div v-if="userStore.irc_password" class="line mt-1">
         <b>{{ t('user_settings.irc_password_label') }}:</b>
-        <code v-if="ircPasswordVisible" style="margin-left: 5px">{{ userStore.irc_password }}</code>
+        <code v-if="ircPasswordVisible" class="ml-1">{{ userStore.irc_password }}</code>
         <Button
           :label="ircPasswordVisible ? t('user_settings.hide_irc_password') : t('user_settings.show_irc_password')"
           size="small"
           severity="secondary"
-          style="margin-left: 5px"
+          class="ml-1"
           @click="ircPasswordVisible = !ircPasswordVisible"
         />
       </div>
     </ContentContainer>
-  </div>
-  <div class="wrapper-center">
-    <Button :label="t('user_settings.save')" size="small" @click="saveSettings" />
+    <div class="wrapper-center">
+      <Button :label="t('user_settings.save')" size="small" @click="saveSettings" />
+    </div>
   </div>
   <Dialog closeOnEscape modal :header="t('user_settings.change_css_sheet')" v-model:visible="changeCssSheetDialogVisible">
     <CssSheetList @sheetClicked="cssSheetChanged" />
@@ -274,12 +262,9 @@ onBeforeUnmount(() => {
 .line {
   align-items: center;
 }
-.section {
-  margin-bottom: 15px;
-}
 .anonymous {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 </style>

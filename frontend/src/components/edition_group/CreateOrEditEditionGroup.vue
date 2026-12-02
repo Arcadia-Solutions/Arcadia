@@ -97,16 +97,10 @@
       </Message>
     </div>
     <div class="release-date">
-      <div class="line" style="margin-bottom: 5px">
+      <div class="line mb-1">
         <label for="release_date" class="block">{{ t('general.release_date') }}</label>
-        <div class="only-year-known" style="margin-left: 10px">
-          <Checkbox
-            v-model="editionGroupForm.release_date_only_year_known"
-            style="margin-right: 3px"
-            inputId="only_year_known"
-            binary
-            @change="onOnlyYearKnownChange"
-          />
+        <div class="only-year-known ml-2">
+          <Checkbox v-model="editionGroupForm.release_date_only_year_known" class="mr-1" inputId="only_year_known" binary @change="onOnlyYearKnownChange" />
           <label for="only_year_known">{{ t('title_group.only_year_known') }}</label>
         </div>
       </div>
@@ -331,16 +325,16 @@ onMounted(() => {
 }
 
 .release-date {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 
 .input-list {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 
 .input-list .p-component {
-  margin-right: 5px;
-  margin-bottom: 5px;
+  margin-right: 0.25rem;
+  margin-bottom: 0.25rem;
 }
 
 .input-list input {
@@ -348,6 +342,6 @@ onMounted(() => {
 }
 
 .validate-button {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

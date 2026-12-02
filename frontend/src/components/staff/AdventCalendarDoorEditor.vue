@@ -158,19 +158,19 @@ const toggleReward = (rewardName: RewardName, enabled: boolean) => {
 .advent-calendar-door-editor {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 .row,
 .reward-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 1rem;
 }
 .rewards {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 1rem;
 }
 .staff-notes {
   width: 100%;
@@ -178,7 +178,7 @@ const toggleReward = (rewardName: RewardName, enabled: boolean) => {
 .checkbox-row {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .reward-type {
   width: 12em;

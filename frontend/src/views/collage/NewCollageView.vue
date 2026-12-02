@@ -13,14 +13,14 @@
       </div>
       <!-- <TitleGroupTagsInput v-model="form.tags" /> -->
       <FloatLabel>
-        <Textarea v-model="form.description" name="description" rows="5" style="width: 100%" />
+        <Textarea v-model="form.description" name="description" rows="5" class="w-full" />
         <label for="description">{{ t('general.description') }}</label>
       </FloatLabel>
       <FloatLabel>
         <InputText v-model="form.cover" name="cover" size="small" style="width: 40%" />
         <label for="cover">{{ t('collage.cover_url') }}</label>
       </FloatLabel>
-      <div class="wrapper-center" style="margin-top: 15px">
+      <div class="wrapper-center mt-3">
         <Button :label="t('collage.create')" :loading @click="sendCollage" />
       </div>
     </Form>

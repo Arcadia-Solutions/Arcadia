@@ -1,6 +1,6 @@
 <template>
   <div class="advent-calendars-manager">
-    <div class="wrapper-center" style="margin-bottom: 20px">
+    <div class="wrapper-center mb-3">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('advent_calendar.add_new')" @click="openEditor()" />
     </div>
     <DataTable :value="calendars" size="small" dataKey="id">
@@ -19,8 +19,8 @@
       </Column>
       <Column :header="t('general.action', 2)">
         <template #body="slotProps">
-          <i class="pi pi-pen-to-square cursor-pointer" v-tooltip.top="t('general.edit')" @click="openEditor(slotProps.data)" style="margin-right: 10px" />
-          <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('general.delete')" @click="calendarBeingDeleted = slotProps.data" style="margin-right: 10px" />
+          <i class="pi pi-pen-to-square cursor-pointer mr-2" v-tooltip.top="t('general.edit')" @click="openEditor(slotProps.data)" />
+          <i class="pi pi-trash cursor-pointer mr-2" v-tooltip.top="t('general.delete')" @click="calendarBeingDeleted = slotProps.data" />
           <i class="pi pi-replay cursor-pointer" v-tooltip.top="t('advent_calendar.reset_my_progress')" @click="resetMyProgress(slotProps.data)" />
         </template>
       </Column>

@@ -102,7 +102,7 @@ const sendThread = async ({ valid }: FormSubmitEvent) => {
 
 <style scoped>
 .title {
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 .thread-name {
   .p-inputtext {
@@ -110,6 +110,6 @@ const sendThread = async ({ valid }: FormSubmitEvent) => {
   }
 }
 .bbcode-editor {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 </style>

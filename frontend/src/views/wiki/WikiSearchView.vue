@@ -1,10 +1,10 @@
 <template>
   <ContentContainer class="search-form">
-    <FloatLabel style="margin-bottom: 10px">
+    <FloatLabel class="mb-2">
       <InputText v-model="searchString" size="small" @keydown.enter="updateUrl" />
       <label>{{ t('general.search') }}</label>
     </FloatLabel>
-    <Checkbox v-model="titleOnly" :binary="true" inputId="titleOnly" style="margin-right: 5px" />
+    <Checkbox v-model="titleOnly" :binary="true" inputId="titleOnly" class="mr-1" />
     <label for="titleOnly">{{ t('wiki.title_only') }}</label>
     <div class="wrapper-center">
       <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
@@ -104,9 +104,9 @@ watch(
 
 <style scoped>
 .search-form {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   display: flex;
-  gap: 15px;
+  gap: 1rem;
   flex-wrap: wrap;
   align-items: center;
 }

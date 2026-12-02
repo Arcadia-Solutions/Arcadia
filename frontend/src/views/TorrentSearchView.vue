@@ -106,6 +106,6 @@ watch(
 
 <style scoped>
 .torrent-search-inputs {
-  margin-bottom: 25px;
+  margin-bottom: 1.5rem;
 }
 </style>

@@ -122,12 +122,12 @@ watch(
 
 <style scoped>
 .torrent-request-search-inputs {
-  margin-bottom: 25px;
+  margin-bottom: 1.5rem;
 }
 .actions {
   text-align: center;
   i {
-    margin: 15px 10px;
+    margin: 1rem 0.5rem;
     color: var(--p-text-color);
   }
 }

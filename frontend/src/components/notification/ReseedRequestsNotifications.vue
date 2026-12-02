@@ -7,7 +7,7 @@
             {{ slotProps.data.title_group_name }}
           </RouterLink>
           <RouterLink :to="`/title-group/${slotProps.data.title_group_id}?torrentId=${slotProps.data.torrent_id}`">
-            <i class="pi pi-arrow-right" style="color: var(--p-text-color); font-size: 0.7em; margin-left: 5px" />
+            <i class="pi pi-arrow-right ml-1" style="color: var(--p-text-color); font-size: 0.7em" />
           </RouterLink>
         </div>
       </template>

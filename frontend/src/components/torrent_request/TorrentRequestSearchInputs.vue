@@ -1,6 +1,6 @@
 <template>
   <ContentContainer>
-    <div id="torrent-request-search-inputs">
+    <div id="torrent-request-search-inputs" class="flex flex-column gap-3">
       <div class="line">
         <FloatLabel>
           <InputText class="title-group-name" size="small" v-model="searchForm.title_group_name" name="title_group_name" />
@@ -13,11 +13,11 @@
           <label for="tags">{{ t('general.tags_comma_separated') }}</label>
         </FloatLabel>
       </div> -->
-      <div class="include-filled-checkbox" style="margin-top: 15px">
+      <div class="include-filled-checkbox">
         <Checkbox v-model="searchForm.include_filled" inputId="include_filled" :binary="true" />
-        <label for="include_filled" style="margin-left: 5px">{{ t('torrent_request.include_filled') }}</label>
+        <label for="include_filled" class="ml-1">{{ t('torrent_request.include_filled') }}</label>
       </div>
-      <div class="flex justify-content-center" style="margin-top: 15px">
+      <div class="flex justify-content-center">
         <Button :loading :label="t('general.search')" @click="search" size="small" />
       </div>
     </div>

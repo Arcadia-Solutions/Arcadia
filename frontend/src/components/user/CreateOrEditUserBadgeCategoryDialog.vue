@@ -1,7 +1,7 @@
 <template>
   <div class="user-badge-category-dialog">
     <FloatLabel>
-      <InputText name="name" v-model="category.name" style="width: 100%" />
+      <InputText name="name" v-model="category.name" class="w-full" />
       <label>{{ t('general.name') }}</label>
     </FloatLabel>
     <div class="wrapper-center">
@@ -61,6 +61,6 @@ onMounted(() => {
   max-width: 400px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

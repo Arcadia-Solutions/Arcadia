@@ -27,7 +27,7 @@ const icon = computed(() => getRatingIcon(settings.rating_icons, props.rating))
 .user-rating {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
 }
 .user-rating span {
   font-weight: inherit;

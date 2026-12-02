@@ -75,7 +75,7 @@ onMounted(() => {
   width: 60vw;
 }
 .input {
-  margin-bottom: 25px;
+  margin-bottom: 1.5rem;
 }
 .avatar-url {
   width: 60%;

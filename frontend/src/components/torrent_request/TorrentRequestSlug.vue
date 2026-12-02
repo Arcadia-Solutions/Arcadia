@@ -105,6 +105,6 @@ const computedSecondSlug = computed<string[]>(() => {
   font-weight: 300;
 }
 .separator {
-  margin: 0 4px;
+  margin: 0 0.25rem;
 }
 </style>

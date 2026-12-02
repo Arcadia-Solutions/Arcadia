@@ -185,8 +185,8 @@ onMounted(() => {
 .shop-items {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  margin-top: 15px;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .loading {

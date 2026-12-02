@@ -265,11 +265,11 @@
             {{ $form.torrent_file.error?.message }}
           </Message>
         </FormField>
-        <FloatLabel v-if="effectiveUploadInfo?.allow_uploader_set_torrent_bonus_points_cost" style="margin-top: 30px">
+        <FloatLabel v-if="effectiveUploadInfo?.allow_uploader_set_torrent_bonus_points_cost" class="mt-5">
           <InputNumber v-model="displayBonusPointsSnatchCost" name="bonus_points_snatch_cost" :min="0" :step="1" size="small" />
           <label for="bonus_points_snatch_cost">{{ publicArcadiaSettings.bonus_points_alias }} {{ t('torrent.snatch_cost') }}</label>
         </FloatLabel>
-        <div v-if="!initialTorrent || userStore.permissions.includes('edit_torrent_trumpable')" class="line togglable-input" style="margin-top: 20px">
+        <div v-if="!initialTorrent || userStore.permissions.includes('edit_torrent_trumpable')" class="line togglable-input mt-3">
           <div class="checkbox" v-tooltip.top="t('torrent.trumpable_hint')">
             <Checkbox v-model="isTrumpable" binary inputId="is_trumpable" name="is_trumpable" />
             <label for="is_trumpable"> {{ t('torrent.trumpable') }} </label>
@@ -285,7 +285,7 @@
         </div>
         <div class="flex align-items-center upload-as-anonymous">
           <Checkbox v-model="torrentForm.uploaded_as_anonymous" inputId="anonymous" name="anonymous" binary />
-          <label for="anonymous" style="margin-left: 5px"> {{ t('torrent.upload_as_anonymous') }}</label>
+          <label for="anonymous" class="ml-1"> {{ t('torrent.upload_as_anonymous') }}</label>
         </div>
       </div>
       <div class="flex justify-content-center">
@@ -669,7 +669,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     .p-checkbox {
-      margin-right: 4px;
+      margin-right: 0.25rem;
     }
   }
 }
@@ -677,12 +677,12 @@ onMounted(() => {
   min-width: 200px;
 }
 .togglable-input {
-  margin-top: 30px;
+  margin-top: 2rem;
   display: flex;
   align-items: center;
   .p-floatlabel {
     margin-top: 0;
-    margin-left: 10px;
+    margin-left: 0.5rem;
   }
 }
 
@@ -695,17 +695,17 @@ onMounted(() => {
 }
 
 .upload-as-anonymous {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .validate-button {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>
 <style>
 #create-torrent {
   .p-fileupload {
     max-width: 300px;
-    margin-top: 15px;
+    margin-top: 1rem;
   }
 }
 </style>

@@ -66,17 +66,17 @@ const deleteRequest = () => {
   align-items: center;
 }
 .warning {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
   text-align: center;
 }
 .refund {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .input {
   width: 25em;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 </style>

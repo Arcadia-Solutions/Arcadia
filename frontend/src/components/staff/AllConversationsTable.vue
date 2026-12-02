@@ -121,24 +121,24 @@ const { searchForm, filterUsername, searchResults, totalResults, totalPages, upd
 
 <style scoped>
 .search-form {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .search-form :deep(.content-body) {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .search-term input {
   width: 300px;
 }
 .all-conversations-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .search-titles-only {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 5px;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
 }
 </style>

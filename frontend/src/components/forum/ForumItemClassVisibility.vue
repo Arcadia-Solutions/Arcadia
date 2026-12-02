@@ -21,6 +21,6 @@ defineProps<{
 .class-visibility {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0.25rem;
 }
 </style>

@@ -52,6 +52,6 @@ const emit = defineEmits<{
   flex-wrap: wrap;
 }
 .preview-table {
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
 }
 </style>

@@ -107,7 +107,7 @@ const revoke = () => {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
+  gap: 0.5rem;
 }
 .badge {
   display: flex;
@@ -147,6 +147,6 @@ const revoke = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

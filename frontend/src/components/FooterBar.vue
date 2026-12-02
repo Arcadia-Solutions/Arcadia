@@ -15,6 +15,6 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 <style scoped>
 #footer {
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 </style>

@@ -9,13 +9,13 @@
     </Column>
     <Column :header="t('general.comment')">
       <template #body="slotProps">
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div class="left" style="overflow: hidden">
-            <span style="text-overflow: ellipsis; white-space: nowrap; overflow: hidden; display: block">
+        <div class="flex justify-content-between align-items-center">
+          <div class="left overflow-hidden">
+            <span class="text-overflow-ellipsis white-space-nowrap overflow-hidden block">
               {{ slotProps.data.content }}
             </span>
           </div>
-          <div class="right" style="width: 10em; text-align: right">
+          <div class="right text-right" style="width: 10em">
             {{ t('general.by') }}
             <RouterLink :to="`/user/${slotProps.data.created_by.id}`">
               {{ slotProps.data.created_by.username }}

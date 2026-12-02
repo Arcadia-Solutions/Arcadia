@@ -11,7 +11,7 @@
         />
       </li>
     </ul>
-    <div v-if="canManageRelatedForumThread" style="margin-top: 10px">
+    <div v-if="canManageRelatedForumThread" class="mt-2">
       <AutoComplete
         v-model="newThreadName"
         :suggestions="foundThreads"
@@ -24,7 +24,7 @@
     </div>
     <Dialog v-model:visible="confirmDialogVisible" modal :header="t('forum.remove_related_thread')">
       <p>{{ t('forum.remove_related_thread_confirm') }}</p>
-      <div class="wrapper-center" style="gap: 10px; margin-top: 20px">
+      <div class="wrapper-center gap-2 mt-3">
         <Button :label="t('general.cancel')" size="small" severity="secondary" @click="confirmDialogVisible = false" />
         <Button :label="t('general.confirm')" size="small" severity="danger" @click="confirmRemove" />
       </div>

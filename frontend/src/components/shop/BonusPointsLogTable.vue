@@ -204,14 +204,14 @@ onMounted(() => {
 
 <style scoped>
 .bonus-points-log {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 
 .filters {
   display: flex;
   align-items: flex-end;
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 1rem;
+  margin-bottom: 1rem;
   flex-wrap: wrap;
 }
 

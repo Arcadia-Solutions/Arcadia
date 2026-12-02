@@ -4,7 +4,7 @@
       <InputText class="custom-title-input" name="custom_title" v-model="customTitle" />
       <label for="custom_title">{{ t('user.custom_title') }}</label>
     </FloatLabel>
-    <Button :label="t('general.save')" size="small" style="margin-top: 10px" :loading @click="saveCustomTitle()" />
+    <Button :label="t('general.save')" size="small" class="mt-2" :loading @click="saveCustomTitle()" />
   </div>
 </template>
 

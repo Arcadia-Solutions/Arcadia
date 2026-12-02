@@ -135,21 +135,21 @@ const copyCreatedApiKey = () => {
   width: 60vw;
 }
 .created-api-key {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .created-api-key-value {
   align-items: center;
   display: flex;
-  gap: 10px;
-  margin-top: 5px;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
 }
 .scope {
-  margin-right: 5px;
+  margin-right: 0.25rem;
 }
 .creation {
   align-items: center;
   display: flex;
-  gap: 15px;
-  margin-top: 20px;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 </style>

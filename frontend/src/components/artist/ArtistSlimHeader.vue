@@ -101,7 +101,7 @@ const onArtistDeleted = () => {
 }
 .actions {
   i {
-    margin: 0 3px;
+    margin: 0 0.25rem;
     cursor: pointer;
   }
 }

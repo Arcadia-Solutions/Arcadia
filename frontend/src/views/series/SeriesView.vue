@@ -170,9 +170,9 @@ watch(
 .actions {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
   i {
-    margin-left: 5px;
+    margin-left: 0.25rem;
   }
 }
 </style>

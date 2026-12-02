@@ -45,7 +45,7 @@
           />
         </div>
       </div>
-      <div class="flex justify-content-center" style="margin-top: 15px">
+      <div class="flex justify-content-center mt-3">
         <Button :loading :label="t('general.search')" @click="search" />
       </div>
     </div>
@@ -125,13 +125,13 @@ watch(
 <style scoped>
 .line {
   display: flex;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .dropdown {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 </style>

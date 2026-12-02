@@ -49,7 +49,7 @@
   <Dialog closeOnEscape modal :header="t('title_group.existing_title_group')" v-model:visible="existingTitleGroupModalVisible">
     {{ t('title_group.existing_title_group_explanation') }}
     <br />
-    <div class="wrapper-center" style="margin-top: 15px">
+    <div class="wrapper-center mt-3">
       <RouterLink :to="`/title-group/${existingTitleGroupId}`">
         <span class="bold"> {{ t('title_group.go_to_title_group') }}</span>
       </RouterLink>
@@ -179,7 +179,7 @@ const externalDBDataFound = (data: ExternalDBData) => {
 </script>
 <style scoped>
 .input {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .name-input {
   width: 40%;
@@ -191,7 +191,7 @@ const externalDBDataFound = (data: ExternalDBData) => {
   display: flex;
   align-items: center;
   .external-db-input {
-    margin-right: 10px;
+    margin-right: 0.5rem;
   }
 }
 .select-content-type {

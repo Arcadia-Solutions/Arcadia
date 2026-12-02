@@ -55,8 +55,8 @@ const save = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 .slider {
   width: 300px;

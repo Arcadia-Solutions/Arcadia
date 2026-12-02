@@ -106,6 +106,6 @@ defineExpose({
   width: 500px;
 }
 .validate-button {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

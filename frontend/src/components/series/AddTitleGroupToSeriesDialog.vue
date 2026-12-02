@@ -3,7 +3,7 @@
     <div class="input-wrapper">
       <InputText placeholder="title group link" v-model="titleGroupLink" />
     </div>
-    <div class="wrapper-center" style="margin-top: 10px">
+    <div class="wrapper-center mt-2">
       <Button :label="t('series.add_title_group_to_series')" size="small" :loading @click="addTitleGroup" />
     </div>
   </div>

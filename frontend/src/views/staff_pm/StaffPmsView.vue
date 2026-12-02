@@ -16,7 +16,7 @@ const { t } = useI18n()
 </script>
 <style scoped>
 .actions {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   a {
     color: var(--p-text-color);
   }

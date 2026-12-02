@@ -37,7 +37,7 @@
           <label for="orderDropdown">{{ t('general.order_by') }}</label>
         </FloatLabel>
       </div>
-      <div class="flex justify-content-center" style="margin-top: 15px">
+      <div class="flex justify-content-center mt-3">
         <Button :loading :label="t('general.search')" @click="search" />
       </div>
     </div>
@@ -110,7 +110,7 @@ watch(
 .line {
   display: flex;
   align-items: end;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 </style>

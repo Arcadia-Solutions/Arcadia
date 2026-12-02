@@ -126,6 +126,6 @@ onMounted(fetchActivities)
 
 <style scoped>
 .torrent-activity-table :deep(.p-datatable-column-header-content) {
-  margin-right: 0.8rem;
+  margin-right: 1rem;
 }
 </style>

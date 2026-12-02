@@ -43,7 +43,7 @@
       <label>{{ t('donation.note') }}</label>
     </FloatLabel>
 
-    <div class="wrapper-center" style="margin-top: 30px">
+    <div class="wrapper-center mt-5">
       <Button :label="t('general.confirm')" size="small" :loading="loading" type="submit" />
     </div>
   </Form>
@@ -148,6 +148,6 @@ onMounted(() => {
 .donation-dialog {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

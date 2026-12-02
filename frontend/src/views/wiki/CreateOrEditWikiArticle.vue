@@ -64,7 +64,7 @@ onMounted(() => {
 
 <style scoped>
 .wiki-title {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
   input {
     width: 100%;
   }

@@ -181,24 +181,24 @@ onMounted(() => {
 .checkbox-field {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 .sort-by-field {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .sort-direction-field {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .allowed-users-field {
-  margin-top: 20px;
+  margin-top: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .actions {
-  margin-top: 20px;
+  margin-top: 1rem;
   display: flex;
-  gap: 10px;
+  gap: 0.5rem;
 }
 </style>

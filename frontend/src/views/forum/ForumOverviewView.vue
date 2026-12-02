@@ -1,6 +1,6 @@
 <template>
-  <div v-if="forumOverview">
-    <ContentContainer :container-title="t('forum.latest_post', 2)" style="margin-bottom: 30px">
+  <div v-if="forumOverview" class="flex flex-column gap-3">
+    <ContentContainer :container-title="t('forum.latest_post', 2)">
       <ForumSearchResults :search-results="forumOverview.latest_posts_in_threads" />
     </ContentContainer>
     <div class="actions">
@@ -18,13 +18,13 @@
       </RouterLink>
       <i
         v-if="userStore.permissions.includes('edit_forum_category')"
-        class="pi pi-arrow-right-arrow-left"
-        style="cursor: pointer; color: var(--p-text-color)"
+        class="pi pi-arrow-right-arrow-left cursor-pointer"
+        style="color: var(--p-text-color)"
         v-tooltip.top="t('forum.reorder_categories')"
         @click="reorderCategoriesDialogVisible = true"
       />
     </div>
-    <ForumCategoryOverview class="forum-category" v-for="category in forumOverview.forum_categories" :key="category.id" :forum-category="category" />
+    <ForumCategoryOverview v-for="category in forumOverview.forum_categories" :key="category.id" :forum-category="category" />
     <Dialog closeOnEscape modal :header="t('forum.reorder_categories')" v-model:visible="reorderCategoriesDialogVisible">
       <ReorderForumCategoryOrSubCategoryDialog
         v-if="reorderCategoriesDialogVisible"
@@ -68,15 +68,11 @@ const onCategoriesReordered = () => {
 
 <style scoped>
 .actions {
-  margin-bottom: 15px;
   display: flex;
   justify-content: center;
   > a {
-    margin: 0 10px;
+    margin: 0 0.5rem;
     color: var(--p-text-color);
   }
-}
-.forum-category {
-  margin-bottom: 20px;
 }
 </style>

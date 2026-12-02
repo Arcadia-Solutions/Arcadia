@@ -147,7 +147,7 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 .cell-actions {
   display: flex;
   justify-content: center;
-  gap: 4px;
+  gap: 0.25rem;
 }
 
 .cell-stat {

@@ -68,9 +68,9 @@ const sendEdits = () => {
 </script>
 <style scoped>
 .wrapper-center {
-  margin-top: 10px;
+  margin-top: 0.5rem;
   .p-button {
-    margin: 0 10px;
+    margin: 0 0.5rem;
   }
 }
 </style>

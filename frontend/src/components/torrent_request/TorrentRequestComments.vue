@@ -113,12 +113,12 @@ const sendComment = () => {
 .new-comment {
   display: flex;
   flex-direction: column;
-  margin-top: 30px;
-  margin-bottom: 30px;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
   align-items: flex-end;
 }
 .post-button {
   width: 5em;
-  margin-top: 5px;
+  margin-top: 0.25rem;
 }
 </style>

@@ -8,7 +8,7 @@
         optionValue="id"
         size="small"
         filter
-        style="width: 100%"
+        class="w-full"
         :loading="loadingBadges"
       >
         <template #option="{ option }">
@@ -25,7 +25,7 @@
     </FloatLabel>
 
     <FloatLabel>
-      <Textarea v-model="note" rows="3" style="width: 100%" />
+      <Textarea v-model="note" rows="3" class="w-full" />
       <label>{{ t('user_badge.note') }}</label>
     </FloatLabel>
 
@@ -94,12 +94,12 @@ onMounted(() => {
   max-width: 500px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 .badge-option {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .badge-icon {
   width: 32px;

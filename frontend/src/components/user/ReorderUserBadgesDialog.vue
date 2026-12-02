@@ -52,7 +52,7 @@ const save = () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 15px;
+  gap: 1rem;
 }
 .badge-thumb {
   width: 32px;

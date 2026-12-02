@@ -173,11 +173,11 @@ const onSubCategoryDeleted = () => {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
   .actions {
     i {
       color: var(--p-text-color);
-      margin-left: 7px;
+      margin-left: 0.5rem;
     }
   }
 }
@@ -188,8 +188,10 @@ const onSubCategoryDeleted = () => {
   display: flex;
   .pi-sparkles {
     font-size: 0.95em;
+    /* stylelint-disable declaration-property-value-allowed-list -- nudges the sparkles onto the icon's corner, relative to its font size */
     margin-left: -0.5em;
     margin-top: -0.4em;
+    /* stylelint-enable declaration-property-value-allowed-list */
   }
 }
 </style>

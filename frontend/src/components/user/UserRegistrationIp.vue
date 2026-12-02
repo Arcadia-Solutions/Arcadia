@@ -81,6 +81,6 @@ getUserRegistrationIp(props.userId).then((data) => {
 .actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 </style>

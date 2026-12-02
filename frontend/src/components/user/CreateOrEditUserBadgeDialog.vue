@@ -1,23 +1,23 @@
 <template>
   <div class="user-badge-dialog">
     <FloatLabel>
-      <InputText name="name" v-model="badge.name" style="width: 100%" />
+      <InputText name="name" v-model="badge.name" class="w-full" />
       <label>{{ t('general.name') }}</label>
     </FloatLabel>
 
     <FloatLabel>
-      <Textarea name="description" v-model="badge.description" rows="3" style="width: 100%" />
+      <Textarea name="description" v-model="badge.description" rows="3" class="w-full" />
       <label>{{ t('general.description') }}</label>
     </FloatLabel>
 
     <FloatLabel>
-      <InputText name="image_url" v-model="badge.image_url" style="width: 100%" />
+      <InputText name="image_url" v-model="badge.image_url" class="w-full" />
       <label>{{ t('user_badge.image_url') }}</label>
     </FloatLabel>
     <img v-if="badge.image_url" :src="badge.image_url" class="badge-preview" alt="badge preview" />
 
     <FloatLabel>
-      <Select v-model="badge.category_id" :options="categories" optionLabel="name" optionValue="id" size="small" style="width: 100%" />
+      <Select v-model="badge.category_id" :options="categories" optionLabel="name" optionValue="id" size="small" class="w-full" />
       <label>{{ t('user_badge.category') }}</label>
     </FloatLabel>
 
@@ -36,7 +36,7 @@
         optionLabel="label"
         optionValue="value"
         size="small"
-        style="width: 100%"
+        class="w-full"
         @update:modelValue="onTypeChanged"
       />
       <label>{{ t('user_badge.badge_type') }}</label>
@@ -80,7 +80,7 @@
         <label>{{ t('user_badge.minimum_post_character_count') }}</label>
       </FloatLabel>
       <FloatLabel>
-        <InputText v-model="forumPostsSubstringProxy" style="width: 100%" />
+        <InputText v-model="forumPostsSubstringProxy" class="w-full" />
         <label>{{ t('user_badge.required_substring') }}</label>
       </FloatLabel>
     </template>
@@ -96,7 +96,7 @@
         <label>{{ t('user_badge.minimum_thread_name_character_count') }}</label>
       </FloatLabel>
       <FloatLabel>
-        <InputText v-model="forumThreadsSubstringProxy" style="width: 100%" />
+        <InputText v-model="forumThreadsSubstringProxy" class="w-full" />
         <label>{{ t('user_badge.required_substring') }}</label>
       </FloatLabel>
     </template>
@@ -104,14 +104,7 @@
     <template v-else-if="badge.badge_type === UserBadgeType.AdventCalendarDoors && adventCalendarDoorsCriteria">
       <h3>{{ t('user_badge.criteria') }}</h3>
       <FloatLabel>
-        <Select
-          v-model="adventCalendarDoorsCriteria.calendar_id"
-          :options="adventCalendars"
-          optionLabel="name"
-          optionValue="id"
-          size="small"
-          style="width: 100%"
-        />
+        <Select v-model="adventCalendarDoorsCriteria.calendar_id" :options="adventCalendars" optionLabel="name" optionValue="id" size="small" class="w-full" />
         <label>{{ t('user_badge.advent_calendar') }}</label>
       </FloatLabel>
       <FloatLabel>
@@ -119,7 +112,7 @@
         <label>{{ t('user_badge.minimum_opened_door_amount') }}</label>
       </FloatLabel>
       <FloatLabel>
-        <MultiSelect v-model="adventCalendarDoorsCriteria.door_names" :options="adventCalendarDoorNames" filter size="small" style="width: 100%" />
+        <MultiSelect v-model="adventCalendarDoorsCriteria.door_names" :options="adventCalendarDoorNames" filter size="small" class="w-full" />
         <label>{{ t('user_badge.door_names') }}</label>
       </FloatLabel>
     </template>
@@ -149,7 +142,7 @@
       <TorrentSearchInputs :loading="false" :initialForm="titleGroupRatingsCriteria.search" displaySearchButton />
     </template>
 
-    <div class="wrapper-center" style="margin-top: 20px">
+    <div class="wrapper-center mt-3">
       <Button :label="t('general.confirm')" size="small" :loading="loading" :disabled="adventCalendarDoorsCriteria?.calendar_id === 0" @click="save()" />
     </div>
   </div>
@@ -377,17 +370,17 @@ onMounted(() => {
   max-width: 900px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 .checkbox-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .checkbox-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .checkbox-item label {
   cursor: pointer;

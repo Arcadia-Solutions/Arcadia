@@ -1,13 +1,13 @@
 <template>
-  <div>
+  <div class="flex flex-column gap-3">
     <div class="title">{{ t('torrent_request.new_request') }}</div>
-    <Accordion :value="titleGroupAccordionValue" class="upload-step-accordion">
+    <Accordion :value="titleGroupAccordionValue">
       <AccordionPanel value="0" :disabled="titleGroupDisabled">
         <AccordionHeader>
-          <div style="display: flex">
+          <div class="flex">
             {{ t('title_group.title') }}
-            <div v-if="titleGroupStore.id !== 0" style="display: flex">
-              :<TitleGroupSlimHeader bold style="margin-left: 5px" :titleGroup="titleGroupStore" :affiliatedArtists="[]" />
+            <div v-if="titleGroupStore.id !== 0" class="flex">
+              :<TitleGroupSlimHeader bold class="ml-1" :titleGroup="titleGroupStore" :affiliatedArtists="[]" />
             </div>
           </div>
         </AccordionHeader>
@@ -16,7 +16,7 @@
         </AccordionContent>
       </AccordionPanel>
     </Accordion>
-    <Accordion :value="torrentAccordionValue" class="upload-step-accordion">
+    <Accordion :value="torrentAccordionValue">
       <AccordionPanel value="0">
         <AccordionHeader>{{ t('torrent.torrent') }}</AccordionHeader>
         <AccordionContent>
@@ -82,23 +82,7 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.announce-url {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 15px;
-  .explanation {
-    margin-right: 10px;
-    font-weight: bold;
-  }
-}
-.form {
-  padding-top: 5px;
-}
 .title {
-  margin-bottom: 20px;
   color: var(--color-primary);
-}
-.upload-step-accordion {
-  margin-bottom: 20px;
 }
 </style>

@@ -8,7 +8,7 @@
         <Button v-if="newCollageEntries.length > 0" @click="removeCollageEntry(index)" icon="pi pi-minus" size="small" />
       </div>
     </div>
-    <div class="wrapper-center" style="margin-top: 10px">
+    <div class="wrapper-center mt-2">
       <Button :label="t('collage.add_entry_to_collage', 2)" size="small" :loading @click="sendCollageEntries" />
     </div>
   </div>
@@ -71,7 +71,7 @@ onMounted(() => addCollageEntry())
   display: flex;
   width: 100%;
   > * {
-    margin: 5px;
+    margin: 0.25rem;
   }
   .note {
     width: 50%;

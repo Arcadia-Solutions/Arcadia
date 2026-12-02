@@ -43,7 +43,7 @@ const emit = defineEmits<{
 
 <style scoped>
 .item-header {
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 
 .item-title {
@@ -55,14 +55,14 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
 .promotion-info {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 0.25rem;
 }
 
 .promotion-status {

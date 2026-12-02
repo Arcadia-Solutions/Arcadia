@@ -341,25 +341,25 @@ watch(
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 7px;
+  margin-bottom: 0.5rem;
   .actions {
     cursor: pointer;
     i {
-      margin-left: 7px;
+      margin-left: 0.5rem;
     }
   }
 }
 .new-post {
   display: flex;
   flex-direction: column;
-  margin-top: 30px;
-  margin-bottom: 30px;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
   align-items: flex-end;
 }
 .subscribe-checkbox {
   display: flex;
   align-items: center;
-  gap: 5px;
-  margin-left: 5px;
+  gap: 0.25rem;
+  margin-left: 0.25rem;
 }
 </style>

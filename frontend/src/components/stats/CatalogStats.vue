@@ -1,5 +1,5 @@
 <template>
-  <div class="catalog-stats">
+  <div class="flex flex-column gap-3">
     <ContentContainer :containerTitle="t('stats.title_groups_per_release_year')">
       <Chart v-if="releaseYearChartOptions" class="release-year-chart" :options="releaseYearChartOptions" />
       <div v-if="titlesWithoutReleaseDate > 0" class="caption">
@@ -47,13 +47,6 @@ const contentTypeChartOptions = computed(() =>
 </script>
 
 <style scoped>
-.catalog-stats {
-  width: 100%;
-  > * + * {
-    margin-top: 10px;
-  }
-}
-
 .release-year-chart {
   height: 140px;
 }

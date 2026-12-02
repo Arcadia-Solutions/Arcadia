@@ -49,8 +49,8 @@ const handleLogin = async () => {
 <style scoped>
 .remember-wrapper {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
   align-items: center;
 }
 .form {

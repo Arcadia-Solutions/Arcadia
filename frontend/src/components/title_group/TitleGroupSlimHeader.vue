@@ -47,6 +47,6 @@ defineProps<{
 </script>
 <style scoped>
 .title-group-name {
-  margin-right: 5px;
+  margin-right: 0.25rem;
 }
 </style>

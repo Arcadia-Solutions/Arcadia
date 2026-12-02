@@ -1,6 +1,6 @@
 <template>
   <div class="edit-artist">
-    <FloatLabel style="margin-bottom: 30px">
+    <FloatLabel class="mb-5">
       <InputText name="name" v-model="editedArtist.name" />
       <label for="name">{{ t('artist.name') }}</label>
     </FloatLabel>
@@ -133,22 +133,22 @@ onMounted(() => {
   width: 50vw;
 }
 .pictures {
-  margin-top: 20px;
-  margin-bottom: 20px;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
 .aliases,
 .external-links {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .input-list {
   label {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: 0.5rem;
   }
   div {
     display: flex;
-    gap: 5px;
-    margin-bottom: 5px;
+    gap: 0.25rem;
+    margin-bottom: 0.25rem;
     input {
       flex: 1;
     }

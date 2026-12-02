@@ -40,8 +40,8 @@
                 <i
                   v-if="canDeleteBadge"
                   v-tooltip.top="t('general.delete')"
-                  class="action pi pi-trash cursor-pointer"
-                  style="color: var(--p-red-500); margin-left: 8px"
+                  class="action pi pi-trash cursor-pointer ml-2"
+                  style="color: var(--p-red-500)"
                   @click="confirmDeleteBadge(data)"
                 />
               </template>
@@ -69,8 +69,8 @@
                 <i
                   v-if="canDeleteCategory"
                   v-tooltip.top="t('general.delete')"
-                  class="action pi pi-trash cursor-pointer"
-                  style="color: var(--p-red-500); margin-left: 8px"
+                  class="action pi pi-trash cursor-pointer ml-2"
+                  style="color: var(--p-red-500)"
                   @click="confirmDeleteCategory(data)"
                 />
               </template>
@@ -254,11 +254,11 @@ onMounted(() => {
 
 <style scoped>
 .user-badges-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .actions {
   color: var(--p-text-color);
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   display: flex;
   justify-content: center;
 }
@@ -272,6 +272,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

@@ -85,13 +85,13 @@ const { t } = useI18n()
 
 <style scoped>
 .rating-filters-container {
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 .rating-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 15px;
+  gap: 1rem;
   padding-top: 10px;
 }
 .content-search {

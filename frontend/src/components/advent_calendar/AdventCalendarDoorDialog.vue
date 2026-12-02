@@ -92,18 +92,18 @@ onMounted(() => {
 .advent-calendar-door-dialog {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 1rem;
   min-width: 20em;
   max-width: 40em;
 }
 .you-received {
   text-align: center;
-  margin-top: 30px;
+  margin-top: 2rem;
 }
 .passphrase {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 0.5rem;
   padding-top: 10px;
 }
 </style>

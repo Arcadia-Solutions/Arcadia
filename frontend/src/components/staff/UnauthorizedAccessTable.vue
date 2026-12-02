@@ -129,6 +129,6 @@ watch(
 
 <style scoped>
 .unauthorized-access-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

@@ -40,15 +40,15 @@ const siteName = config.site_name
 }
 
 .form-item {
-  margin-top: 10px;
+  margin-top: 0.5rem;
 }
 
 .auth-links {
   text-align: center;
-  margin-bottom: 1em;
+  margin-bottom: 1rem;
 }
 
 .auth-links a + a {
-  margin-left: 1em;
+  margin-left: 1rem;
 }
 </style>

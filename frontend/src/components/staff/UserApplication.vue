@@ -77,16 +77,16 @@ const updateApplication = (status: UserApplicationStatus) => {
 
 <style scoped>
 .user-application {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .information {
   .item {
-    margin-bottom: 20px;
+    margin-bottom: 1rem;
     span {
       font-weight: bold;
     }
     .content {
-      margin-top: 5px;
+      margin-top: 0.25rem;
     }
   }
 }
@@ -104,7 +104,7 @@ const updateApplication = (status: UserApplicationStatus) => {
 .buttons {
   text-align: center;
   .p-button {
-    margin: 0 5px;
+    margin: 0 0.25rem;
   }
 }
 </style>

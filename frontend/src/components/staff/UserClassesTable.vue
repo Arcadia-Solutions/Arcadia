@@ -1,14 +1,14 @@
 <template>
   <div class="user-classes-table">
-    <div class="actions wrapper-center" style="color: var(--p-text-color); margin-bottom: 20px">
+    <div class="actions wrapper-center mb-3" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_class.create_user_class')" @click="openDialog()" />
     </div>
-    <div style="max-width: 100%; overflow: hidden">
+    <div class="overflow-hidden" style="max-width: 100%">
       <DataTable :value="tableRows" :loading="loading" scrollable scrollHeight="80vh" size="small" class="flipped-table" tableStyle="table-layout: fixed">
         <Column field="attribute" :header="t('user_class.user_class', 1)" frozen style="width: 15em" bodyStyle="font-weight: bold" />
         <Column v-for="userClass in userClasses" :key="userClass.name" style="width: 17em" bodyStyle="text-align:right">
           <template #header>
-            <div class="class-header" style="text-align: right; width: 100%">
+            <div class="class-header text-right w-full">
               {{ userClass.name }}
               <i
                 v-tooltip.top="t('general.edit')"
@@ -133,12 +133,12 @@ onMounted(() => {
 
 <style scoped>
 .user-classes-table {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 
 .action {
   cursor: pointer;
-  margin-left: 8px;
+  margin-left: 0.5rem;
 }
 
 .flipped-table :deep(.p-datatable-table) {

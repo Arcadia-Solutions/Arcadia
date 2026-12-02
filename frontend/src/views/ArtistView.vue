@@ -122,6 +122,6 @@ watch(() => route.params.id, fetchArtist, { immediate: true })
   flex-wrap: wrap;
 }
 .preview-table {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 </style>

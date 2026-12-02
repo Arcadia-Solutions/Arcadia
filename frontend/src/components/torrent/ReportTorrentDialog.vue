@@ -52,6 +52,6 @@ const sendReport = () => {
 }
 .description {
   width: 25em;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 </style>

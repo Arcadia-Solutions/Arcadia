@@ -12,7 +12,7 @@
       />
       <label>{{ t('user.manage_permissions') }}</label>
     </FloatLabel>
-    <Button :label="t('general.save')" size="small" :loading @click="savePermissions()" style="margin-top: 20px" />
+    <Button :label="t('general.save')" size="small" :loading @click="savePermissions()" class="mt-3" />
   </div>
 </template>
 

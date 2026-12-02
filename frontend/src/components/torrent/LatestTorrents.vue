@@ -56,7 +56,7 @@ const props = defineProps<{
   align-items: center;
   overflow-y: scroll;
   .title-group {
-    margin: 0 5px;
+    margin: 0 0.25rem;
   }
 }
 .title-group {

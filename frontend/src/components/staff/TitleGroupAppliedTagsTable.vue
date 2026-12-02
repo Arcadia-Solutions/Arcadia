@@ -230,20 +230,20 @@ onMounted(fetchAppliedTags)
 
 <style scoped>
 .explanation {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .search-inputs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 15px;
+  gap: 1rem;
 }
 .checkbox {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .applied-tags :deep(.p-datatable-column-header-content) {
-  margin-right: 0.8rem;
+  margin-right: 1rem;
 }
 </style>

@@ -41,7 +41,7 @@ const removeUser = (user: UserLite) => {
 .allowed-users-editor {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .user-row {
   display: flex;

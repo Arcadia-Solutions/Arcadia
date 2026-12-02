@@ -51,7 +51,7 @@
       </Column>
       <Column :header="t('general.action', 2)">
         <template #body="slotProps">
-          <i class="pi pi-pen-to-square cursor-pointer" v-tooltip.top="t('general.edit')" @click="startEditing(slotProps.data)" style="margin-right: 10px" />
+          <i class="pi pi-pen-to-square cursor-pointer mr-2" v-tooltip.top="t('general.edit')" @click="startEditing(slotProps.data)" />
           <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('general.delete')" @click="openDeleteDialog(slotProps.data)" />
         </template>
       </Column>
@@ -315,14 +315,14 @@ const onEmojiDeleted = () => {
 
 <style scoped>
 .emojis-manager {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .emoji-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 15px;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 .emoji-preview {
   height: 1.4em;

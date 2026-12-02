@@ -90,17 +90,17 @@ watch(
 <style scoped>
 .page-title {
   font-size: 1.2em;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 .comment {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .location {
   display: flex;
-  gap: 5px;
+  gap: 0.25rem;
   align-items: center;
   font-size: 0.9em;
-  margin-bottom: 3px;
+  margin-bottom: 0.25rem;
 }
 .location :deep(i) {
   font-size: 0.7em;

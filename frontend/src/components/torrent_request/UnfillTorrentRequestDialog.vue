@@ -48,11 +48,11 @@ const unfillRequest = () => {
   align-items: center;
 }
 .warning {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
   text-align: center;
 }
 .input {
   width: 25em;
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 </style>

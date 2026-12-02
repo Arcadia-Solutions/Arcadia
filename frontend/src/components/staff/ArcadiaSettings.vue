@@ -92,35 +92,35 @@
         <label>{{ t('arcadia_settings.bonus_points_decimal_places') }}</label>
       </FloatLabel>
 
-      <div style="margin-top: 15px">
+      <div class="mt-3">
         <label>{{ t('arcadia_settings.bonus_points_per_endpoint') }}</label>
         <BonusPointsEndpointEditor v-model="settings.bonus_points_per_endpoint" :bpDecimalPlaces="bpDecimalPlaces" />
       </div>
 
-      <div style="margin-top: 10px; margin-bottom: 10px">
+      <div class="mt-2 mb-2">
         <Checkbox
           v-model="settings.reward_bonus_points_per_seeding_client"
           name="reward_bonus_points_per_seeding_client"
           :binary="true"
           inputId="reward_bonus_points_per_seeding_client"
-          style="margin-right: 5px"
+          class="mr-1"
         />
         <label for="reward_bonus_points_per_seeding_client">{{ t('arcadia_settings.reward_bonus_points_per_seeding_client') }}</label>
       </div>
 
-      <div style="margin-top: 10px; margin-bottom: 10px">
+      <div class="mt-2 mb-2">
         <Checkbox
           v-model="settings.charge_bonus_points_on_resnatch"
           name="charge_bonus_points_on_resnatch"
           :binary="true"
           inputId="charge_bonus_points_on_resnatch"
-          style="margin-right: 5px"
+          class="mr-1"
         />
         <label for="charge_bonus_points_on_resnatch">{{ t('arcadia_settings.charge_bonus_points_on_resnatch') }}</label>
       </div>
 
-      <div style="margin-top: 10px; margin-bottom: 10px">
-        <Checkbox v-model="settings.uploads_disabled" name="uploads_disabled" :binary="true" inputId="uploads_disabled" style="margin-right: 5px" />
+      <div class="mt-2 mb-2">
+        <Checkbox v-model="settings.uploads_disabled" name="uploads_disabled" :binary="true" inputId="uploads_disabled" class="mr-1" />
         <label for="uploads_disabled">{{ t('arcadia_settings.uploads_disabled') }}</label>
       </div>
       <BBCodeEditor
@@ -129,7 +129,7 @@
         :initialValue="settings.uploads_disabled_message ?? ''"
         :rows="3"
         @valueChange="(val) => (settings!.uploads_disabled_message = val || null)"
-        style="margin-bottom: 10px"
+        class="mb-2"
       />
 
       <FloatLabel>
@@ -137,13 +137,13 @@
         <label>{{ t('arcadia_settings.approved_image_hosts') }} {{ t('arcadia_settings.approved_image_hosts_hint') }}</label>
       </FloatLabel>
 
-      <div style="margin-top: 10px; margin-bottom: 10px">
+      <div class="mt-2 mb-2">
         <Checkbox
           v-model="settings.display_image_host_drag_and_drop"
           name="display_image_host_drag_and_drop"
           :binary="true"
           inputId="display_image_host_drag_and_drop"
-          style="margin-right: 5px"
+          class="mr-1"
         />
         <label for="display_image_host_drag_and_drop">{{ t('arcadia_settings.display_image_host_drag_and_drop') }}</label>
       </div>
@@ -205,7 +205,7 @@
         <label>{{ t('arcadia_settings.torrent_request_vote_currencies') }}</label>
       </FloatLabel>
 
-      <ContentContainer class="settings-section" :containerTitle="t('arcadia_settings.torrent_upload_settings')" style="margin-top: 20px">
+      <ContentContainer class="settings-section mt-3" :containerTitle="t('arcadia_settings.torrent_upload_settings')">
         <FloatLabel>
           <InputNumber v-model="settings.min_amount_tags_title_group" name="min_amount_tags_title_group" :min="0" :step="1" size="small" />
           <label>{{ t('arcadia_settings.min_amount_tags_title_group') }}</label>
@@ -227,13 +227,13 @@
           <label>{{ t('arcadia_settings.default_torrent_bonus_points_cost') }}</label>
         </FloatLabel>
 
-        <div style="margin-top: 10px; margin-bottom: 30px">
+        <div class="mt-2 mb-5">
           <Checkbox
             v-model="settings.allow_uploader_set_torrent_bonus_points_cost"
             name="allow_uploader_set_torrent_bonus_points_cost"
             :binary="true"
             inputId="allow_uploader_set_torrent_bonus_points_cost"
-            style="margin-right: 5px"
+            class="mr-1"
           />
           <label for="allow_uploader_set_torrent_bonus_points_cost">{{ t('arcadia_settings.allow_uploader_set_torrent_bonus_points_cost') }}</label>
         </div>
@@ -271,7 +271,7 @@
           :initialValue="settings.upload_page_top_text ?? ''"
           :rows="4"
           @valueChange="(val) => (settings!.upload_page_top_text = val || null)"
-          style="margin-top: 15px"
+          class="mt-3"
         />
 
         <BBCodeEditor
@@ -279,24 +279,24 @@
           :initialValue="settings.automated_message_on_torrent_marked_trumpable ?? ''"
           :rows="4"
           @valueChange="(val) => (settings!.automated_message_on_torrent_marked_trumpable = val || null)"
-          style="margin-top: 15px"
+          class="mt-3"
         />
       </ContentContainer>
 
       <ContentContainer class="settings-section" :containerTitle="t('arcadia_settings.title_group_rating_settings')">
-        <div style="margin-bottom: 10px">
+        <div class="mb-2">
           <Checkbox
             v-model="settings.title_group_rating_requires_snatch_or_seeding"
             name="title_group_rating_requires_snatch_or_seeding"
             :binary="true"
             inputId="title_group_rating_requires_snatch_or_seeding"
-            style="margin-right: 5px"
+            class="mr-1"
           />
           <label for="title_group_rating_requires_snatch_or_seeding">{{ t('arcadia_settings.title_group_rating_requires_snatch_or_seeding') }}</label>
         </div>
 
-        <div style="margin-bottom: 10px">
-          <label for="user_rating_label" style="margin-right: 5px">{{ t('arcadia_settings.user_rating_label') }}</label>
+        <div class="mb-2">
+          <label for="user_rating_label" class="mr-1">{{ t('arcadia_settings.user_rating_label') }}</label>
           <InputText v-model="settings.user_rating_label" id="user_rating_label" size="small" />
         </div>
 
@@ -329,12 +329,12 @@
           size="small"
           severity="secondary"
           @click="settings.rating_icons.push({ minimum_rating: 0, icon_url: '' })"
-          style="margin-top: 10px"
+          class="mt-2"
         />
       </ContentContainer>
 
       <ContentContainer class="settings-section" :containerTitle="t('arcadia_settings.signup_settings')">
-        <Checkbox v-model="settings.open_signups" name="open_signups" :binary="true" inputId="open_signups" style="margin-right: 5px" />
+        <Checkbox v-model="settings.open_signups" name="open_signups" :binary="true" inputId="open_signups" class="mr-1" />
         <label for="open_signups">{{ t('arcadia_settings.open_signups') }}</label>
 
         <FloatLabel>
@@ -393,7 +393,7 @@
           :initialValue="settings.automated_message_on_signup ?? ''"
           :rows="4"
           @valueChange="(val) => (settings!.automated_message_on_signup = val || null)"
-          style="margin-top: 15px"
+          class="mt-3"
         />
         <FloatLabel>
           <InputText
@@ -419,15 +419,15 @@
             name="automated_message_on_signup_locked"
             :binary="true"
             inputId="automated_message_on_signup_locked"
-            style="margin-top: 10px; margin-right: 5px"
+            class="mt-2 mr-1"
           />
           <label for="automated_message_on_signup_locked">{{ t('arcadia_settings.automated_message_on_signup_locked') }}</label>
         </div>
       </ContentContainer>
 
       <ContentContainer class="settings-section" :containerTitle="t('arcadia_settings.irc_settings')">
-        <div style="margin-bottom: 10px">
-          <Checkbox v-model="settings.irc_webchat_enabled" name="irc_webchat_enabled" :binary="true" inputId="irc_webchat_enabled" style="margin-right: 5px" />
+        <div class="mb-2">
+          <Checkbox v-model="settings.irc_webchat_enabled" name="irc_webchat_enabled" :binary="true" inputId="irc_webchat_enabled" class="mr-1" />
           <label for="irc_webchat_enabled">{{ t('arcadia_settings.irc_webchat_enabled') }}</label>
         </div>
 
@@ -462,7 +462,7 @@
           <label>{{ t('arcadia_settings.shop_freeleech_token_base_price') }}</label>
         </FloatLabel>
 
-        <div style="margin-top: 15px">
+        <div class="mt-3">
           <label>{{ t('arcadia_settings.shop_freeleech_token_discount_tiers') }}</label>
           <ShopDiscountTiersEditor v-model="settings.shop_freeleech_token_discount_tiers" tierType="freeleech" />
         </div>
@@ -472,7 +472,7 @@
           <label>{{ t('arcadia_settings.shop_upload_base_price_per_gb') }}</label>
         </FloatLabel>
 
-        <div style="margin-top: 15px">
+        <div class="mt-3">
           <label>{{ t('arcadia_settings.shop_upload_discount_tiers') }}</label>
           <ShopDiscountTiersEditor v-model="settings.shop_upload_discount_tiers" tierType="upload" />
         </div>
@@ -482,19 +482,14 @@
         v-model="settings.custom_js_code"
         name="custom_js_code"
         :rows="10"
-        style="width: 100%; font-family: monospace"
+        class="w-full"
+        style="font-family: monospace"
         :placeholder="t('arcadia_settings.custom_js_code_hint')"
       />
 
-      <Textarea
-        v-model="settings.custom_footer"
-        name="custom_footer"
-        :rows="4"
-        style="width: 100%; margin-top: 15px"
-        :placeholder="t('arcadia_settings.custom_footer_hint')"
-      />
+      <Textarea v-model="settings.custom_footer" name="custom_footer" :rows="4" class="w-full mt-3" :placeholder="t('arcadia_settings.custom_footer_hint')" />
 
-      <div class="form-actions" style="margin-top: 20px">
+      <div class="form-actions mt-3">
         <Button type="submit" :label="t('general.save')" :loading="saving" />
       </div>
     </Form>
@@ -663,7 +658,7 @@ onMounted(() => {
 
 <style scoped>
 .settings-section {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 .rating-icon-preview {
   height: 1.5em;

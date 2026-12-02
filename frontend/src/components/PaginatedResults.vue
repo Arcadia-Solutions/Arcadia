@@ -8,7 +8,7 @@
     :pageRanges="pageRanges"
     @goToPage="goToPage($event)"
   />
-  <div style="margin: 20px 0">
+  <div class="my-3 mx-0">
     <slot />
   </div>
   <PaginationSelector
@@ -85,9 +85,9 @@ watch(
 <style scoped>
 .pagination {
   text-align: center;
-  margin: 10px 0;
+  margin: 0.5rem 0;
   .p-button {
-    margin: 0 10px;
+    margin: 0 0.5rem;
   }
 }
 </style>

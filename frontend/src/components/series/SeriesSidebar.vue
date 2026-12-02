@@ -1,5 +1,5 @@
 <template>
-  <div id="series-sidebar">
+  <div class="flex flex-column gap-3">
     <LoadingImage :imageLink="series.covers[0]" :fallback="defaultCover" class="series-covers full-width" />
     <ContentContainer class="header-wrapper" container-title="Description">
       <div class="description">
@@ -28,18 +28,6 @@ defineProps<{
 const relatedThreads = defineModel<RelatedForumThread[]>('relatedThreads')
 </script>
 
-<style scoped>
-#series-sidebar {
-  display: flex;
-  flex-direction: column;
-}
-.content-container {
-  margin-top: 10px;
-}
-.catalog-stats {
-  margin-top: 10px;
-}
-</style>
 <style>
 #series-view .series-covers {
   width: 100%;

@@ -4,7 +4,7 @@
       {{ threadName }}
     </RouterLink>
     <RouterLink v-if="postId" :to="`/forum/thread/${threadId}?post_id=${postId}#post-${postId}`">
-      <i class="pi pi-arrow-right" style="color: var(--p-text-color); font-size: 0.7em; margin-left: 5px" />
+      <i class="pi pi-arrow-right ml-1" style="color: var(--p-text-color); font-size: 0.7em" />
     </RouterLink>
   </div>
 </template>

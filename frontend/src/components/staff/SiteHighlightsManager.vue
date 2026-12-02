@@ -1,6 +1,6 @@
 <template>
   <div class="site-highlights-manager">
-    <div class="wrapper-center" style="color: var(--p-text-color); margin-bottom: 20px">
+    <div class="wrapper-center mb-3" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('site_highlights.add_new')" @click="openDialog()" />
     </div>
     <DataTable :value="highlights" size="small" dataKey="id">
@@ -28,7 +28,7 @@
       </Column>
       <Column :header="t('general.action', 2)">
         <template #body="slotProps">
-          <i class="pi pi-pen-to-square cursor-pointer" v-tooltip.top="t('general.edit')" @click="openDialog(slotProps.data)" style="margin-right: 10px" />
+          <i class="pi pi-pen-to-square cursor-pointer mr-2" v-tooltip.top="t('general.edit')" @click="openDialog(slotProps.data)" />
           <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('general.delete')" @click="removeHighlight(slotProps.data)" />
         </template>
       </Column>

@@ -17,14 +17,7 @@
         </template>
       </Column>
     </DataTable>
-    <Button
-      :label="t('arcadia_settings.add_tier')"
-      icon="pi pi-plus"
-      size="small"
-      severity="secondary"
-      @click="addTier"
-      style="margin-top: 10px; margin-bottom: 20px"
-    />
+    <Button :label="t('arcadia_settings.add_tier')" icon="pi pi-plus" size="small" severity="secondary" @click="addTier" class="mt-2 mb-3" />
   </div>
 </template>
 
@@ -83,6 +76,6 @@ const removeTier = (index: number) => {
 
 <style scoped>
 .discount-tiers-editor {
-  margin-top: 10px;
+  margin-top: 0.5rem;
 }
 </style>

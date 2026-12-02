@@ -73,7 +73,7 @@ const sendGift = () => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 .message {
   width: 25em;

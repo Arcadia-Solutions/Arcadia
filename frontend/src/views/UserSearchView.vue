@@ -289,15 +289,15 @@ watch(
 
 <style scoped>
 .search-form {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   display: flex;
-  gap: 15px;
+  gap: 1rem;
   flex-wrap: wrap;
   align-items: center;
 }
 .filters-row {
   display: flex;
-  gap: 15px;
+  gap: 1rem;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -305,8 +305,8 @@ watch(
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 .avatar {
   width: 50px;

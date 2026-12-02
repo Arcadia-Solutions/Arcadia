@@ -1,6 +1,6 @@
 <template>
   <div class="media-info-preview">
-    <div class="wrapper-center" style="margin-bottom: 10px; margin-top: -10px">
+    <div class="wrapper-center mb-2 -mt-2">
       <Button :label="t('torrent.toggle_mediainfo')" @click="toggleMediaInfo" size="small" />
     </div>
     <ContentContainer>

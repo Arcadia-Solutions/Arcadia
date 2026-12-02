@@ -1,73 +1,71 @@
 <template>
   <div v-if="torrentRequestAndAssociatedData" id="title-group-view" class="with-sidebar">
-    <div class="main">
-      <TitleGroupSlimHeader
-        bold
-        :titleGroup="torrentRequestAndAssociatedData.title_group"
-        :series="torrentRequestAndAssociatedData.series"
-        :affiliatedArtists="torrentRequestAndAssociatedData.affiliated_artists.map((artist) => ({ name: artist.artist.name, artist_id: artist.artist.id }))"
-        nameLink
-        class="slim-header title"
-      />
-      <div class="actions">
-        <div>
-          <i v-if="togglingSubscription" class="pi pi-hourglass" />
-          <i
-            v-else
-            v-tooltip.top="t(`torrent_request.${torrentRequestAndAssociatedData.is_subscribed_to_comments ? 'un' : ''}subscribe_to_comments`)"
-            @click="toggleCommentSubscription"
-            :class="`pi pi-bell${torrentRequestAndAssociatedData.is_subscribed_to_comments ? '-slash' : ''}`"
-          />
-          <span class="icon-letter">C</span>
-          <i v-tooltip.top="t('general.bookmark')" class="pi pi-bookmark" />
-        </div>
-        <div>
-          <!-- <i
-            v-if="titleGroupAndAssociatedData.title_group.created_by_id === userStore.id || userStore.class === 'staff'"
-            v-tooltip.top="t('general.edit')"
-            class="pi pi-pen-to-square"
-            @click="editTitleGroupDialogVisible = true"
-          /> -->
-          <i @click="uploadTorrent" v-tooltip.top="t('torrent.upload_torrent')" class="pi pi-upload" />
-          <i
-            v-if="canUnfillTorrentRequest"
-            @click="unfillTorrentRequestDialogVisible = true"
-            v-tooltip.top="t('torrent_request.unfill_request')"
-            class="pi pi-undo"
-          />
-          <i
-            v-if="canDeleteTorrentRequest"
-            @click="deleteTorrentRequestDialogVisible = true"
-            v-tooltip.top="t('torrent_request.delete_request')"
-            class="pi pi-trash"
-          />
-          <!-- <i @click="requestTorrent" v-tooltip.top="t('torrent.request_format')" class="pi pi-shopping-cart" /> -->
-        </div>
-      </div>
-      <Dialog closeOnEscape modal :header="t('torrent_request.delete_request')" v-model:visible="deleteTorrentRequestDialogVisible">
-        <DeleteTorrentRequestDialog
-          :torrentRequestId="torrentRequestAndAssociatedData.torrent_request.id"
-          :deletingWithPermission="hasDeleteTorrentRequestPermission"
-          @deleted="torrentRequestDeleted"
+    <div class="main flex flex-column gap-3">
+      <div>
+        <TitleGroupSlimHeader
+          bold
+          :titleGroup="torrentRequestAndAssociatedData.title_group"
+          :series="torrentRequestAndAssociatedData.series"
+          :affiliatedArtists="torrentRequestAndAssociatedData.affiliated_artists.map((artist) => ({ name: artist.artist.name, artist_id: artist.artist.id }))"
+          nameLink
+          class="slim-header title"
         />
-      </Dialog>
-      <Dialog closeOnEscape modal :header="t('torrent_request.unfill_request')" v-model:visible="unfillTorrentRequestDialogVisible">
-        <UnfillTorrentRequestDialog :torrentRequestId="torrentRequestAndAssociatedData.torrent_request.id" @unfilled="torrentRequestUnfilled" />
-      </Dialog>
-      <TorrentRequestDetails
-        :torrentRequest="torrentRequestAndAssociatedData.torrent_request"
-        :votes="torrentRequestAndAssociatedData.votes"
-        :contentType="torrentRequestAndAssociatedData.title_group.content_type"
-        :filledByUser="torrentRequestAndAssociatedData.filled_by_user"
-        @voted="voted"
-        @filled="filled"
-      />
-      <TorrentRequestVotesTable class="votes-table" :votes="torrentRequestAndAssociatedData.votes" />
-      <TorrentRequestUnfillsTable
-        v-if="torrentRequestAndAssociatedData.unfills.length > 0"
-        class="unfills-table"
-        :unfills="torrentRequestAndAssociatedData.unfills"
-      />
+        <div class="actions">
+          <div>
+            <i v-if="togglingSubscription" class="pi pi-hourglass" />
+            <i
+              v-else
+              v-tooltip.top="t(`torrent_request.${torrentRequestAndAssociatedData.is_subscribed_to_comments ? 'un' : ''}subscribe_to_comments`)"
+              @click="toggleCommentSubscription"
+              :class="`pi pi-bell${torrentRequestAndAssociatedData.is_subscribed_to_comments ? '-slash' : ''}`"
+            />
+            <span class="icon-letter">C</span>
+            <i v-tooltip.top="t('general.bookmark')" class="pi pi-bookmark" />
+          </div>
+          <div>
+            <!-- <i
+              v-if="titleGroupAndAssociatedData.title_group.created_by_id === userStore.id || userStore.class === 'staff'"
+              v-tooltip.top="t('general.edit')"
+              class="pi pi-pen-to-square"
+              @click="editTitleGroupDialogVisible = true"
+            /> -->
+            <i @click="uploadTorrent" v-tooltip.top="t('torrent.upload_torrent')" class="pi pi-upload" />
+            <i
+              v-if="canUnfillTorrentRequest"
+              @click="unfillTorrentRequestDialogVisible = true"
+              v-tooltip.top="t('torrent_request.unfill_request')"
+              class="pi pi-undo"
+            />
+            <i
+              v-if="canDeleteTorrentRequest"
+              @click="deleteTorrentRequestDialogVisible = true"
+              v-tooltip.top="t('torrent_request.delete_request')"
+              class="pi pi-trash"
+            />
+            <!-- <i @click="requestTorrent" v-tooltip.top="t('torrent.request_format')" class="pi pi-shopping-cart" /> -->
+          </div>
+        </div>
+        <Dialog closeOnEscape modal :header="t('torrent_request.delete_request')" v-model:visible="deleteTorrentRequestDialogVisible">
+          <DeleteTorrentRequestDialog
+            :torrentRequestId="torrentRequestAndAssociatedData.torrent_request.id"
+            :deletingWithPermission="hasDeleteTorrentRequestPermission"
+            @deleted="torrentRequestDeleted"
+          />
+        </Dialog>
+        <Dialog closeOnEscape modal :header="t('torrent_request.unfill_request')" v-model:visible="unfillTorrentRequestDialogVisible">
+          <UnfillTorrentRequestDialog :torrentRequestId="torrentRequestAndAssociatedData.torrent_request.id" @unfilled="torrentRequestUnfilled" />
+        </Dialog>
+        <TorrentRequestDetails
+          :torrentRequest="torrentRequestAndAssociatedData.torrent_request"
+          :votes="torrentRequestAndAssociatedData.votes"
+          :contentType="torrentRequestAndAssociatedData.title_group.content_type"
+          :filledByUser="torrentRequestAndAssociatedData.filled_by_user"
+          @voted="voted"
+          @filled="filled"
+        />
+      </div>
+      <TorrentRequestVotesTable :votes="torrentRequestAndAssociatedData.votes" />
+      <TorrentRequestUnfillsTable v-if="torrentRequestAndAssociatedData.unfills.length > 0" :unfills="torrentRequestAndAssociatedData.unfills" />
       <!-- <ContentContainer :container-title="t('general.screenshots')" class="screenshots" v-if="titleGroupAndAssociatedData.title_group.screenshots.length !== 0">
         <CustomGalleria :images="titleGroupAndAssociatedData.title_group.screenshots" />
       </ContentContainer> -->
@@ -87,10 +85,10 @@
         v-if="Object.keys(titleGroupAndAssociatedData.title_group.trailers).length > 0"
         :links="titleGroupAndAssociatedData.title_group.trailers"
       /> -->
-      <ContentContainer class="description" :container-title="t('title_group.description')">
+      <ContentContainer :container-title="t('title_group.description')">
         <BBCodeRenderer :content="torrentRequestAndAssociatedData.title_group.description" />
       </ContentContainer>
-      <ContentContainer class="description" :container-title="t('torrent_request.description')">
+      <ContentContainer :container-title="t('torrent_request.description')">
         <BBCodeRenderer :content="torrentRequestAndAssociatedData.torrent_request.description" />
       </ContentContainer>
       <TorrentRequestComments :comments="torrentRequestAndAssociatedData.comments" @newComment="newComment" @commentDeleted="commentDeleted" />
@@ -278,38 +276,16 @@ watch(() => route.params.id, fetchTorrentRequest, { immediate: true })
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
 }
 .actions i {
-  margin: 0px 0.5em;
+  margin: 0 0.5rem;
   color: var(--p-text-color);
   cursor: pointer;
 }
 .icon-letter {
-  margin-left: -8px;
+  margin-left: -0.5rem;
   font-size: 0.8em;
-}
-.votes-table {
-  margin-top: 20px;
-}
-.unfills-table {
-  margin-top: 20px;
-}
-.embedded-links {
-  margin-top: 20px;
-}
-.description {
-  margin-top: 20px;
-}
-.title-group-description {
-  margin-top: 10px;
-  margin-bottom: 25px;
-}
-.ratings {
-  margin-top: 20px;
-}
-.comments {
-  margin-top: 20px;
 }
 .edit-title-group {
   width: 60vw;

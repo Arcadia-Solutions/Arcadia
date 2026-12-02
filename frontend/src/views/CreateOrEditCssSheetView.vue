@@ -74,18 +74,18 @@ onMounted(() => {
 <style scoped>
 .css-name,
 .css-preview-url {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
   input {
     width: 100%;
   }
 }
 .css-content {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
   textarea {
     width: 100%;
   }
 }
 .actions {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

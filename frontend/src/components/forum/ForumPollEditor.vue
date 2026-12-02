@@ -43,12 +43,12 @@ const addPoll = () => {
 
 <style scoped>
 .poll-editor {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 .forum-poll-editor :deep(.top > div:first-child) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .forum-poll-editor :deep(.container-title) {
   margin-bottom: 0;
@@ -62,7 +62,7 @@ const addPoll = () => {
 .poll-fields {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.5rem;
 }
 .poll-fields :deep(.p-inputtext) {
   width: 100%;
@@ -73,7 +73,7 @@ const addPoll = () => {
 .poll-option-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .poll-option-row i {
   cursor: pointer;

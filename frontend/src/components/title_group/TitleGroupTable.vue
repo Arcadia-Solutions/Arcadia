@@ -43,8 +43,8 @@
             "
             v-tooltip.top="t('edition_group.edit_edition_group')"
             @click="editEditionGroup(slotProps.data.edition_group_id)"
-            class="action pi pi-pen-to-square"
-            style="color: var(--p-text-color); margin-left: 3px; font-size: 0.8em"
+            class="action pi pi-pen-to-square ml-1"
+            style="color: var(--p-text-color); font-size: 0.8em"
           />
           <i
             v-if="
@@ -53,8 +53,8 @@
             "
             v-tooltip.top="t('edition_group.delete_edition_group')"
             @click="openDeleteEditionGroupDialog(slotProps.data.edition_group_id)"
-            class="action pi pi-trash"
-            style="color: var(--p-text-color); margin-left: 3px; font-size: 0.8em"
+            class="action pi pi-trash ml-1"
+            style="color: var(--p-text-color); font-size: 0.8em"
           />
         </template>
         <template v-else-if="groupBy === 'video_resolution'">{{ slotProps.data.video_resolution }}</template>
@@ -573,7 +573,7 @@ const torrentEdited = (editedTorrent: Torrent) => {
 </script>
 <style scoped>
 .action {
-  margin-right: 4px;
+  margin-right: 0.25rem;
   cursor: pointer;
 }
 .edition-group-header {
@@ -585,14 +585,14 @@ const torrentEdited = (editedTorrent: Torrent) => {
 }
 .release-name,
 .upload-method {
-  margin-bottom: 10px;
-  margin-left: 7px;
+  margin-bottom: 0.5rem;
+  margin-left: 0.5rem;
 }
 .screenshots-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .screenshot {

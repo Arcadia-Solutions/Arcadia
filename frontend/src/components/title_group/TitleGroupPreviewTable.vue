@@ -89,13 +89,13 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   width: 100%;
 }
 .title {
-  margin-top: -5px;
+  margin-top: -0.25rem;
   font-size: 1.4em;
 }
 .rating {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
   padding: 1px 6px;
   background-color: var(--color-background-primary);
   border-radius: 4px;
@@ -106,7 +106,7 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 .tags {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
   font-size: 0.9em;
   font-style: italic;
 }
@@ -115,7 +115,7 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 .title-group-preview-table .cover {
   flex-shrink: 0;
   width: 7em;
-  margin-right: 10px;
+  margin-right: 0.5rem;
 }
 .title-group-preview-table .cover,
 .title-group-preview-table .cover .p-image {

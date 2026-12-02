@@ -201,19 +201,19 @@ const deleteEmptyTitleGroupsTool = () =>
 .maintenance-tools {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 .tool {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 1rem;
   padding: 15px;
   border: 1px solid var(--color-border);
   border-radius: 5px;
 }
 .tool-info h3 {
-  margin: 0 0 5px;
+  margin: 0 0 0.25rem;
 }
 .tool-info p {
   margin: 0;
@@ -223,18 +223,18 @@ const deleteEmptyTitleGroupsTool = () =>
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 15px;
-  margin-top: 10px;
+  gap: 1rem;
+  margin-top: 0.5rem;
 }
 .checkbox {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .delete-empty-title-groups {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
   width: min(60vw, 100%);
 }
 .empty-title-groups {
@@ -242,7 +242,7 @@ const deleteEmptyTitleGroupsTool = () =>
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .empty-title-groups > * {
   cursor: pointer;

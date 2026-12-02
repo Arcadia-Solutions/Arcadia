@@ -364,7 +364,7 @@ const patchCachedUsers = (emojiId: number, reacted: boolean) => {
 .content-reactions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0.5rem;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid var(--p-content-border-color);
@@ -372,7 +372,7 @@ const patchCachedUsers = (emojiId: number, reacted: boolean) => {
 .reaction-chip {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
   padding: 2px 8px;
   border: 1px solid var(--p-content-border-color);
   border-radius: 12px;
@@ -406,7 +406,7 @@ const patchCachedUsers = (emojiId: number, reacted: boolean) => {
 .emoji-picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 0.5rem;
   max-width: 240px;
 }
 .picker-emoji {
@@ -419,17 +419,17 @@ const patchCachedUsers = (emojiId: number, reacted: boolean) => {
 .reaction-users {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.25rem;
   max-height: 240px;
   overflow-y: auto;
   font-size: 0.9em;
 }
 .reaction-users-emoji-name {
   font-weight: bold;
-  margin-bottom: 2px;
+  margin-bottom: 0.25rem;
 }
 .reaction-users-title {
   color: var(--p-text-muted-color);
-  margin-bottom: 4px;
+  margin-bottom: 0.25rem;
 }
 </style>

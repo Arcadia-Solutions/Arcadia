@@ -11,7 +11,7 @@
         size="small"
         optionLabel="name"
         optionValue="name"
-        style="width: 100%"
+        class="w-full"
       />
       <label>{{ t('user_class.previous_user_class') }}</label>
     </FloatLabel>
@@ -85,7 +85,7 @@
       <InputNumber v-model="userClass.required_title_group_comments" name="required_title_group_comments" :min="0" />
       <label>{{ t('user_class.required_title_group_comments') }}</label>
     </FloatLabel>
-    <h3 style="margin-top: 30px">{{ t('user_class.new_permissions') }}</h3>
+    <h3 class="mt-5">{{ t('user_class.new_permissions') }}</h3>
     <FloatLabel>
       <MultiSelect
         v-model="userClass.new_permissions"
@@ -99,7 +99,7 @@
       <label>{{ t('user_class.new_permissions') }}</label>
     </FloatLabel>
     <template v-if="canEditForbiddenForumItems">
-      <h3 style="margin-top: 30px">{{ t('user_class.hidden_forum_items') }}</h3>
+      <h3 class="mt-5">{{ t('user_class.hidden_forum_items') }}</h3>
       <Button
         v-if="forbiddenForumItemsLoadFailed"
         :label="t('user_class.retry_loading_hidden_forum_items')"
@@ -114,7 +114,7 @@
       />
     </template>
 
-    <div class="wrapper-center" style="margin-top: 30px">
+    <div class="wrapper-center mt-5">
       <Button :label="t('general.confirm')" size="small" :loading="loading" :disabled="!forbiddenForumItemsLoaded" @click="save()" />
     </div>
   </div>
@@ -252,20 +252,20 @@ onMounted(() => {
   max-width: 800px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 
 .checkbox-group {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .checkbox-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 
 .checkbox-item label {

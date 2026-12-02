@@ -140,10 +140,10 @@ const onSubCategoriesReordered = () => {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
   i {
     color: var(--p-text-color);
-    margin-left: 7px;
+    margin-left: 0.5rem;
     cursor: pointer;
   }
 }

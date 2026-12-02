@@ -3,7 +3,7 @@
     <TabList>
       <Tab v-for="tab in tabs" :key="tab" :value="tab">
         {{ t(`notification.${tab}`) }}
-        <Badge v-if="unreadCounts[tab] > 0" :value="unreadCounts[tab]" severity="danger" style="margin-left: 6px" />
+        <Badge v-if="unreadCounts[tab] > 0" :value="unreadCounts[tab]" severity="danger" class="ml-2" />
       </Tab>
     </TabList>
     <TabPanels v-if="isPageReady">

@@ -99,7 +99,7 @@ const submit = ({ valid }: FormSubmitEvent) => {
   width: 60vw;
 }
 .input {
-  margin-bottom: 25px;
+  margin-bottom: 1.5rem;
   width: 60%;
 }
 </style>

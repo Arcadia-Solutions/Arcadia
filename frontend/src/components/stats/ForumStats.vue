@@ -319,16 +319,16 @@ watch(selectedGroupBys, () => {
 #forum-stats-filters {
   display: flex;
   justify-content: center;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 #forum-stats-summary {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 15px;
-  margin-bottom: 25px;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
   :deep(.content-body) {
     font-size: 1.2em;
     font-weight: bold;
@@ -341,21 +341,21 @@ watch(selectedGroupBys, () => {
 }
 
 .grouped-chart {
-  margin-top: 30px;
+  margin-top: 2rem;
 }
 
 .grouped-legend {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 10px;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
   font-size: 0.85em;
 }
 
@@ -379,7 +379,7 @@ watch(selectedGroupBys, () => {
 }
 h3 {
   text-align: center;
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
   font-weight: bold;
 }
 </style>

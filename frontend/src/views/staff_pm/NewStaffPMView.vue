@@ -72,7 +72,7 @@ const sendStaffPm = async ({ valid }: FormSubmitEvent) => {
 
 <style scoped>
 .title {
-  margin-bottom: 10px;
+  margin-bottom: 0.5rem;
 }
 .staff-pm-subject {
   .p-inputtext {
@@ -80,6 +80,6 @@ const sendStaffPm = async ({ valid }: FormSubmitEvent) => {
   }
 }
 .bbcode-editor {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 </style>

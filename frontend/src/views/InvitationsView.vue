@@ -1,7 +1,7 @@
 <template>
-  <div style="display: flex; justify-content: center">
+  <div class="flex" style="justify-content: center">
     <ContentContainer class="send-invite wrapper-center">
-      <div style="margin-bottom: 15px">{{ t('invitation.available_invitations') }}: {{ formatNumber(userStore.invitations) }}</div>
+      <div class="mb-3">{{ t('invitation.available_invitations') }}: {{ formatNumber(userStore.invitations) }}</div>
       <Button :label="t('user.send_invitation')" :disabled="userStore.invitations === 0" size="small" @click="showDialog = true" />
     </ContentContainer>
   </div>
@@ -201,20 +201,20 @@ watch(
 
 <style scoped>
 .send-invite {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   width: 20em;
 }
 .search-form {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
   display: flex;
-  gap: 15px;
+  gap: 1rem;
   flex-wrap: wrap;
   align-items: center;
 }
 .show-foreign-invites {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .avatar {
   width: 50px;

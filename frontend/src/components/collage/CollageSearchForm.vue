@@ -5,7 +5,7 @@
         <InputText v-model="form.name" name="name" size="small" />
         <label for="name">{{ t('general.name') }}</label>
       </FloatLabel>
-      <div class="wrapper-center" style="margin-top: 15px">
+      <div class="wrapper-center mt-3">
         <Button :label="t('general.search')" type="submit" :loading />
       </div>
     </Form>

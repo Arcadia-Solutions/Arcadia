@@ -3,7 +3,7 @@
     <div class="wrapper-center actions">
       <i class="pi pi-bookmark" v-tooltip.top="t('artist.bookmarked_artists')" />
     </div>
-    <ArtistsSearchForm ref="searchFormRef" :initialForm :loading style="margin-bottom: 15px" />
+    <ArtistsSearchForm ref="searchFormRef" :initialForm :loading class="mb-3" />
     <PaginatedResults
       v-if="initialForm"
       :totalPages
@@ -98,7 +98,7 @@ watch(
 
 <style scoped>
 .actions i {
-  margin: 10px;
+  margin: 0.5rem;
   color: var(--p-text-color);
 }
 </style>

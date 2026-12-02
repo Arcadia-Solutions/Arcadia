@@ -62,8 +62,8 @@ const sendReseedRequest = () => {
   font-size: 0.85em;
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-left: 7px;
+  gap: 0.5rem;
+  margin-left: 0.5rem;
 }
 
 .reseed-action {

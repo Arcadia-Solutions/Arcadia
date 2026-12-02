@@ -138,24 +138,24 @@ watch(() => route.params.id, fetchData, { immediate: true })
 .user-badges {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 1rem;
 }
 .category-name {
   font-weight: bold;
   font-size: 1.2em;
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .badges-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  gap: 0.5rem;
 }
 .badge :deep(.content-body) {
   display: flex;
-  gap: 12px;
+  gap: 0.5rem;
 }
 .badge img {
   width: 64px;
@@ -168,7 +168,7 @@ watch(() => route.params.id, fetchData, { immediate: true })
   font-size: 0.9em;
 }
 .badge-earned {
-  margin-top: 4px;
+  margin-top: 0.25rem;
   opacity: 0.7;
 }
 .not-earned {

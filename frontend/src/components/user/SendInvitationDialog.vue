@@ -87,7 +87,7 @@ onMounted(() => {
   justify-content: center;
 }
 .p-button {
-  margin-top: 10px;
+  margin-top: 0.5rem;
 }
 .p-textarea {
   width: 30vw;

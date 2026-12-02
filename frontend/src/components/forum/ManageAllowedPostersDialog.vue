@@ -50,7 +50,7 @@ const removePoster = (user: UserLite) => {
 .manage-allowed-posters {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .poster-row {
   display: flex;

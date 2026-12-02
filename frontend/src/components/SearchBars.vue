@@ -57,7 +57,7 @@ const searchForums = () => {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 0.25rem;
   width: 100%;
 }
 </style>

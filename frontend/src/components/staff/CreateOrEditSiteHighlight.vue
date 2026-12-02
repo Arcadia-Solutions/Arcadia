@@ -44,7 +44,7 @@
       <label for="site_highlight_remove_prev">{{ t('site_highlights.remove_previous_related_thread') }}</label>
     </div>
 
-    <div class="wrapper-center" style="margin-top: 20px">
+    <div class="wrapper-center mt-3">
       <Button :label="t('general.confirm')" size="small" :loading="loading" type="submit" />
     </div>
   </Form>
@@ -143,12 +143,12 @@ const save = ({ valid }: FormSubmitEvent) => {
 .site-highlight-dialog {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
   min-width: 25em;
 }
 .enabled-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 </style>

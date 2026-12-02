@@ -144,15 +144,15 @@ const deleteComment = async () => {
 
 <style scoped>
 .comment-container {
-  margin-top: 7px;
+  margin-top: 0.5rem;
 }
 .comment-container :deep(.top) {
   background-color: var(--p-surface-950);
 }
 .top-left {
-  margin-top: -5px;
+  margin-top: -0.25rem;
   i {
-    margin-left: 7px;
+    margin-left: 0.5rem;
   }
 }
 .comment {
@@ -161,7 +161,7 @@ const deleteComment = async () => {
 .avatar {
   width: 9em;
   aspect-ratio: 1;
-  margin-top: 7px;
+  margin-top: 0.5rem;
 }
 @media (max-width: 767px) {
   .avatar {
@@ -171,7 +171,7 @@ const deleteComment = async () => {
 .actions {
   float: right;
   i {
-    margin-left: 7px;
+    margin-left: 0.5rem;
     cursor: pointer;
   }
 }
@@ -188,6 +188,6 @@ const deleteComment = async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <div id="top-bar">
     <div class="left">
-      <div class="wrapper-center logo-wrapper" style="display: flex; flex-direction: column">
+      <div class="wrapper-center logo-wrapper flex flex-column">
         <RouterLink to="/">
           <img src="@/assets/logo" alt="Site Logo" class="logo" />
         </RouterLink>
@@ -89,7 +89,7 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 .right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .left .logo {
   width: 40px;
@@ -98,8 +98,8 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 }
 #logo-subtitle {
   font-size: 0.85em;
-  margin-top: -4px;
-  margin-bottom: -2px;
+  margin-top: -0.25rem;
+  margin-bottom: -0.25rem;
   font-weight: bold;
 }
 .user-stats {
@@ -107,12 +107,12 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
   display: flex;
   align-items: center;
   .stat {
-    margin: 0px 10px;
+    margin: 0 0.5rem;
     display: flex;
     align-items: center;
   }
   i {
-    margin-right: 7px;
+    margin-right: 0.5rem;
   }
   .clickable-stat {
     cursor: pointer;

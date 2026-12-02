@@ -47,14 +47,7 @@
         </template>
       </Column>
     </DataTable>
-    <Button
-      :label="t('arcadia_settings.add_bp_endpoint')"
-      icon="pi pi-plus"
-      size="small"
-      severity="secondary"
-      @click="addEndpoint"
-      style="margin-top: 10px; margin-bottom: 20px"
-    />
+    <Button :label="t('arcadia_settings.add_bp_endpoint')" icon="pi pi-plus" size="small" severity="secondary" @click="addEndpoint" class="mt-2 mb-3" />
   </div>
 </template>
 
@@ -105,6 +98,6 @@ const removeEndpoint = (index: number) => {
 
 <style scoped>
 .bonus-points-endpoint-editor {
-  margin-top: 10px;
+  margin-top: 0.5rem;
 }
 </style>

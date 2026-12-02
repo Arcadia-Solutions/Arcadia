@@ -1,92 +1,90 @@
 <template>
   <!-- TODO: use skeletons while the data is loading -->
   <div v-if="titleGroupAndAssociatedData" id="title-group-view" class="with-sidebar">
-    <div
-      :class="{
-        main: true,
-      }"
-    >
-      <TitleGroupSlimHeader
-        bold
-        :titleGroup="titleGroupAndAssociatedData.title_group"
-        :series="titleGroupAndAssociatedData.series"
-        :affiliatedArtists="titleGroupAndAssociatedData.affiliated_artists.map((artist) => ({ artist_id: artist.artist.id, name: artist.artist.name }))"
-        class="slim-header title"
-      />
-      <div class="actions">
-        <div>
-          <i v-if="togglingTorrentSubscription" class="pi pi-hourglass" />
-          <i
-            v-else
-            v-tooltip.top="t(`title_group.${titleGroupAndAssociatedData.is_subscribed_to_torrents ? 'un' : ''}subscribe_to_torrents`)"
-            @click="toggleTorrentSubscribtion"
-            :class="`pi pi-bell${titleGroupAndAssociatedData.is_subscribed_to_torrents ? '-slash' : ''}`"
-          />
-          <span class="icon-letter">T</span>
-          <i v-if="togglingCommentSubscription" class="pi pi-hourglass" />
-          <i
-            v-else
-            v-tooltip.top="t(`title_group.${titleGroupAndAssociatedData.is_subscribed_to_comments ? 'un' : ''}subscribe_to_comments`)"
-            @click="toggleCommentSubscribtion"
-            :class="`pi pi-bell${titleGroupAndAssociatedData.is_subscribed_to_comments ? '-slash' : ''}`"
-          />
-          <span class="icon-letter">C</span>
-          <i v-if="removingBookmark" class="pi pi-hourglass" />
-          <i
-            v-else-if="titleGroupAndAssociatedData.bookmark_id"
-            v-tooltip.top="t('general.unbookmark')"
-            class="pi pi-bookmark slashed"
-            @click="removeBookmark(titleGroupAndAssociatedData.bookmark_id)"
-          />
-          <i v-else v-tooltip.top="t('general.bookmark')" class="pi pi-bookmark" @click="bookmarkDialogVisible = true" />
+    <div class="main flex flex-column gap-3">
+      <div>
+        <TitleGroupSlimHeader
+          bold
+          :titleGroup="titleGroupAndAssociatedData.title_group"
+          :series="titleGroupAndAssociatedData.series"
+          :affiliatedArtists="titleGroupAndAssociatedData.affiliated_artists.map((artist) => ({ artist_id: artist.artist.id, name: artist.artist.name }))"
+          class="slim-header title"
+        />
+        <div class="actions">
+          <div>
+            <i v-if="togglingTorrentSubscription" class="pi pi-hourglass" />
+            <i
+              v-else
+              v-tooltip.top="t(`title_group.${titleGroupAndAssociatedData.is_subscribed_to_torrents ? 'un' : ''}subscribe_to_torrents`)"
+              @click="toggleTorrentSubscribtion"
+              :class="`pi pi-bell${titleGroupAndAssociatedData.is_subscribed_to_torrents ? '-slash' : ''}`"
+            />
+            <span class="icon-letter">T</span>
+            <i v-if="togglingCommentSubscription" class="pi pi-hourglass" />
+            <i
+              v-else
+              v-tooltip.top="t(`title_group.${titleGroupAndAssociatedData.is_subscribed_to_comments ? 'un' : ''}subscribe_to_comments`)"
+              @click="toggleCommentSubscribtion"
+              :class="`pi pi-bell${titleGroupAndAssociatedData.is_subscribed_to_comments ? '-slash' : ''}`"
+            />
+            <span class="icon-letter">C</span>
+            <i v-if="removingBookmark" class="pi pi-hourglass" />
+            <i
+              v-else-if="titleGroupAndAssociatedData.bookmark_id"
+              v-tooltip.top="t('general.unbookmark')"
+              class="pi pi-bookmark slashed"
+              @click="removeBookmark(titleGroupAndAssociatedData.bookmark_id)"
+            />
+            <i v-else v-tooltip.top="t('general.bookmark')" class="pi pi-bookmark" @click="bookmarkDialogVisible = true" />
+          </div>
+          <div>
+            <i
+              v-if="titleGroupAndAssociatedData.title_group.created_by_id === userStore.id || userStore.permissions.includes('edit_title_group')"
+              v-tooltip.top="t('general.edit')"
+              class="pi pi-pen-to-square"
+              @click="editTitleGroupDialogVisible = true"
+            />
+            <i
+              v-if="userStore.permissions.includes('delete_title_group')"
+              v-tooltip.top="t('general.delete')"
+              class="pi pi-trash"
+              @click="deleteTitleGroupDialogVisible = true"
+            />
+            <i
+              v-if="userStore.permissions.includes('merge_title_group') || userStore.id === titleGroupAndAssociatedData.title_group.created_by_id"
+              v-tooltip.top="t('title_group.merge_title_group')"
+              class="pi pi-arrow-down-left-and-arrow-up-right-to-center"
+              @click="mergeTitleGroupDialogVisible = true"
+            />
+            <i @click="uploadTorrent" v-tooltip.top="t('torrent.add_format')" class="pi pi-upload" />
+            <i @click="requestTorrent" v-tooltip.top="t('torrent.request_format')" class="pi pi-shopping-cart" />
+            <i @click="addCollagesDialogVisible = true" v-tooltip.top="t('collage.add_collage_to_entry', 2)" class="pi pi-folder-plus" />
+          </div>
+          <FloatLabel class="sort-by-select" variant="on">
+            <Select v-model="sortBy" inputId="sort_by" :options="selectableSortingOptions" class="select" size="small">
+              <template #option="slotProps">
+                <span>{{ t(`torrent.${slotProps.option}`) }}</span>
+              </template>
+              <template #value="slotProps">
+                <span>{{ t(`torrent.${slotProps.value}`) }}</span>
+              </template>
+            </Select>
+            <label for="sort_by">{{ t('general.sort_by') }}</label>
+          </FloatLabel>
         </div>
-        <div>
-          <i
-            v-if="titleGroupAndAssociatedData.title_group.created_by_id === userStore.id || userStore.permissions.includes('edit_title_group')"
-            v-tooltip.top="t('general.edit')"
-            class="pi pi-pen-to-square"
-            @click="editTitleGroupDialogVisible = true"
-          />
-          <i
-            v-if="userStore.permissions.includes('delete_title_group')"
-            v-tooltip.top="t('general.delete')"
-            class="pi pi-trash"
-            @click="deleteTitleGroupDialogVisible = true"
-          />
-          <i
-            v-if="userStore.permissions.includes('merge_title_group') || userStore.id === titleGroupAndAssociatedData.title_group.created_by_id"
-            v-tooltip.top="t('title_group.merge_title_group')"
-            class="pi pi-arrow-down-left-and-arrow-up-right-to-center"
-            @click="mergeTitleGroupDialogVisible = true"
-          />
-          <i @click="uploadTorrent" v-tooltip.top="t('torrent.add_format')" class="pi pi-upload" />
-          <i @click="requestTorrent" v-tooltip.top="t('torrent.request_format')" class="pi pi-shopping-cart" />
-          <i @click="addCollagesDialogVisible = true" v-tooltip.top="t('collage.add_collage_to_entry', 2)" class="pi pi-folder-plus" />
-        </div>
-        <FloatLabel class="sort-by-select" variant="on">
-          <Select v-model="sortBy" inputId="sort_by" :options="selectableSortingOptions" class="select" size="small">
-            <template #option="slotProps">
-              <span>{{ t(`torrent.${slotProps.option}`) }}</span>
-            </template>
-            <template #value="slotProps">
-              <span>{{ t(`torrent.${slotProps.value}`) }}</span>
-            </template>
-          </Select>
-          <label for="sort_by">{{ t('general.sort_by') }}</label>
-        </FloatLabel>
+        <TitleGroupTable
+          :showActionBtns="true"
+          :title_group="titleGroupAndAssociatedData.title_group"
+          :editionGroups="titleGroupAndAssociatedData.edition_groups"
+          :sortBy
+          :preview="false"
+          showHeaders
+          :seriesName="titleGroupAndAssociatedData.series?.name"
+          :artistNames="titleGroupAndAssociatedData.affiliated_artists.map((a) => a.artist.name)"
+          @editionGroupDeleted="editionGroupDeleted"
+        />
       </div>
-      <TitleGroupTable
-        :showActionBtns="true"
-        :title_group="titleGroupAndAssociatedData.title_group"
-        :editionGroups="titleGroupAndAssociatedData.edition_groups"
-        :sortBy
-        :preview="false"
-        showHeaders
-        :seriesName="titleGroupAndAssociatedData.series?.name"
-        :artistNames="titleGroupAndAssociatedData.affiliated_artists.map((a) => a.artist.name)"
-        @editionGroupDeleted="editionGroupDeleted"
-      />
-      <ContentContainer :container-title="t('general.screenshots')" class="screenshots" v-if="titleGroupAndAssociatedData.title_group.screenshots.length !== 0">
+      <ContentContainer :container-title="t('general.screenshots')" v-if="titleGroupAndAssociatedData.title_group.screenshots.length !== 0">
         <CustomGalleria :images="titleGroupAndAssociatedData.title_group.screenshots" />
       </ContentContainer>
       <Accordion v-if="titleGroupAndAssociatedData.collages.length != 0" value="0" class="dense-accordion">
@@ -110,11 +108,10 @@
         </AccordionPanel>
       </Accordion>
       <EmbeddedLinks
-        class="embedded-links"
         v-if="Object.keys(titleGroupAndAssociatedData.title_group.trailers).length > 0"
         :links="titleGroupAndAssociatedData.title_group.trailers"
       />
-      <ContentContainer class="description" :container-title="t('title_group.description')">
+      <ContentContainer :container-title="t('title_group.description')">
         <div class="title-group-description">
           <BBCodeRenderer :content="titleGroupAndAssociatedData.title_group.description" />
         </div>
@@ -139,7 +136,6 @@
         :userRatingCount="titleGroupAndAssociatedData.title_group.user_rating_count"
         :ownRating="titleGroupAndAssociatedData.own_rating ?? null"
         :externalLinks="titleGroupAndAssociatedData.title_group.external_links"
-        class="ratings"
         @ownRatingSaved="ownRatingSaved"
         @ratingDeleted="ratingDeleted"
         @publicRatingsRefetched="titleGroupAndAssociatedData.title_group.public_ratings = $event"
@@ -560,10 +556,10 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
 }
 .actions i {
-  margin: 0px 0.5em;
+  margin: 0 0.5rem;
   color: var(--p-text-color);
   cursor: pointer;
 }
@@ -581,17 +577,8 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
   transform: rotate(-45deg);
 }
 .icon-letter {
-  margin-left: -8px;
+  margin-left: -0.5rem;
   font-size: 0.8em;
-}
-.screenshots {
-  margin-top: 20px;
-}
-.dense-accordion {
-  margin-top: 20px;
-}
-.similar-titles {
-  margin: 20px 0;
 }
 .similar-titles .pi-plus {
   cursor: pointer;
@@ -602,7 +589,7 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 15px;
+  gap: 1rem;
 }
 .similar-title {
   position: relative;
@@ -618,28 +605,16 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
   cursor: pointer;
   color: var(--p-text-color);
 }
-.embedded-links {
-  margin-top: 20px;
-}
-.description {
-  margin-top: 20px;
-}
 .title-group-description {
-  margin-top: 10px;
-  margin-bottom: 25px;
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 .edition-description {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 .edition-description .edition-group-slug {
   color: var(--color-primary);
-  margin-bottom: 5px;
-}
-.ratings {
-  margin-top: 20px;
-}
-.comments {
-  margin-top: 20px;
+  margin-bottom: 0.25rem;
 }
 .edit-title-group {
   width: 60vw;

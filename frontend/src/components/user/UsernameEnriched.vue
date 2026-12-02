@@ -44,6 +44,6 @@ defineProps<
   display: inline;
 }
 .pi {
-  margin-left: 4px;
+  margin-left: 0.25rem;
 }
 </style>

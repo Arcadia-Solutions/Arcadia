@@ -14,7 +14,7 @@
   </Galleria>
 
   <div class="thumbnails">
-    <img v-for="(image, index) of images" :key="index" class="thumbnail" :src="image" style="cursor: pointer" @click="imageClicked(index)" />
+    <img v-for="(image, index) of images" :key="index" class="thumbnail cursor-pointer" :src="image" @click="imageClicked(index)" />
   </div>
 </template>
 
@@ -43,6 +43,7 @@ const imageClicked = (index: number) => {
 }
 .thumbnail {
   width: 19%;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- five 19% thumbnails per row */
   margin: 0.3%;
   border-radius: 7px;
 }

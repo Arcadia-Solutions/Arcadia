@@ -1,5 +1,5 @@
 <template>
-  <div class="artist-sidebar">
+  <div class="artist-sidebar flex flex-column gap-3">
     <LoadingImage class="artist-pictures full-width" :imageLink="artist.pictures[0]" :fallback="defaultArtistPicture" />
     <ContentContainer v-if="artist.description" :container-title="t('general.description')">
       <div class="description">
@@ -61,18 +61,6 @@ const relatedThreads = defineModel<RelatedForumThread[]>('relatedThreads')
 const sortedTags = computed(() => Object.entries(props.tags).sort((a, b) => b[1] - a[1]))
 </script>
 <style scoped>
-.artist-sidebar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.content-container {
-  margin-top: 10px;
-  width: 100%;
-}
-.catalog-stats {
-  margin-top: 10px;
-}
 .description {
   max-height: 50vh;
   overflow-y: scroll;
@@ -80,13 +68,13 @@ const sortedTags = computed(() => Object.entries(props.tags).sort((a, b) => b[1]
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .external-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .tag {
   background: var(--p-content-hover-background);

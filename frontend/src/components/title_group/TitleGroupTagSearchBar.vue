@@ -17,7 +17,7 @@
               ? `${t('general.synonym', slotProps.option.synonyms.length)}: ${slotProps.option.synonyms.join(', ')}`
               : null
         "
-        style="width: 100%"
+        class="w-full"
       >
         {{ slotProps.option.name }}
         <span v-if="slotProps.option.id === 0" style="font-weight: 300"> ({{ t('general.new') }})</span>

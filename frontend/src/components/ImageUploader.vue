@@ -121,14 +121,14 @@ const uploadFiles = (files: File[]) => {
 .image-preview-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 0.5rem;
 }
 
 .image-preview-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 0.25rem;
   width: 80px;
 }
 

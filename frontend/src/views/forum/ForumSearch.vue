@@ -86,6 +86,6 @@ watch(
 
 <style scoped>
 .search-form {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 </style>

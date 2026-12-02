@@ -1,6 +1,6 @@
 <template>
-  <div id="user-view" v-if="user">
-    <div class="main">
+  <div id="user-view" v-if="user" class="with-sidebar">
+    <div class="main flex flex-column gap-3">
       <div class="top-bar">
         <UsernameEnriched :user displayAllInfo noLink />
         <div class="actions">
@@ -49,24 +49,22 @@
           </template>
         </div>
       </div>
-      <ContentContainer :containerTitle="t('general.description')" class="section">
+      <ContentContainer :containerTitle="t('general.description')">
         <BBCodeRenderer :content="user.description" />
       </ContentContainer>
-      <ContentContainer v-if="showTorrentClients" :containerTitle="t('torrent.clients_and_ips')" class="section">
+      <ContentContainer v-if="showTorrentClients" :containerTitle="t('torrent.clients_and_ips')">
         <TorrentClientTable :clients="torrentClients" />
       </ContentContainer>
       <EarnedBadges
         :badges="earnedBadges"
         :userId="user.id"
         :username="user.username"
-        class="section"
         @awarded="fetchUser"
         @revoked="(id) => (earnedBadges = earnedBadges.filter((b) => b.id !== id))"
       />
       <LatestTorrents
         v-if="uploadedTorrents.length > 0 || userStore.id === user.id"
         :titleGroups="uploadedTorrents"
-        class="section"
         :containerTitle="t('user.uploads')"
         :containerTitleLink="`/torrents?torrent_created_by_id=${user.id}`"
         type="uploads"
@@ -83,7 +81,6 @@
       <LatestTorrents
         v-if="snatchedTorrents.length > 0 || userStore.id === user.id"
         :titleGroups="snatchedTorrents"
-        class="section"
         :containerTitle="t('user.snatches')"
         :containerTitleLink="`/torrents?torrent_snatched_by_id=${user.id}&order_by_column=torrent_snatched_at`"
         type="snatches"
@@ -97,13 +94,8 @@
           />
         </template>
       </LatestTorrents>
-      <UserRegistrationIp
-        v-if="userStore.permissions.includes('view_registration_ips')"
-        :key="`registration-ip-${user.id}`"
-        :userId="user.id"
-        class="section"
-      />
-      <UserStaffNotes v-if="userStore.permissions.includes('write_user_staff_note')" :key="user.id" :userId="user.id" class="section" />
+      <UserRegistrationIp v-if="userStore.permissions.includes('view_registration_ips')" :key="`registration-ip-${user.id}`" :userId="user.id" />
+      <UserStaffNotes v-if="userStore.permissions.includes('write_user_staff_note')" :key="user.id" :userId="user.id" />
     </div>
     <UserSidebar :user class="sidebar" />
   </div>
@@ -328,12 +320,8 @@ watch(
 </script>
 
 <style scoped>
-#user-view {
-  display: flex;
-}
 .main {
   width: 75%;
-  margin-right: 10px;
 }
 .top-bar {
   display: flex;
@@ -343,15 +331,11 @@ watch(
 .username-enriched {
   font-weight: bold;
   font-size: 1.3em;
-  margin-bottom: 10px;
 }
 .actions {
   i {
-    margin-left: 7px;
+    margin-left: 0.5rem;
   }
-}
-.section {
-  margin-bottom: 15px;
 }
 .sidebar {
   width: 25%;

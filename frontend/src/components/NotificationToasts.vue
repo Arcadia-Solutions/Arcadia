@@ -140,10 +140,10 @@ watch(
 </script>
 <style scoped>
 .notification {
-  margin-bottom: -3px;
+  margin-bottom: -0.25rem;
 }
 .dismiss-link {
-  margin-left: 8px;
+  margin-left: 0.5rem;
   color: var(--p-primary-color);
   cursor: pointer;
 }

@@ -63,7 +63,7 @@ const generateResetLink = () => {
 .link {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 </style>

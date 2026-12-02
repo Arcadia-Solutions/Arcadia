@@ -1,5 +1,5 @@
 <template>
-  <Message severity="info" size="small" style="margin-bottom: 15px">{{ t('subscription.page_description') }}</Message>
+  <Message severity="info" size="small" class="mb-3">{{ t('subscription.page_description') }}</Message>
   <Tabs :value="currentTab" @update:value="tabChanged" scrollable>
     <TabList>
       <Tab value="forum_sub_category_threads">{{ t('subscription.forum_sub_category_threads') }}</Tab>

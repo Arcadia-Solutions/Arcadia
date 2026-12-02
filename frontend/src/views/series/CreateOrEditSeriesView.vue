@@ -173,16 +173,16 @@ onMounted(() => {
 }
 
 .validate-button {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 
 .input-list {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 
 .input-list .p-component {
-  margin-right: 5px;
-  margin-bottom: 5px;
+  margin-right: 0.25rem;
+  margin-bottom: 0.25rem;
 }
 
 .input-list input {
@@ -191,7 +191,7 @@ onMounted(() => {
 
 .line {
   display: flex;
-  gap: 15px;
-  margin-bottom: 15px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 </style>

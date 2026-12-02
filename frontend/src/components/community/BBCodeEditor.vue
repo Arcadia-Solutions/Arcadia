@@ -206,10 +206,10 @@ watch(
 }
 .boilerplate-inserters {
   width: 100%;
-  margin-bottom: 5px;
+  margin-bottom: 0.25rem;
   display: flex;
   .p-button {
-    margin-right: 4px;
+    margin-right: 0.25rem;
     padding: 0.45em;
   }
 }
@@ -230,7 +230,7 @@ watch(
 .bbcode-editor {
   .actions {
     .p-button {
-      margin-left: 5px;
+      margin-left: 0.25rem;
     }
   }
 }

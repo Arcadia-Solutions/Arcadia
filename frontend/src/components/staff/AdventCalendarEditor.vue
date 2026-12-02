@@ -100,7 +100,7 @@
       </template>
     </Dialog>
     <AdventCalendarDoorStats v-model:doorId="doorIdForStats" />
-    <div class="wrapper-center" style="margin-top: 20px">
+    <div class="wrapper-center mt-3">
       <Button :label="t('general.save')" size="small" :loading="loading" @click="save" />
     </div>
   </div>
@@ -255,14 +255,14 @@ const save = () => {
 .advent-calendar-editor {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
   padding-top: 10px;
 }
 .row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 1rem;
 }
 /* lines up the end date text with the text inside the start date input */
 .dates-row {
@@ -274,17 +274,17 @@ const save = () => {
 .checkbox-row {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 .doors {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .door-actions {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 </style>

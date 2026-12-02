@@ -6,7 +6,7 @@
     <i class="pi pi-user" v-tooltip.top="t('collage.collages_i_started')" />
     <i class="pi pi-bookmark" v-tooltip.top="t('collage.bookmarked_collages')" />
   </div>
-  <CollageSearchForm @gotResults="gotResults" style="margin-bottom: 15px" />
+  <CollageSearchForm @gotResults="gotResults" class="mb-3" />
   <CollagesTable :collages showTags />
 </template>
 <script setup lang="ts">
@@ -30,12 +30,12 @@ const gotResults = (collageSearchResponse: PaginatedResultsCollageSearchResult) 
 }
 .actions {
   i {
-    margin: 10px;
+    margin: 0.5rem;
     color: var(--p-text-color);
   }
 }
 .main-content {
   width: 80%;
-  margin-right: 10px;
+  margin-right: 0.5rem;
 }
 </style>

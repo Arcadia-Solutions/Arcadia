@@ -164,7 +164,7 @@
           <label>{{ t('torrent.trumpable') }}</label>
         </FloatLabel>
       </div>
-      <div class="flex align-items-center gap-2" style="margin-top: 5px">
+      <div class="flex align-items-center gap-2 mt-1">
         <Checkbox
           v-model="searchForm.title_group_include_empty_groups"
           binary
@@ -173,7 +173,7 @@
         />
         <label for="title_group_include_empty_groups">{{ t('title_group.include_empty_title_groups') }}</label>
       </div>
-      <div class="flex justify-content-center" style="margin-top: 15px" v-if="!displaySearchButton">
+      <div class="flex justify-content-center mt-3" v-if="!displaySearchButton">
         <Button :loading :label="t('general.search')" @click="search" />
       </div>
       <div class="flex justify-content-left" v-if="props.totalResults !== undefined">
@@ -421,9 +421,9 @@ watch(
 .dropdown {
   display: flex;
   align-items: center;
-  margin-right: 10px;
+  margin-right: 0.5rem;
   label {
-    margin-right: 5px;
+    margin-right: 0.25rem;
   }
 }
 .staff-options {

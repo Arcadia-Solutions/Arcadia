@@ -1,5 +1,5 @@
 <template>
-  <div id="title-group-sidebar">
+  <div class="flex flex-column gap-3">
     <Galleria
       v-if="title_group.covers.length"
       :value="title_group.covers"
@@ -71,7 +71,7 @@
         <i class="pi pi-times" @click="removeTag(tag)" v-tooltip.top="t('title_group.remove_tag')" />
       </div>
       <div>
-        <div style="margin-top: 10px">
+        <div class="mt-2">
           <TitleGroupTagSearchBar :hideTags="title_group.tags" :placeholder="t('title_group.add_tag')" @tag-selected="applyTag" />
         </div>
       </div>
@@ -147,17 +147,6 @@ const removeTag = async (tag_name: string) => {
 }
 </script>
 <style scoped>
-#title-group-sidebar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  .content-container {
-    width: 100%;
-    margin-top: 20px;
-  }
-}
 .p-galleria {
   border: none;
   width: 100%;
@@ -172,13 +161,13 @@ const removeTag = async (tag_name: string) => {
   max-height: 50em;
   overflow-y: scroll;
   .affiliated-artist {
-    margin: 0px 4px;
-    margin-bottom: 15px;
+    margin: 0 0.25rem;
+    margin-bottom: 1rem;
   }
 }
 .links {
   a {
-    margin: 0px 5px;
+    margin: 0 0.25rem;
   }
 }
 .external-links {

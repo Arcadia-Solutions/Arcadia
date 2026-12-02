@@ -10,12 +10,7 @@
       <div class="name">
         {{ sheet.name }} <span v-if="defaultSheetName === sheet.name">({{ t('general.default') }})</span>
         <RouterLink :to="{ name: 'EditCssSheet', params: { name: sheet.name } }">
-          <i
-            v-if="showStaffActions"
-            class="pi pi-pen-to-square"
-            style="color: var(--p-text-color); margin-left: 4px"
-            v-tooltip.top="t('user_settings.edit_css_sheet')"
-          />
+          <i v-if="showStaffActions" class="pi pi-pen-to-square ml-1" style="color: var(--p-text-color)" v-tooltip.top="t('user_settings.edit_css_sheet')" />
         </RouterLink>
       </div>
     </div>
@@ -54,7 +49,7 @@ onMounted(() => {
   max-width: 70vw;
 }
 .sheet {
-  margin: 10px;
+  margin: 0.5rem;
   .name {
     text-align: center;
     font-weight: bold;

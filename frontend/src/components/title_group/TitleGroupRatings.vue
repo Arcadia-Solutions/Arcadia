@@ -200,7 +200,7 @@ onMounted(() => {
 .rating {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.5rem;
 }
 .logo-and-note {
   display: flex;
@@ -208,7 +208,7 @@ onMounted(() => {
   align-items: center;
   .logo {
     width: 3em;
-    margin-bottom: 5px;
+    margin-bottom: 0.25rem;
   }
 }
 .votes {
@@ -224,14 +224,14 @@ onMounted(() => {
 .refetch-links {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 15px;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
   label {
-    margin-left: 7px;
+    margin-left: 0.5rem;
   }
 }
 .vote-link {
-  margin-top: 5px;
+  margin-top: 0.25rem;
   font-size: 0.8em;
 }
 a.vote-count,

@@ -81,12 +81,12 @@ const vote = async () => {
 
 <style scoped>
 .forum-poll {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 .forum-poll :deep(.top > div:first-child) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .forum-poll :deep(.container-title) {
   margin-bottom: 0;
@@ -97,29 +97,29 @@ const vote = async () => {
 .poll-vote {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.5rem;
   align-items: flex-start;
 }
 .vote-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 .vote-row label {
   cursor: pointer;
 }
 .vote-button {
-  margin-top: 5px;
+  margin-top: 0.25rem;
 }
 .poll-results {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.5rem;
 }
 .result-label {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 0.25rem;
 }
 .result-count {
   color: var(--p-text-muted-color);
@@ -128,13 +128,13 @@ const vote = async () => {
 .poll-footer {
   display: flex;
   justify-content: space-between;
-  margin-top: 5px;
+  margin-top: 0.25rem;
   color: var(--p-text-muted-color);
   font-size: 0.85em;
 }
 .voted-badge {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0.25rem;
 }
 </style>

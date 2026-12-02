@@ -13,16 +13,16 @@
     </Column>
     <Column :header="t('forum.thread')">
       <template #body="slotProps">
-        <div style="display: flex; justify-content: space-between; align-items: center">
-          <div class="left" style="overflow: hidden; min-width: 0">
+        <div class="flex justify-content-between align-items-center">
+          <div class="left overflow-hidden" style="min-width: 0">
             <div class="top">
               <ForumThreadName :threadId="slotProps.data.thread_id" :threadName="slotProps.data.thread_name" :postId="slotProps.data.post_id" />
             </div>
-            <div class="bottom" style="font-size: 0.8em; text-overflow: ellipsis; white-space: nowrap; overflow: hidden">
+            <div class="bottom text-overflow-ellipsis white-space-nowrap overflow-hidden" style="font-size: 0.8em">
               {{ slotProps.data.post }}
             </div>
           </div>
-          <div class="right" style="max-width: 12em; flex-shrink: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">
+          <div class="right text-right white-space-nowrap overflow-hidden text-overflow-ellipsis flex-shrink-0" style="max-width: 12em">
             {{ t('general.by') }}
             <RouterLink :to="`/user/${slotProps.data.post_created_by_id}`">
               {{ slotProps.data.post_created_by_username }}

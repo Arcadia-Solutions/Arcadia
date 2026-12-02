@@ -12,7 +12,7 @@
     validateOnMount
     ref="formRef"
   >
-    <FloatLabel style="margin-top: 0">
+    <FloatLabel class="mt-0">
       <Select
         v-model="titleGroupForm.content_type"
         @update:model-value="(content_type) => (titleGroupStore.content_type = content_type)"
@@ -45,7 +45,7 @@
         {{ $form.name.error?.message }}
       </Message>
     </div>
-    <div class="name-aliases input-list" style="margin-top: 5px">
+    <div class="name-aliases input-list mt-1">
       <label>{{ t('general.alias', 2) }}</label>
       <div v-for="(_alias, index) in titleGroupForm.name_aliases" :key="index">
         <InputText size="small" v-model="titleGroupForm.name_aliases[index]" />
@@ -78,7 +78,7 @@
           </Message>
         </div>
       </div>
-      <div class="tags" style="width: 100%" v-if="!editMode">
+      <div class="tags w-full" v-if="!editMode">
         <TitleGroupTagsInput v-model="titleGroupForm.tags" @keydown.enter.prevent />
         <Message v-if="customFormErrors['tags']" severity="error" size="small" variant="simple">
           {{ customFormErrors['tags'] }}
@@ -157,12 +157,12 @@
         </div>
       </div>
       <div class="original-release-date">
-        <div class="line" style="margin-bottom: 5px">
+        <div class="line mb-1">
           <label for="original_release_date" class="block">{{ t('title_group.original_release_date') }}</label>
-          <div class="only-year-known" style="margin-left: 10px">
+          <div class="only-year-known ml-2">
             <Checkbox
               v-model="titleGroupForm.original_release_date_only_year_known"
-              style="margin-right: 3px"
+              class="mr-1"
               inputId="only_year_known"
               binary
               @change="onOnlyYearKnownChange"
@@ -681,11 +681,11 @@ watch(
   width: 200px;
 }
 .original-release-date {
-  margin-top: 30px;
-  margin-bottom: 20px;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
 }
 .input-list {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
 }
 .input-list input {
   &:not(.artist) {
@@ -693,6 +693,6 @@ watch(
   }
 }
 .validate-button {
-  margin-top: 20px;
+  margin-top: 1rem;
 }
 </style>

@@ -62,6 +62,6 @@ const submit = () => {
   max-width: 500px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 1rem;
 }
 </style>

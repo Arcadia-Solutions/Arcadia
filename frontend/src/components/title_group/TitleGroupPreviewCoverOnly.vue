@@ -18,7 +18,7 @@
       <template v-if="titleGroup.latest_torrent_uploaded_at">
         <TimeAgo :date="titleGroup.latest_torrent_uploaded_at" />
       </template>
-      <span v-if="showUploader" style="margin-left: 5px">
+      <span v-if="showUploader" class="ml-1">
         {{ t('general.by') }}
         <UsernameEnriched :user="titleGroup.latest_torrent_uploaded_by" />
       </span>

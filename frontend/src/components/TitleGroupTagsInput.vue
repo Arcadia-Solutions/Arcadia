@@ -48,7 +48,7 @@ const removeTag = (index: number) => {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 </style>

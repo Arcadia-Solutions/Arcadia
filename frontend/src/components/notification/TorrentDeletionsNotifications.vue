@@ -5,7 +5,7 @@
       icon="pi pi-check"
       size="small"
       :disabled="selected.length === 0"
-      style="margin-bottom: 8px"
+      class="mb-2"
       @click="clearSelected"
     />
     <DataTable v-model:selection="selected" :value="visibleNotifications" data-key="torrent_id" size="small">

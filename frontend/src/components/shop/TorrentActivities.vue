@@ -284,23 +284,23 @@ onMounted(() => {
 
 <style scoped>
 .torrent-activities {
-  margin-top: 15px;
+  margin-top: 1rem;
 }
 
 .calculator-form {
   display: flex;
   align-items: flex-end;
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
 .overview {
-  margin-bottom: 20px;
+  margin-bottom: 1rem;
 }
 
 .overview-grid {
   display: flex;
-  gap: 15px;
+  gap: 1rem;
 }
 
 .overview-item {

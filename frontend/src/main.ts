@@ -10,6 +10,7 @@ import { createPinia } from 'pinia'
 import router from './router'
 import './assets/main.css'
 import Tooltip from 'primevue/tooltip'
+import DataTable from 'primevue/datatable'
 import ToastService from 'primevue/toastservice'
 import type { ToastMessageOptions } from 'primevue/toast'
 import { definePreset } from '@primeuix/themes'
@@ -80,6 +81,10 @@ app.use(router)
 app.use(i18n)
 app.use(ToastService)
 app.directive('tooltip', Tooltip)
+
+// clicking a column that isn't the sorted one sorts it descending first, on every table.
+// DataTable only takes this as a per-table prop, so the default of its base component's prop is changed instead
+Reflect.get(DataTable, 'extends').props.defaultSortOrder.default = -1
 
 // PrimeVue can only pause its life timer on hover, not restart it, so timed
 // toasts close through our own timer instead (`duration`, not `life`). The

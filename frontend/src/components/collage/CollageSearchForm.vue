@@ -19,13 +19,24 @@ export const collageSearchPageSize = 50
 import ContentContainer from '../ContentContainer.vue'
 import { InputText, Button, FloatLabel } from 'primevue'
 import { Form } from '@primevue/forms'
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { searchCollages, type PaginatedResultsCollageSearchResult, type SearchCollagesQuery } from '@/services/api-schema'
+import {
+  searchCollages,
+  type CollageSearchOrderByColumn,
+  type OrderByDirection,
+  type PaginatedResultsCollageSearchResult,
+  type SearchCollagesQuery,
+} from '@/services/api-schema'
 
 const { t } = useI18n()
 
-const form = ref<SearchCollagesQuery>({
+const props = defineProps<{
+  orderByColumn: CollageSearchOrderByColumn
+  orderByDirection: OrderByDirection
+}>()
+
+const form = ref<Omit<SearchCollagesQuery, 'order_by_column' | 'order_by_direction'>>({
   name: '',
   page: 1,
   page_size: collageSearchPageSize,
@@ -38,9 +49,14 @@ onMounted(() => {
   fetchCollages()
 })
 
+watch(
+  () => [props.orderByColumn, props.orderByDirection],
+  () => fetchCollages(),
+)
+
 const fetchCollages = () => {
   loading.value = true
-  searchCollages(form.value)
+  searchCollages({ ...form.value, order_by_column: props.orderByColumn, order_by_direction: props.orderByDirection })
     .finally(() => (loading.value = false))
     .then((response) => {
       collageSearchResponse.value = response

@@ -43,7 +43,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let results = arc
         .pool
-        .search_torrent_requests(&torrent_request_search, Some(user.sub))
+        .search_torrent_requests(&torrent_request_search, Some((user.sub, &query)))
         .await?;
 
     Ok(HttpResponse::Ok().json(results))

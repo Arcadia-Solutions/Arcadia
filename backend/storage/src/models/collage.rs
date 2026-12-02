@@ -1,7 +1,8 @@
-use crate::models::user::UserLite;
+use crate::models::{common::OrderByDirection, user::UserLite};
 use chrono::{DateTime, Local};
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
+use strum::Display;
 use utoipa::{IntoParams, ToSchema};
 
 #[derive(Debug, Serialize, Deserialize, ToSchema, sqlx::Type)]
@@ -105,6 +106,30 @@ pub struct SearchCollagesQuery {
     pub tags: Option<Vec<String>>,
     pub page: u32,
     pub page_size: u32,
+    pub order_by_column: CollageSearchOrderByColumn,
+    pub order_by_direction: OrderByDirection,
+}
+
+#[derive(Debug, Deserialize, Serialize, ToSchema, Display)]
+pub enum CollageSearchOrderByColumn {
+    #[serde(rename = "category")]
+    #[strum(serialize = "category")]
+    Category,
+    #[serde(rename = "name")]
+    #[strum(serialize = "name")]
+    Name,
+    #[serde(rename = "entries_amount")]
+    #[strum(serialize = "entries_amount")]
+    EntriesAmount,
+    #[serde(rename = "created_by")]
+    #[strum(serialize = "created_by")]
+    CreatedBy,
+    #[serde(rename = "created_at")]
+    #[strum(serialize = "created_at")]
+    CreatedAt,
+    #[serde(rename = "last_entry_at")]
+    #[strum(serialize = "last_entry_at")]
+    LastEntryAt,
 }
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]

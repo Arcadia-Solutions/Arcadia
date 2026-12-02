@@ -10,10 +10,10 @@ use crate::{
             ForumPostSearchQuery, ForumPostWithLocation, ForumSearchQuery, ForumSearchResult,
             ForumSubCategory, ForumSubCategoryHierarchy, ForumThread, ForumThreadEnriched,
             ForumThreadEnrichedHierarchy, ForumThreadPostLite, ForumThreadSortBy,
-            ForumThreadSortDirection, GetForumThreadPostsQuery, PinForumThread, RelatedForumThread,
-            ReorderForumCategories, ReorderForumSubCategories, UserCreatedForumCategory,
-            UserCreatedForumPoll, UserCreatedForumPollVote, UserCreatedForumPost,
-            UserCreatedForumSubCategory, UserCreatedForumThread,
+            ForumThreadSortDirection, GetForumSubCategoryThreadsQuery, GetForumThreadPostsQuery,
+            PinForumThread, RelatedForumThread, ReorderForumCategories, ReorderForumSubCategories,
+            UserCreatedForumCategory, UserCreatedForumPoll, UserCreatedForumPollVote,
+            UserCreatedForumPost, UserCreatedForumSubCategory, UserCreatedForumThread,
         },
         site_highlight::SiteHighlightItemType,
         user::{UserLite, UserLiteAvatar},
@@ -588,9 +588,12 @@ impl ConnectionPool {
 
     pub async fn find_forum_sub_category_threads(
         &self,
-        forum_sub_category_id: i32,
+        query: &GetForumSubCategoryThreadsQuery,
         user_id: i32,
     ) -> Result<Value> {
+        let page_size = query.page_size as i64;
+        let offset = (query.page as i64 - 1).max(0) * page_size;
+
         let forum_sub_category = sqlx::query!(
             r#"
             SELECT
@@ -620,9 +623,9 @@ impl ConnectionPool {
                             'name', fc.name
                         ),
                         'threads', (
+                            SELECT COALESCE(json_agg(paged_threads.thread ORDER BY paged_threads.position), '[]'::json)
+                            FROM (
                             SELECT
-                                COALESCE(
-                                    json_agg(
                                         json_build_object(
                                             'id', ft.id,
                                             'name', ft.name,
@@ -651,8 +654,19 @@ impl ConnectionPool {
                                                     'banned', u_post.banned
                                                 )
                                             )
-                                        ) ORDER BY
+                                        ) AS thread,
+                                        ROW_NUMBER() OVER (ORDER BY
                                             ft.pinned DESC,
+                                            CASE WHEN $3 = 'name' AND $4 = 'asc' THEN ft.name END ASC,
+                                            CASE WHEN $3 = 'name' AND $4 = 'desc' THEN ft.name END DESC,
+                                            CASE WHEN $3 = 'created_at' AND $4 = 'asc' THEN ft.created_at END ASC,
+                                            CASE WHEN $3 = 'created_at' AND $4 = 'desc' THEN ft.created_at END DESC,
+                                            CASE WHEN $3 = 'latest_post' AND $4 = 'asc' THEN fp_latest.created_at END ASC NULLS LAST,
+                                            CASE WHEN $3 = 'latest_post' AND $4 = 'desc' THEN fp_latest.created_at END DESC NULLS LAST,
+                                            CASE WHEN $3 = 'posts_amount' AND $4 = 'asc' THEN ft.posts_amount END ASC,
+                                            CASE WHEN $3 = 'posts_amount' AND $4 = 'desc' THEN ft.posts_amount END DESC,
+                                            CASE WHEN $3 = 'views_count' AND $4 = 'asc' THEN ft.views_count END ASC,
+                                            CASE WHEN $3 = 'views_count' AND $4 = 'desc' THEN ft.views_count END DESC,
                                             CASE WHEN ft.pinned THEN ft.name END ASC,
                                             CASE WHEN fsc.thread_sort_by = 'created_at' AND fsc.thread_sort_direction = 'ascending' THEN ft.created_at END ASC,
                                             CASE WHEN fsc.thread_sort_by = 'created_at' AND fsc.thread_sort_direction = 'descending' THEN ft.created_at END DESC,
@@ -664,9 +678,7 @@ impl ConnectionPool {
                                             CASE WHEN fsc.thread_sort_by = 'views_count' AND fsc.thread_sort_direction = 'descending' THEN ft.views_count END DESC,
                                             CASE WHEN fsc.thread_sort_by = 'latest_post' AND fsc.thread_sort_direction = 'ascending' THEN fp_latest.created_at END ASC NULLS LAST,
                                             fp_latest.created_at DESC NULLS LAST
-                                    ),
-                                    '[]'::json
-                                )
+                                        ) AS position
                             FROM
                                 forum_threads ft
                             JOIN
@@ -690,6 +702,9 @@ impl ConnectionPool {
                                 forum_thread_reads ftr ON ftr.forum_thread_id = ft.id AND ftr.user_id = $2
                             WHERE
                                 ft.forum_sub_category_id = fsc.id
+                            ORDER BY position
+                            LIMIT $5 OFFSET $6
+                            ) AS paged_threads
                         )
                     )
                 ) AS result_json
@@ -703,8 +718,12 @@ impl ConnectionPool {
             GROUP BY
                 fsc.id, fc.id;
             "#,
-            forum_sub_category_id,
-            user_id
+            query.id,
+            user_id,
+            query.order_by_column.map(|column| column.to_string()),
+            query.order_by_direction.to_string(),
+            page_size,
+            offset
         )
         .fetch_optional(&self.pool)
         .await

@@ -82,7 +82,12 @@ impl ConnectionPool {
               AND ($2::TEXT IS NULL OR l.item_type = $2)
             ORDER BY
               CASE WHEN $3 = 'edited_at' AND $4 = 'asc' THEN l.edited_at END ASC,
-              CASE WHEN $3 = 'edited_at' AND $4 = 'desc' THEN l.edited_at END DESC
+              CASE WHEN $3 = 'edited_at' AND $4 = 'desc' THEN l.edited_at END DESC,
+              CASE WHEN $3 = 'edited_by' AND $4 = 'asc' THEN u.username END ASC,
+              CASE WHEN $3 = 'edited_by' AND $4 = 'desc' THEN u.username END DESC,
+              CASE WHEN $3 = 'item_type' AND $4 = 'asc' THEN l.item_type END ASC,
+              CASE WHEN $3 = 'item_type' AND $4 = 'desc' THEN l.item_type END DESC,
+              l.edited_at DESC
             OFFSET ($5 - 1) * LEAST($6, 100)
             LIMIT LEAST($6, 100)
             "#,

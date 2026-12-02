@@ -400,7 +400,12 @@ impl ConnectionPool {
               CASE WHEN $5 = 'missing_permission' AND $6 = 'asc' THEN ua.missing_permission END ASC,
               CASE WHEN $5 = 'missing_permission' AND $6 = 'desc' THEN ua.missing_permission END DESC,
               CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN ua.created_at END ASC,
-              CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN ua.created_at END DESC
+              CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN ua.created_at END DESC,
+              CASE WHEN $5 = 'username' AND $6 = 'asc' THEN u.username END ASC,
+              CASE WHEN $5 = 'username' AND $6 = 'desc' THEN u.username END DESC,
+              CASE WHEN $5 = 'path' AND $6 = 'asc' THEN ua.path END ASC,
+              CASE WHEN $5 = 'path' AND $6 = 'desc' THEN ua.path END DESC,
+              ua.created_at DESC
             OFFSET ($7 - 1) * LEAST($8, 100)
             LIMIT LEAST($8, 100)
             "#,

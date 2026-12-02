@@ -36,43 +36,55 @@
         />
       </div>
     </div>
-    <DataTable :value="forumSubCategory?.threads ?? []" tableStyle="table-layout: fixed">
-      <template #empty>
-        <SkeletonList v-if="!forumSubCategory" :count="10" height="2.4rem" class="gap-2" />
-      </template>
-      <Column style="width: 3.5em">
-        <template #body="slotProps">
-          <div class="left-icon" v-tooltip.top="threadTooltip(slotProps.data)">
-            <i
-              :class="[
-                slotProps.data.locked ? 'pi pi-lock' : slotProps.data.pinned ? 'pi pi-thumbtack' : 'pi pi-align-left',
-                { unread: slotProps.data.has_new_posts },
-              ]"
-            />
-            <i class="pi pi-sparkles" v-if="!slotProps.data.ever_opened" />
-          </div>
+    <PaginatedResults :totalPages :initialPage="page" :totalItems="forumSubCategory?.threads_amount ?? 0" :pageSize @changePage="onPageChange($event.page)">
+      <DataTable
+        :value="forumSubCategory?.threads ?? []"
+        lazy
+        :sortField="highlightedSortField"
+        :sortOrder="highlightedSortOrder"
+        @sort="onSort"
+        tableStyle="table-layout: fixed"
+      >
+        <template #empty>
+          <SkeletonList v-if="!forumSubCategory" :count="10" height="2.4rem" class="gap-2" />
         </template>
-      </Column>
-      <Column field="name" :header="t('general.name')">
-        <template #body="slotProps">
-          <RouterLink :to="`/forum/thread/${slotProps.data.id}`" @click="onThreadClick(slotProps.data)">
-            {{ slotProps.data.name }}
-          </RouterLink>
-        </template>
-      </Column>
-      <Column field="latest_post" :header="t('forum.latest_post')" style="width: 19em">
-        <template #body="slotProps">
-          <TimeAgo :date="slotProps.data.latest_post.created_at" /> {{ t('general.by') }}
-          <UsernameEnriched :user="slotProps.data.latest_post.created_by" />
-        </template>
-      </Column>
-      <Column field="posts_amount" :header="t('forum.posts')" style="width: 6em">
-        <template #body="slotProps">{{ formatNumber(slotProps.data.posts_amount) }}</template>
-      </Column>
-      <Column field="views_count" :header="t('forum.views')" style="width: 6em">
-        <template #body="slotProps">{{ formatNumber(slotProps.data.views_count) }}</template>
-      </Column>
-    </DataTable>
+        <Column style="width: 3.5em">
+          <template #body="slotProps">
+            <div class="left-icon" v-tooltip.top="threadTooltip(slotProps.data)">
+              <i
+                :class="[
+                  slotProps.data.locked ? 'pi pi-lock' : slotProps.data.pinned ? 'pi pi-thumbtack' : 'pi pi-align-left',
+                  { unread: slotProps.data.has_new_posts },
+                ]"
+              />
+              <i class="pi pi-sparkles" v-if="!slotProps.data.ever_opened" />
+            </div>
+          </template>
+        </Column>
+        <Column field="name" :header="t('general.name')" sortable>
+          <template #body="slotProps">
+            <RouterLink :to="`/forum/thread/${slotProps.data.id}`" @click="onThreadClick(slotProps.data)">
+              {{ slotProps.data.name }}
+            </RouterLink>
+          </template>
+        </Column>
+        <Column field="created_at" :header="t('general.created_at')" sortable style="width: 10em">
+          <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
+        </Column>
+        <Column field="latest_post" :header="t('forum.latest_post')" sortable style="width: 19em">
+          <template #body="slotProps">
+            <TimeAgo :date="slotProps.data.latest_post.created_at" /> {{ t('general.by') }}
+            <UsernameEnriched :user="slotProps.data.latest_post.created_by" />
+          </template>
+        </Column>
+        <Column field="posts_amount" :header="t('forum.posts')" sortable style="width: 6em">
+          <template #body="slotProps">{{ formatNumber(slotProps.data.posts_amount) }}</template>
+        </Column>
+        <Column field="views_count" :header="t('forum.views')" sortable style="width: 6em">
+          <template #body="slotProps">{{ formatNumber(slotProps.data.views_count) }}</template>
+        </Column>
+      </DataTable>
+    </PaginatedResults>
   </div>
   <Dialog closeOnEscape modal :header="t('forum.delete_subcategory')" v-model:visible="deleteSubCategoryDialogVisible">
     <DeleteDialog
@@ -96,8 +108,7 @@ import Column from 'primevue/column'
 import { formatNumber, routeValue } from '@/services/helpers'
 import { RouterLink, useRouter } from 'vue-router'
 import { useRoute } from 'vue-router'
-import { onMounted } from 'vue'
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   deleteForumSubCategory,
   getForumSubCategoryThreads,
@@ -105,11 +116,15 @@ import {
   removeForumSubCategoryThreadsSubscription,
   type ForumSubCategoryHierarchy,
   type ForumThreadHierarchy,
+  ForumThreadSortDirection,
+  OrderByDirection,
 } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { useUserStore } from '@/stores/user'
 import { useNotificationsStore } from '@/stores/notifications'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
+import PaginatedResults from '@/components/PaginatedResults.vue'
 import { Dialog } from 'primevue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import ManageAllowedPostersDialog from '@/components/forum/ManageAllowedPostersDialog.vue'
@@ -127,12 +142,40 @@ const deleteSubCategoryDialogVisible = ref(false)
 const manageAllowedPostersDialogVisible = ref(false)
 const togglingSubscription = ref(false)
 
-onMounted(() => {
-  getForumSubCategoryThreads(parseInt(routeValue(route.params.id))).then((data) => {
-    forumSubCategory.value = data
-    document.title = forumSubCategory.value ? `${forumSubCategory.value.name} - ${siteName}` : `Forum category - ${siteName}`
-  })
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  ['name', 'created_at', 'latest_post', 'posts_amount', 'views_count'] as const,
+  null,
+  OrderByDirection.Desc,
+)
+// without a sort picked by the user, the threads keep the staff-defined order, which is highlighted
+const highlightedSortField = computed(() => sortField.value ?? forumSubCategory.value?.thread_sort_by)
+const highlightedSortOrder = computed(() => {
+  if (sortColumn.value) return sortOrder.value
+  return forumSubCategory.value?.thread_sort_direction === ForumThreadSortDirection.Ascending ? 1 : -1
 })
+// the page size can only be changed through the url
+const page = computed(() => parseInt(routeValue(route.query.page)) || 1)
+const pageSize = computed(() => parseInt(routeValue(route.query.page_size)) || 50)
+const totalPages = computed(() => Math.ceil((forumSubCategory.value?.threads_amount ?? 0) / pageSize.value))
+
+const fetchThreads = () => {
+  getForumSubCategoryThreads({
+    id: parseInt(routeValue(route.params.id)),
+    page: page.value,
+    page_size: pageSize.value,
+    order_by_column: sortColumn.value,
+    order_by_direction: sortDirection.value,
+  }).then((data) => {
+    forumSubCategory.value = data
+    document.title = `${data.name} - ${siteName}`
+  })
+}
+
+const onPageChange = (newPage: number) => {
+  router.push({ query: { ...route.query, page: String(newPage) } })
+}
+
+watch(() => route.query, fetchThreads, { deep: true, immediate: true })
 
 const threadTooltip = (thread: ForumThreadHierarchy) =>
   [

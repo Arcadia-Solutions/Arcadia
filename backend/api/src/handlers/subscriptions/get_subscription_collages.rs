@@ -4,8 +4,8 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::collage::CollageLite;
 use arcadia_storage::models::common::PaginatedResults;
+use arcadia_storage::models::subscription::CollageSubscription;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
 use arcadia_storage::redis::RedisPoolInterface;
 #[utoipa::path(
@@ -21,7 +21,7 @@ use arcadia_storage::redis::RedisPoolInterface;
         (
             status = 200,
             description = "Successfully retrieved collage subscriptions",
-            body = PaginatedResults<CollageLite>
+            body = PaginatedResults<CollageSubscription>
         ),
     )
 )]

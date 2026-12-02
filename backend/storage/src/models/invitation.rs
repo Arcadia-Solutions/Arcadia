@@ -39,6 +39,18 @@ pub enum InvitationSearchOrderByColumn {
     #[serde(rename = "receiver_username")]
     #[strum(serialize = "receiver_username")]
     ReceiverUsername,
+    #[serde(rename = "receiver_email")]
+    #[strum(serialize = "receiver_email")]
+    ReceiverEmail,
+    #[serde(rename = "inviter_username")]
+    #[strum(serialize = "inviter_username")]
+    InviterUsername,
+    #[serde(rename = "inviter_notes")]
+    #[strum(serialize = "inviter_notes")]
+    InviterNotes,
+    #[serde(rename = "expires_at")]
+    #[strum(serialize = "expires_at")]
+    ExpiresAt,
 }
 
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]

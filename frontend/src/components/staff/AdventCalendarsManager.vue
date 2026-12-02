@@ -3,16 +3,24 @@
     <div class="wrapper-center mb-3">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('advent_calendar.add_new')" @click="openEditor()" />
     </div>
-    <DataTable :value="calendars" size="small" dataKey="id" tableStyle="table-layout: fixed">
-      <Column :header="t('general.name')" field="name" />
-      <Column :header="t('advent_calendar.starts_at')" style="width: 9em">
+    <DataTable
+      :value="calendars"
+      size="small"
+      dataKey="id"
+      :sortField="sortField === 'ends_at' ? calendarEnd : sortField"
+      :sortOrder
+      @sort="(event) => onSort({ ...event, sortField: event.sortField === calendarEnd ? 'ends_at' : event.sortField })"
+      tableStyle="table-layout: fixed"
+    >
+      <Column :header="t('general.name')" field="name" sortable />
+      <Column :header="t('advent_calendar.starts_at')" field="starts_at" sortable style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.starts_at" /></template>
       </Column>
-      <Column :header="t('advent_calendar.ends_at')" style="width: 9em">
+      <Column :header="t('advent_calendar.ends_at')" :sortField="calendarEnd" sortable style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="calendarEnd(slotProps.data)" /></template>
       </Column>
-      <Column :header="t('advent_calendar.door', 2)" field="door_count" style="width: 6em" />
-      <Column :header="t('advent_calendar.published')" style="width: 7em">
+      <Column :header="t('advent_calendar.door', 2)" field="door_count" sortable style="width: 6em" />
+      <Column :header="t('advent_calendar.published')" field="published" sortable style="width: 7em">
         <template #body="slotProps">
           <i :class="slotProps.data.published ? 'pi pi-check' : 'pi pi-times'" />
         </template>
@@ -69,13 +77,17 @@ import {
   resetOwnAdventCalendarProgress,
   type AdventCalendar,
   type AdventCalendarLite,
+  OrderByDirection,
 } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { showToast } from '@/main'
 import TimeAgo from '@/components/TimeAgo.vue'
 
 const { t } = useI18n()
 
 const calendars = ref<AdventCalendarLite[]>([])
+// the end date is computed, so its column sorts with `calendarEnd`, which stands for `ends_at` in the url
+const { sortField, sortOrder, onSort } = useSortQuery(['name', 'starts_at', 'ends_at', 'door_count', 'published'] as const, null, OrderByDirection.Asc)
 const editorVisible = ref(false)
 const calendarBeingEdited = ref<AdventCalendar | undefined>()
 const calendarBeingDeleted = ref<AdventCalendarLite | undefined>()

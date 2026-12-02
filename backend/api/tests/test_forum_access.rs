@@ -156,7 +156,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::OK);
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=101")
+        .uri("/api/forum/sub-category?id=101&page=1&page_size=50")
         .insert_header(auth_header(&editor.token))
         .to_request();
     let sub_category: Value =
@@ -169,7 +169,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let resp = test::call_service(&service, get_forum_thread_103(&user.token)).await;
     assert_eq!(resp.status(), StatusCode::OK);
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=101")
+        .uri("/api/forum/sub-category?id=101&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
     let sub_category: Value =

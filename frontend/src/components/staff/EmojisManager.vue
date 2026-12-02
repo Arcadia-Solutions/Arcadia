@@ -1,7 +1,16 @@
 <template>
   <div class="emojis-manager">
     <p>{{ t('emoji_management.description') }}</p>
-    <DataTable :value="emojis" size="small" dataKey="id" :rowClass="(emoji) => (emoji.enabled ? '' : 'emoji-disabled')" tableStyle="table-layout: fixed">
+    <DataTable
+      :value="emojis"
+      size="small"
+      dataKey="id"
+      :sortField="sortField === 'uses' ? usesOf : sortField"
+      :sortOrder
+      @sort="(event) => onSort({ ...event, sortField: event.sortField === usesOf ? 'uses' : event.sortField })"
+      :rowClass="(emoji) => (emoji.enabled ? '' : 'emoji-disabled')"
+      tableStyle="table-layout: fixed"
+    >
       <Column :header="t('arcadia_settings.emoji_preview')" style="width: 6em">
         <template #body="slotProps">
           <img
@@ -13,11 +22,11 @@
           <span v-else>{{ slotProps.data.unicode_character }}</span>
         </template>
       </Column>
-      <Column :header="t('arcadia_settings.emoji_name')" field="name" />
-      <Column :header="t('general.uses')" style="width: 6em">
+      <Column :header="t('arcadia_settings.emoji_name')" field="name" sortable />
+      <Column :header="t('general.uses')" :sortField="usesOf" sortable style="width: 6em">
         <template #body="slotProps">{{ reactionsAmountOf(slotProps.data.id) }}</template>
       </Column>
-      <Column :header="t('emoji_management.enabled')" style="width: 7em">
+      <Column :header="t('emoji_management.enabled')" field="enabled" sortable style="width: 7em">
         <template #body="slotProps">
           <ToggleSwitch
             :modelValue="slotProps.data.enabled"
@@ -27,14 +36,14 @@
           />
         </template>
       </Column>
-      <Column :header="t('emoji_management.order')" style="width: 7em">
+      <Column :header="t('emoji_management.order')" field="sort_order" sortable style="width: 7em">
         <template #body="slotProps">
           <Button
             icon="pi pi-arrow-up"
             size="small"
             text
             rounded
-            :disabled="reordering || isFirst(slotProps.data)"
+            :disabled="reordering || !manualOrderShown || isFirst(slotProps.data)"
             v-tooltip.top="t('emoji_management.move_up')"
             @click="moveUp(slotProps.data)"
           />
@@ -43,7 +52,7 @@
             size="small"
             text
             rounded
-            :disabled="reordering || isLast(slotProps.data)"
+            :disabled="reordering || !manualOrderShown || isLast(slotProps.data)"
             v-tooltip.top="t('emoji_management.move_down')"
             @click="moveDown(slotProps.data)"
           />
@@ -103,7 +112,8 @@ import Column from 'primevue/column'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { Button, Dialog, FileUpload, InputText } from 'primevue'
 import type { FileUploadSelectEvent } from 'primevue/fileupload'
-import { deleteEmoji, getEmojis, getEmojisUsage, reorderEmojis, setEmojiEnabled, type Emoji, type EmojiUsage } from '@/services/api-schema'
+import { deleteEmoji, getEmojis, getEmojisUsage, OrderByDirection, reorderEmojis, setEmojiEnabled, type Emoji, type EmojiUsage } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { createEmoji, editEmoji } from '@/services/api/emojiService'
 import { emojiImageUrl } from '@/services/emojis'
 import { useEmojisStore } from '@/stores/emojis'
@@ -129,6 +139,13 @@ const deleteDialogVisible = ref(false)
 const emojiPendingDeletion = ref<Emoji | null>(null)
 
 const reactionsAmountOf = (emojiId: number) => usage.value.find((entry) => entry.emoji_id === emojiId)?.reactions_amount ?? 0
+// the uses are not part of the emoji, so their column sorts with `usesOf`, which stands for `uses` in the url.
+// the table compares strings numerically, so the amount can be returned as one
+const usesOf = (emoji: Emoji) => String(reactionsAmountOf(emoji.id))
+
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(['name', 'uses', 'enabled', 'sort_order'] as const, null, OrderByDirection.Asc)
+// moving an emoji up or down only makes sense while the rows are shown in their staff-defined order
+const manualOrderShown = computed(() => sortColumn.value === null || (sortColumn.value === 'sort_order' && sortDirection.value === OrderByDirection.Asc))
 
 // A representation is required to create an emoji, but optional when editing one, since leaving
 // both blank keeps the emoji's current representation.

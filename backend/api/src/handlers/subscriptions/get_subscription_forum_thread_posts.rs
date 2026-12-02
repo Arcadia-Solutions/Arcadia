@@ -5,7 +5,7 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::common::PaginatedResults;
-use arcadia_storage::models::forum::ForumThreadLite;
+use arcadia_storage::models::subscription::ForumThreadSubscription;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
 use arcadia_storage::redis::RedisPoolInterface;
 
@@ -19,7 +19,7 @@ use arcadia_storage::redis::RedisPoolInterface;
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully retrieved forum thread posts subscriptions", body = PaginatedResults<ForumThreadLite>),
+        (status = 200, description = "Successfully retrieved forum thread posts subscriptions", body = PaginatedResults<ForumThreadSubscription>),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(

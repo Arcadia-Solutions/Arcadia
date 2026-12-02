@@ -137,6 +137,9 @@ pub struct TorrentRequestWithTitleGroupLite {
     pub title_group: TitleGroupLite,
     pub affiliated_artists: Vec<AffiliatedArtistLite>,
     pub series: Option<SeriesLite>,
+    /// when the user subscribed to the request's comments, only set when listing their subscriptions
+    #[schema(value_type = Option<String>, format = DateTime)]
+    pub subscribed_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
@@ -193,6 +196,15 @@ pub enum TorrentRequestSearchOrderBy {
     #[serde(rename = "created_at")]
     #[strum(serialize = "created_at")]
     CreatedAt,
+    #[serde(rename = "requested_by")]
+    #[strum(serialize = "requested_by")]
+    RequestedBy,
+    #[serde(rename = "filled_at")]
+    #[strum(serialize = "filled_at")]
+    FilledAt,
+    #[serde(rename = "filled_by")]
+    #[strum(serialize = "filled_by")]
+    FilledBy,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema, utoipa::IntoParams)]

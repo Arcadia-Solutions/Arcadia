@@ -92,7 +92,10 @@ where
         >,
 {
     let req = test::TestRequest::get()
-        .uri(&format!("/api/forum/sub-category?id={}", sub_category_id))
+        .uri(&format!(
+            "/api/forum/sub-category?id={}&page=1&page_size=50",
+            sub_category_id
+        ))
         .insert_header(auth_header(token))
         .to_request();
 

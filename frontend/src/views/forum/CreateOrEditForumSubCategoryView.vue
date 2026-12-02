@@ -144,7 +144,7 @@ const onFormSubmit = ({ valid }: FormSubmitEvent) => {
 
 onMounted(() => {
   if (isEditMode.value) {
-    getForumSubCategoryThreads(Number(route.params.id))
+    getForumSubCategoryThreads({ id: Number(route.params.id), page: 1, page_size: 1 })
       .then((subCategory) => {
         formData.value = {
           id: subCategory.id,

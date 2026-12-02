@@ -11,32 +11,6 @@
           <label for="item_type">{{ t('user_edit_log.item_type') }}</label>
         </FloatLabel>
       </div>
-      <div class="line">
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.sort_by_column"
-            :options="sortByOptions"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="sortByDropdown"
-            style="min-width: 10em"
-          />
-          <label for="sortByDropdown">{{ t('general.sort_by') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.sort_by_direction"
-            :options="getOrderByDirectionOptions(t)"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="orderDropdown"
-            style="min-width: 10em"
-          />
-          <label for="orderDropdown">{{ t('general.order_by') }}</label>
-        </FloatLabel>
-      </div>
       <div class="flex justify-content-center mt-3">
         <Button :loading :label="t('general.search')" @click="search" />
       </div>
@@ -49,9 +23,8 @@ import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ContentContainer from '@/components/ContentContainer.vue'
-import { InputNumber, InputText, FloatLabel, Button, Dropdown } from 'primevue'
+import { InputNumber, InputText, FloatLabel, Button } from 'primevue'
 import { UserEditChangeLogSortByColumn, type SearchUserEditChangeLogsRequest } from '@/services/api-schema'
-import { getOrderByDirectionOptions } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -60,8 +33,6 @@ const props = defineProps<{
   loading: boolean
   initialForm: SearchUserEditChangeLogsRequest
 }>()
-
-const sortByOptions = ref([{ label: t('user_edit_log.edited_at'), value: UserEditChangeLogSortByColumn.EditedAt }])
 
 const searchForm = ref<SearchUserEditChangeLogsRequest>({
   page: 1,
@@ -78,10 +49,14 @@ const changePage = (page: number) => {
 }
 
 const search = () => {
+  const { sort_by_column, sort_by_direction, ...filters } = searchForm.value
   router.push({
     query: {
       tab: 'userEditLogs',
-      ...Object.fromEntries(Object.entries(searchForm.value).filter(([, v]) => v !== null && v !== undefined)),
+      ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null && v !== undefined)),
+      // the table reads its sorting from the url keys used by useSortQuery
+      order_by_column: sort_by_column,
+      order_by_direction: sort_by_direction,
     },
   })
 }

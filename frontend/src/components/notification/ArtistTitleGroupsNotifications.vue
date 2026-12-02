@@ -1,13 +1,13 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('artist.artist', 1)" style="width: 15em">
+  <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('artist.artist', 1)" field="artist_name" sortable style="width: 15em">
       <template #body="slotProps">
         <RouterLink :to="`/artist/${slotProps.data.artist_id}`">
           {{ slotProps.data.artist_name }}
         </RouterLink>
       </template>
     </Column>
-    <Column :header="t('title_group.title')">
+    <Column :header="t('title_group.title')" field="title_group_name" sortable>
       <template #body="slotProps">
         <div @click="markTitleGroupAsRead(slotProps.data.title_group_id)">
           <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">
@@ -16,7 +16,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" style="width: 9em">
+    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -34,7 +34,8 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
-import type { NotificationArtistTitleGroup } from '@/services/api-schema'
+import { OrderByDirection, type NotificationArtistTitleGroup } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const props = defineProps<{
   notifications: NotificationArtistTitleGroup[]
@@ -51,4 +52,5 @@ function markTitleGroupAsRead(titleGroupId: number) {
   notificationsStore.artist_title_groups -= props.notifications.filter((n) => n.title_group_id === titleGroupId && !n.read_status).length
 }
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(['artist_name', 'title_group_name', 'created_at'] as const, null, OrderByDirection.Asc, 'notifications_')
 </script>

@@ -84,7 +84,7 @@
           <UsernameEnriched :user="slotProps.data" />
         </template>
       </Column>
-      <Column field="class_name" :header="t('user.class')" style="width: 7em" />
+      <Column field="class_name" sortField="class" :header="t('user.class')" sortable style="width: 7em" />
       <Column v-if="shouldStatBeDisplayed('joined_at')" field="created_at" :header="userStatLabel('joined_at')" sortable style="width: 6.5em">
         <template #body="slotProps"><TimeAgo v-if="slotProps.data.created_at" :date="slotProps.data.created_at" /></template>
       </Column>

@@ -38,7 +38,7 @@ async fn test_subscribe_and_unsubscribe_title_group_torrents(pool: PgPool) {
 
     // Verify subscription appears
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<TitleGroupHierarchyLite> =
@@ -61,7 +61,7 @@ async fn test_subscribe_and_unsubscribe_title_group_torrents(pool: PgPool) {
 
     // Verify subscription removed
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<TitleGroupHierarchyLite> =
@@ -92,7 +92,7 @@ async fn test_subscribe_and_unsubscribe_forum_thread_posts(pool: PgPool) {
 
     // Verify subscription appears
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/forum-thread-posts?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/forum-thread-posts?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<ForumThreadLite> =
@@ -111,7 +111,7 @@ async fn test_subscribe_and_unsubscribe_forum_thread_posts(pool: PgPool) {
 
     // Verify subscription removed
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/forum-thread-posts?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/forum-thread-posts?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<ForumThreadLite> =
@@ -181,7 +181,7 @@ async fn test_subscriptions_affiliated_artists_with_dummy_for_many_artists(pool:
         create_test_app_and_login(pool_arc, MockRedisPool::default(), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
 
@@ -217,7 +217,7 @@ async fn test_subscribe_and_unsubscribe_forum_sub_category_threads(pool: PgPool)
 
     // Verify subscription appears
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/forum-sub-category-threads?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/forum-sub-category-threads?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<ForumSubCategoryLite> =
@@ -237,7 +237,7 @@ async fn test_subscribe_and_unsubscribe_forum_sub_category_threads(pool: PgPool)
 
     // Verify subscription removed
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/forum-sub-category-threads?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/forum-sub-category-threads?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<ForumSubCategoryLite> =
@@ -289,7 +289,7 @@ async fn test_subscribe_and_unsubscribe_artist_title_groups(pool: PgPool) {
 
     // Verify subscription appears
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/artist-title-groups?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/artist-title-groups?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<ArtistLite> =
@@ -308,7 +308,7 @@ async fn test_subscribe_and_unsubscribe_artist_title_groups(pool: PgPool) {
 
     // Verify subscription removed
     let req = test::TestRequest::get()
-        .uri("/api/subscriptions/artist-title-groups?page=1&page_size=20&order_by_direction=desc")
+        .uri("/api/subscriptions/artist-title-groups?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
         .insert_header(auth_header(&user.token))
         .to_request();
     let response: PaginatedResults<ArtistLite> =

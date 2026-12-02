@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                SELECT DISTINCT ON (tgh.title_group_id)\n                    tgh.title_group_id AS \"id!\",\n                    tgh.title_group_name AS \"name!\",\n                    tgh.title_group_covers AS \"covers!\",\n                    tgh.title_group_category AS \"category!: _\",\n                    tgh.title_group_content_type AS \"content_type!: _\",\n                    tgh.title_group_tag_names AS \"tags!\",\n                    tgh.title_group_original_release_date AS \"original_release_date\",\n                    tgh.title_group_original_release_date_only_year_known AS \"original_release_date_only_year_known!\",\n                    tgh.title_group_platform AS \"platform!: _\",\n                    '[]'::jsonb AS \"edition_groups!: _\",\n                    '[]'::jsonb AS \"affiliated_artists!: _\",\n                    CASE\n                        WHEN tgh.title_group_series_id IS NOT NULL THEN jsonb_build_object('id', tgh.title_group_series_id, 'name', tgh.title_group_series_name)\n                        ELSE NULL\n                    END AS \"series: _\",\n                    tg.user_rating_average,\n                    tg.user_rating_count,\n                    '[]'::jsonb AS \"public_ratings!: _\"\n                FROM subscriptions_title_group_comments s\n                JOIN title_group_hierarchy_lite tgh ON tgh.title_group_id = s.title_group_id\n                JOIN title_groups tg ON tg.id = tgh.title_group_id\n                WHERE s.user_id = $1\n                ORDER BY tgh.title_group_id\n                LIMIT $2 OFFSET $3\n            ",
+  "query": "\n                SELECT DISTINCT ON (tgh.title_group_id)\n                    tgh.title_group_id AS \"id!\",\n                    tgh.title_group_name AS \"name!\",\n                    tgh.title_group_covers AS \"covers!\",\n                    tgh.title_group_category AS \"category!: _\",\n                    tgh.title_group_content_type AS \"content_type!: _\",\n                    tgh.title_group_tag_names AS \"tags!\",\n                    tgh.title_group_original_release_date AS \"original_release_date\",\n                    tgh.title_group_original_release_date_only_year_known AS \"original_release_date_only_year_known!\",\n                    tgh.title_group_platform AS \"platform!: _\",\n                    '[]'::jsonb AS \"edition_groups!: _\",\n                    '[]'::jsonb AS \"affiliated_artists!: _\",\n                    CASE\n                        WHEN tgh.title_group_series_id IS NOT NULL THEN jsonb_build_object('id', tgh.title_group_series_id, 'name', tgh.title_group_series_name)\n                        ELSE NULL\n                    END AS \"series: _\",\n                    tg.user_rating_average,\n                    tg.user_rating_count,\n                    '[]'::jsonb AS \"public_ratings!: _\"\n                FROM title_group_hierarchy_lite tgh\n                JOIN title_groups tg ON tg.id = tgh.title_group_id\n                WHERE tgh.title_group_id = ANY($1)\n            ",
   "describe": {
     "columns": [
       {
@@ -261,9 +261,7 @@
     ],
     "parameters": {
       "Left": [
-        "Int4",
-        "Int8",
-        "Int8"
+        "Int4Array"
       ]
     },
     "nullable": [
@@ -284,5 +282,5 @@
       null
     ]
   },
-  "hash": "cda1fcaad8e106042eb070900f5e68245aaf96067f935a321481116f7483e0a9"
+  "hash": "d3355a02dc454d4789f6c81baebf754dc64fe0fc4a6c09f6fc1deb8483d935af"
 }

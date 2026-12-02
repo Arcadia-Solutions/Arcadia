@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                SELECT c.id, c.name, c.cover, s.created_at AS subscribed_at\n                FROM subscriptions_collages s\n                JOIN collage c ON c.id = s.collage_id\n                WHERE s.user_id = $1\n                ORDER BY\n                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN c.name END ASC,\n                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN c.name END DESC,\n                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,\n                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,\n                    s.id DESC\n                LIMIT $2 OFFSET $3\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "cover",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "cover"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "subscribed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "subscriptions_collages",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "76e3dff6828d8d1848507e0612936a4ca74006420972949d50aaf956254c5b50"
+}

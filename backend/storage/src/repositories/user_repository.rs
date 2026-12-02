@@ -1178,6 +1178,19 @@ impl ConnectionPool {
         let results = sqlx::query_as!(
             UserSearchResult,
             r#"
+            WITH RECURSIVE class_chain AS (
+                SELECT name, 0 AS position
+                FROM user_classes
+                WHERE previous_user_class IS NULL
+                  AND name IN (
+                      SELECT previous_user_class FROM user_classes
+                      WHERE previous_user_class IS NOT NULL
+                  )
+                UNION ALL
+                SELECT uc.name, cc.position + 1
+                FROM user_classes uc
+                JOIN class_chain cc ON uc.previous_user_class = cc.name
+            )
             SELECT id, username, avatar, class_name,
                    created_at AS "created_at?", last_seen AS "last_seen?",
                    uploaded AS "uploaded?", downloaded AS "downloaded?",
@@ -1189,6 +1202,7 @@ impl ConnectionPool {
                    (SELECT COUNT(*) FROM title_group_applied_tags WHERE created_by_id = users.id)
                        AS "title_group_tags_applied!"
             FROM users
+            LEFT JOIN class_chain ON class_chain.name = users.class_name
             WHERE ($1::TEXT IS NULL OR LOWER(username) LIKE LOWER('%' || $1 || '%'))
               AND ($6::TIMESTAMPTZ IS NULL OR created_at >= $6)
               AND ($7::TIMESTAMPTZ IS NULL OR created_at <= $7)
@@ -1221,7 +1235,11 @@ impl ConnectionPool {
                 CASE WHEN $2 = 'seeding' AND $3 THEN seeding END ASC,
                 CASE WHEN $2 = 'seeding' AND NOT $3 THEN seeding END DESC,
                 CASE WHEN $2 = 'title_group_tags_applied' AND $3 THEN (SELECT COUNT(*) FROM title_group_applied_tags WHERE created_by_id = users.id) END ASC,
-                CASE WHEN $2 = 'title_group_tags_applied' AND NOT $3 THEN (SELECT COUNT(*) FROM title_group_applied_tags WHERE created_by_id = users.id) END DESC
+                CASE WHEN $2 = 'title_group_tags_applied' AND NOT $3 THEN (SELECT COUNT(*) FROM title_group_applied_tags WHERE created_by_id = users.id) END DESC,
+                CASE WHEN $2 = 'class' AND $3 THEN class_chain.position END ASC,
+                CASE WHEN $2 = 'class' AND NOT $3 THEN class_chain.position END DESC,
+                CASE WHEN $2 = 'class' AND $3 THEN class_name END ASC,
+                CASE WHEN $2 = 'class' AND NOT $3 THEN class_name END DESC
             LIMIT $4 OFFSET $5
             "#,
             query.username,

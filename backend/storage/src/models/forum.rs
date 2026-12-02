@@ -4,6 +4,7 @@ use sqlx::prelude::FromRow;
 use strum::Display;
 use utoipa::{IntoParams, ToSchema};
 
+use super::common::OrderByDirection;
 use super::site_highlight::SiteHighlightItemType;
 use super::user::{UserLite, UserLiteAvatar};
 use crate::models::reaction::ContentReaction;
@@ -97,6 +98,34 @@ pub enum ForumThreadSortBy {
     Name,
     PostsAmount,
     ViewsCount,
+}
+
+/// Column a user sorts the threads of a forum sub-category by
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema, Display)]
+#[serde(rename_all = "snake_case")]
+#[strum(serialize_all = "snake_case")]
+pub enum ForumSubCategoryThreadsOrderByColumn {
+    Name,
+    CreatedAt,
+    LatestPost,
+    PostsAmount,
+    ViewsCount,
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+pub struct GetForumSubCategoryThreadsQuery {
+    pub id: i32,
+    pub page: u32,
+    pub page_size: u32,
+    /// without it, the threads keep the sub-category's `thread_sort_by` and `thread_sort_direction`
+    pub order_by_column: Option<ForumSubCategoryThreadsOrderByColumn>,
+    /// ignored without `order_by_column`
+    #[serde(default = "default_sub_category_threads_order_by_direction")]
+    pub order_by_direction: OrderByDirection,
+}
+
+fn default_sub_category_threads_order_by_direction() -> OrderByDirection {
+    OrderByDirection::Desc
 }
 
 /// The direction `thread_sort_by` is applied in. Defaults to `Descending` and is changeable

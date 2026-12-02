@@ -404,6 +404,13 @@ export interface ArtistSearchResult {
     'pictures': Array<string>;
     'title_groups_amount': number;
 }
+export interface ArtistSubscription {
+    'aliases': Array<string>;
+    'id': number;
+    'name': string;
+    'pictures': Array<string>;
+    'subscribed_at': string;
+}
 
 export const AudioBitrateSampling = {
     _64: '64',
@@ -583,6 +590,19 @@ export interface CollageLite {
     'id': number;
     'name': string;
 }
+
+export const CollageSearchOrderByColumn = {
+    Category: 'category',
+    Name: 'name',
+    EntriesAmount: 'entries_amount',
+    CreatedBy: 'created_by',
+    CreatedAt: 'created_at',
+    LastEntryAt: 'last_entry_at'
+} as const;
+
+export type CollageSearchOrderByColumn = typeof CollageSearchOrderByColumn[keyof typeof CollageSearchOrderByColumn];
+
+
 export interface CollageSearchResult {
     'category': CollageCategory;
     'cover'?: string | null;
@@ -598,6 +618,12 @@ export interface CollageSearchResult {
 }
 
 
+export interface CollageSubscription {
+    'cover'?: string | null;
+    'id': number;
+    'name': string;
+    'subscribed_at': string;
+}
 /**
  * One emoji used on one piece of content, with its count.
  */
@@ -1707,10 +1733,26 @@ export interface ForumSubCategoryHierarchy {
 }
 
 
-export interface ForumSubCategoryLite {
+export interface ForumSubCategorySubscription {
     'id': number;
     'name': string;
+    'subscribed_at': string;
 }
+/**
+ * Column a user sorts the threads of a forum sub-category by
+ */
+
+export const ForumSubCategoryThreadsOrderByColumn = {
+    Name: 'name',
+    CreatedAt: 'created_at',
+    LatestPost: 'latest_post',
+    PostsAmount: 'posts_amount',
+    ViewsCount: 'views_count'
+} as const;
+
+export type ForumSubCategoryThreadsOrderByColumn = typeof ForumSubCategoryThreadsOrderByColumn[keyof typeof ForumSubCategoryThreadsOrderByColumn];
+
+
 export interface ForumThread {
     'created_at': string;
     'created_by_id': number;
@@ -1769,11 +1811,6 @@ export interface ForumThreadHierarchy {
     'posts_amount': number;
     'views_count': number;
 }
-export interface ForumThreadLite {
-    'forum_sub_category_id': number;
-    'id': number;
-    'name': string;
-}
 export interface ForumThreadPostLite {
     'created_at': string;
     'created_by': UserLite;
@@ -1808,6 +1845,12 @@ export const ForumThreadSortDirection = {
 export type ForumThreadSortDirection = typeof ForumThreadSortDirection[keyof typeof ForumThreadSortDirection];
 
 
+export interface ForumThreadSubscription {
+    'forum_sub_category_id': number;
+    'id': number;
+    'name': string;
+    'subscribed_at': string;
+}
 export interface FreeleechTokenDiscountTier {
     'discount_percent': number;
     'threshold': number;
@@ -1846,7 +1889,7 @@ export interface GetArtist200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface GetArtistTitleGroupsSubscriptions200Response {
-    'data': PaginatedResultsArtistLite;
+    'data': PaginatedResultsArtistSubscription;
     'side_effects': Array<SideEffect>;
 }
 export interface GetCSSSheets200Response {
@@ -1858,7 +1901,7 @@ export interface GetCollage200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface GetCollageSubscriptions200Response {
-    'data': PaginatedResultsCollageLite;
+    'data': PaginatedResultsCollageSubscription;
     'side_effects': Array<SideEffect>;
 }
 export interface GetConversation200Response {
@@ -1909,7 +1952,7 @@ export interface GetForumSubCategoryThreads200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface GetForumSubCategoryThreadsSubscriptions200Response {
-    'data': PaginatedResultsForumSubCategoryLite;
+    'data': PaginatedResultsForumSubCategorySubscription;
     'side_effects': Array<SideEffect>;
 }
 export interface GetForumThread200Response {
@@ -1923,7 +1966,7 @@ export interface GetForumThreadPostsQuery {
     'thread_id': number;
 }
 export interface GetForumThreadPostsSubscriptions200Response {
-    'data': PaginatedResultsForumThreadLite;
+    'data': PaginatedResultsForumThreadSubscription;
     'side_effects': Array<SideEffect>;
 }
 export interface GetForumThreadSPosts200Response {
@@ -1972,6 +2015,10 @@ export interface GetTitleGroup200Response {
 }
 export interface GetTitleGroupBookmark200Response {
     'data': TitleGroupBookmark;
+    'side_effects': Array<SideEffect>;
+}
+export interface GetTitleGroupCommentsSubscriptions200Response {
+    'data': PaginatedResultsTitleGroupSubscription;
     'side_effects': Array<SideEffect>;
 }
 export interface GetTopTorrent200Response {
@@ -2154,7 +2201,11 @@ export interface InvitationHierarchy {
 
 export const InvitationSearchOrderByColumn = {
     CreatedAt: 'created_at',
-    ReceiverUsername: 'receiver_username'
+    ReceiverUsername: 'receiver_username',
+    ReceiverEmail: 'receiver_email',
+    InviterUsername: 'inviter_username',
+    InviterNotes: 'inviter_notes',
+    ExpiresAt: 'expires_at'
 } as const;
 
 export type InvitationSearchOrderByColumn = typeof InvitationSearchOrderByColumn[keyof typeof InvitationSearchOrderByColumn];
@@ -2585,18 +2636,6 @@ export interface PaginatedResultsAdventCalendarDoorOpenerResultsInner {
     'upload': number;
     'user': UserLiteAvatar;
 }
-export interface PaginatedResultsArtistLite {
-    'page': number;
-    'page_size': number;
-    'results': Array<PaginatedResultsArtistLiteResultsInner>;
-    'total_items': number;
-}
-export interface PaginatedResultsArtistLiteResultsInner {
-    'aliases': Array<string>;
-    'id': number;
-    'name': string;
-    'pictures': Array<string>;
-}
 export interface PaginatedResultsArtistSearchResult {
     'page': number;
     'page_size': number;
@@ -2611,6 +2650,19 @@ export interface PaginatedResultsArtistSearchResultResultsInner {
     'name': string;
     'pictures': Array<string>;
     'title_groups_amount': number;
+}
+export interface PaginatedResultsArtistSubscription {
+    'page': number;
+    'page_size': number;
+    'results': Array<PaginatedResultsArtistSubscriptionResultsInner>;
+    'total_items': number;
+}
+export interface PaginatedResultsArtistSubscriptionResultsInner {
+    'aliases': Array<string>;
+    'id': number;
+    'name': string;
+    'pictures': Array<string>;
+    'subscribed_at': string;
 }
 export interface PaginatedResultsBonusPointsLog {
     'page': number;
@@ -2628,17 +2680,6 @@ export interface PaginatedResultsBonusPointsLogResultsInner {
 }
 
 
-export interface PaginatedResultsCollageLite {
-    'page': number;
-    'page_size': number;
-    'results': Array<PaginatedResultsCollageLiteResultsInner>;
-    'total_items': number;
-}
-export interface PaginatedResultsCollageLiteResultsInner {
-    'cover'?: string | null;
-    'id': number;
-    'name': string;
-}
 export interface PaginatedResultsCollageSearchResult {
     'page': number;
     'page_size': number;
@@ -2660,6 +2701,18 @@ export interface PaginatedResultsCollageSearchResultResultsInner {
 }
 
 
+export interface PaginatedResultsCollageSubscription {
+    'page': number;
+    'page_size': number;
+    'results': Array<PaginatedResultsCollageSubscriptionResultsInner>;
+    'total_items': number;
+}
+export interface PaginatedResultsCollageSubscriptionResultsInner {
+    'cover'?: string | null;
+    'id': number;
+    'name': string;
+    'subscribed_at': string;
+}
 export interface PaginatedResultsConversationSearchResult {
     'page': number;
     'page_size': number;
@@ -2757,26 +2810,28 @@ export interface PaginatedResultsForumSearchResultResultsInner {
     'thread_id': number;
     'thread_name': string;
 }
-export interface PaginatedResultsForumSubCategoryLite {
+export interface PaginatedResultsForumSubCategorySubscription {
     'page': number;
     'page_size': number;
-    'results': Array<PaginatedResultsForumSubCategoryLiteResultsInner>;
+    'results': Array<PaginatedResultsForumSubCategorySubscriptionResultsInner>;
     'total_items': number;
 }
-export interface PaginatedResultsForumSubCategoryLiteResultsInner {
+export interface PaginatedResultsForumSubCategorySubscriptionResultsInner {
     'id': number;
     'name': string;
+    'subscribed_at': string;
 }
-export interface PaginatedResultsForumThreadLite {
+export interface PaginatedResultsForumThreadSubscription {
     'page': number;
     'page_size': number;
-    'results': Array<PaginatedResultsForumThreadLiteResultsInner>;
+    'results': Array<PaginatedResultsForumThreadSubscriptionResultsInner>;
     'total_items': number;
 }
-export interface PaginatedResultsForumThreadLiteResultsInner {
+export interface PaginatedResultsForumThreadSubscriptionResultsInner {
     'forum_sub_category_id': number;
     'id': number;
     'name': string;
+    'subscribed_at': string;
 }
 export interface PaginatedResultsInvitationHierarchy {
     'page': number;
@@ -2917,6 +2972,35 @@ export interface PaginatedResultsTitleGroupRatingWithTitleGroupResultsInner {
     'title_group': TitleGroupHierarchyLite;
     'updated_at': string;
 }
+export interface PaginatedResultsTitleGroupSubscription {
+    'page': number;
+    'page_size': number;
+    'results': Array<PaginatedResultsTitleGroupSubscriptionResultsInner>;
+    'total_items': number;
+}
+export interface PaginatedResultsTitleGroupSubscriptionResultsInner {
+    'affiliated_artists': Array<AffiliatedArtistLite>;
+    'category'?: TitleGroupCategory;
+    'content_type': ContentType;
+    'covers': Array<string>;
+    'edition_groups': Array<EditionGroupHierarchyLite>;
+    'id': number;
+    'name': string;
+    'original_release_date': string;
+    'original_release_date_only_year_known': boolean;
+    'platform'?: Platform;
+    /**
+     * the collected ratings of the title group on external websites
+     */
+    'public_ratings': Array<PublicRating>;
+    'series'?: SeriesLite;
+    'tags': Array<string>;
+    'user_rating_average'?: number;
+    'user_rating_count': number;
+    'subscribed_at': string;
+}
+
+
 export interface PaginatedResultsTitleGroupTagEnriched {
     'page': number;
     'page_size': number;
@@ -3052,6 +3136,10 @@ export interface PaginatedResultsTorrentRequestWithTitleGroupLite {
 export interface PaginatedResultsTorrentRequestWithTitleGroupLiteResultsInner {
     'affiliated_artists': Array<AffiliatedArtistLite>;
     'series'?: SeriesLite | null;
+    /**
+     * when the user subscribed to the request\'s comments, only set when listing their subscriptions
+     */
+    'subscribed_at'?: string | null;
     'title_group': TitleGroupLite;
     'torrent_request': TorrentRequestHierarchyLite;
 }
@@ -3554,10 +3642,14 @@ export interface SearchCollagesLiteQuery {
 }
 export interface SearchCollagesQuery {
     'name'?: string | null;
+    'order_by_column': CollageSearchOrderByColumn;
+    'order_by_direction': OrderByDirection;
     'page': number;
     'page_size': number;
     'tags'?: Array<string> | null;
 }
+
+
 export interface SearchConversations200Response {
     'data': PaginatedResultsConversationSearchResult;
     'side_effects': Array<SideEffect>;
@@ -3629,6 +3721,7 @@ export interface SearchSeriesQuery {
 
 
 export interface SearchSubscriptionsQuery {
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
     'page': number;
     'page_size': number;
@@ -4050,6 +4143,18 @@ export const StatsInterval = {
 export type StatsInterval = typeof StatsInterval[keyof typeof StatsInterval];
 
 
+/**
+ * `name` is the name or title of the subscribed item
+ */
+
+export const SubscriptionOrderByColumn = {
+    Name: 'name',
+    SubscribedAt: 'subscribed_at'
+} as const;
+
+export type SubscriptionOrderByColumn = typeof SubscriptionOrderByColumn[keyof typeof SubscriptionOrderByColumn];
+
+
 export interface TitleGroup {
     'category'?: TitleGroupCategory | null;
     'content_type': ContentType;
@@ -4335,6 +4440,29 @@ export interface TitleGroupStatsResponse {
     'content_types': Array<TitleGroupAttributeCountDataPoint>;
     'title_groups_per_release_year': Array<TitleGroupsPerReleaseYearDataPoint>;
 }
+export interface TitleGroupSubscription {
+    'affiliated_artists': Array<AffiliatedArtistLite>;
+    'category'?: TitleGroupCategory;
+    'content_type': ContentType;
+    'covers': Array<string>;
+    'edition_groups': Array<EditionGroupHierarchyLite>;
+    'id': number;
+    'name': string;
+    'original_release_date': string;
+    'original_release_date_only_year_known': boolean;
+    'platform'?: Platform;
+    /**
+     * the collected ratings of the title group on external websites
+     */
+    'public_ratings': Array<PublicRating>;
+    'series'?: SeriesLite;
+    'tags': Array<string>;
+    'user_rating_average'?: number;
+    'user_rating_count': number;
+    'subscribed_at': string;
+}
+
+
 export interface TitleGroupTag {
     'created_at': string;
     'created_by_id': number;
@@ -4730,7 +4858,10 @@ export const TorrentRequestSearchOrderBy = {
     Upload: 'upload',
     BonusPoints: 'bonus_points',
     Voters: 'voters',
-    CreatedAt: 'created_at'
+    CreatedAt: 'created_at',
+    RequestedBy: 'requested_by',
+    FilledAt: 'filled_at',
+    FilledBy: 'filled_by'
 } as const;
 
 export type TorrentRequestSearchOrderBy = typeof TorrentRequestSearchOrderBy[keyof typeof TorrentRequestSearchOrderBy];
@@ -4789,6 +4920,10 @@ export interface TorrentRequestVoteHierarchy {
 export interface TorrentRequestWithTitleGroupLite {
     'affiliated_artists': Array<AffiliatedArtistLite>;
     'series'?: SeriesLite | null;
+    /**
+     * when the user subscribed to the request\'s comments, only set when listing their subscriptions
+     */
+    'subscribed_at'?: string | null;
     'title_group': TitleGroupLite;
     'torrent_request': TorrentRequestHierarchyLite;
 }
@@ -4908,7 +5043,9 @@ export interface UnauthorizedAccess {
 
 export const UnauthorizedAccessSortByColumn = {
     CreatedAt: 'created_at',
-    MissingPermission: 'missing_permission'
+    MissingPermission: 'missing_permission',
+    Username: 'username',
+    Path: 'path'
 } as const;
 
 export type UnauthorizedAccessSortByColumn = typeof UnauthorizedAccessSortByColumn[keyof typeof UnauthorizedAccessSortByColumn];
@@ -5587,7 +5724,9 @@ export interface UserEditChangeLogResult {
 }
 
 export const UserEditChangeLogSortByColumn = {
-    EditedAt: 'edited_at'
+    EditedAt: 'edited_at',
+    EditedBy: 'edited_by',
+    ItemType: 'item_type'
 } as const;
 
 export type UserEditChangeLogSortByColumn = typeof UserEditChangeLogSortByColumn[keyof typeof UserEditChangeLogSortByColumn];
@@ -5778,7 +5917,8 @@ export const UserSearchOrderBy = {
     BonusPoints: 'bonus_points',
     Seeding: 'seeding',
     LastSeen: 'last_seen',
-    TitleGroupTagsApplied: 'title_group_tags_applied'
+    TitleGroupTagsApplied: 'title_group_tags_applied',
+    Class: 'class'
 } as const;
 
 export type UserSearchOrderBy = typeof UserSearchOrderBy[keyof typeof UserSearchOrderBy];
@@ -5970,6 +6110,16 @@ export interface WikiArticleHierarchy {
     'updated_at': string;
     'updated_by': UserLite;
 }
+
+export const WikiSearchOrderByColumn = {
+    Title: 'title',
+    CreatedAt: 'created_at',
+    UpdatedAt: 'updated_at'
+} as const;
+
+export type WikiSearchOrderByColumn = typeof WikiSearchOrderByColumn[keyof typeof WikiSearchOrderByColumn];
+
+
 export interface WikiSearchResult {
     'created_at': string;
     'id': number;
@@ -7067,17 +7217,25 @@ export const getForumSubCategoryAllowedPosters = async (forumSubCategoryId: numb
 
 
 
+export interface GetForumSubCategoryThreadsRequest {
+    'id': number;
+    'page': number;
+    'page_size': number;
+    'order_by_column'?: ForumSubCategoryThreadsOrderByColumn | null;
+    'order_by_direction'?: OrderByDirection | null;
+}
 
-export const getForumSubCategoryThreads = async (id: number, options?: RawAxiosRequestConfig): Promise<GetForumSubCategoryThreads200Response['data']> => {
+
+
+export const getForumSubCategoryThreads = async (request: GetForumSubCategoryThreadsRequest, options?: RawAxiosRequestConfig): Promise<GetForumSubCategoryThreads200Response['data']> => {
     const response = await globalAxios.request<GetForumSubCategoryThreads200Response>({
-        url: '/api/forum/sub-category',
+        url: `/api/forum/sub-category`,
         method: 'GET',
-        params: { 'id': id },
+        params: { 'id': request['id'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
 };
-
 
 
 
@@ -7466,6 +7624,8 @@ export const searchArtistsLite = async (name: string, options?: RawAxiosRequestC
 export interface SearchCollagesRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': CollageSearchOrderByColumn;
+    'order_by_direction': OrderByDirection;
     'name'?: string | null;
     'tags'?: Array<string> | null;
 }
@@ -7476,7 +7636,7 @@ export const searchCollages = async (request: SearchCollagesRequest, options?: R
     const response = await globalAxios.request<SearchCollages200Response>({
         url: `/api/search/collages`,
         method: 'GET',
-        params: { 'name': request['name'], 'tags': request['tags'], 'page': request['page'], 'page_size': request['page_size'] },
+        params: { 'name': request['name'], 'tags': request['tags'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -7854,6 +8014,8 @@ export interface SearchWikiArticlesRequest {
     'title_only': boolean;
     'page': number;
     'page_size': number;
+    'order_by_column': WikiSearchOrderByColumn;
+    'order_by_direction': OrderByDirection;
 }
 
 
@@ -7862,7 +8024,7 @@ export const searchWikiArticles = async (request: SearchWikiArticlesRequest, opt
     const response = await globalAxios.request<SearchWikiArticles200Response>({
         url: `/api/search/wiki`,
         method: 'GET',
-        params: { 'search_string': request['search_string'], 'title_only': request['title_only'], 'page': request['page'], 'page_size': request['page_size'] },
+        params: { 'search_string': request['search_string'], 'title_only': request['title_only'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8282,6 +8444,7 @@ export const createTorrentRequestCommentsSubscription = async (torrentRequestId:
 export interface GetArtistTitleGroupsSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
@@ -8291,7 +8454,7 @@ export const getArtistTitleGroupsSubscriptions = async (request: GetArtistTitleG
     const response = await globalAxios.request<GetArtistTitleGroupsSubscriptions200Response>({
         url: `/api/subscriptions/artist-title-groups`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8301,6 +8464,7 @@ export const getArtistTitleGroupsSubscriptions = async (request: GetArtistTitleG
 export interface GetCollageSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
@@ -8310,7 +8474,7 @@ export const getCollageSubscriptions = async (request: GetCollageSubscriptionsRe
     const response = await globalAxios.request<GetCollageSubscriptions200Response>({
         url: `/api/subscriptions/collages`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8320,6 +8484,7 @@ export const getCollageSubscriptions = async (request: GetCollageSubscriptionsRe
 export interface GetForumSubCategoryThreadsSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
@@ -8329,7 +8494,7 @@ export const getForumSubCategoryThreadsSubscriptions = async (request: GetForumS
     const response = await globalAxios.request<GetForumSubCategoryThreadsSubscriptions200Response>({
         url: `/api/subscriptions/forum-sub-category-threads`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8339,6 +8504,7 @@ export const getForumSubCategoryThreadsSubscriptions = async (request: GetForumS
 export interface GetForumThreadPostsSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
@@ -8348,7 +8514,7 @@ export const getForumThreadPostsSubscriptions = async (request: GetForumThreadPo
     const response = await globalAxios.request<GetForumThreadPostsSubscriptions200Response>({
         url: `/api/subscriptions/forum-thread-posts`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8358,16 +8524,17 @@ export const getForumThreadPostsSubscriptions = async (request: GetForumThreadPo
 export interface GetTitleGroupCommentsSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
 
 
-export const getTitleGroupCommentsSubscriptions = async (request: GetTitleGroupCommentsSubscriptionsRequest, options?: RawAxiosRequestConfig): Promise<SearchTorrents200Response['data']> => {
-    const response = await globalAxios.request<SearchTorrents200Response>({
+export const getTitleGroupCommentsSubscriptions = async (request: GetTitleGroupCommentsSubscriptionsRequest, options?: RawAxiosRequestConfig): Promise<GetTitleGroupCommentsSubscriptions200Response['data']> => {
+    const response = await globalAxios.request<GetTitleGroupCommentsSubscriptions200Response>({
         url: `/api/subscriptions/title-group-comments`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8377,16 +8544,17 @@ export const getTitleGroupCommentsSubscriptions = async (request: GetTitleGroupC
 export interface GetTitleGroupTorrentsSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
 
 
-export const getTitleGroupTorrentsSubscriptions = async (request: GetTitleGroupTorrentsSubscriptionsRequest, options?: RawAxiosRequestConfig): Promise<SearchTorrents200Response['data']> => {
-    const response = await globalAxios.request<SearchTorrents200Response>({
+export const getTitleGroupTorrentsSubscriptions = async (request: GetTitleGroupTorrentsSubscriptionsRequest, options?: RawAxiosRequestConfig): Promise<GetTitleGroupCommentsSubscriptions200Response['data']> => {
+    const response = await globalAxios.request<GetTitleGroupCommentsSubscriptions200Response>({
         url: `/api/subscriptions/title-group-torrents`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;
@@ -8396,6 +8564,7 @@ export const getTitleGroupTorrentsSubscriptions = async (request: GetTitleGroupT
 export interface GetTorrentRequestCommentsSubscriptionsRequest {
     'page': number;
     'page_size': number;
+    'order_by_column': SubscriptionOrderByColumn;
     'order_by_direction': OrderByDirection;
 }
 
@@ -8405,7 +8574,7 @@ export const getTorrentRequestCommentsSubscriptions = async (request: GetTorrent
     const response = await globalAxios.request<SearchTorrentRequests200Response>({
         url: `/api/subscriptions/torrent-request-comments`,
         method: 'GET',
-        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_direction': request['order_by_direction'] },
+        params: { 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'] },
         ...options
     });
     return response.data.data;

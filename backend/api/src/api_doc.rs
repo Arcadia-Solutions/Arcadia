@@ -21,8 +21,9 @@ use arcadia_storage::models::emoji::{
 use arcadia_storage::models::forum::{
     DeleteForumCategoryQuery, DeleteForumPostQuery, DeleteForumSubCategoryQuery,
     DeleteForumThreadQuery, ForumPostSearchQuery, ForumSearchQuery, ForumSubCategoryAllowedPoster,
-    GetForumSubCategoryAllowedPostersQuery, ReorderForumCategories, ReorderForumCategoryEntry,
-    ReorderForumSubCategories, ReorderForumSubCategoryEntry,
+    ForumSubCategoryThreadsOrderByColumn, GetForumSubCategoryAllowedPostersQuery,
+    ReorderForumCategories, ReorderForumCategoryEntry, ReorderForumSubCategories,
+    ReorderForumSubCategoryEntry,
 };
 use arcadia_storage::models::invitation::{
     InvitationSearchOrderByColumn, SearchSentInvitationsQuery,
@@ -50,7 +51,7 @@ use arcadia_storage::models::user::{
     APIKey, APIKeyScope, CreatedAPIKey, SearchUsersQuery, UserCreatedAPIKey,
     UserPermissionMatchMode, UserSearchOrderBy,
 };
-use arcadia_storage::models::wiki::SimilarWikiArticlesLink;
+use arcadia_storage::models::wiki::{SimilarWikiArticlesLink, WikiSearchOrderByColumn};
 use arcadia_storage::models::{collage::SearchCollagesQuery, forum::GetForumThreadPostsQuery};
 use utoipa::{
     Modify, OpenApi, PartialSchema,
@@ -443,6 +444,8 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         InvitationSearchOrderByColumn,
         SearchSeriesQuery,
         SeriesSearchOrderByColumn,
+        ForumSubCategoryThreadsOrderByColumn,
+        WikiSearchOrderByColumn,
         TitleGroupRatingSearchOrderByColumn,
         DeleteTorrentReportQuery,
         TorrentActivity,

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                c.id,\n                c.created_at,\n                c.created_by_id,\n                ROW(u.id, u.username, u.warned, u.banned) AS created_by,\n                c.name,\n                c.cover,\n                c.description,\n                c.tags,\n                c.category,\n                COUNT(ce.id) AS entries_amount,\n                MAX(ce.created_at) AS last_entry_at\n            FROM\n                collage c\n            JOIN\n                users u ON c.created_by_id = u.id\n            LEFT JOIN\n                collage_entry ce ON c.id = ce.collage_id\n            WHERE\n                (c.name ILIKE '%' || $1 || '%')\n            GROUP BY\n                c.id, u.id\n            ORDER BY\n                c.created_at DESC\n            OFFSET $2\n            LIMIT $3\n            ",
+  "query": "\n            SELECT\n                c.id,\n                c.created_at,\n                c.created_by_id,\n                ROW(u.id, u.username, u.warned, u.banned) AS created_by,\n                c.name,\n                c.cover,\n                c.description,\n                c.tags,\n                c.category,\n                COUNT(ce.id) AS entries_amount,\n                MAX(ce.created_at) AS last_entry_at\n            FROM\n                collage c\n            JOIN\n                users u ON c.created_by_id = u.id\n            LEFT JOIN\n                collage_entry ce ON c.id = ce.collage_id\n            WHERE\n                (c.name ILIKE '%' || $1 || '%')\n            GROUP BY\n                c.id, u.id\n            ORDER BY\n                CASE WHEN $4 = 'category' AND $5 = 'asc' THEN c.category::TEXT END ASC,\n                CASE WHEN $4 = 'category' AND $5 = 'desc' THEN c.category::TEXT END DESC,\n                CASE WHEN $4 = 'name' AND $5 = 'asc' THEN c.name END ASC,\n                CASE WHEN $4 = 'name' AND $5 = 'desc' THEN c.name END DESC,\n                CASE WHEN $4 = 'entries_amount' AND $5 = 'asc' THEN COUNT(ce.id) END ASC,\n                CASE WHEN $4 = 'entries_amount' AND $5 = 'desc' THEN COUNT(ce.id) END DESC,\n                CASE WHEN $4 = 'created_by' AND $5 = 'asc' THEN u.username END ASC,\n                CASE WHEN $4 = 'created_by' AND $5 = 'desc' THEN u.username END DESC,\n                CASE WHEN $4 = 'last_entry_at' AND $5 = 'asc' THEN MAX(ce.created_at) END ASC NULLS LAST,\n                CASE WHEN $4 = 'last_entry_at' AND $5 = 'desc' THEN MAX(ce.created_at) END DESC NULLS LAST,\n                CASE WHEN $4 = 'created_at' AND $5 = 'asc' THEN c.created_at END ASC,\n                -- sorts by created_at desc and breaks the ties of the other columns\n                c.created_at DESC\n            OFFSET $2\n            LIMIT $3\n            ",
   "describe": {
     "columns": [
       {
@@ -126,7 +126,9 @@
       "Left": [
         "Text",
         "Int8",
-        "Int8"
+        "Int8",
+        "Text",
+        "Text"
       ]
     },
     "nullable": [
@@ -143,5 +145,5 @@
       null
     ]
   },
-  "hash": "485fb1e5eac34de1177f43095458c4eadf73b9483cf04d2a0743e853f9cb3a9f"
+  "hash": "a48ad58843276e8e06e5876196d7ca417e81755e4b853cb796cef6da1996ae70"
 }

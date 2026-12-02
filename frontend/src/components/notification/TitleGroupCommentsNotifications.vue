@@ -1,6 +1,6 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('title_group.title')">
+  <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('title_group.title')" field="title_group_name" sortable>
       <template #body="slotProps">
         <div @click="slotProps.data.read_status ? null : (notificationsStore.title_group_comments -= 1)">
           <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">
@@ -18,7 +18,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" style="width: 9em">
+    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -35,7 +35,8 @@ import { Column, DataTable } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
-import type { NotificationTitleGroupComment } from '@/services/api-schema'
+import { OrderByDirection, type NotificationTitleGroupComment } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 defineProps<{
   notifications: NotificationTitleGroupComment[]
@@ -43,4 +44,5 @@ defineProps<{
 
 const notificationsStore = useNotificationsStore()
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(['title_group_name', 'created_at'] as const, null, OrderByDirection.Asc, 'notifications_')
 </script>

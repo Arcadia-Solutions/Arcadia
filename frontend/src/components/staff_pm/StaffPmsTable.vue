@@ -1,33 +1,40 @@
 <template>
-  <DataTable :value="loading ? [] : staffPMs" :rowClass="(pm) => (isPMReadOrResolved(pm) ? '' : 'bg-unread')" tableStyle="table-layout: fixed">
+  <DataTable
+    :value="loading ? [] : staffPMs"
+    :sortField
+    :sortOrder
+    @sort="onSort"
+    :rowClass="(pm) => (isPMReadOrResolved(pm) ? '' : 'bg-unread')"
+    tableStyle="table-layout: fixed"
+  >
     <template #empty>
       <SkeletonList v-if="loading" :count="10" height="2.5rem" class="gap-2" />
     </template>
-    <Column :header="t('conversation.subject')">
+    <Column :header="t('conversation.subject')" field="subject" sortable>
       <template #body="slotProps">
         <RouterLink :to="`/staff-pm/${slotProps.data.id}`" @click="isPMReadOrResolved(slotProps.data) ? null : (notificationsStore.staff_pm_messages -= 1)">
           {{ slotProps.data.subject }}
         </RouterLink>
       </template>
     </Column>
-    <Column :header="t('conversation.last_message')" style="width: 22em">
+    <Column :header="t('conversation.last_message')" field="last_message.created_at" sortable style="width: 22em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.last_message.created_at" />
         {{ t('general.by') }}
         <UsernameEnriched :user="slotProps.data.last_message.created_by" displayAllInfo />
       </template>
     </Column>
-    <Column :header="t('general.started')" style="width: 8em">
+    <Column :header="t('general.started')" field="created_at" sortable style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
-    <Column :header="t('general.created_by')" style="width: 14em">
+    <Column :header="t('general.created_by')" field="created_by.username" sortable style="width: 14em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" displayAllInfo />
       </template>
     </Column>
-    <Column :header="t('staff_pm.resolved')" style="width: 7em">
+    <Column :header="t('staff_pm.resolved')" field="resolved" sortable style="width: 7em">
       <template #body="slotProps">
         <i v-if="slotProps.data.resolved" class="pi pi-check" />
         <i v-else class="pi pi-times" />
@@ -38,7 +45,8 @@
 
 <script setup lang="ts">
 import TimeAgo from '@/components/TimeAgo.vue'
-import { listStaffPMs, type StaffPmOverview } from '@/services/api-schema'
+import { listStaffPMs, OrderByDirection, type StaffPmOverview } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
 import { Column, DataTable } from 'primevue'
@@ -50,6 +58,11 @@ import SkeletonList from '../SkeletonList.vue'
 
 const { t } = useI18n()
 const notificationsStore = useNotificationsStore()
+const { sortField, sortOrder, onSort } = useSortQuery(
+  ['subject', 'last_message.created_at', 'created_at', 'created_by.username', 'resolved'] as const,
+  null,
+  OrderByDirection.Asc,
+)
 
 const loading = ref(true)
 

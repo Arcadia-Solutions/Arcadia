@@ -1,6 +1,15 @@
 <template>
-  <DataTable v-if="visibleNotifications.length > 0" :value="visibleNotifications" data-key="torrent_id" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('title_group.title')">
+  <DataTable
+    :sortField
+    :sortOrder
+    @sort="onSort"
+    v-if="visibleNotifications.length > 0"
+    :value="visibleNotifications"
+    data-key="torrent_id"
+    size="small"
+    tableStyle="table-layout: fixed"
+  >
+    <Column :header="t('title_group.title')" field="title_group_name" sortable>
       <template #body="slotProps">
         <div>
           <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">
@@ -19,7 +28,7 @@
         </span>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" style="width: 9em">
+    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -43,7 +52,8 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
-import { markReseedRequestNotificationsAsRead, type NotificationReseedRequest } from '@/services/api-schema'
+import { OrderByDirection, markReseedRequestNotificationsAsRead, type NotificationReseedRequest } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const props = defineProps<{
   notifications: NotificationReseedRequest[]
@@ -52,6 +62,7 @@ const props = defineProps<{
 // marking a reseed request as read only hides it for this recipient, the row is kept in the
 // database and removed by the backend once the torrent is seeded again
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(['title_group_name', 'created_at'] as const, null, OrderByDirection.Asc, 'notifications_')
 const notificationsStore = useNotificationsStore()
 
 const dismissed = ref<Set<number>>(new Set())

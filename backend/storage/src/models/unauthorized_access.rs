@@ -19,9 +19,12 @@ pub struct UnauthorizedAccess {
 
 #[derive(Debug, Clone, Deserialize, Serialize, ToSchema, Display)]
 #[serde(rename_all = "snake_case")]
+#[strum(serialize_all = "snake_case")]
 pub enum UnauthorizedAccessSortByColumn {
     CreatedAt,
     MissingPermission,
+    Username,
+    Path,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema, utoipa::IntoParams)]

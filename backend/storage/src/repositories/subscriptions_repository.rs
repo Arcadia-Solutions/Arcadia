@@ -1,19 +1,21 @@
 use crate::connection_pool::ConnectionPool;
-use crate::models::artist::ArtistLite;
-use crate::models::collage::CollageLite;
 use crate::models::common::PaginatedResults;
-use crate::models::forum::{ForumSubCategoryLite, ForumThreadLite};
-use crate::models::subscription::SearchSubscriptionsQuery;
+use crate::models::subscription::{
+    ArtistSubscription, CollageSubscription, ForumSubCategorySubscription, ForumThreadSubscription,
+    SearchSubscriptionsQuery, TitleGroupSubscription,
+};
 use crate::models::title_group::TitleGroupHierarchyLite;
 use arcadia_common::error::{Error, Result};
+use chrono::{DateTime, Utc};
 use sqlx::types::Json;
+use std::collections::HashMap;
 
 impl ConnectionPool {
     pub async fn find_subscription_forum_sub_category_threads(
         &self,
         current_user_id: i32,
         query: &SearchSubscriptionsQuery,
-    ) -> Result<PaginatedResults<ForumSubCategoryLite>> {
+    ) -> Result<PaginatedResults<ForumSubCategorySubscription>> {
         let page_size = query.page_size as i64;
         let offset = (query.page as i64 - 1).max(0) * page_size;
 
@@ -28,23 +30,28 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let order_direction = query.order_by_direction.to_string();
+        let order_by_column = query.order_by_column.to_string();
+        let order_by_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
-            ForumSubCategoryLite,
+            ForumSubCategorySubscription,
             r#"
-                SELECT fsc.id, fsc.name
+                SELECT fsc.id, fsc.name, s.created_at AS subscribed_at
                 FROM subscriptions_forum_sub_category_threads s
                 JOIN forum_sub_categories fsc ON fsc.id = s.forum_sub_category_id
                 WHERE s.user_id = $1 AND fsc.id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($1))
                 ORDER BY
-                    CASE WHEN $4 = 'asc' THEN s.created_at END ASC,
-                    CASE WHEN $4 = 'desc' THEN s.created_at END DESC
+                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN fsc.name END ASC,
+                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN fsc.name END DESC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,
+                    s.id DESC
                 LIMIT $2 OFFSET $3
             "#,
             current_user_id,
             page_size,
             offset,
-            order_direction
+            order_by_column,
+            order_by_direction
         )
         .fetch_all(&self.pool)
         .await?;
@@ -100,7 +107,7 @@ impl ConnectionPool {
         &self,
         current_user_id: i32,
         query: &SearchSubscriptionsQuery,
-    ) -> Result<PaginatedResults<ForumThreadLite>> {
+    ) -> Result<PaginatedResults<ForumThreadSubscription>> {
         let page_size = query.page_size as i64;
         let offset = (query.page as i64 - 1).max(0) * page_size;
 
@@ -116,23 +123,28 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let order_direction = query.order_by_direction.to_string();
+        let order_by_column = query.order_by_column.to_string();
+        let order_by_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
-            ForumThreadLite,
+            ForumThreadSubscription,
             r#"
-                SELECT ft.id, ft.forum_sub_category_id, ft.name
+                SELECT ft.id, ft.forum_sub_category_id, ft.name, s.created_at AS subscribed_at
                 FROM subscriptions_forum_thread_posts s
                 JOIN forum_threads ft ON ft.id = s.forum_thread_id
                 WHERE s.user_id = $1 AND ft.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($1))
                 ORDER BY
-                    CASE WHEN $4 = 'asc' THEN s.created_at END ASC,
-                    CASE WHEN $4 = 'desc' THEN s.created_at END DESC
+                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN ft.name END ASC,
+                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN ft.name END DESC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,
+                    s.id DESC
                 LIMIT $2 OFFSET $3
             "#,
             current_user_id,
             page_size,
             offset,
-            order_direction
+            order_by_column,
+            order_by_direction
         )
         .fetch_all(&self.pool)
         .await?;
@@ -149,7 +161,7 @@ impl ConnectionPool {
         &self,
         current_user_id: i32,
         query: &SearchSubscriptionsQuery,
-    ) -> Result<PaginatedResults<TitleGroupHierarchyLite>> {
+    ) -> Result<PaginatedResults<TitleGroupSubscription>> {
         let page_size = query.page_size as i64;
         let offset = (query.page as i64 - 1).max(0) * page_size;
 
@@ -164,47 +176,34 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let mut results = sqlx::query_as!(
-            TitleGroupHierarchyLite,
+        let subscriptions = sqlx::query!(
             r#"
-                SELECT DISTINCT ON (tgh.title_group_id)
-                    tgh.title_group_id AS "id!",
-                    tgh.title_group_name AS "name!",
-                    tgh.title_group_covers AS "covers!",
-                    tgh.title_group_category AS "category!: _",
-                    tgh.title_group_content_type AS "content_type!: _",
-                    tgh.title_group_tag_names AS "tags!",
-                    tgh.title_group_original_release_date AS "original_release_date",
-                    tgh.title_group_original_release_date_only_year_known AS "original_release_date_only_year_known!",
-                    tgh.title_group_platform AS "platform!: _",
-                    '[]'::jsonb AS "edition_groups!: _",
-                    '[]'::jsonb AS "affiliated_artists!: _",
-                    CASE
-                        WHEN tgh.title_group_series_id IS NOT NULL THEN jsonb_build_object('id', tgh.title_group_series_id, 'name', tgh.title_group_series_name)
-                        ELSE NULL
-                    END AS "series: _",
-                    tg.user_rating_average,
-                    tg.user_rating_count,
-                    '[]'::jsonb AS "public_ratings!: _"
+                SELECT s.title_group_id, s.created_at
                 FROM subscriptions_title_group_torrents s
-                JOIN title_group_hierarchy_lite tgh ON tgh.title_group_id = s.title_group_id
-                JOIN title_groups tg ON tg.id = tgh.title_group_id
+                JOIN title_groups tg ON tg.id = s.title_group_id
                 WHERE s.user_id = $1
-                ORDER BY tgh.title_group_id
+                ORDER BY
+                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN tg.name END ASC,
+                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN tg.name END DESC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,
+                    s.id DESC
                 LIMIT $2 OFFSET $3
             "#,
             current_user_id,
             page_size,
             offset,
+            query.order_by_column.to_string(),
+            query.order_by_direction.to_string()
         )
         .fetch_all(&self.pool)
-        .await?;
-
-        self.enrich_title_groups_with_affiliated_artists(&mut results)
-            .await?;
+        .await?
+        .into_iter()
+        .map(|row| (row.title_group_id, row.created_at))
+        .collect();
 
         Ok(PaginatedResults {
-            results,
+            results: self.find_title_group_subscriptions(subscriptions).await?,
             page: query.page,
             page_size: query.page_size,
             total_items,
@@ -215,7 +214,7 @@ impl ConnectionPool {
         &self,
         current_user_id: i32,
         query: &SearchSubscriptionsQuery,
-    ) -> Result<PaginatedResults<TitleGroupHierarchyLite>> {
+    ) -> Result<PaginatedResults<TitleGroupSubscription>> {
         let page_size = query.page_size as i64;
         let offset = (query.page as i64 - 1).max(0) * page_size;
 
@@ -230,7 +229,51 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let mut results = sqlx::query_as!(
+        let subscriptions = sqlx::query!(
+            r#"
+                SELECT s.title_group_id, s.created_at
+                FROM subscriptions_title_group_comments s
+                JOIN title_groups tg ON tg.id = s.title_group_id
+                WHERE s.user_id = $1
+                ORDER BY
+                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN tg.name END ASC,
+                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN tg.name END DESC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,
+                    s.id DESC
+                LIMIT $2 OFFSET $3
+            "#,
+            current_user_id,
+            page_size,
+            offset,
+            query.order_by_column.to_string(),
+            query.order_by_direction.to_string()
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(|row| (row.title_group_id, row.created_at))
+        .collect();
+
+        Ok(PaginatedResults {
+            results: self.find_title_group_subscriptions(subscriptions).await?,
+            page: query.page,
+            page_size: query.page_size,
+            total_items,
+        })
+    }
+
+    /// Loads the title groups of `(title_group_id, subscribed_at)` subscriptions, keeping their order
+    async fn find_title_group_subscriptions(
+        &self,
+        subscriptions: Vec<(i32, DateTime<Utc>)>,
+    ) -> Result<Vec<TitleGroupSubscription>> {
+        let title_group_ids: Vec<i32> = subscriptions
+            .iter()
+            .map(|(title_group_id, _)| *title_group_id)
+            .collect();
+
+        let mut title_groups = sqlx::query_as!(
             TitleGroupHierarchyLite,
             r#"
                 SELECT DISTINCT ON (tgh.title_group_id)
@@ -252,29 +295,34 @@ impl ConnectionPool {
                     tg.user_rating_average,
                     tg.user_rating_count,
                     '[]'::jsonb AS "public_ratings!: _"
-                FROM subscriptions_title_group_comments s
-                JOIN title_group_hierarchy_lite tgh ON tgh.title_group_id = s.title_group_id
+                FROM title_group_hierarchy_lite tgh
                 JOIN title_groups tg ON tg.id = tgh.title_group_id
-                WHERE s.user_id = $1
-                ORDER BY tgh.title_group_id
-                LIMIT $2 OFFSET $3
+                WHERE tgh.title_group_id = ANY($1)
             "#,
-            current_user_id,
-            page_size,
-            offset,
+            &title_group_ids
         )
         .fetch_all(&self.pool)
         .await?;
 
-        self.enrich_title_groups_with_affiliated_artists(&mut results)
+        self.enrich_title_groups_with_affiliated_artists(&mut title_groups)
             .await?;
 
-        Ok(PaginatedResults {
-            results,
-            page: query.page,
-            page_size: query.page_size,
-            total_items,
-        })
+        let mut title_groups_by_id: HashMap<i32, TitleGroupHierarchyLite> = title_groups
+            .into_iter()
+            .map(|title_group| (title_group.id, title_group))
+            .collect();
+
+        Ok(subscriptions
+            .into_iter()
+            .filter_map(|(title_group_id, subscribed_at)| {
+                title_groups_by_id
+                    .remove(&title_group_id)
+                    .map(|title_group| TitleGroupSubscription {
+                        title_group,
+                        subscribed_at,
+                    })
+            })
+            .collect())
     }
 
     pub(crate) async fn enrich_title_groups_with_affiliated_artists(
@@ -422,7 +470,7 @@ impl ConnectionPool {
         &self,
         current_user_id: i32,
         query: &SearchSubscriptionsQuery,
-    ) -> Result<PaginatedResults<ArtistLite>> {
+    ) -> Result<PaginatedResults<ArtistSubscription>> {
         let page_size = query.page_size as i64;
         let offset = (query.page as i64 - 1).max(0) * page_size;
 
@@ -437,23 +485,28 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let order_direction = query.order_by_direction.to_string();
+        let order_by_column = query.order_by_column.to_string();
+        let order_by_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
-            ArtistLite,
+            ArtistSubscription,
             r#"
-                SELECT a.id, a.name, a.aliases, a.pictures
+                SELECT a.id, a.name, a.aliases, a.pictures, s.created_at AS subscribed_at
                 FROM subscriptions_artist_title_groups s
                 JOIN artists a ON a.id = s.artist_id
                 WHERE s.user_id = $1
                 ORDER BY
-                    CASE WHEN $4 = 'asc' THEN s.created_at END ASC,
-                    CASE WHEN $4 = 'desc' THEN s.created_at END DESC
+                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN a.name END ASC,
+                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN a.name END DESC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,
+                    s.id DESC
                 LIMIT $2 OFFSET $3
             "#,
             current_user_id,
             page_size,
             offset,
-            order_direction
+            order_by_column,
+            order_by_direction
         )
         .fetch_all(&self.pool)
         .await?;
@@ -509,7 +562,7 @@ impl ConnectionPool {
         &self,
         current_user_id: i32,
         query: &SearchSubscriptionsQuery,
-    ) -> Result<PaginatedResults<CollageLite>> {
+    ) -> Result<PaginatedResults<CollageSubscription>> {
         let page_size = query.page_size as i64;
         let offset = (query.page as i64 - 1).max(0) * page_size;
         let total_items = sqlx::query_scalar!(
@@ -522,23 +575,28 @@ impl ConnectionPool {
         )
         .fetch_one(&self.pool)
         .await?;
-        let order_direction = query.order_by_direction.to_string();
+        let order_by_column = query.order_by_column.to_string();
+        let order_by_direction = query.order_by_direction.to_string();
         let results = sqlx::query_as!(
-            CollageLite,
+            CollageSubscription,
             r#"
-                SELECT c.id, c.name, c.cover
+                SELECT c.id, c.name, c.cover, s.created_at AS subscribed_at
                 FROM subscriptions_collages s
                 JOIN collage c ON c.id = s.collage_id
                 WHERE s.user_id = $1
                 ORDER BY
-                    CASE WHEN $4 = 'asc' THEN s.created_at END ASC,
-                    CASE WHEN $4 = 'desc' THEN s.created_at END DESC
+                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN c.name END ASC,
+                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN c.name END DESC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,
+                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,
+                    s.id DESC
                 LIMIT $2 OFFSET $3
             "#,
             current_user_id,
             page_size,
             offset,
-            order_direction
+            order_by_column,
+            order_by_direction
         )
         .fetch_all(&self.pool)
         .await?;

@@ -6,7 +6,7 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
-use arcadia_storage::models::title_group::TitleGroupHierarchyLite;
+use arcadia_storage::models::subscription::TitleGroupSubscription;
 use arcadia_storage::redis::RedisPoolInterface;
 
 #[utoipa::path(
@@ -19,7 +19,7 @@ use arcadia_storage::redis::RedisPoolInterface;
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully retrieved title group torrents subscriptions", body = PaginatedResults<TitleGroupHierarchyLite>),
+        (status = 200, description = "Successfully retrieved title group torrents subscriptions", body = PaginatedResults<TitleGroupSubscription>),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(

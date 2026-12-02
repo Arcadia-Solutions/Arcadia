@@ -21,30 +21,6 @@
           <label for="max_amount">{{ t('donation.max_amount') }}</label>
         </FloatLabel>
       </div>
-      <div class="line">
-        <div class="dropdown">
-          <label for="sortByDropdown">{{ t('general.sort_by') }}</label>
-          <Dropdown
-            v-model="searchForm.order_by_column"
-            :options="sortByOptions"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="sortByDropdown"
-          />
-        </div>
-        <div class="dropdown">
-          <label for="orderDropdown">{{ t('general.order_by') }}</label>
-          <Dropdown
-            v-model="searchForm.order_by_direction"
-            :options="getOrderByDirectionOptions(t)"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="orderDropdown"
-          />
-        </div>
-      </div>
       <div class="flex justify-content-center mt-3">
         <Button :loading :label="t('general.search')" @click="search" />
       </div>
@@ -57,9 +33,8 @@ import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import ContentContainer from '@/components/ContentContainer.vue'
-import { InputNumber, FloatLabel, Button, Dropdown } from 'primevue'
+import { InputNumber, FloatLabel, Button } from 'primevue'
 import type { SearchDonationsRequest } from '@/services/api-schema'
-import { getOrderByDirectionOptions } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -68,12 +43,6 @@ const props = defineProps<{
   loading: boolean
   initialForm: SearchDonationsRequest
 }>()
-
-const sortByOptions = ref([
-  { label: t('donation.donated_at'), value: 'donated_at' },
-  { label: t('general.created_at'), value: 'created_at' },
-  { label: t('donation.amount'), value: 'amount' },
-])
 
 const searchForm = ref<SearchDonationsRequest>({
   page: 1,
@@ -127,11 +96,5 @@ watch(
   display: flex;
   gap: 1rem;
   margin-bottom: 1rem;
-}
-
-.dropdown {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
 }
 </style>

@@ -1,10 +1,15 @@
 <template>
   <div class="subscription-table">
     <PaginatedResults v-if="results" :totalPages :initialPage="page" :totalItems :pageSize @changePage="onPageChange($event.page)">
-      <DataTable v-if="results.length > 0" :value="results" size="small" tableStyle="table-layout: fixed">
-        <Column :header="t('general.name')">
+      <DataTable v-if="results.length > 0" :value="results" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
+        <Column :header="t('general.name')" field="name" sortable>
           <template #body="{ data }">
             <RouterLink :to="`/artist/${data.id}`">{{ data.name }}</RouterLink>
+          </template>
+        </Column>
+        <Column :header="t('subscription.subscribed_at')" field="subscribed_at" sortable style="width: 9em">
+          <template #body="{ data }">
+            <TimeAgo :date="data.subscribed_at" />
           </template>
         </Column>
         <Column style="width: 3rem">
@@ -24,19 +29,30 @@ import { routeValue } from '@/services/helpers'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useSortQuery } from '@/composables/useSortQuery'
+import TimeAgo from '@/components/TimeAgo.vue'
 import { Button, Column, DataTable } from 'primevue'
 import { showToast } from '@/main'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
-import { getArtistTitleGroupsSubscriptions, removeArtistTitleGroupsSubscription, type ArtistLite, OrderByDirection } from '@/services/api-schema'
+import {
+  getArtistTitleGroupsSubscriptions,
+  removeArtistTitleGroupsSubscription,
+  type ArtistSubscription,
+  OrderByDirection,
+  SubscriptionOrderByColumn,
+} from '@/services/api-schema'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  Object.values(SubscriptionOrderByColumn),
+  SubscriptionOrderByColumn.SubscribedAt,
+  OrderByDirection.Desc,
+)
 
-const orderByDirectionValues: string[] = Object.values(OrderByDirection)
-const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirectionValues.includes(value)
-const results = ref<ArtistLite[]>()
+const results = ref<ArtistSubscription[]>()
 const totalItems = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
@@ -46,7 +62,8 @@ const load = () => {
   getArtistTitleGroupsSubscriptions({
     page: page.value,
     page_size: pageSize.value,
-    order_by_direction: isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc,
+    order_by_column: sortColumn.value,
+    order_by_direction: sortDirection.value,
   }).then((data) => {
     results.value = data.results
     totalItems.value = data.total_items

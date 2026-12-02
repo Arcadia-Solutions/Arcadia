@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT id, title, created_at, updated_at\n            FROM wiki_articles\n            WHERE unaccent(title) ILIKE '%' || unaccent($1) || '%'\n               OR ($2 = false AND unaccent(body) ILIKE '%' || unaccent($1) || '%')\n            ORDER BY created_at DESC\n            OFFSET $3 LIMIT $4\n            ",
+  "query": "\n            SELECT id, title, created_at, updated_at\n            FROM wiki_articles\n            WHERE unaccent(title) ILIKE '%' || unaccent($1) || '%'\n               OR ($2 = false AND unaccent(body) ILIKE '%' || unaccent($1) || '%')\n            ORDER BY\n                CASE WHEN $5 = 'title' AND $6 = 'asc' THEN title END ASC,\n                CASE WHEN $5 = 'title' AND $6 = 'desc' THEN title END DESC,\n                CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN created_at END ASC,\n                CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN created_at END DESC,\n                CASE WHEN $5 = 'updated_at' AND $6 = 'asc' THEN updated_at END ASC,\n                CASE WHEN $5 = 'updated_at' AND $6 = 'desc' THEN updated_at END DESC,\n                id DESC\n            OFFSET $3 LIMIT $4\n            ",
   "describe": {
     "columns": [
       {
@@ -53,7 +53,9 @@
         "Text",
         "Bool",
         "Int8",
-        "Int8"
+        "Int8",
+        "Text",
+        "Text"
       ]
     },
     "nullable": [
@@ -63,5 +65,5 @@
       false
     ]
   },
-  "hash": "a2875a543cf3bee7a49947ead280d20d97e05edda8e6ccc281e11dd0927aa91c"
+  "hash": "62378f0e05b901699b63d0a00e26c287ab0741fb6581cdfd98981c4d49c25de5"
 }

@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                SELECT fsc.id, fsc.name, s.created_at AS subscribed_at\n                FROM subscriptions_forum_sub_category_threads s\n                JOIN forum_sub_categories fsc ON fsc.id = s.forum_sub_category_id\n                WHERE s.user_id = $1 AND fsc.id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($1))\n                ORDER BY\n                    CASE WHEN $4 = 'name' AND $5 = 'asc' THEN fsc.name END ASC,\n                    CASE WHEN $4 = 'name' AND $5 = 'desc' THEN fsc.name END DESC,\n                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'asc' THEN s.created_at END ASC,\n                    CASE WHEN $4 = 'subscribed_at' AND $5 = 'desc' THEN s.created_at END DESC,\n                    s.id DESC\n                LIMIT $2 OFFSET $3\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "forum_sub_categories",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "forum_sub_categories",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subscribed_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "subscriptions_forum_sub_category_threads",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8",
+        "Int8",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c0bd5a6571f6d1ceaf69e834e4775060758dfa9dc3e64af01889e17975dbbd0e"
+}

@@ -39,7 +39,7 @@
         <!-- a row is as tall as the receiver avatar -->
         <SkeletonList v-if="loading" :count="searchForm.page_size" height="3.4rem" class="gap-2" />
       </template>
-      <Column field="receiver_email" :header="t('user.email')">
+      <Column field="receiver_email" :header="t('user.email')" sortable>
         <template #body="slotProps">{{ slotProps.data.receiver_email }}</template>
       </Column>
       <Column field="receiver_username" :header="t('user.user')" sortable>
@@ -50,18 +50,18 @@
           </div>
         </template>
       </Column>
-      <Column v-if="foreignInvitesColumnVisible" :header="t('invitation.invited_by')">
+      <Column v-if="foreignInvitesColumnVisible" field="inviter_username" :header="t('invitation.invited_by')" sortable>
         <template #body="slotProps">
           <UsernameEnriched v-if="slotProps.data.sender" :user="slotProps.data.sender" />
         </template>
       </Column>
-      <Column field="inviter_notes" :header="t('invitation.inviter_notes')" style="width: 25em !important">
+      <Column field="inviter_notes" :header="t('invitation.inviter_notes')" sortable style="width: 25em !important">
         <template #body="slotProps">{{ slotProps.data.inviter_notes }}</template>
       </Column>
       <Column field="created_at" :header="t('invitation.sent_at')" sortable>
         <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
       </Column>
-      <Column field="expires_at" :header="t('invitation.expires_at')">
+      <Column field="expires_at" :header="t('invitation.expires_at')" sortable>
         <template #body="slotProps">
           <span v-if="!slotProps.data.receiver"><TimeAgo :date="slotProps.data.expires_at" /></span>
         </template>

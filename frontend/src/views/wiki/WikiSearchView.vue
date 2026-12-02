@@ -18,19 +18,19 @@
     :totalPages="totalPages"
     @changePage="onPageChange"
   >
-    <DataTable :value="loading ? [] : searchResults" size="small" tableStyle="table-layout: fixed">
+    <DataTable :value="loading ? [] : searchResults" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
       <template #empty>
         <SkeletonList v-if="loading" :count="pageSize" height="1.5rem" class="gap-2" />
       </template>
-      <Column field="title" :header="t('general.title')">
+      <Column field="title" :header="t('general.title')" sortable>
         <template #body="slotProps">
           <RouterLink :to="`/wiki/article/${slotProps.data.id}`">{{ slotProps.data.title }}</RouterLink>
         </template>
       </Column>
-      <Column field="created_at" :header="t('general.created_at')" style="width: 9em">
+      <Column field="created_at" :header="t('general.created_at')" sortable style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
       </Column>
-      <Column field="updated_at" :header="t('general.updated_at')" style="width: 9em">
+      <Column field="updated_at" :header="t('general.updated_at')" sortable style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.updated_at" /></template>
       </Column>
     </DataTable>
@@ -46,7 +46,8 @@ import { Button, FloatLabel, InputText, DataTable, Column, Checkbox } from 'prim
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
-import { searchWikiArticles, type WikiSearchResult } from '@/services/api-schema'
+import { OrderByDirection, searchWikiArticles, WikiSearchOrderByColumn, type WikiSearchResult } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -60,6 +61,11 @@ const titleOnly = ref(true)
 const page = ref(1)
 const pageSize = 25
 const totalPages = computed(() => Math.ceil(totalResults.value / pageSize))
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  Object.values(WikiSearchOrderByColumn),
+  WikiSearchOrderByColumn.CreatedAt,
+  OrderByDirection.Desc,
+)
 
 const onPageChange = (pagination: { page: number }) => {
   page.value = pagination.page
@@ -69,6 +75,7 @@ const onPageChange = (pagination: { page: number }) => {
 const updateUrl = () => {
   router.push({
     query: {
+      ...route.query,
       search_string: searchString.value || undefined,
       title_only: titleOnly.value ? 'true' : 'false',
       page: page.value.toString(),
@@ -87,6 +94,8 @@ const fetchResults = () => {
     title_only: titleOnly.value,
     page: page.value,
     page_size: pageSize,
+    order_by_column: sortColumn.value,
+    order_by_direction: sortDirection.value,
   })
     .then((response) => {
       searchResults.value = response.results

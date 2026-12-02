@@ -86,6 +86,29 @@ async fn test_search_filters_by_item_type(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::OK);
 }
 
+#[sqlx::test(fixtures("with_test_users", "with_test_user_edit_change_logs"))]
+async fn test_search_sorts_by_item_type(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(
+        pool,
+        MockRedisPool::default(),
+        TestUser::SearchUserEditChangeLogs,
+    )
+    .await;
+
+    let req = test::TestRequest::get()
+        .insert_header(auth_header(&user.token))
+        .uri("/api/user-edit-change-logs?sort_by_column=item_type&sort_by_direction=desc&page=1&page_size=50")
+        .to_request();
+
+    let result =
+        call_and_read_body_json::<PaginatedResults<UserEditChangeLogResult>, _>(&service, req)
+            .await;
+
+    let ids: Vec<i64> = result.results.iter().map(|log| log.id).collect();
+    assert_eq!(ids, vec![2, 3, 1]);
+}
+
 // --- Delete single user edit change log ---
 
 #[sqlx::test(fixtures("with_test_users"))]

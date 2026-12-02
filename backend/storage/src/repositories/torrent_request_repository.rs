@@ -5,6 +5,7 @@ use crate::{
         artist::AffiliatedArtistLite,
         bonus_points_log::BonusPointsLogAction,
         common::PaginatedResults,
+        subscription::SearchSubscriptionsQuery,
         torrent_request::{
             EditedTorrentRequest, TorrentRequest, TorrentRequestDeletionKind,
             TorrentRequestWithTitleGroupLite, UserCreatedTorrentRequest,
@@ -649,16 +650,28 @@ impl ConnectionPool {
 
         Ok(torrent_request)
     }
+    /// With `subscription`, only the requests whose comments the user subscribed to are returned,
+    /// ordered by the subscription query instead of `query`
     pub async fn search_torrent_requests(
         &self,
         query: &crate::models::torrent_request::SearchTorrentRequestsQuery,
-        subscribed_user_id: Option<i32>,
+        subscription: Option<(i32, &SearchSubscriptionsQuery)>,
     ) -> Result<PaginatedResults<TorrentRequestWithTitleGroupLite>> {
         let page = query.page.unwrap_or(1);
         let page_size = query.page_size.unwrap_or(50);
         let offset = (page - 1).max(0) * page_size;
-        let order_by = query.order_by.to_string();
-        let order_by_direction = query.order_by_direction.to_string();
+        let (subscribed_user_id, order_by, order_by_direction) = match subscription {
+            Some((user_id, subscription_query)) => (
+                Some(user_id),
+                subscription_query.order_by_column.to_string(),
+                subscription_query.order_by_direction.to_string(),
+            ),
+            None => (
+                None,
+                query.order_by.to_string(),
+                query.order_by_direction.to_string(),
+            ),
+        };
         let include_filled = query.include_filled;
 
         // Get total count
@@ -735,6 +748,7 @@ impl ConnectionPool {
             // series
             series_id: Option<i64>,
             series_name: Option<String>,
+            subscribed_at: Option<chrono::DateTime<chrono::Utc>>,
         }
 
         let rows = sqlx::query_as!(
@@ -798,19 +812,22 @@ impl ConnectionPool {
                     0::BIGINT
                 ) AS "user_votes_amount!",
                 s.id AS "series_id?",
-                s.name AS "series_name?"
+                s.name AS "series_name?",
+                strc.created_at AS "subscribed_at?"
             FROM torrent_requests tr
             JOIN title_groups tg ON tr.title_group_id = tg.id
             JOIN users u ON u.id = tr.created_by_id
             LEFT JOIN users filled_by_user ON filled_by_user.id = tr.filled_by_user_id
             LEFT JOIN series s ON s.id = tg.series_id
+            LEFT JOIN subscriptions_torrent_request_comments strc ON strc.torrent_request_id = tr.id AND strc.user_id = $7
             WHERE ($1::TEXT IS NULL OR tg.name ILIKE '%' || $1 || '%' OR EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $1 || '%'))
               AND ($4 OR tr.filled_at IS NULL)
-              AND ($7::INT IS NULL OR EXISTS (
-                  SELECT 1 FROM subscriptions_torrent_request_comments strc
-                  WHERE strc.torrent_request_id = tr.id AND strc.user_id = $7
-              ))
+              AND ($7::INT IS NULL OR strc.id IS NOT NULL)
             ORDER BY
+                CASE WHEN $5 = 'name' AND $6 = 'asc' THEN tg.name END ASC,
+                CASE WHEN $5 = 'name' AND $6 = 'desc' THEN tg.name END DESC,
+                CASE WHEN $5 = 'subscribed_at' AND $6 = 'asc' THEN strc.created_at END ASC,
+                CASE WHEN $5 = 'subscribed_at' AND $6 = 'desc' THEN strc.created_at END DESC,
                 CASE WHEN $5 = 'upload' AND $6 = 'asc' THEN (SELECT COALESCE(SUM(trv.bounty_upload), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END ASC,
                 CASE WHEN $5 = 'upload' AND $6 = 'desc' THEN (SELECT COALESCE(SUM(trv.bounty_upload), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END DESC,
                 CASE WHEN $5 = 'bonus_points' AND $6 = 'asc' THEN (SELECT COALESCE(SUM(trv.bounty_bonus_points), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END ASC,
@@ -818,7 +835,14 @@ impl ConnectionPool {
                 CASE WHEN $5 = 'voters' AND $6 = 'asc' THEN (SELECT COALESCE(COUNT(DISTINCT trv.created_by_id), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END ASC,
                 CASE WHEN $5 = 'voters' AND $6 = 'desc' THEN (SELECT COALESCE(COUNT(DISTINCT trv.created_by_id), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END DESC,
                 CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN tr.created_at END ASC,
-                CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN tr.created_at END DESC
+                CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN tr.created_at END DESC,
+                CASE WHEN $5 = 'requested_by' AND $6 = 'asc' THEN u.username END ASC,
+                CASE WHEN $5 = 'requested_by' AND $6 = 'desc' THEN u.username END DESC,
+                CASE WHEN $5 = 'filled_at' AND $6 = 'asc' THEN tr.filled_at END ASC NULLS LAST,
+                CASE WHEN $5 = 'filled_at' AND $6 = 'desc' THEN tr.filled_at END DESC NULLS LAST,
+                CASE WHEN $5 = 'filled_by' AND $6 = 'asc' THEN filled_by_user.username END ASC NULLS LAST,
+                CASE WHEN $5 = 'filled_by' AND $6 = 'desc' THEN filled_by_user.username END DESC NULLS LAST,
+                tr.id DESC
             LIMIT $2 OFFSET $3
             "#,
             query.title_group_name,
@@ -940,6 +964,7 @@ impl ConnectionPool {
                         .cloned()
                         .unwrap_or_default(),
                     series,
+                    subscribed_at: row.subscribed_at,
                 }
             })
             .collect();

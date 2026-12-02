@@ -10,25 +10,33 @@
           <div class="actions" v-if="canCreateBadge">
             <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_badge.create_user_badge')" @click="openBadgeDialog()" />
           </div>
-          <DataTable :value="visibleBadges" :loading="loadingBadges" size="small" tableStyle="table-layout: fixed">
+          <DataTable
+            :value="visibleBadges"
+            :loading="loadingBadges"
+            size="small"
+            :sortField="badgesSort.sortField.value === 'category' ? categoryNameOf : badgesSort.sortField.value"
+            :sortOrder="badgesSort.sortOrder.value"
+            @sort="(event) => badgesSort.onSort({ ...event, sortField: event.sortField === categoryNameOf ? 'category' : event.sortField })"
+            tableStyle="table-layout: fixed"
+          >
             <Column :header="t('user_badge.image_url')" style="width: 80px">
               <template #body="{ data }">
                 <img v-if="data.image_url" :src="data.image_url" class="badge-thumb" :alt="data.name" />
               </template>
             </Column>
-            <Column field="name" :header="t('general.name')" style="width: 14em" />
-            <Column field="description" :header="t('general.description')" />
-            <Column :header="t('user_badge.category')" style="width: 10em">
+            <Column field="name" :header="t('general.name')" sortable style="width: 14em" />
+            <Column field="description" :header="t('general.description')" sortable />
+            <Column :header="t('user_badge.category')" :sortField="categoryNameOf" sortable style="width: 10em">
               <template #body="{ data }">
-                {{ categories.find((c) => c.id === data.category_id)?.name ?? '' }}
+                {{ categoryNameOf(data) }}
               </template>
             </Column>
-            <Column :header="t('user_badge.badge_type')" style="width: 8em">
+            <Column :header="t('user_badge.badge_type')" field="badge_type" sortable style="width: 8em">
               <template #body="{ data }">
                 {{ t(`user_badge.type_${data.badge_type}`) }}
               </template>
             </Column>
-            <Column :header="t('user_badge.is_secret')" style="width: 80px">
+            <Column :header="t('user_badge.is_secret')" field="is_secret" sortable style="width: 80px">
               <template #body="{ data }">
                 <i v-if="data.is_secret" class="pi pi-check" style="color: var(--p-green-400)" />
                 <i v-else class="pi pi-times" style="color: var(--p-red-400)" />
@@ -53,9 +61,18 @@
           <div class="actions" v-if="canCreateCategory">
             <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_badge.create_user_badge_category')" @click="openCategoryDialog()" />
           </div>
-          <DataTable :value="categories" :loading="loadingCategories" size="small" stripedRows tableStyle="table-layout: fixed">
-            <Column field="name" :header="t('general.name')" />
-            <Column field="created_at" :header="t('general.created_at')" style="width: 8em">
+          <DataTable
+            :value="categories"
+            :loading="loadingCategories"
+            size="small"
+            stripedRows
+            :sortField="categoriesSort.sortField.value"
+            :sortOrder="categoriesSort.sortOrder.value"
+            @sort="categoriesSort.onSort"
+            tableStyle="table-layout: fixed"
+          >
+            <Column field="name" :header="t('general.name')" sortable />
+            <Column field="created_at" :header="t('general.created_at')" sortable style="width: 8em">
               <template #body="{ data }"><TimeAgo :date="data.created_at" /></template>
             </Column>
             <Column style="width: 80px">
@@ -127,7 +144,9 @@ import {
   type UserBadge,
   type UserBadgeCategory,
   type UserBadgeListItem,
+  OrderByDirection,
 } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/main'
 import CreateOrEditUserBadgeDialog from '@/components/user/CreateOrEditUserBadgeDialog.vue'
@@ -137,6 +156,9 @@ const { t } = useI18n()
 const userStore = useUserStore()
 
 const innerTab = ref('badges')
+
+const badgesSort = useSortQuery(['name', 'description', 'category', 'badge_type', 'is_secret'] as const, null, OrderByDirection.Asc, 'badges_')
+const categoriesSort = useSortQuery(['name', 'created_at'] as const, null, OrderByDirection.Asc, 'badge_categories_')
 
 const badges = ref<UserBadgeListItem[]>([])
 const categories = ref<UserBadgeCategory[]>([])
@@ -157,6 +179,8 @@ const deletingCategory = ref(false)
 
 const isFullBadge = (b: UserBadgeListItem): b is UserBadge => 'name' in b
 const visibleBadges = computed(() => badges.value.filter(isFullBadge))
+// the category name is not part of the badge, so its column sorts with `categoryNameOf`, which stands for `category` in the url
+const categoryNameOf = (badge: UserBadge) => categories.value.find((category) => category.id === badge.category_id)?.name ?? ''
 
 const canCreateBadge = computed(() => userStore.permissions.includes('create_user_badge'))
 const canEditBadge = computed(() => userStore.permissions.includes('edit_user_badge'))

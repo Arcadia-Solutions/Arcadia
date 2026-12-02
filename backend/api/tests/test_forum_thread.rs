@@ -658,14 +658,14 @@ async fn test_move_thread_with_posts_between_sub_categories(pool: PgPool) {
 
     // Get initial counters for sub-categories 100 and 101
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
     let sub_cat_100_initial: ForumSubCategoryHierarchy =
         common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=101")
+        .uri("/api/forum/sub-category?id=101&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
     let sub_cat_101_initial: ForumSubCategoryHierarchy =
@@ -708,7 +708,7 @@ async fn test_move_thread_with_posts_between_sub_categories(pool: PgPool) {
 
     // Verify sub-category 100 counters increased after thread creation
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
     let sub_cat_100_after_create: ForumSubCategoryHierarchy =
@@ -746,14 +746,14 @@ async fn test_move_thread_with_posts_between_sub_categories(pool: PgPool) {
 
     // Verify sub-category counters after move
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
     let sub_cat_100_after_move: ForumSubCategoryHierarchy =
         common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=101")
+        .uri("/api/forum/sub-category?id=101&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
     let sub_cat_101_after_move: ForumSubCategoryHierarchy =
@@ -994,7 +994,7 @@ async fn test_get_sub_category_threads_success(pool: PgPool) {
         create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
 
@@ -1023,7 +1023,7 @@ async fn test_sub_category_threads_show_pinned_threads(pool: PgPool) {
         create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
 
@@ -1051,7 +1051,7 @@ async fn test_sub_category_threads_show_locked_threads(pool: PgPool) {
         create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
 
@@ -1078,7 +1078,7 @@ async fn test_get_sub_category_threads_without_auth(pool: PgPool) {
     let service = common::create_test_app(pool, MockRedisPool::default()).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .to_request();
 
     let resp = test::call_service(&service, req).await;
@@ -1092,7 +1092,7 @@ async fn test_get_nonexistent_sub_category_threads(pool: PgPool) {
         create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=999")
+        .uri("/api/forum/sub-category?id=999&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
 
@@ -1136,7 +1136,7 @@ async fn set_thread_sort_by<S>(
     assert_eq!(resp.status(), StatusCode::OK);
 }
 
-async fn get_sub_category_thread_ids<S>(service: &S, token: &str) -> Vec<i64>
+async fn get_sub_category_thread_ids<S>(service: &S, token: &str, page_and_order: &str) -> Vec<i64>
 where
     S: actix_web::dev::Service<
             actix_http::Request,
@@ -1145,7 +1145,7 @@ where
         >,
 {
     let req = test::TestRequest::get()
-        .uri("/api/forum/sub-category?id=100")
+        .uri(&format!("/api/forum/sub-category?id=100&{page_and_order}"))
         .insert_header(auth_header(token))
         .to_request();
 
@@ -1171,9 +1171,37 @@ async fn test_sub_category_threads_sorted_by_latest_post_by_default(pool: PgPool
     let (service, user) =
         create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
-    let ids = get_sub_category_thread_ids(&service, &user.token).await;
+    let ids = get_sub_category_thread_ids(&service, &user.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![200, 202, 201]);
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+    "with_test_forum_threads_for_sorting"
+))]
+async fn test_sub_category_threads_sorted_and_paginated_by_user(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+
+    let first_page_by_name = get_sub_category_thread_ids(
+        &service,
+        &user.token,
+        "page=1&page_size=2&order_by_column=name&order_by_direction=asc",
+    )
+    .await;
+    let second_page_by_views = get_sub_category_thread_ids(
+        &service,
+        &user.token,
+        "page=2&page_size=2&order_by_column=views_count&order_by_direction=asc",
+    )
+    .await;
+
+    assert_eq!(first_page_by_name, vec![201, 200]);
+    assert_eq!(second_page_by_views, vec![201]);
 }
 
 #[sqlx::test(fixtures(
@@ -1198,7 +1226,7 @@ async fn test_sub_category_threads_sorted_by_created_at(pool: PgPool) {
         ForumThreadSortDirection::Descending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![202, 201, 200]);
 }
@@ -1225,7 +1253,7 @@ async fn test_sub_category_threads_sorted_by_created_at_ascending(pool: PgPool) 
         ForumThreadSortDirection::Ascending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![200, 201, 202]);
 }
@@ -1252,7 +1280,7 @@ async fn test_sub_category_threads_sorted_by_name(pool: PgPool) {
         ForumThreadSortDirection::Ascending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![201, 200, 202]);
 }
@@ -1279,7 +1307,7 @@ async fn test_sub_category_threads_sorted_by_name_descending(pool: PgPool) {
         ForumThreadSortDirection::Descending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![202, 200, 201]);
 }
@@ -1306,7 +1334,7 @@ async fn test_sub_category_threads_sorted_by_posts_amount(pool: PgPool) {
         ForumThreadSortDirection::Descending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![202, 200, 201]);
 }
@@ -1333,7 +1361,7 @@ async fn test_sub_category_threads_sorted_by_posts_amount_ascending(pool: PgPool
         ForumThreadSortDirection::Ascending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![201, 200, 202]);
 }
@@ -1360,7 +1388,7 @@ async fn test_sub_category_threads_sorted_by_views_count(pool: PgPool) {
         ForumThreadSortDirection::Descending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![201, 202, 200]);
 }
@@ -1387,7 +1415,7 @@ async fn test_sub_category_threads_sorted_by_views_count_ascending(pool: PgPool)
         ForumThreadSortDirection::Ascending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![200, 202, 201]);
 }
@@ -1414,7 +1442,7 @@ async fn test_sub_category_threads_sorted_by_latest_post_ascending(pool: PgPool)
         ForumThreadSortDirection::Ascending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids, vec![201, 202, 200]);
 }
@@ -1444,7 +1472,7 @@ async fn test_pinned_threads_always_first_regardless_of_sort_by(pool: PgPool) {
         ForumThreadSortDirection::Ascending,
     )
     .await;
-    let ids = get_sub_category_thread_ids(&service, &staff.token).await;
+    let ids = get_sub_category_thread_ids(&service, &staff.token, "page=1&page_size=50").await;
 
     assert_eq!(ids[0], 102);
 }

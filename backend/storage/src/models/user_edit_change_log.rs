@@ -29,6 +29,8 @@ pub struct UserEditChangeLogResult {
 #[strum(serialize_all = "snake_case")]
 pub enum UserEditChangeLogSortByColumn {
     EditedAt,
+    EditedBy,
+    ItemType,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema, utoipa::IntoParams)]

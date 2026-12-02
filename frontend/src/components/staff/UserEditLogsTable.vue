@@ -12,13 +12,13 @@
       <div v-if="canDelete && records.length > 0" class="delete-all-container">
         <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('user_edit_log.delete_all')" @click="deleteAllDialogVisible = true" />
       </div>
-      <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed">
-        <Column field="edited_by.username" :header="t('user_edit_log.edited_by')" style="width: 12em">
+      <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
+        <Column field="edited_by.username" sortField="edited_by" :header="t('user_edit_log.edited_by')" sortable style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.edited_by" />
           </template>
         </Column>
-        <Column field="item_type" :header="t('user_edit_log.item_type')" style="width: 10em">
+        <Column field="item_type" :header="t('user_edit_log.item_type')" sortable style="width: 10em">
           <template #body="slotProps">
             {{ slotProps.data.item_type }}
           </template>
@@ -39,7 +39,7 @@
             <DiffViewer :edits="slotProps.data.edits" />
           </template>
         </Column>
-        <Column field="edited_at" :header="t('user_edit_log.edited_at')" style="width: 8em">
+        <Column field="edited_at" :header="t('user_edit_log.edited_at')" sortable style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.edited_at" />
           </template>
@@ -89,10 +89,17 @@ import UsernameEnriched from '../user/UsernameEnriched.vue'
 import { useUserStore } from '@/stores/user'
 import { showToast } from '@/main'
 import { routeValue } from '@/services/helpers'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const { t } = useI18n()
 const route = useRoute()
 const userStore = useUserStore()
+
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  Object.values(UserEditChangeLogSortByColumn),
+  UserEditChangeLogSortByColumn.EditedAt,
+  OrderByDirection.Desc,
+)
 
 const canDelete = computed(() => userStore.permissions.includes('delete_user_edit_change_log'))
 
@@ -178,9 +185,8 @@ const loadFormFromUrl = () => {
       page_size: route.query.page_size ? parseInt(routeValue(route.query.page_size)) : 20,
       user_id: route.query.user_id ? parseInt(routeValue(route.query.user_id)) : undefined,
       item_type: routeValue(route.query.item_type) || undefined,
-      sort_by_column:
-        Object.values(UserEditChangeLogSortByColumn).find((column) => column === route.query.sort_by_column) ?? UserEditChangeLogSortByColumn.EditedAt,
-      sort_by_direction: Object.values(OrderByDirection).find((direction) => direction === route.query.sort_by_direction) ?? 'desc',
+      sort_by_column: sortColumn.value,
+      sort_by_direction: sortDirection.value,
     }
 
     initialForm.value = form

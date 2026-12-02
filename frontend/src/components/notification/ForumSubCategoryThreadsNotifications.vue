@@ -1,6 +1,6 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('forum.thread_name')">
+  <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('forum.thread_name')" field="forum_thread_name" sortable>
       <template #body="slotProps">
         <RouterLink
           :to="`/forum/thread/${slotProps.data.forum_thread_id}`"
@@ -16,7 +16,7 @@
         </span>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" style="width: 9em">
+    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -32,7 +32,8 @@ import TimeAgo from '@/components/TimeAgo.vue'
 import { Column, DataTable } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import { useNotificationsStore } from '@/stores/notifications'
-import type { NotificationForumSubCategoryThread } from '@/services/api-schema'
+import { OrderByDirection, type NotificationForumSubCategoryThread } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 defineProps<{
   notifications: NotificationForumSubCategoryThread[]
@@ -40,6 +41,7 @@ defineProps<{
 
 const notificationsStore = useNotificationsStore()
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(['forum_thread_name', 'created_at'] as const, null, OrderByDirection.Asc, 'notifications_')
 </script>
 
 <style scoped>

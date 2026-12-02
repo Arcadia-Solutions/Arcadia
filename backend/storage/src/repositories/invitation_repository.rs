@@ -168,7 +168,16 @@ impl ConnectionPool {
                 CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN i.created_at END ASC,
                 CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN i.created_at END DESC,
                 CASE WHEN $5 = 'receiver_username' AND $6 = 'asc' THEN u.username END ASC,
-                CASE WHEN $5 = 'receiver_username' AND $6 = 'desc' THEN u.username END DESC
+                CASE WHEN $5 = 'receiver_username' AND $6 = 'desc' THEN u.username END DESC,
+                CASE WHEN $5 = 'receiver_email' AND $6 = 'asc' THEN i.receiver_email END ASC,
+                CASE WHEN $5 = 'receiver_email' AND $6 = 'desc' THEN i.receiver_email END DESC,
+                CASE WHEN $5 = 'inviter_username' AND $6 = 'asc' THEN s.username END ASC NULLS LAST,
+                CASE WHEN $5 = 'inviter_username' AND $6 = 'desc' THEN s.username END DESC NULLS LAST,
+                CASE WHEN $5 = 'inviter_notes' AND $6 = 'asc' THEN i.inviter_notes END ASC NULLS LAST,
+                CASE WHEN $5 = 'inviter_notes' AND $6 = 'desc' THEN i.inviter_notes END DESC NULLS LAST,
+                CASE WHEN $5 = 'expires_at' AND $6 = 'asc' THEN i.expires_at END ASC,
+                CASE WHEN $5 = 'expires_at' AND $6 = 'desc' THEN i.expires_at END DESC,
+                i.id DESC
             OFFSET $3 LIMIT $4
             "#,
             current_user_id,

@@ -28,7 +28,7 @@ async fn test_staff_can_delete_empty_sub_category(pool: PgPool) {
 
     // Sub-category 100 exists and has no threads
     let req = test::TestRequest::delete()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&staff.token))
         .to_request();
 
@@ -37,7 +37,7 @@ async fn test_staff_can_delete_empty_sub_category(pool: PgPool) {
 
     // Verify deletion by trying to delete again (should fail)
     let req2 = test::TestRequest::delete()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&staff.token))
         .to_request();
 
@@ -91,7 +91,7 @@ async fn test_cannot_delete_sub_category_with_threads(pool: PgPool) {
 
     // Sub-category 100 has threads
     let req = test::TestRequest::delete()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&staff.token))
         .to_request();
 
@@ -110,7 +110,7 @@ async fn test_non_staff_cannot_delete_sub_category(pool: PgPool) {
         create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
-        .uri("/api/forum/sub-category?id=100")
+        .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
         .insert_header(auth_header(&user.token))
         .to_request();
 

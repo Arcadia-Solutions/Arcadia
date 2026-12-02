@@ -9,23 +9,23 @@
       :pageSize
       @changePage="searchFormRef.changePage($event.page)"
     >
-      <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed">
-        <Column field="user.username" :header="t('user.user')" style="width: 12em">
+      <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
+        <Column field="user.username" sortField="username" :header="t('user.user')" sortable style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.user" />
           </template>
         </Column>
-        <Column field="missing_permission" :header="t('unauthorized_access.missing_permission')" style="width: 14em">
+        <Column field="missing_permission" :header="t('unauthorized_access.missing_permission')" sortable style="width: 14em">
           <template #body="slotProps">
             {{ slotProps.data.missing_permission }}
           </template>
         </Column>
-        <Column field="path" header="path">
+        <Column field="path" header="path" sortable>
           <template #body="slotProps">
             {{ slotProps.data.path }}
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')" style="width: 8em">
+        <Column field="created_at" :header="t('general.created_at')" sortable style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
@@ -54,6 +54,7 @@ import PaginatedResults from '@/components/PaginatedResults.vue'
 import type { VNodeRef } from 'vue'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
 import UnauthorizedAccessSearchForm from './UnauthorizedAccessSearchForm.vue'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -69,11 +70,11 @@ const totalPages = computed(() => Math.ceil(totalItems.value / pageSize.value))
 const userPermissionValues: string[] = Object.values(UserPermission)
 const isUserPermission = (value: unknown): value is UserPermission => typeof value === 'string' && userPermissionValues.includes(value)
 
-const sortByColumnValues: string[] = Object.values(UnauthorizedAccessSortByColumn)
-const isSortByColumn = (value: unknown): value is UnauthorizedAccessSortByColumn => typeof value === 'string' && sortByColumnValues.includes(value)
-
-const orderByDirectionValues: string[] = Object.values(OrderByDirection)
-const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirectionValues.includes(value)
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  Object.values(UnauthorizedAccessSortByColumn),
+  UnauthorizedAccessSortByColumn.CreatedAt,
+  OrderByDirection.Desc,
+)
 
 const search = (form: SearchUnauthorizedAccessLogsRequest) => {
   loading.value = true
@@ -104,8 +105,8 @@ const loadFormFromUrl = () => {
       permission: isUserPermission(route.query.permission) ? route.query.permission : undefined,
       from_date: route.query.from_date?.toString() ?? monthAgo.toISOString(),
       to_date: route.query.to_date?.toString() ?? now.toISOString(),
-      sort_by_column: isSortByColumn(route.query.sort_by_column) ? route.query.sort_by_column : UnauthorizedAccessSortByColumn.CreatedAt,
-      sort_by_direction: isOrderByDirection(route.query.sort_by_direction) ? route.query.sort_by_direction : OrderByDirection.Desc,
+      sort_by_column: sortColumn.value,
+      sort_by_direction: sortDirection.value,
     }
 
     initialForm.value = form

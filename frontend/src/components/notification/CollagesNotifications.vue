@@ -1,6 +1,6 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('collage.collage')">
+  <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('collage.collage')" field="collage_name" sortable>
       <template #body="slotProps">
         <div @click="markCollageAsRead(slotProps.data.collage_id)">
           <RouterLink :to="`/collage/${slotProps.data.collage_id}`">
@@ -9,14 +9,14 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('title_group.title')">
+    <Column :header="t('title_group.title')" field="title_group_name" sortable>
       <template #body="slotProps">
         <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">
           {{ slotProps.data.title_group_name }}
         </RouterLink>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" style="width: 9em">
+    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -33,7 +33,8 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
-import type { NotificationCollage } from '@/services/api-schema'
+import { OrderByDirection, type NotificationCollage } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 const props = defineProps<{
   notifications: NotificationCollage[]
 }>()
@@ -47,4 +48,5 @@ function markCollageAsRead(collageId: number) {
   notificationsStore.collages -= props.notifications.filter((n) => n.collage_id === collageId && !n.read_status).length
 }
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(['collage_name', 'title_group_name', 'created_at'] as const, null, OrderByDirection.Asc, 'notifications_')
 </script>

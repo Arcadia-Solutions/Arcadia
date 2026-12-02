@@ -8,31 +8,40 @@
       class="mb-2"
       @click="clearSelected"
     />
-    <DataTable v-model:selection="selected" :value="visibleNotifications" data-key="torrent_id" size="small" tableStyle="table-layout: fixed">
+    <DataTable
+      :sortField
+      :sortOrder
+      @sort="onSort"
+      v-model:selection="selected"
+      :value="visibleNotifications"
+      data-key="torrent_id"
+      size="small"
+      tableStyle="table-layout: fixed"
+    >
       <Column selection-mode="multiple" header-style="width: 3rem" />
-      <Column :header="t('title_group.title')">
+      <Column :header="t('title_group.title')" field="title_group_name" sortable>
         <template #body="slotProps">
           {{ slotProps.data.title_group_name }}
         </template>
       </Column>
-      <Column :header="t('notification.deletion_reason')" style="width: 8em">
+      <Column :header="t('notification.deletion_reason')" field="deletion_reason" sortable style="width: 8em">
         <template #body="slotProps">
           {{ t(`notification.deletion_reason_${slotProps.data.deletion_reason}`) }}
         </template>
       </Column>
-      <Column :header="t('notification.extra_information')">
+      <Column :header="t('notification.extra_information')" field="extra_information" sortable>
         <template #body="slotProps">
           {{ slotProps.data.extra_information ?? '' }}
         </template>
       </Column>
-      <Column :header="t('notification.replacement')" style="width: 9em">
+      <Column :header="t('notification.replacement')" field="replacement_torrent_id" sortable style="width: 9em">
         <template #body="slotProps">
           <RouterLink v-if="slotProps.data.replacement_torrent_id" :to="`/torrent/${slotProps.data.replacement_torrent_id}`">
             #{{ slotProps.data.replacement_torrent_id }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('notification.deleted_at')" style="width: 9em">
+      <Column :header="t('notification.deleted_at')" field="deleted_at" sortable style="width: 9em">
         <template #body="slotProps">
           <TimeAgo :date="slotProps.data.deleted_at" />
         </template>
@@ -51,13 +60,20 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
-import { markTorrentDeletionNotificationsAsRead, type NotificationTorrentDeletion } from '@/services/api-schema'
+import { OrderByDirection, markTorrentDeletionNotificationsAsRead, type NotificationTorrentDeletion } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const props = defineProps<{
   notifications: NotificationTorrentDeletion[]
 }>()
 
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(
+  ['title_group_name', 'deletion_reason', 'extra_information', 'replacement_torrent_id', 'deleted_at'] as const,
+  null,
+  OrderByDirection.Asc,
+  'notifications_',
+)
 const notificationsStore = useNotificationsStore()
 
 const dismissed = ref<Set<number>>(new Set())

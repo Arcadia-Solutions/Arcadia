@@ -4,8 +4,8 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::artist::ArtistLite;
 use arcadia_storage::models::common::PaginatedResults;
+use arcadia_storage::models::subscription::ArtistSubscription;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
 use arcadia_storage::redis::RedisPoolInterface;
 
@@ -19,7 +19,7 @@ use arcadia_storage::redis::RedisPoolInterface;
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully retrieved artist title groups subscriptions", body = PaginatedResults<ArtistLite>),
+        (status = 200, description = "Successfully retrieved artist title groups subscriptions", body = PaginatedResults<ArtistSubscription>),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(

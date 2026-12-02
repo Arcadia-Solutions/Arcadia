@@ -1,7 +1,8 @@
-use crate::models::user::UserLite;
+use crate::models::{common::OrderByDirection, user::UserLite};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
+use strum::Display;
 use utoipa::{IntoParams, ToSchema};
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
@@ -56,6 +57,21 @@ pub struct SearchWikiQuery {
     pub title_only: bool,
     pub page: u32,
     pub page_size: u32,
+    pub order_by_column: WikiSearchOrderByColumn,
+    pub order_by_direction: OrderByDirection,
+}
+
+#[derive(Debug, Deserialize, Serialize, ToSchema, Display)]
+pub enum WikiSearchOrderByColumn {
+    #[serde(rename = "title")]
+    #[strum(serialize = "title")]
+    Title,
+    #[serde(rename = "created_at")]
+    #[strum(serialize = "created_at")]
+    CreatedAt,
+    #[serde(rename = "updated_at")]
+    #[strum(serialize = "updated_at")]
+    UpdatedAt,
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]

@@ -7,9 +7,9 @@
         <Button :label="t('general.copy')" size="small" severity="secondary" @click="copyCreatedApiKey" />
       </div>
     </Message>
-    <DataTable :value="apiKeys" size="small" :loading tableStyle="table-layout: fixed">
+    <DataTable :value="apiKeys" size="small" :loading :sortField :sortOrder @sort="onSort" tableStyle="table-layout: fixed">
       <template #empty>{{ t('user_settings.no_api_keys') }}</template>
-      <Column :header="t('user_settings.api_key_name')" field="name" />
+      <Column :header="t('user_settings.api_key_name')" field="name" sortable />
       <Column :header="t('user_settings.api_key_value')" style="width: 7em">
         <template #body="{ data }">
           <code>••••{{ data.last_four }}</code>
@@ -20,10 +20,10 @@
           <Tag v-for="scope in data.scopes" :key="scope" :value="t(`user_settings.api_key_scope.${scope}`)" severity="secondary" class="scope" />
         </template>
       </Column>
-      <Column :header="t('user_settings.api_key_created_at')" style="width: 8em">
+      <Column :header="t('user_settings.api_key_created_at')" field="created_at" sortable style="width: 8em">
         <template #body="{ data }"><TimeAgo :date="data.created_at" /></template>
       </Column>
-      <Column :header="t('user_settings.api_key_last_used_at')" style="width: 8em">
+      <Column :header="t('user_settings.api_key_last_used_at')" field="last_used_at" sortable style="width: 8em">
         <template #body="{ data }"
           ><TimeAgo v-if="data.last_used_at" :date="data.last_used_at" /><template v-else>{{ t('user_settings.api_key_never_used') }}</template></template
         >
@@ -66,10 +66,12 @@ import TimeAgo from '@/components/TimeAgo.vue'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Button, Column, DataTable, Dialog, InputText, Message, MultiSelect, Tag } from 'primevue'
-import { APIKeyScope, createAPIKey, deleteAPIKey, getAPIKeys, type APIKey, type CreatedAPIKey } from '@/services/api-schema'
+import { APIKeyScope, createAPIKey, deleteAPIKey, getAPIKeys, OrderByDirection, type APIKey, type CreatedAPIKey } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { showToast } from '@/main'
 
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(['name', 'created_at', 'last_used_at'] as const, null, OrderByDirection.Asc, 'api_keys_')
 
 const apiKeys = ref<APIKey[]>([])
 const createdApiKey = ref<CreatedAPIKey | null>(null)

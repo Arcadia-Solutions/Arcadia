@@ -842,7 +842,8 @@
     "collages": "Collages",
     "torrent_request_comments": "Torrent request comments",
     "no_subscription": "No subscription",
-    "unsubscribe": "Unsubscribe"
+    "unsubscribe": "Unsubscribe",
+    "subscribed_at": "Subscribed at"
   },
   "bbcode": {
     "bold": "Bold",

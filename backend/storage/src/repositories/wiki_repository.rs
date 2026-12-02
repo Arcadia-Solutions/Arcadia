@@ -205,13 +205,22 @@ impl ConnectionPool {
             FROM wiki_articles
             WHERE unaccent(title) ILIKE '%' || unaccent($1) || '%'
                OR ($2 = false AND unaccent(body) ILIKE '%' || unaccent($1) || '%')
-            ORDER BY created_at DESC
+            ORDER BY
+                CASE WHEN $5 = 'title' AND $6 = 'asc' THEN title END ASC,
+                CASE WHEN $5 = 'title' AND $6 = 'desc' THEN title END DESC,
+                CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN created_at END ASC,
+                CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN created_at END DESC,
+                CASE WHEN $5 = 'updated_at' AND $6 = 'asc' THEN updated_at END ASC,
+                CASE WHEN $5 = 'updated_at' AND $6 = 'desc' THEN updated_at END DESC,
+                id DESC
             OFFSET $3 LIMIT $4
             "#,
             form.search_string,
             form.title_only,
             offset as i64,
             form.page_size as i64,
+            form.order_by_column.to_string(),
+            form.order_by_direction.to_string(),
         )
         .fetch_all(&self.pool)
         .await?;

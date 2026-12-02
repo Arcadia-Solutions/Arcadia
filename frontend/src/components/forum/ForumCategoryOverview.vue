@@ -31,15 +31,15 @@
         />
       </div>
     </div>
-    <DataTable :value="forumCategory.sub_categories" tableStyle="table-layout: fixed">
-      <Column style="width: 30%" field="name" :header="t('general.name')">
+    <DataTable :value="forumCategory.sub_categories" :sortField :sortOrder @sort="onSort" tableStyle="table-layout: fixed">
+      <Column style="width: 30%" field="name" :header="t('general.name')" sortable>
         <template #body="slotProps">
           <RouterLink :to="'/forum/sub-category/' + slotProps.data.id">
             {{ slotProps.data.name }}
           </RouterLink>
         </template>
       </Column>
-      <Column field="latest_post_in_thread.name" :header="t('forum.latest_post')">
+      <Column field="latest_post_in_thread.name" sortField="latest_post_in_thread.created_at" :header="t('forum.latest_post')" sortable>
         <template #body="slotProps">
           <RouterLink :to="'/forum/thread/' + slotProps.data.latest_post_in_thread.thread_id" v-if="slotProps.data.latest_post_in_thread">
             {{ slotProps.data.latest_post_in_thread.name }}
@@ -56,10 +56,10 @@
           </template>
         </template>
       </Column>
-      <Column style="width: 6em" field="threads_amount" :header="t('forum.thread', 2)">
+      <Column style="width: 6em" field="threads_amount" :header="t('forum.thread', 2)" sortable>
         <template #body="slotProps">{{ formatNumber(slotProps.data.threads_amount) }}</template>
       </Column>
-      <Column style="width: 6em" field="posts_amount" :header="t('forum.posts')">
+      <Column style="width: 6em" field="posts_amount" :header="t('forum.posts')" sortable>
         <template #body="slotProps">{{ formatNumber(slotProps.data.posts_amount) }}</template>
       </Column>
     </DataTable>
@@ -99,7 +99,8 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import { formatNumber } from '@/services/helpers'
 import { RouterLink, useRouter } from 'vue-router'
-import { deleteForumCategory, deleteForumSubCategory, type ForumCategoryHierarchy } from '@/services/api-schema'
+import { deleteForumCategory, deleteForumSubCategory, OrderByDirection, type ForumCategoryHierarchy } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { useUserStore } from '@/stores/user'
 import { Dialog } from 'primevue'
 import { ref } from 'vue'
@@ -113,6 +114,13 @@ defineProps<{
 const userStore = useUserStore()
 const router = useRouter()
 const { t } = useI18n()
+// shared by every category of the forum overview, so they are all sorted the same way
+const { sortField, sortOrder, onSort } = useSortQuery(
+  ['name', 'latest_post_in_thread.created_at', 'threads_amount', 'posts_amount'] as const,
+  null,
+  OrderByDirection.Asc,
+  'sub_categories_',
+)
 
 const deleteCategoryDialogVisible = ref(false)
 const deleteSubCategoryDialogVisible = ref(false)

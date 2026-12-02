@@ -3,25 +3,25 @@
     <div class="wrapper-center mb-3" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('site_highlights.add_new')" @click="openDialog()" />
     </div>
-    <DataTable :value="highlights" size="small" dataKey="id" tableStyle="table-layout: fixed">
-      <Column :header="t('site_highlights.alias')" field="alias" />
-      <Column :header="t('site_highlights.item_type')" field="item_type" style="width: 10em" />
-      <Column :header="t('site_highlights.item_id')" style="width: 7em">
+    <DataTable :value="highlights" size="small" dataKey="id" :sortField :sortOrder @sort="onSort" tableStyle="table-layout: fixed">
+      <Column :header="t('site_highlights.alias')" field="alias" sortable />
+      <Column :header="t('site_highlights.item_type')" field="item_type" sortable style="width: 10em" />
+      <Column :header="t('site_highlights.item_id')" field="item_id" sortable style="width: 7em">
         <template #body="slotProps">
           <RouterLink :to="siteHighlightLink(slotProps.data.item_type, itemIdOf(slotProps.data) ?? 0)">
             {{ itemIdOf(slotProps.data) }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('site_highlights.forum_thread_id')" style="width: 10em">
+      <Column :header="t('site_highlights.forum_thread_id')" field="forum_thread_id" sortable style="width: 10em">
         <template #body="slotProps">
           <RouterLink :to="`/forum/thread/${slotProps.data.forum_thread_id}`">
             {{ slotProps.data.forum_thread_id }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('site_highlights.position')" field="position" style="width: 7em" />
-      <Column :header="t('site_highlights.enabled')" style="width: 7em">
+      <Column :header="t('site_highlights.position')" field="position" sortable style="width: 7em" />
+      <Column :header="t('site_highlights.enabled')" field="enabled" sortable style="width: 7em">
         <template #body="slotProps">
           <i :class="slotProps.data.enabled ? 'pi pi-check' : 'pi pi-times'" />
         </template>
@@ -47,13 +47,19 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import { Dialog } from 'primevue'
 import CreateOrEditSiteHighlight from '@/components/staff/CreateOrEditSiteHighlight.vue'
-import { listSiteHighlights, deleteSiteHighlight, type SiteHighlight } from '@/services/api-schema'
+import { listSiteHighlights, deleteSiteHighlight, OrderByDirection, type SiteHighlight } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { siteHighlightLink } from '@/services/helpers'
 import { showToast } from '@/main'
 
 const { t } = useI18n()
 
 const highlights = ref<SiteHighlight[]>([])
+const { sortField, sortOrder, onSort } = useSortQuery(
+  ['alias', 'item_type', 'item_id', 'forum_thread_id', 'position', 'enabled'] as const,
+  null,
+  OrderByDirection.Asc,
+)
 const dialogVisible = ref(false)
 const highlightBeingEdited = ref<SiteHighlight | undefined>()
 

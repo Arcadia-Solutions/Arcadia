@@ -196,13 +196,27 @@ impl ConnectionPool {
             GROUP BY
                 c.id, u.id
             ORDER BY
+                CASE WHEN $4 = 'category' AND $5 = 'asc' THEN c.category::TEXT END ASC,
+                CASE WHEN $4 = 'category' AND $5 = 'desc' THEN c.category::TEXT END DESC,
+                CASE WHEN $4 = 'name' AND $5 = 'asc' THEN c.name END ASC,
+                CASE WHEN $4 = 'name' AND $5 = 'desc' THEN c.name END DESC,
+                CASE WHEN $4 = 'entries_amount' AND $5 = 'asc' THEN COUNT(ce.id) END ASC,
+                CASE WHEN $4 = 'entries_amount' AND $5 = 'desc' THEN COUNT(ce.id) END DESC,
+                CASE WHEN $4 = 'created_by' AND $5 = 'asc' THEN u.username END ASC,
+                CASE WHEN $4 = 'created_by' AND $5 = 'desc' THEN u.username END DESC,
+                CASE WHEN $4 = 'last_entry_at' AND $5 = 'asc' THEN MAX(ce.created_at) END ASC NULLS LAST,
+                CASE WHEN $4 = 'last_entry_at' AND $5 = 'desc' THEN MAX(ce.created_at) END DESC NULLS LAST,
+                CASE WHEN $4 = 'created_at' AND $5 = 'asc' THEN c.created_at END ASC,
+                -- sorts by created_at desc and breaks the ties of the other columns
                 c.created_at DESC
             OFFSET $2
             LIMIT $3
             "#,
             form.name,
             offset as i64,
-            form.page_size as i64
+            form.page_size as i64,
+            form.order_by_column.to_string(),
+            form.order_by_direction.to_string()
         )
         .fetch_all(&self.pool)
         .await?;

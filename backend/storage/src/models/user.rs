@@ -797,6 +797,9 @@ pub enum UserSearchOrderBy {
     #[serde(rename = "title_group_tags_applied")]
     #[strum(serialize = "title_group_tags_applied")]
     TitleGroupTagsApplied,
+    #[serde(rename = "class")]
+    #[strum(serialize = "class")]
+    Class,
 }
 
 /// User stats used for promotion/demotion checks

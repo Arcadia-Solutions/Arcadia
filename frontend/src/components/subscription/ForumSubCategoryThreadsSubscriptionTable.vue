@@ -1,10 +1,15 @@
 <template>
   <div class="subscription-table">
     <PaginatedResults v-if="results" :totalPages :initialPage="page" :totalItems :pageSize @changePage="onPageChange($event.page)">
-      <DataTable v-if="results.length > 0" :value="results" size="small" tableStyle="table-layout: fixed">
-        <Column :header="t('general.name')">
+      <DataTable v-if="results.length > 0" :value="results" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
+        <Column :header="t('general.name')" field="name" sortable>
           <template #body="{ data }">
             <RouterLink :to="`/forum/sub-category/${data.id}`">{{ data.name }}</RouterLink>
+          </template>
+        </Column>
+        <Column :header="t('subscription.subscribed_at')" field="subscribed_at" sortable style="width: 9em">
+          <template #body="{ data }">
+            <TimeAgo :date="data.subscribed_at" />
           </template>
         </Column>
         <Column style="width: 3rem">
@@ -23,6 +28,8 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useSortQuery } from '@/composables/useSortQuery'
+import TimeAgo from '@/components/TimeAgo.vue'
 import { Button, Column, DataTable } from 'primevue'
 import { showToast } from '@/main'
 import PaginatedResults from '@/components/PaginatedResults.vue'
@@ -30,15 +37,21 @@ import SkeletonList from '@/components/SkeletonList.vue'
 import {
   getForumSubCategoryThreadsSubscriptions,
   removeForumSubCategoryThreadsSubscription,
-  type ForumSubCategoryLite,
+  type ForumSubCategorySubscription,
   OrderByDirection,
+  SubscriptionOrderByColumn,
 } from '@/services/api-schema'
 import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const results = ref<ForumSubCategoryLite[]>()
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  Object.values(SubscriptionOrderByColumn),
+  SubscriptionOrderByColumn.SubscribedAt,
+  OrderByDirection.Desc,
+)
+const results = ref<ForumSubCategorySubscription[]>()
 const totalItems = ref(0)
 const page = ref(1)
 const pageSize = ref(20)
@@ -48,7 +61,8 @@ const load = () => {
   getForumSubCategoryThreadsSubscriptions({
     page: page.value,
     page_size: pageSize.value,
-    order_by_direction: Object.values(OrderByDirection).find((direction) => direction === route.query.order_by_direction) ?? 'desc',
+    order_by_column: sortColumn.value,
+    order_by_direction: sortDirection.value,
   }).then((data) => {
     results.value = data.results
     totalItems.value = data.total_items

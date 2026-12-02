@@ -6,19 +6,12 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::{
-        forum::{ForumItemId, ForumSubCategoryHierarchy},
+        forum::{ForumItemId, ForumSubCategoryHierarchy, GetForumSubCategoryThreadsQuery},
         user::UserPermission,
     },
     redis::RedisPoolInterface,
 };
-use serde::Deserialize;
 use serde_json::json;
-use utoipa::IntoParams;
-
-#[derive(Debug, Deserialize, IntoParams)]
-pub struct GetForumSubCategoryThreadsQuery {
-    id: i32,
-}
 
 #[utoipa::path(
     get,
@@ -37,7 +30,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 ) -> Result<HttpResponse> {
     let mut sub_category = arc
         .pool
-        .find_forum_sub_category_threads(query.id, user.sub)
+        .find_forum_sub_category_threads(&query, user.sub)
         .await?;
 
     if let Some(sub_category) = sub_category.as_object_mut()

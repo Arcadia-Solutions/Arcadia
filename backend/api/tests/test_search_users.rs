@@ -334,3 +334,39 @@ async fn test_search_users_lite_limits_to_five_results(pool: PgPool) {
     // Should return at most 5 results even though there are more users with "_" in their username
     assert!(response.len() <= 5);
 }
+
+#[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
+async fn test_search_users_order_by_class_follows_class_hierarchy(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchUsers).await;
+
+    let req = search_users_request(
+        &user.token,
+        SearchUsersQuery {
+            username: Some("_user".to_string()),
+            order_by: UserSearchOrderBy::Class,
+            order_by_direction: OrderByDirection::Desc,
+            ..search_users_query()
+        },
+    );
+
+    let response: PaginatedResults<UserSearchResult> =
+        common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
+
+    let class_names: Vec<&str> = response
+        .results
+        .iter()
+        .map(|user| user.class_name.as_str())
+        .collect();
+    assert_eq!(
+        class_names,
+        [
+            "elite_class",
+            "advanced_class",
+            "basic_class",
+            "basic_class",
+            "basic_class"
+        ]
+    );
+}

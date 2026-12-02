@@ -12,8 +12,8 @@
       :pageSize
       @changePage="searchFormRef.changePage($event.page)"
     >
-      <DataTable :value="donations" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed">
-        <Column field="amount" :header="t('donation.amount')" style="width: 11em">
+      <DataTable :value="donations" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
+        <Column field="amount" :header="t('donation.amount')" sortable style="width: 11em">
           <template #body="slotProps">
             {{ slotProps.data.amount.toFixed(2) }}
           </template>
@@ -23,7 +23,7 @@
             <UsernameEnriched :user="slotProps.data.donated_by" />
           </template>
         </Column>
-        <Column field="donated_at" :header="t('donation.donated_at')" style="width: 9em">
+        <Column field="donated_at" :header="t('donation.donated_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.donated_at" />
           </template>
@@ -33,7 +33,7 @@
             <UsernameEnriched :user="slotProps.data.created_by" />
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')" style="width: 9em">
+        <Column field="created_at" :header="t('general.created_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
@@ -82,15 +82,17 @@ import PaginatedResults from '@/components/PaginatedResults.vue'
 import { useUserStore } from '@/stores/user'
 import type { VNodeRef } from 'vue'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const { t } = useI18n()
 const userStore = useUserStore()
 const route = useRoute()
 
-const orderByValues: string[] = Object.values(DonationOrderBy)
-const isOrderBy = (value: unknown): value is DonationOrderBy => typeof value === 'string' && orderByValues.includes(value)
-const orderByDirectionValues: string[] = Object.values(OrderByDirection)
-const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof value === 'string' && orderByDirectionValues.includes(value)
+const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery(
+  Object.values(DonationOrderBy),
+  DonationOrderBy.DonatedAt,
+  OrderByDirection.Desc,
+)
 
 const searchFormRef = ref<VNodeRef | null>(null)
 const donations = ref<DonationSearchResult[]>()
@@ -152,8 +154,8 @@ const loadFormFromUrl = () => {
       max_amount: route.query.max_amount ? parseFloat(routeValue(route.query.max_amount)) : null,
       donated_at_start: route.query.donated_at_start?.toString() ?? null,
       donated_at_end: route.query.donated_at_end?.toString() ?? null,
-      order_by_column: isOrderBy(route.query.order_by_column) ? route.query.order_by_column : DonationOrderBy.DonatedAt,
-      order_by_direction: isOrderByDirection(route.query.order_by_direction) ? route.query.order_by_direction : OrderByDirection.Desc,
+      order_by_column: sortColumn.value,
+      order_by_direction: sortDirection.value,
     }
 
     initialForm.value = form

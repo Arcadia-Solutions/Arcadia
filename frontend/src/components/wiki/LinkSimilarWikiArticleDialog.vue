@@ -17,7 +17,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { AutoComplete, Dialog, type AutoCompleteOptionSelectEvent } from 'primevue'
-import { linkSimilarWikiArticles, searchWikiArticles, type WikiSearchResult } from '@/services/api-schema'
+import { linkSimilarWikiArticles, OrderByDirection, searchWikiArticles, WikiSearchOrderByColumn, type WikiSearchResult } from '@/services/api-schema'
 import { showToast } from '@/main'
 
 const props = defineProps<{
@@ -46,6 +46,8 @@ const searchArticles = () => {
     title_only: true,
     page: 1,
     page_size: 10,
+    order_by_column: WikiSearchOrderByColumn.CreatedAt,
+    order_by_direction: OrderByDirection.Desc,
   }).then((response) => {
     const linkedIds = new Set(props.linkedArticleIds)
     searchSuggestions.value = response.results.filter((r) => r.id !== props.articleId && !linkedIds.has(r.id))

@@ -30,32 +30,6 @@
           <label for="to_date">{{ t('unauthorized_access.to_date') }}</label>
         </FloatLabel>
       </div>
-      <div class="line">
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.sort_by_column"
-            :options="sortByOptions"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="sortByDropdown"
-            style="min-width: 10em"
-          />
-          <label for="sortByDropdown">{{ t('general.sort_by') }}</label>
-        </FloatLabel>
-        <FloatLabel>
-          <Dropdown
-            v-model="searchForm.sort_by_direction"
-            :options="getOrderByDirectionOptions(t)"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            input-id="orderDropdown"
-            style="min-width: 10em"
-          />
-          <label for="orderDropdown">{{ t('general.order_by') }}</label>
-        </FloatLabel>
-      </div>
       <div class="flex justify-content-center mt-3">
         <Button :loading :label="t('general.search')" @click="search" />
       </div>
@@ -70,7 +44,6 @@ import { useRouter } from 'vue-router'
 import ContentContainer from '@/components/ContentContainer.vue'
 import { InputNumber, FloatLabel, Button, Dropdown, DatePicker } from 'primevue'
 import { UnauthorizedAccessSortByColumn, UserPermission, type SearchUnauthorizedAccessLogsRequest } from '@/services/api-schema'
-import { getOrderByDirectionOptions } from '@/services/helpers'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -86,11 +59,6 @@ const permissionOptions = ref(
     value: value,
   })),
 )
-
-const sortByOptions = ref([
-  { label: t('general.created_at'), value: UnauthorizedAccessSortByColumn.CreatedAt },
-  { label: t('unauthorized_access.permission'), value: UnauthorizedAccessSortByColumn.MissingPermission },
-])
 
 const fromDateModel = ref<Date>(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000))
 const toDateModel = ref<Date>(new Date())
@@ -125,10 +93,14 @@ const search = () => {
   searchForm.value.from_date = fromDate.toISOString()
   searchForm.value.to_date = toDate.toISOString()
 
+  const { sort_by_column, sort_by_direction, ...filters } = searchForm.value
   router.push({
     query: {
       tab: 'unauthorizedAccess',
-      ...Object.fromEntries(Object.entries(searchForm.value).filter(([, v]) => v !== null && v !== undefined)),
+      ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== null && v !== undefined)),
+      // the table reads its sorting from the url keys used by useSortQuery
+      order_by_column: sort_by_column,
+      order_by_direction: sort_by_direction,
     },
   })
 }

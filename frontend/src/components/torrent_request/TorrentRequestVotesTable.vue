@@ -1,6 +1,6 @@
 <template>
-  <DataTable :value="votes" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('torrent_request.voter')">
+  <DataTable :value="votes" size="small" :sortField :sortOrder @sort="onSort" tableStyle="table-layout: fixed">
+    <Column :header="t('torrent_request.voter')" field="created_by.username" sortable>
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" />
       </template>
@@ -8,6 +8,8 @@
     <Column
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)"
       :header="t('user.upload')"
+      field="bounty_upload"
+      sortable
       style="width: 8em"
     >
       <template #body="slotProps">
@@ -17,13 +19,15 @@
     <Column
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.BonusPoints)"
       :header="publicArcadiaSettings.bonus_points_alias"
+      field="bounty_bonus_points"
+      sortable
       style="width: 10em"
     >
       <template #body="slotProps">
         {{ formatBp(slotProps.data.bounty_bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}
       </template>
     </Column>
-    <Column :header="t('torrent_request.voted_at')" style="width: 8em">
+    <Column :header="t('torrent_request.voted_at')" field="created_at" sortable style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -37,11 +41,18 @@ import { Column, DataTable } from 'primevue'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
 import { bytesToReadable, formatBp } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
-import { TorrentRequestVoteCurrency, type TorrentRequestVoteHierarchy } from '@/services/api-schema'
+import { OrderByDirection, TorrentRequestVoteCurrency, type TorrentRequestVoteHierarchy } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 
 const { t } = useI18n()
 const publicArcadiaSettings = usePublicArcadiaSettingsStore()
+const { sortField, sortOrder, onSort } = useSortQuery(
+  ['created_by.username', 'bounty_upload', 'bounty_bonus_points', 'created_at'] as const,
+  null,
+  OrderByDirection.Asc,
+  'votes_',
+)
 
 defineProps<{
   votes: TorrentRequestVoteHierarchy[]

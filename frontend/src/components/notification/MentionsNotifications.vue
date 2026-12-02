@@ -1,18 +1,18 @@
 <template>
-  <DataTable v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('notification.mentioned_by')" style="width: 12em">
+  <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
+    <Column :header="t('notification.mentioned_by')" field="mentioned_by.username" sortable style="width: 12em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.mentioned_by" />
       </template>
     </Column>
-    <Column :header="t('notification.mentioned_in')">
+    <Column :header="t('notification.mentioned_in')" field="parent_name" sortable>
       <template #body="slotProps">
         <div @click="markParentAsRead(parentPath(slotProps.data))">
           <RouterLink :to="mentionLink(slotProps.data)">{{ slotProps.data.parent_name }}</RouterLink>
         </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" style="width: 9em">
+    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -31,7 +31,8 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useNotificationsStore } from '@/stores/notifications'
-import type { NotificationMention } from '@/services/api-schema'
+import { OrderByDirection, type NotificationMention } from '@/services/api-schema'
+import { useSortQuery } from '@/composables/useSortQuery'
 
 const props = defineProps<{
   notifications: NotificationMention[]
@@ -39,6 +40,12 @@ const props = defineProps<{
 
 const notificationsStore = useNotificationsStore()
 const { t } = useI18n()
+const { sortField, sortOrder, onSort } = useSortQuery(
+  ['mentioned_by.username', 'parent_name', 'created_at'] as const,
+  null,
+  OrderByDirection.Asc,
+  'notifications_',
+)
 
 const parentPath = (mention: NotificationMention): string => {
   if (mention.forum_thread_id) return `/forum/thread/${mention.forum_thread_id}`

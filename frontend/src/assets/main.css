@@ -1,9 +1,60 @@
-@import './base.css';
+/* app colors are derived from the PrimeVue theme tokens (see main.ts) */
+:root {
+  --color-primary: var(--p-primary-color);
+  --color-secondary: rgb(135, 110, 208);
+  --color-background-primary: var(--p-surface-800);
+  --color-background-secondary: var(--p-surface-900);
+  --color-border: var(--p-content-border-color);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
 
 body {
-  margin: 0;
-  background-color: var(--color-background-primary); /* Dark theme */
-  font-size: 0.85em;
+  min-height: 100vh;
+  background-color: var(--color-background-primary);
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Fira Sans',
+    'Droid Sans',
+    'Helvetica Neue',
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.375rem;
+}
+h3 {
+  font-size: 1.125rem;
+}
+
+.muted {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
 }
 
 #app {

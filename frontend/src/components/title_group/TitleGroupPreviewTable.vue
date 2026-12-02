@@ -108,7 +108,6 @@ const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
   align-items: center;
   gap: 10px;
   font-size: 0.9em;
-  font-weight: 350;
   font-style: italic;
 }
 </style>

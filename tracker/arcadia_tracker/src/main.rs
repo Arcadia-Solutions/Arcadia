@@ -23,6 +23,11 @@ async fn main() -> std::io::Result<()> {
         OTEL_SERVICE_NAME,
     );
 
+    if config.api.demo_mode {
+        log::info!("api.demo_mode is enabled, the tracker does not run in demo mode");
+        return Ok(());
+    }
+
     let telemetry_enabled = config.telemetry.otlp_endpoint.is_some();
     let server_url = format!("{}:{}", config.tracker.host, config.tracker.port);
     log::info!("Server running at http://{server_url}");

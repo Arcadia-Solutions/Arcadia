@@ -11,6 +11,16 @@ pub struct Config {
     pub tracker: TrackerConfig,
     #[serde(default)]
     pub telemetry: TelemetryConfig,
+    #[serde(default)]
+    pub api: ApiConfig,
+}
+
+/// The only part of the api section the tracker needs.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct ApiConfig {
+    /// The tracker exits right after starting in demo mode.
+    #[serde(default)]
+    pub demo_mode: bool,
 }
 
 fn default_host() -> String {

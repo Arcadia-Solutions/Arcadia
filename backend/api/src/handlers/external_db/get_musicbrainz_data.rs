@@ -1,5 +1,5 @@
 use crate::{
-    Arcadia,
+    Arcadia, OUTBOUND_CONNECT_TIMEOUT, OUTBOUND_REQUEST_TIMEOUT,
     handlers::scrapers::ExternalDBData,
     middlewares::auth_middleware::Authdata,
     services::external_db_service::{
@@ -119,6 +119,30 @@ async fn get_musicbrainz_release_data(
     ))
 }
 
+/// musicbrainz_rs uses its own ureq agent instead of reqwest, so the proxy and timeouts
+/// of the shared http client are set on it directly.
+#[expect(
+    clippy::expect_used,
+    reason = "the same http_proxy already parsed at startup when building the http client"
+)]
+pub fn build_musicbrainz_client(user_agent: String, http_proxy: Option<&str>) -> MusicBrainzClient {
+    let agent_config = Config::builder()
+        .user_agent(user_agent)
+        .proxy(http_proxy.map(|proxy_url| {
+            Proxy::new(proxy_url).expect("HTTP_PROXY contains an invalid proxy URL")
+        }))
+        .timeout_global(Some(OUTBOUND_REQUEST_TIMEOUT))
+        .timeout_connect(Some(OUTBOUND_CONNECT_TIMEOUT))
+        .build();
+    MusicBrainzClient::builder()
+        .api_client(
+            ApiClient::builder()
+                .agent(Agent::new_with_config(agent_config))
+                .build(),
+        )
+        .build()
+}
+
 #[derive(Debug, PartialEq)]
 pub enum MusicBrainzResourceType {
     Release,
@@ -133,24 +157,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let (entity_type, id) = regex!(r"musicbrainz.org/(release|release-group)/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
         .captures(url).map(|caps| (match caps[1].as_ref() { "release" => MusicBrainzResourceType::Release, _ => MusicBrainzResourceType::ReleaseGroup }, caps[2].to_string()))
         .ok_or_else(|| Error::InvalidMusicbrainzUrl)?;
-    // musicbrainz_rs uses its own ureq agent instead of reqwest, so the proxy is set on it directly
-    #[expect(
-        clippy::expect_used,
-        reason = "the same http_proxy already parsed at startup when building the http client"
-    )]
-    let agent_config = Config::builder()
-        .user_agent(format!("{} ({})", arc.tracker.name, arc.api.frontend_url))
-        .proxy(arc.api.http_proxy.as_deref().map(|proxy_url| {
-            Proxy::new(proxy_url).expect("HTTP_PROXY contains an invalid proxy URL")
-        }))
-        .build();
-    let client = MusicBrainzClient::builder()
-        .api_client(
-            ApiClient::builder()
-                .agent(Agent::new_with_config(agent_config))
-                .build(),
-        )
-        .build();
+    let client = &arc.musicbrainz_client;
 
     let mut title_group: Option<UserCreatedTitleGroup> = None;
     let mut edition_group: Option<UserCreatedEditionGroup> = None;
@@ -161,11 +168,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             {
                 return Ok(response);
             }
-            let tg = get_musicbrainz_release_group_data(&id, &client).await?;
+            let tg = get_musicbrainz_release_group_data(&id, client).await?;
             title_group = Some(tg);
         }
         MusicBrainzResourceType::Release => {
-            let (eg, release_group_id) = get_musicbrainz_release_data(&id, &client).await?;
+            let (eg, release_group_id) = get_musicbrainz_release_data(&id, client).await?;
             edition_group = Some(eg);
             if let Some(rgid) = release_group_id {
                 if let Some(response) = check_if_existing_title_group_with_link_exists(
@@ -176,7 +183,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
                 {
                     return Ok(response);
                 }
-                let tg = get_musicbrainz_release_group_data(&rgid, &client).await?;
+                let tg = get_musicbrainz_release_group_data(&rgid, client).await?;
                 title_group = Some(tg);
             }
         }

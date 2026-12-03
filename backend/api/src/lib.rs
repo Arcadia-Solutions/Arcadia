@@ -2,11 +2,13 @@ use arcadia_storage::{
     connection_pool::ConnectionPool, models::arcadia_settings::ArcadiaSettings,
     redis::RedisPoolInterface,
 };
+use musicbrainz_rs::client::MusicBrainzClient;
 use parking_lot::Mutex;
-use std::{ops::Deref, sync::Arc};
+use std::{ops::Deref, sync::Arc, time::Duration};
 
 use crate::{
     config::Config,
+    handlers::external_db::get_musicbrainz_data::build_musicbrainz_client,
     services::{
         auth::Auth,
         image_host_service::{ImageHost, configured_image_host},
@@ -21,6 +23,17 @@ pub mod middlewares;
 pub mod routes;
 pub mod services;
 
+/// Bounds every outbound call, so a hung third party can not hold the user's request forever.
+pub(crate) const OUTBOUND_REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+pub(crate) const OUTBOUND_CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+
+fn outbound_client_builder() -> reqwest::ClientBuilder {
+    reqwest::Client::builder()
+        .no_proxy()
+        .timeout(OUTBOUND_REQUEST_TIMEOUT)
+        .connect_timeout(OUTBOUND_CONNECT_TIMEOUT)
+}
+
 pub struct Arcadia<R: RedisPoolInterface> {
     pub pool: Arc<ConnectionPool>,
     pub redis_pool: Arc<R>,
@@ -30,6 +43,7 @@ pub struct Arcadia<R: RedisPoolInterface> {
     pub http_client: reqwest::Client,
     /// HTTP client for internal services (tracker, IRC, etc.), always bypasses proxy.
     pub internal_http_client: reqwest::Client,
+    pub musicbrainz_client: MusicBrainzClient,
     /// Where images are uploaded, resolved once from `config.image_host` and `config.oidc`.
     pub image_host: Option<ImageHost>,
     /// Every section is reachable directly on `Arcadia`, through its `Deref`.
@@ -50,8 +64,7 @@ impl<R: RedisPoolInterface> Deref for Arcadia<R> {
     reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
 )]
 pub fn build_no_proxy_http_client() -> reqwest::Client {
-    reqwest::Client::builder()
-        .no_proxy()
+    outbound_client_builder()
         .build()
         .expect("Failed to build no-proxy HTTP client")
 }
@@ -63,7 +76,7 @@ pub fn build_no_proxy_http_client() -> reqwest::Client {
     reason = "startup can not go on without it, aborting surfaces the misconfiguration right away"
 )]
 pub fn build_http_client(http_proxy: Option<&str>) -> reqwest::Client {
-    let mut builder = reqwest::Client::builder().no_proxy();
+    let mut builder = outbound_client_builder();
 
     if let Some(proxy_url) = http_proxy {
         let proxy =
@@ -88,6 +101,10 @@ impl<R: RedisPoolInterface> Arcadia<R> {
         }
 
         let internal_http_client = pool.internal_http_client.clone();
+        let musicbrainz_client = build_musicbrainz_client(
+            format!("{} ({})", config.tracker.name, config.api.frontend_url),
+            config.api.http_proxy.as_deref(),
+        );
 
         Self {
             pool,
@@ -96,6 +113,7 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             settings: Arc::new(Mutex::new(settings)),
             http_client,
             internal_http_client,
+            musicbrainz_client,
             image_host: configured_image_host(&config),
             config,
         }

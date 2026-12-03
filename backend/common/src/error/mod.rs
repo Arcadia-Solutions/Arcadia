@@ -649,6 +649,9 @@ pub enum Error {
     #[error("invalid comic vine url")]
     InvalidComicVineUrl,
 
+    #[error("invalid isbn")]
+    InvalidIsbn,
+
     #[error("comic vine data fetching not available")]
     ComicVineDataFetchingNotAvailable,
 
@@ -985,6 +988,7 @@ impl actix_web::ResponseError for Error {
             | Error::TitleGroupRatingOutOfRange
             | Error::TitleGroupRatingRangeInverted
             | Error::IpNotPublic
+            | Error::InvalidIsbn
             | Error::NoPublicRatingProvider(_) => StatusCode::BAD_REQUEST,
 
             // 401 Unauthorized

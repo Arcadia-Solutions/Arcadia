@@ -99,6 +99,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: &Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    // ISBN-10 may end with an X check digit, both forms are accepted with or without hyphens
+    let isbn = isbn.replace('-', "");
+    if !lazy_regex::regex_is_match!(r"^(?:\d{9}[\dXx]|\d{13})$", &isbn) {
+        return Err(Error::InvalidIsbn);
+    }
     let book_url = format!("https://openlibrary.org/isbn/{isbn}.json");
     let book = arc
         .http_client

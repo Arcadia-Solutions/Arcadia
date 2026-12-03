@@ -11,7 +11,7 @@ import { ref } from 'vue'
 import { Button } from 'primevue'
 import { onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import type { UserPermission } from '@/services/api-schema'
+import { visibleStaffDashboardTabs } from '@/services/staffDashboard'
 
 const userStore = useUserStore()
 
@@ -33,18 +33,7 @@ onMounted(() => {
   if (userStore.permissions.includes('search_users')) {
     menuItems.value.splice(6, 0, { label: 'Users', icon: 'pi pi-id-card', route: '/users' })
   }
-  // if the user can do one of those actions, they can access the staff dashboard
-  const permissionsToSeeStaffDashboard: UserPermission[] = [
-    'create_css_sheet',
-    'edit_css_sheet',
-    'get_user_application',
-    'read_staff_pm',
-    'create_donation',
-    'search_donation',
-    'search_unauthorized_access',
-    'manage_advent_calendars',
-  ]
-  if (permissionsToSeeStaffDashboard.some((x: UserPermission) => userStore.permissions.includes(x))) {
+  if (visibleStaffDashboardTabs(userStore.permissions).length > 0) {
     menuItems.value.push({ label: 'Staff Dashboard', icon: 'pi pi-shield', route: '/staff-dashboard' })
   }
 })

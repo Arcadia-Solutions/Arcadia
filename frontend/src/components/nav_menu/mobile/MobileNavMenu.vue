@@ -27,6 +27,7 @@
         { label: 'Forum', url: '/forum' },
         { label: 'Rules', url: '/wiki/article/1' },
         { label: 'Wiki', url: '/wiki/article/2' },
+        ...(visibleStaffDashboardTabs(user.permissions).length > 0 ? [{ label: 'Staff Dashboard', url: '/staff-dashboard' }] : []),
       ]"
     >
       <template #item="{ item }">
@@ -49,6 +50,7 @@ import { useUserStore } from '@/stores/user'
 import { logout } from '@/services/api-schema'
 import { useI18n } from 'vue-i18n'
 import { config } from '@/config'
+import { visibleStaffDashboardTabs } from '@/services/staffDashboard'
 
 // The Drawer (and the PanelMenus inside it) is only needed once the user opens the mobile menu,
 // so keep it out of the entry bundle and mount it on first use.

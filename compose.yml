@@ -43,6 +43,8 @@ services:
     build:
       context: ./
       dockerfile: backend/api/Dockerfile
+      secrets:
+        - arcadia_config
     volumes:
       - ./config.yml:/app/config.yml:ro
     environment:
@@ -295,7 +297,8 @@ services:
       - elysia_storage:/data/elysia_storage:ro
 
 secrets:
-  # Read by the frontend build, which inlines the `frontend` section in the bundle.
+  # Read by the frontend build, which inlines the `frontend` section in the bundle, and by the
+  # backend build, which embeds the demo fixtures when `api.demo_mode` is enabled.
   arcadia_config:
     file: ./config.yml
 

@@ -65,7 +65,10 @@ COPY ./tracker/arcadia_tracker ./tracker/arcadia_tracker
 
 # The finished binary is placed in /usr/local/bin because it can't be conditionally copied from the runtime stage, so
 # both prod and dev can be copied from the same place.
-RUN --mount=type=cache,id=arcadia-api-target,target=/app/target,sharing=locked \
+# build.rs reads `api.demo_mode` from the configuration to decide whether to embed the demo
+# fixtures. It is mounted as a secret so the rest of it does not end up in an image layer.
+RUN --mount=type=secret,id=arcadia_config,target=/app/config.yml \
+    --mount=type=cache,id=arcadia-api-target,target=/app/target,sharing=locked \
     --mount=type=cache,id=arcadia-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
     if [ "$PRODUCTION_BUILD" = "true" ]; then \
     SQLX_OFFLINE=true cargo build --bin arcadia-api --release && mv /app/target/release/arcadia-api /usr/local/bin; \

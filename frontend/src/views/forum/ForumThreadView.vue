@@ -77,14 +77,7 @@
           :label="t('forum.new_post')"
         >
           <template #buttons>
-            <Button
-              type="submit"
-              icon="pi pi-send"
-              :loading="sendingPost"
-              class="post-button"
-              :disabled="currentPage !== totalPages"
-              v-tooltip.top="currentPage !== totalPages ? t('forum.go_to_last_page_to_reply') : 'Post'"
-            />
+            <Button type="submit" icon="pi pi-send" :loading="sendingPost" class="post-button" v-tooltip.top="'Post'" />
             <div v-if="!forumThread.is_subscribed" class="subscribe-checkbox">
               <Checkbox v-model="subscribeOnPost" binary size="small" inputId="subscribe-on-post" />
               <label for="subscribe-on-post">{{ t('general.subscribe_on_reply') }}</label>
@@ -213,7 +206,6 @@ const fetchForumThreadPostsFromUrl = () => {
   let page: number | null = 1
   if (route.query.page) {
     page = parseInt(routeValue(route.query.page))
-    initialPage = page
   } else if (route.query.post_id) {
     page = null
   }
@@ -228,13 +220,14 @@ const fetchForumThreadPostsFromUrl = () => {
     forumThreadPosts.value.length = 0
     return nextTick()
       .then(() => {
+        // read by PaginatedResults when it remounts with the new results
+        initialPage = paginatedPosts.page
         forumThreadPosts.value = paginatedPosts.results
         totalPosts.value = paginatedPosts.total_items
         return nextTick()
       })
       .then(() => {
         if (post_id !== null) {
-          initialPage = paginatedPosts.page
           scrollToHash()
         }
         currentPage.value = paginatedPosts.page
@@ -290,8 +283,14 @@ const sendPost = () => {
         })
       }
       newPost.value.content = ''
-      forumThreadPosts.value.push(createdPost)
       bbcodeEditorEmptyInput.value = true
+      if (currentPage.value === totalPages.value && forumThreadPosts.value.length < pageSize.value) {
+        forumThreadPosts.value.push(createdPost)
+        totalPosts.value++
+      } else {
+        // lands on the page containing the new post, which is the last one
+        router.push({ query: { post_id: post.id }, hash: `#post-${post.id}` })
+      }
     })
     .finally(() => (sendingPost.value = false))
 }

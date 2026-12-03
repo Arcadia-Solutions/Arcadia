@@ -199,11 +199,6 @@ pub struct ImageHostConfig {
     /// its client credentials and kept under the uploading user's identity.
     #[serde(default)]
     pub elysia_url: Option<String>,
-    /// Deprecated: use Elysia instead. Ignored when Elysia is configured.
-    #[serde(default)]
-    pub chevereto_api_url: Option<String>,
-    #[serde(default)]
-    pub chevereto_api_key: Option<String>,
     /// Automatically rehost images coming from external database scrapers.
     #[serde(default)]
     pub rehost_external_images: bool,

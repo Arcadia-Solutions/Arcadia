@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use arcadia_common::error::{Error, Result};
-use base64::{Engine, engine::general_purpose::STANDARD as BASE64};
 use reqwest::{Client, RequestBuilder, multipart};
 use serde::{Deserialize, de::DeserializeOwned};
 
@@ -12,46 +11,28 @@ use crate::{
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Where images are uploaded.
+/// Elysia, where images are uploaded on behalf of the user, authenticated with the OIDC client
+/// credentials.
 #[derive(Clone)]
-pub enum ImageHost {
-    /// Uploads are made on behalf of the user, authenticated with the OIDC client credentials.
-    Elysia {
-        url: String,
-        client_id: String,
-        client_secret: String,
-    },
-    /// Deprecated: every upload is made with the same API key, the uploader is not kept.
-    Chevereto { api_url: String, api_key: String },
+pub struct ImageHost {
+    url: String,
+    client_id: String,
+    client_secret: String,
 }
 
-/// The configured image host: Elysia when `image_host.elysia_url` and `oidc` are both set,
-/// otherwise Chevereto. Warns about a half configured Elysia and about Chevereto's deprecation.
+/// Elysia, when `image_host.elysia_url` and `oidc` are both set. Warns when only `elysia_url` is.
 pub fn configured_image_host(config: &Config) -> Option<ImageHost> {
-    if let Some(url) = &config.image_host.elysia_url {
-        match &config.oidc {
-            Some(oidc) => {
-                return Some(ImageHost::Elysia {
-                    url: url.trim_end_matches('/').to_string(),
-                    client_id: oidc.client_id.clone(),
-                    client_secret: oidc.client_secret.clone(),
-                });
-            }
-            None => log::warn!(
-                "image_host.elysia_url is set but the oidc section is missing, Elysia uploads are disabled"
-            ),
-        }
-    }
-    let (Some(api_url), Some(api_key)) = (
-        &config.image_host.chevereto_api_url,
-        &config.image_host.chevereto_api_key,
-    ) else {
+    let url = config.image_host.elysia_url.as_ref()?;
+    let Some(oidc) = &config.oidc else {
+        log::warn!(
+            "image_host.elysia_url is set but the oidc section is missing, Elysia uploads are disabled"
+        );
         return None;
     };
-    log::warn!("Chevereto image hosting is deprecated, switch to Elysia (image_host.elysia_url)");
-    Some(ImageHost::Chevereto {
-        api_url: api_url.clone(),
-        api_key: api_key.clone(),
+    Some(ImageHost {
+        url: url.trim_end_matches('/').to_string(),
+        client_id: oidc.client_id.clone(),
+        client_secret: oidc.client_secret.clone(),
     })
 }
 
@@ -67,15 +48,10 @@ enum ImageSource<'a> {
     Url(&'a str),
 }
 
-/// Elysia's upload response, also the `image` object of Chevereto's.
+/// Elysia's upload response.
 #[derive(Deserialize)]
 struct UploadedImage {
     url: String,
-}
-
-#[derive(Deserialize)]
-struct CheveretoResponse {
-    image: UploadedImage,
 }
 
 fn build_client() -> Result<Client> {
@@ -113,42 +89,23 @@ async fn upload_with_client(
     uploader: &Uploader,
     source: ImageSource<'_>,
 ) -> Result<String> {
-    match image_host {
-        ImageHost::Elysia {
-            url,
-            client_id,
-            client_secret,
-        } => {
-            let request = match source {
-                ImageSource::Bytes { data, file_name } => client
-                    .post(format!("{url}/api/upload"))
-                    .multipart(multipart::Form::new().part(
-                        "file",
-                        multipart::Part::bytes(data.to_vec()).file_name(file_name.to_string()),
-                    )),
-                ImageSource::Url(image_url) => client
-                    .post(format!("{url}/api/upload-url"))
-                    .json(&serde_json::json!({ "url": image_url })),
-            };
-            let request = request
-                .basic_auth(client_id, Some(client_secret))
-                .header("On-Behalf-Of-Sub", uploader.id.to_string())
-                .header("On-Behalf-Of-Username", &uploader.username);
-            Ok(send::<UploadedImage>(request).await?.url)
-        }
-        ImageHost::Chevereto { api_url, api_key } => {
-            let source = match source {
-                ImageSource::Bytes { data, .. } => BASE64.encode(data),
-                ImageSource::Url(image_url) => image_url.to_string(),
-            };
-            let request = client.post(api_url).form(&[
-                ("key", api_key.as_str()),
-                ("source", &source),
-                ("format", "json"),
-            ]);
-            Ok(send::<CheveretoResponse>(request).await?.image.url)
-        }
-    }
+    let url = &image_host.url;
+    let request = match source {
+        ImageSource::Bytes { data, file_name } => client
+            .post(format!("{url}/api/upload"))
+            .multipart(multipart::Form::new().part(
+                "file",
+                multipart::Part::bytes(data.to_vec()).file_name(file_name.to_string()),
+            )),
+        ImageSource::Url(image_url) => client
+            .post(format!("{url}/api/upload-url"))
+            .json(&serde_json::json!({ "url": image_url })),
+    };
+    let request = request
+        .basic_auth(&image_host.client_id, Some(&image_host.client_secret))
+        .header("On-Behalf-Of-Sub", uploader.id.to_string())
+        .header("On-Behalf-Of-Username", &uploader.username);
+    Ok(send::<UploadedImage>(request).await?.url)
 }
 
 /// Uploads the image, returning its URL on the image host.

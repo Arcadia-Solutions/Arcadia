@@ -223,48 +223,6 @@ services:
       elysia_database:
         condition: service_healthy
 
-  # Deprecated: use Elysia (profile `images`) instead. Not in `full`: upgrades add `--profile chevereto`
-  # to keep serving the images already hosted there.
-  chevereto_database:
-    profiles: [chevereto]
-    image: mariadb:jammy
-    volumes:
-      - chevereto_database:/var/lib/mysql
-    restart: always
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-    environment:
-      MYSQL_ROOT_PASSWORD: ${CHEVERETO_DB_ROOT_PASS:-password}
-      MYSQL_USER: ${CHEVERETO_DB_USER:-chevereto}
-      MYSQL_PASSWORD: ${CHEVERETO_DB_PASS:-arcadia}
-      MYSQL_DATABASE: ${CHEVERETO_DB_NAME:-chevereto}
-
-
-  chevereto_php:
-    profiles: [chevereto]
-    image: chevereto/chevereto:4.5.9
-    volumes:
-      - chevereto_storage:/var/www/html/images/
-    restart: always
-    depends_on:
-      chevereto_database:
-        condition: service_healthy
-    ports:
-      - 8083:8080
-    environment:
-      CHEVERETO_DB_HOST: chevereto_database
-      CHEVERETO_DB_PORT: 3306
-      CHEVERETO_DB_USER: ${CHEVERETO_DB_USER:-chevereto}
-      CHEVERETO_DB_PASS: ${CHEVERETO_DB_PASS:-arcadia}
-      CHEVERETO_DB_NAME: ${CHEVERETO_DB_NAME:-chevereto}
-      CHEVERETO_HOSTNAME: localhost
-      CHEVERETO_HOSTNAME_PATH: /
-      CHEVERETO_HTTPS: 0
-
-
   ergo_database:
     profiles: [full, irc]
     image: mariadb:jammy
@@ -324,9 +282,6 @@ services:
       ERGO_DB_NAME: ${ERGO__DATASTORE__MYSQL__HISTORY_DATABASE:-ergo_history}
       ERGO_DB_USER: ${ERGO__DATASTORE__MYSQL__USER:-ergo}
       ERGO_DB_PASSWORD: ${ERGO__DATASTORE__MYSQL__PASSWORD:-password}
-      CHEVERETO_DB_NAME: ${CHEVERETO_DB_NAME:-chevereto}
-      CHEVERETO_DB_USER: ${CHEVERETO_DB_USER:-chevereto}
-      CHEVERETO_DB_PASSWORD: ${CHEVERETO_DB_PASS:-arcadia}
       ELYSIA_DB_NAME: ${ELYSIA_DB_NAME:-elysia}
       ELYSIA_DB_USER: ${ELYSIA_DB_USER:-elysia}
       ELYSIA_DB_PASSWORD: ${ELYSIA_DB_PASSWORD:-password}
@@ -337,7 +292,6 @@ services:
       - ${RESTIC_PASSWORD_FILE:-/root/.arcadia-restic-password}:/root/.arcadia-restic-password:ro
       - redis_data:/data/redis_data:ro
       - ergo_data:/data/ergo_data:ro
-      - chevereto_storage:/data/chevereto_storage:ro
       - elysia_storage:/data/elysia_storage:ro
 
 secrets:
@@ -349,8 +303,6 @@ volumes:
   db_data:
   redis_data:
   lgtm_data:
-  chevereto_database:
-  chevereto_storage:
   elysia_database:
   elysia_storage:
   ergo_data:

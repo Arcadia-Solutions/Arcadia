@@ -87,31 +87,3 @@ The image upload widget will now appear when creating or editing torrents, editi
 ## Production Reverse Proxy & HTTPS
 
 Elysia is served under `/elysia` of Arcadia's domain by the main block of [`Caddyfile.example`](https://github.com/Arcadia-Solutions/arcadia/blob/main/Caddyfile.example), so it needs no domain or port of its own.
-
-## Migrating from Chevereto
-
-Elysia ships an importer that copies every Chevereto image, keeping its uploader, and rewrites the Chevereto links stored in Arcadia's database: see [Importing from Chevereto](https://github.com/Arcadia-Solutions/Elysia/blob/main/backend/README.md#importing-from-chevereto).
-
-When upgrading an existing deployment:
-
-- Keep Chevereto running (`--profile chevereto`, no longer part of `full`) and the Chevereto block of your `Caddyfile` enabled until the import has rewritten the links, otherwise the existing image links stop resolving.
-- Add `elysia_storage` to `backup.volumes` in `config.yml` (docker mode), otherwise the backups hold Elysia's database but not its images, then recreate `backup_cron` so it mounts the new volume: `docker compose --profile backup up -d --force-recreate backup_cron`.
-
-## Chevereto (deprecated)
-
-[Chevereto](https://chevereto.com/) is still supported but deprecated. Its containers (`chevereto_php`, `chevereto_database`) start with the `chevereto` profile only, not `full`. When `image_host.elysia_url` and `oidc` are set, the Chevereto settings are ignored.
-
-1. In `.env`, set `CHEVERETO_DB_PASS` and `CHEVERETO_DB_ROOT_PASS`, then run `docker compose --profile chevereto up -d`.
-2. Open `http://localhost:8083`, complete the installation wizard, then generate an **API v1 key** in **Dashboard** &rarr; **Settings** &rarr; **API**.
-3. In `config.yml`, configure the `image_host:` section and restart the backend:
-
-   ```yaml
-   image_host:
-     chevereto_api_url: http://chevereto_php/api/1/upload
-     chevereto_api_key: your_generated_chevereto_api_key
-     rehost_external_images: true
-   ```
-
-   *(Alternatively, inject the API key via environment variable: `ARCADIA_IMAGE_HOST__CHEVERETO_API_KEY=your_key`).*
-
-All uploads are made with the same API key, so Chevereto does not know which user uploaded an image. In production, set `CHEVERETO_HOSTNAME` and `CHEVERETO_HTTPS` in `compose.override.yml` and use the Chevereto block of `Caddyfile.example` instead of the Elysia one.

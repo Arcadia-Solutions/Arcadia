@@ -73,29 +73,7 @@ tracker.example.com {
 }
 
 # ------------------------------------------------------------------------------
-# 3. Chevereto Image Host (Deprecated - containers start with --profile chevereto)
-# ------------------------------------------------------------------------------
-# Elysia, which replaces it, is served under https://arcadia.example.com/elysia/
-# (see the main block above). Uncomment to serve Chevereto on images.example.com.
-# Upgrading: keep this block enabled until Elysia's Chevereto importer has rewritten
-# the stored links, or existing images.example.com links stop resolving.
-# ------------------------------------------------------------------------------
-# images.example.com {
-#     encode zstd gzip
-#
-#     # Allow larger image uploads
-#     request_body {
-#         max_size 50MB
-#     }
-#
-#     reverse_proxy chevereto_php:80 {
-#         header_up Host {upstream_hostport}
-#         header_up X-Forwarded-Proto https
-#     }
-# }
-
-# ------------------------------------------------------------------------------
-# 4. Grafana & Telemetry Dashboard (Optional - enabled with --profile telemetry)
+# 3. Grafana & Telemetry Dashboard (Optional - enabled with --profile telemetry)
 # ------------------------------------------------------------------------------
 # Monitoring UI: https://grafana.example.com/
 # Credentials: admin / $GF_SECURITY_ADMIN_PASSWORD

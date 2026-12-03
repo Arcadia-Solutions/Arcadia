@@ -3,7 +3,7 @@
 Backups are made with [restic](https://restic.net): every run is an encrypted, deduplicated snapshot,
 so only what changed is stored and transferred.
 
-- `backup/backup.sh` runs on the arcadia server. It dumps the databases (arcadia, ergo, elysia, chevereto), then
+- `backup/backup.sh` runs on the arcadia server. It dumps the databases (arcadia, ergo, elysia), then
   snapshots the dumps, the configuration files (`config.yml`, `ergo/ergo-conf.yaml`, `ergo/ergo.motd`,
   `kiwiirc/config.json`, `compose.override.yml`) and the volumes (docker) or data directories (bare
   metal) into a local repository, and prunes it.
@@ -29,8 +29,8 @@ dumps cover them.
 ## Configuration
 
 Everything is in the `backup` section of `config.yml`, documented in `config.example.yml`. The
-database credentials are read from the `database` section, and in docker mode the ergo, elysia and
-chevereto credentials come from the environment of the `backup_cron` service. In host mode Elysia's
+database credentials are read from the `database` section, and in docker mode the ergo and elysia
+credentials come from the environment of the `backup_cron` service. In host mode Elysia's
 database (`backup.elysia_db`) is dumped and restored as the `postgres` user, and recreated owned by
 `backup.elysia_db_user`.
 
@@ -77,7 +77,7 @@ docker compose --profile backup up -d backup_cron
 `backup.cron` holds the schedule in cron syntax, read in `backup.cron_timezone` (containers have no
 timezone of their own). The job is `backup/backup.sh` itself, so everything the sections above
 describe applies. The container joins the compose network and dumps `db`/`elysia_database`
-(postgres) and `ergo_database`/`chevereto_database` (mariadb) over TCP, the mariadb ones as their
+(postgres) and `ergo_database` (mariadb) over TCP, the mariadb one as its
 per-database user, not root. restic runs inside the container. There is no docker socket and no docker CLI: the image is
 based on `postgres:18-alpine` (so `pg_dump` matches the `db` service) plus restic and the mariadb
 client.
@@ -180,7 +180,7 @@ the middle and `latest` changes.
 Restore is run on the host, in both modes (in docker mode it uses the host's docker and restores the
 volumes through the pinned restic image). It restores the configuration files, the volumes (or data directories) and the databases. In docker
 mode it stops the running services first and starts them again at the end, and offers to recreate
-the database volumes (`db_data`, `ergo_database`, `chevereto_database`, `elysia_database`): postgres and mariadb only
+the database volumes (`db_data`, `ergo_database`, `elysia_database`): postgres and mariadb only
 apply the passwords of `.env` when their volume is created, so a volume created before `.env` was
 edited refuses them. Answer yes on a new server; `-y` leaves the volumes alone. In host mode, stop
 arcadia, elysia, ergo and redis yourself first, and create the postgres role of the `database` section

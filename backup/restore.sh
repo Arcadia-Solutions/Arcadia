@@ -47,7 +47,6 @@ check_current_state() {
             -U "$user" -d "$name" -c "$q" 2> /dev/null || echo "(unavailable)"
     fi
     mariadb_state ergo_database "$(cfg ergo_db)"
-    mariadb_state chevereto_database "$(cfg chevereto_db)"
     echo "--- Postgres elysia_database ---"
     elysia_psql -qAt -c "SELECT pg_size_pretty(pg_database_size(current_database()))" 2> /dev/null || echo "(unavailable)"
     echo "=========================================="
@@ -71,11 +70,11 @@ confirm() {
 # afterwards). The dumps hold the databases only, so nothing else is lost. A volume whose dump the
 # snapshot lacks is kept, as nothing would refill it. Runs after restore_files, which brings the
 # dumps. Asked in confirm, skipped with -y.
-DB_VOLUMES="db_data ergo_database chevereto_database elysia_database"
+DB_VOLUMES="db_data ergo_database elysia_database"
 reset_db_volumes() {
     [ -n "$RESET" ] || return 0
     local v dump
-    # by volume rather than by service: the mariadb services may sit in a profile that is not enabled
+    # by volume rather than by service: the database services may sit in a profile that is not enabled
     for v in $DB_VOLUMES; do
         dump=$v
         [ "$v" = db_data ] && dump=arcadia
@@ -243,6 +242,5 @@ reset_db_volumes
 restore_data
 restore_postgres
 restore_mariadb ergo_database "$(cfg ergo_db)"
-restore_mariadb chevereto_database "$(cfg chevereto_db)"
 restore_elysia
 if [ -n "$SERVICES" ]; then docker compose up -d $SERVICES; fi

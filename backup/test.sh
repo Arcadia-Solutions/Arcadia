@@ -27,13 +27,13 @@ if [ "$MODE" = docker ]; then
     BREPO="$T/backup/repo"; BDUMPS="$T/backup/dumps"
     BREMOTE="$T/backup/remote"; BREMOTE2="$T/backup/remote2"
     BPULLED="$T/pulled/repo"; BPASS="$T/password"
-    VOLUMES="redis_data ergo_data chevereto_storage elysia_storage"
+    VOLUMES="redis_data ergo_data elysia_storage"
     CDUMPS=/var/backups/arcadia/dumps
     CREMOTES="/var/backups/arcadia/remote /var/backups/arcadia/remote2"
 else
     BREPO="$T/repo"; BDUMPS="$T/dumps"; BREMOTE="$T/remote"; BREMOTE2="$T/remote2"
     BPULLED="$T/pulled"; BPASS="$T/password"
-    VOLUMES="${COMPOSE_PROJECT_NAME}_chevereto_storage ${COMPOSE_PROJECT_NAME}_ergo_data ${COMPOSE_PROJECT_NAME}_redis_data"
+    VOLUMES="${COMPOSE_PROJECT_NAME}_ergo_data ${COMPOSE_PROJECT_NAME}_redis_data"
     CDUMPS="$BDUMPS"; CREMOTES="$BREMOTE $BREMOTE2"
 fi
 PATHS="$T/data/images $T/data/ergo"
@@ -78,7 +78,6 @@ EOF
   volumes: $VOLUMES
   paths: $PATHS
   ergo_db: ergo_history
-  chevereto_db: chevereto
   elysia_db: $ELY
   elysia_db_user: postgres
 EOF
@@ -138,7 +137,7 @@ my() { # $1: compose service, $2: mariadb or mariadb-dump, run as root on the se
         dc exec -T "$s" sh -c 'p=$1; shift; exec "$p" -uroot -p"$MYSQL_ROOT_PASSWORD" "$@" "$MYSQL_DATABASE"' - "$@"
     else
         local p=$1; shift
-        sudo "$p" "$@" "$(case $s in ergo_database) echo ergo_history ;; *) echo chevereto ;; esac)"
+        sudo "$p" "$@" ergo_history
     fi
 }
 
@@ -171,12 +170,12 @@ INSERT INTO a SELECT g FROM generate_series(1, 1000) g;
 INSERT INTO b SELECT g, g FROM generate_series(1, 1000) g;
 UPDATE a SET b_id = id;
 EOF
-    sudo mariadb -e "CREATE DATABASE ergo_history; CREATE DATABASE chevereto"
+    sudo mariadb -e "CREATE DATABASE ergo_history"
     sudo runuser -u postgres -- createdb "$ELY"
 }
 
 seed_docker() {
-    dc up -d --wait db redis ergo_database chevereto_database elysia_database
+    dc up -d --wait db redis ergo_database elysia_database
     dc run --rm init_db
     pg < backend/storage/migrations/fixtures/fixtures.sql
     # redis_data is backed up raw, so it needs content: the fingerprint compares the bytes of every
@@ -190,10 +189,7 @@ seed_docker() {
 
 seed() {
     "seed_$MODE"
-    local s
-    for s in ergo_database chevereto_database; do
-        my "$s" mariadb -e "CREATE TABLE t (id INT PRIMARY KEY, v TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')"
-    done
+    my ergo_database mariadb -e "CREATE TABLE t (id INT PRIMARY KEY, v TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')"
     ely psql -q -v ON_ERROR_STOP=1 -c "CREATE TABLE t (id INT PRIMARY KEY, v TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b')"
     in_data "$FILL" > /dev/null
 }
@@ -204,7 +200,7 @@ wipe() { # what a fresh host lacks: containers, volumes, databases, data directo
         docker volume ls -q --filter "name=${COMPOSE_PROJECT_NAME}_" | xargs -r docker volume rm > /dev/null
     else
         sudo runuser -u postgres -- dropdb --if-exists --force "$DB"
-        sudo mariadb -e "DROP DATABASE IF EXISTS ergo_history; DROP DATABASE IF EXISTS chevereto"
+        sudo mariadb -e "DROP DATABASE IF EXISTS ergo_history"
         sudo runuser -u postgres -- dropdb --if-exists --force "$ELY"
         sudo rm -rf $PATHS
     fi
@@ -232,7 +228,7 @@ fingerprint() {
     if [ "$MODE" = docker ]; then dc exec -T db pg_dump -U arcadia -d "$DB" --no-owner
     else PGPASSWORD=password pg_dump -h localhost -U arcadia -d "$DB" --no-owner; fi |
         grep -Ev '^\\(un)?restrict ' | sort
-    for s in ergo_database chevereto_database; do my "$s" mariadb-dump --skip-extended-insert --skip-dump-date | sort; done
+    my ergo_database mariadb-dump --skip-extended-insert --skip-dump-date | sort
     ely pg_dump | grep -Ev '^\\(un)?restrict ' | sort
     in_data 'cd "$0" && find . -type f -exec sha256sum {} + | sort'
     sha256sum config.yml ergo/ergo-conf.yaml ergo/ergo.motd kiwiirc/config.json
@@ -251,7 +247,7 @@ run_backup
 [ "$(count "$BREMOTE2")" = 1 ] || fail "backup.sh did not copy to the second remote_repo"
 [ "$(ls -A "$BDUMPS")" = unrelated ] || fail "dump_dir not cleaned, or more than the dumps removed: $(ls -A "$BDUMPS")"
 r "$BREPO" ls latest > "$T/ls"
-for f in arcadia.sql ergo_database.sql chevereto_database.sql elysia_database.sql config/config.yml config/ergo/ergo-conf.yaml \
+for f in arcadia.sql ergo_database.sql elysia_database.sql config/config.yml config/ergo/ergo-conf.yaml \
     config/ergo/ergo.motd config/kiwiirc/config.json; do
     grep -qx "$CDUMPS/$f" "$T/ls" || fail "$f missing from the snapshot"
 done
@@ -265,11 +261,11 @@ added=$(( $(sudo du -sb "$BREPO" | cut -f1) - size ))
 
 # a stopped optional service is skipped, not dumped empty
 if [ "$MODE" = docker ]; then
-    dc stop chevereto_database
+    dc stop ergo_database
     run_backup
     r "$BREPO" ls latest > "$T/ls"
-    if grep -q chevereto_database.sql "$T/ls"; then fail "dumped the stopped chevereto_database"; fi
-    dc up -d --wait chevereto_database
+    if grep -q ergo_database.sql "$T/ls"; then fail "dumped the stopped ergo_database"; fi
+    dc up -d --wait ergo_database
 fi
 
 # pull.sh: copies every missing snapshot, fails when there is none

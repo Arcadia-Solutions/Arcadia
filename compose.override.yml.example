@@ -23,14 +23,6 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
-  # ----------------------------------------------------------------------------
-  # Chevereto Image Hosting (Deprecated - enabled with --profile chevereto)
-  # ----------------------------------------------------------------------------
-  # chevereto_php:
-  #   environment:
-  #     CHEVERETO_HOSTNAME: images.example.com
-  #     CHEVERETO_HTTPS: 1
-
 volumes:
   caddy_data:
   caddy_config:

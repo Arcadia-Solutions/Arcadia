@@ -296,11 +296,8 @@ periodic_tasks:
 # Optional: image host, see docs/src/image-host.md.
 # elysia_url is the base URL of Elysia's backend. It also needs the `oidc` section below: uploads
 # are authenticated with its client credentials and attributed to the uploading user.
-# The chevereto_* keys are deprecated, and ignored when Elysia is configured.
 # image_host:
 #   elysia_url: http://elysia_backend:8090
-#   # chevereto_api_url: http://chevereto_php/api/1/upload
-#   # chevereto_api_key: your_chevereto_api_key
 #   # Automatically rehost the images coming from the external database scrapers.
 #   rehost_external_images: false
 
@@ -438,13 +435,12 @@ backup:
   # docker mode: volumes backed up raw, unprefixed compose volume names, mounted at /data/<name> by
   # the backup_cron service. Each name must ALSO be mounted at /data/<name> in the backup_cron
   # service in compose.yml. The database volumes are never listed: they are dumped.
-  volumes: elysia_storage elysia_database chevereto_storage ergo_data redis_data
+  volumes: elysia_storage elysia_database ergo_data redis_data
   # host mode: directories backed up raw
   paths: ""
   # host mode: mariadb databases, dumped as root through the unix socket, empty = skipped.
   # In docker mode they are dumped when their service runs.
   ergo_db: ""
-  chevereto_db: ""
   # host mode: Elysia's postgres database, dumped and restored as the postgres user through the
   # unix socket, empty = skipped. In docker mode it is dumped when elysia_database runs.
   elysia_db: ""

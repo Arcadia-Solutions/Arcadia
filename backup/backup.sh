@@ -132,7 +132,6 @@ _backup_started=$(date +%s)
 trap '_code=$?; clean_dumps; report_otlp "$_code" "$(( ($(date +%s) - _backup_started) * 1000 ))"' EXIT
 dump_postgres
 dump_mariadb ergo_database "$(cfg ergo_db)" ERGO_DB
-dump_mariadb chevereto_database "$(cfg chevereto_db)" CHEVERETO_DB
 dump_elysia "$(cfg elysia_db)"
 stage_configs
 snapshot

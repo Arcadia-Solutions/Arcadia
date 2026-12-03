@@ -533,6 +533,10 @@ pub struct TorrentSearch {
     pub torrent_trumpable: Option<bool>,
     pub torrent_created_by_id: Option<i32>,
     pub torrent_snatched_by_id: Option<i32>,
+    /// resolved into `torrent_created_by_id` by the search handler
+    pub torrent_created_by_username: Option<String>,
+    /// resolved into `torrent_snatched_by_id` by the search handler
+    pub torrent_snatched_by_username: Option<String>,
     // link to other tables
     pub artist_id: Option<i64>,
     pub collage_id: Option<i32>,

@@ -64,19 +64,36 @@
           <label for="orderDropdown">{{ t('general.order_by') }}</label>
         </FloatLabel>
       </Teleport>
-      <div v-if="activeFilters.length > 0" class="flex flex-wrap gap-2">
-        <Chip v-for="filter in activeFilters" :key="filter.label" :label="`${filter.label}: ${filter.value}`" removable @remove="removeFilter(filter)" />
-      </div>
       <div v-show="advancedFiltersOpen">
         <div class="line">
-          <FloatLabel>
-            <InputNumber size="small" v-model="searchForm.torrent_snatched_by_id" name="snatched_by_user_id" />
-            <label for="snatched_by_user_id">{{ t('torrent.snatched_by_user_id') }}</label>
-          </FloatLabel>
-          <FloatLabel>
-            <InputNumber size="small" v-model="searchForm.torrent_created_by_id" name="uploaded_by_user_id" />
-            <label for="uploaded_by_user_id">{{ t('torrent.uploaded_by_user_id') }}</label>
-          </FloatLabel>
+          <!-- the badge criteria ignore these, they are only resolved by the search handler.
+               Keyed so that the input follows the form when it is reset or loaded from the url -->
+          <template v-if="!hideSearchButton">
+            <FloatLabel>
+              <UserSearchBar
+                :key="searchForm.torrent_snatched_by_username ?? ''"
+                :modelValue="searchForm.torrent_snatched_by_username ?? ''"
+                :initialValue="searchForm.torrent_snatched_by_username ?? ''"
+                :clearInputOnSelect="false"
+                :clickableUserLink="false"
+                @update:modelValue="(username) => username || (searchForm.torrent_snatched_by_username = null)"
+                @userSelected="(user) => selectUser('torrent_snatched_by_username', user)"
+              />
+              <label>{{ t('torrent.snatched_by_username') }}</label>
+            </FloatLabel>
+            <FloatLabel>
+              <UserSearchBar
+                :key="searchForm.torrent_created_by_username ?? ''"
+                :modelValue="searchForm.torrent_created_by_username ?? ''"
+                :initialValue="searchForm.torrent_created_by_username ?? ''"
+                :clearInputOnSelect="false"
+                :clickableUserLink="false"
+                @update:modelValue="(username) => username || (searchForm.torrent_created_by_username = null)"
+                @userSelected="(user) => selectUser('torrent_created_by_username', user)"
+              />
+              <label>{{ t('torrent.uploaded_by_username') }}</label>
+            </FloatLabel>
+          </template>
           <FloatLabel>
             <MultiSelect
               v-model="searchForm.title_group_content_type"
@@ -85,8 +102,7 @@
               optionValue="value"
               size="small"
               input-id="contentTypeSelect"
-              display="chip"
-              class="scrollable-chips"
+              class="multiselect"
             />
             <label for="contentTypeSelect">{{ t('title_group.content_type.content_type') }}</label>
           </FloatLabel>
@@ -96,20 +112,12 @@
               :options="getSelectableTitleGroupCategories()"
               size="small"
               input-id="categorySelect"
-              display="chip"
-              class="scrollable-chips"
+              class="multiselect"
             />
             <label for="categorySelect">{{ t('general.category') }}</label>
           </FloatLabel>
           <FloatLabel>
-            <MultiSelect
-              v-model="searchForm.edition_group_source"
-              :options="getSelectableSources()"
-              size="small"
-              input-id="sourceSelect"
-              display="chip"
-              class="scrollable-chips"
-            />
+            <MultiSelect v-model="searchForm.edition_group_source" :options="getSelectableSources()" size="small" input-id="sourceSelect" class="multiselect" />
             <label for="sourceSelect">{{ t('edition_group.source') }}</label>
           </FloatLabel>
           <FloatLabel>
@@ -118,21 +126,12 @@
               :options="getSelectableVideoResolutions()"
               size="small"
               input-id="videoResolutionSelect"
-              display="chip"
-              class="scrollable-chips"
+              class="multiselect"
             />
             <label for="videoResolutionSelect">{{ t('torrent.video_resolution') }}</label>
           </FloatLabel>
           <FloatLabel>
-            <MultiSelect
-              v-model="searchForm.torrent_language"
-              :options="getLanguages()"
-              size="small"
-              input-id="languageSelect"
-              display="chip"
-              filter
-              class="scrollable-chips"
-            />
+            <MultiSelect v-model="searchForm.torrent_language" :options="getLanguages()" size="small" input-id="languageSelect" filter class="multiselect" />
             <label for="languageSelect">{{ t('general.language', 2) }}</label>
           </FloatLabel>
         </div>
@@ -204,9 +203,10 @@ import ContentContainer from '../ContentContainer.vue'
 import InputText from 'primevue/inputtext'
 import FloatLabel from 'primevue/floatlabel'
 import Button from 'primevue/button'
-import { Checkbox, Chip, Dropdown, InputNumber, Listbox, MultiSelect, SelectButton, Textarea } from 'primevue'
+import { Checkbox, Dropdown, Listbox, MultiSelect, SelectButton, Textarea } from 'primevue'
 import { useRouter } from 'vue-router'
-import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch } from '@/services/api-schema'
+import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch, type UserLite } from '@/services/api-schema'
+import UserSearchBar from '@/components/user/UserSearchBar.vue'
 import { getOrderByDirectionOptions, getSelectableContentTypes, getSelectableVideoResolutions, getLanguages } from '@/services/helpers'
 import { Source, TitleGroupCategory } from '@/services/api-schema'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
@@ -240,8 +240,8 @@ const searchForm = ref<TorrentSearch>({
   title_group_content_type: [],
   title_group_category: [],
   edition_group_source: [],
-  torrent_created_by_id: null,
-  torrent_snatched_by_id: null,
+  torrent_created_by_username: null,
+  torrent_snatched_by_username: null,
   torrent_staff_checked: false,
   torrent_reported: null,
   torrent_trumpable: null,
@@ -356,7 +356,7 @@ const sortByOptions = computed(() => {
       domain: null,
     },
   ]
-  if (searchForm.value.torrent_snatched_by_id != null) {
+  if (searchForm.value.torrent_snatched_by_username) {
     options.push({ label: t('torrent.snatched_at'), column: TorrentSearchOrderByColumn.TorrentSnatchedAt, domain: null })
   }
   return options
@@ -375,43 +375,25 @@ const sortBy = computed({
 
 // the criteria form of a badge has no search button, so it stays open and never searches
 const advancedFiltersOpen = ref(props.hideSearchButton)
+// the fields shown only among the advanced filters, a search using any of them opens them
+const advancedFields: (keyof TorrentSearch)[] = [
+  'torrent_snatched_by_username',
+  'torrent_created_by_username',
+  'title_group_content_type',
+  'title_group_category',
+  'edition_group_source',
+  'torrent_video_resolution',
+  'torrent_language',
+  'torrent_staff_checked',
+  'torrent_reported',
+  'torrent_trumpable',
+  'title_group_include_empty_groups',
+]
+// false is a filter for the yes/no fields (which are null when unset), but not for the checkbox
+const isFilled = (field: keyof TorrentSearch, value: TorrentSearch[keyof TorrentSearch]) =>
+  Array.isArray(value) ? value.length > 0 : value != null && value !== '' && !(field === 'title_group_include_empty_groups' && !value)
 const simpleSortLineId = useId()
 const advancedSortLineId = useId()
-
-type ActiveFilter = { label: string; value: string | null; clear: () => void }
-const activeFilters = computed(() => {
-  const form = searchForm.value
-  const list = (values: string[] | undefined) => (values && values.length > 0 ? values.join(', ') : null)
-  const yesNo = (value: boolean | null | undefined) => (value == null ? null : t(value ? 'general.yes' : 'general.no'))
-  const filters: ActiveFilter[] = [
-    { label: t('torrent.snatched_by_user_id'), value: form.torrent_snatched_by_id?.toString() ?? null, clear: () => (form.torrent_snatched_by_id = null) },
-    { label: t('torrent.uploaded_by_user_id'), value: form.torrent_created_by_id?.toString() ?? null, clear: () => (form.torrent_created_by_id = null) },
-    {
-      label: t('title_group.content_type.content_type'),
-      value: list(form.title_group_content_type?.map((ct) => t(`title_group.content_type.${ct}`))),
-      clear: () => (form.title_group_content_type = []),
-    },
-    { label: t('general.category'), value: list(form.title_group_category), clear: () => (form.title_group_category = []) },
-    { label: t('edition_group.source'), value: list(form.edition_group_source), clear: () => (form.edition_group_source = []) },
-    { label: t('torrent.video_resolution'), value: list(form.torrent_video_resolution), clear: () => (form.torrent_video_resolution = []) },
-    { label: t('general.language', 2), value: list(form.torrent_language), clear: () => (form.torrent_language = []) },
-    { label: t('torrent.staff_checked'), value: yesNo(form.torrent_staff_checked), clear: () => (form.torrent_staff_checked = null) },
-    { label: t('general.reported'), value: yesNo(form.torrent_reported), clear: () => (form.torrent_reported = null) },
-    { label: t('torrent.trumpable'), value: yesNo(form.torrent_trumpable), clear: () => (form.torrent_trumpable = null) },
-    {
-      label: t('title_group.include_empty_title_groups'),
-      value: form.title_group_include_empty_groups ? t('general.yes') : null,
-      clear: () => (form.title_group_include_empty_groups = false),
-    },
-  ]
-  return filters.filter(({ value }) => value !== null)
-})
-const removeFilter = (filter: ActiveFilter) => {
-  filter.clear()
-  if (!props.hideSearchButton) {
-    changePage(1)
-  }
-}
 
 // the dropdowns prevent the default action of the Enter key when they handle it, and Shift+Enter adds a line to the tags
 const submitOnEnter = (event: KeyboardEvent) => {
@@ -426,6 +408,12 @@ const submitOnEnter = (event: KeyboardEvent) => {
 const reset = () => {
   searchForm.value = { ...props.initialForm }
   router.push({ query: {} })
+}
+
+// typing a username does not filter, only picking one of the suggested users does
+const selectUser = (field: 'torrent_snatched_by_username' | 'torrent_created_by_username', user: UserLite) => {
+  searchForm.value[field] = user.username
+  changePage(1)
 }
 
 const changePage = (page: number) => {
@@ -447,6 +435,9 @@ watch(
   () => props.initialForm,
   (newForm) => {
     searchForm.value = { ...newForm }
+    if (advancedFields.some((field) => isFilled(field, newForm[field]))) {
+      advancedFiltersOpen.value = true
+    }
   },
   { immediate: true },
 )
@@ -463,9 +454,9 @@ watch(
 )
 
 watch(
-  () => searchForm.value.torrent_snatched_by_id,
+  () => searchForm.value.torrent_snatched_by_username,
   (newVal) => {
-    if (newVal == null && searchForm.value.order_by_column === TorrentSearchOrderByColumn.TorrentSnatchedAt) {
+    if (!newVal && searchForm.value.order_by_column === TorrentSearchOrderByColumn.TorrentSnatchedAt) {
       searchForm.value.order_by_column = TorrentSearchOrderByColumn.TorrentCreatedAt
     }
   },
@@ -498,14 +489,8 @@ watch(
 .staff-options {
   display: flex;
 }
-.scrollable-chips {
+.multiselect {
   min-width: 12em;
   max-width: 20em;
-}
-.scrollable-chips .p-multiselect-label {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 0.25rem;
 }
 </style>

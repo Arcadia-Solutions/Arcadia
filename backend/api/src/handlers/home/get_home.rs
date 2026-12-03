@@ -75,6 +75,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         torrent_trumpable: None,
         torrent_created_by_id: None,
         torrent_snatched_by_id: None,
+        torrent_created_by_username: None,
+        torrent_snatched_by_username: None,
         page: 1,
         page_size: 5,
         order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,

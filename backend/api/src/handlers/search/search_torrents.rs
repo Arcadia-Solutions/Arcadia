@@ -28,9 +28,16 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
 ) -> Result<HttpResponse> {
     let qs_config = serde_qs::Config::new().max_depth(5);
-    let form: TorrentSearch = qs_config
+    let mut form: TorrentSearch = qs_config
         .deserialize_str(req.query_string())
         .map_err(|e| Error::InvalidTorrentSearchQuery(e.to_string()))?;
+
+    if let Some(username) = &form.torrent_created_by_username {
+        form.torrent_created_by_id = Some(arc.pool.username_to_id(username).await?);
+    }
+    if let Some(username) = &form.torrent_snatched_by_username {
+        form.torrent_snatched_by_id = Some(arc.pool.username_to_id(username).await?);
+    }
 
     if let Some(user_id_bookmarks) = form.user_id_bookmarks
         && user_id_bookmarks != user.sub as i64

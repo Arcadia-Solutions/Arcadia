@@ -32,7 +32,7 @@ async fn test_reset_database_to_fixtures(pool: PgPool) {
         pool.find_user_with_id(100).await.unwrap().username,
         "RatioKing"
     );
-    pool.find_user_by_username("picolo").await.unwrap();
+    pool.username_to_id("picolo").await.unwrap();
 }
 
 #[sqlx::test(fixtures("with_test_users"))]

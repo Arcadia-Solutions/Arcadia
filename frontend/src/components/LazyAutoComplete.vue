@@ -19,7 +19,7 @@
       <slot :name="name" v-bind="slotProps ?? {}" />
     </template>
   </component>
-  <div v-else class="p-autocomplete p-component p-inputwrapper lazy-autocomplete" @click="activate">
+  <div v-else class="p-autocomplete p-component p-inputwrapper lazy-autocomplete" :class="{ 'p-inputwrapper-filled': modelValue }" @click="activate">
     <input
       ref="placeholderRef"
       type="text"

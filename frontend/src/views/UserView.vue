@@ -66,7 +66,7 @@
         v-if="uploadedTorrents.length > 0 || userStore.id === user.id"
         :titleGroups="uploadedTorrents"
         :containerTitle="t('user.uploads')"
-        :containerTitleLink="`/torrents?torrent_created_by_id=${user.id}`"
+        :containerTitleLink="`/torrents?torrent_created_by_username=${encodeURIComponent(user.username)}`"
         type="uploads"
       >
         <template #top-right>
@@ -82,7 +82,7 @@
         v-if="snatchedTorrents.length > 0 || userStore.id === user.id"
         :titleGroups="snatchedTorrents"
         :containerTitle="t('user.snatches')"
-        :containerTitleLink="`/torrents?torrent_snatched_by_id=${user.id}&order_by_column=torrent_snatched_at`"
+        :containerTitleLink="`/torrents?torrent_snatched_by_username=${encodeURIComponent(user.username)}&order_by_column=torrent_snatched_at`"
         type="snatches"
       >
         <template #top-right>

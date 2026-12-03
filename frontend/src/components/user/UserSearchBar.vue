@@ -25,7 +25,7 @@ import LazyAutoComplete from '@/components/LazyAutoComplete.vue'
 import { searchUsersLite, type UserLite } from '@/services/api-schema'
 
 const props = defineProps<{
-  placeholder: string
+  placeholder?: string
   clearInputOnSelect: boolean
   modelValue: string
   clickableUserLink: boolean

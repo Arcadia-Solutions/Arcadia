@@ -29,6 +29,13 @@ struct UnbannedUser {
 }
 
 impl ConnectionPool {
+    pub async fn username_to_id(&self, username: &str) -> Result<i32> {
+        sqlx::query_scalar!("SELECT id FROM users WHERE username = $1", username)
+            .fetch_optional(&self.pool)
+            .await?
+            .ok_or_else(|| Error::UserNotFound(username.to_string()))
+    }
+
     pub async fn find_user_profile(&self, id: &i32) -> Result<PublicUser> {
         sqlx::query_as!(
             PublicUser,

@@ -1,0 +1,24 @@
+[files]
+extend-exclude = [
+  "elysia/",
+  "**/vendored/**",
+  "**/testdata/**",
+  "*.svg",
+  "frontend/src/assets/world.topo.json",
+  "frontend/src/services/api-schema/",
+  "backend/storage/migrations/fixtures/fixtures.sql",
+]
+
+[default.extend-words]
+# SQL table aliases
+fpr = "fpr"
+tgat = "tgat"
+tru = "tru"
+# test usernames (user_edit_ser, user_thr_edit) and "les_mis"
+ser = "ser"
+thr = "thr"
+mis = "mis"
+# Shure, the audio brand
+shure = "shure"
+togglable = "togglable"
+unparseable = "unparseable"

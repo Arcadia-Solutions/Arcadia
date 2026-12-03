@@ -1,0 +1,22 @@
+name: Hygiene
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  typos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # pinned so new dictionary words don't fail unrelated PRs
+      - uses: crate-ci/typos@v1.53.0
+
+  fixmes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check_fixmes.sh

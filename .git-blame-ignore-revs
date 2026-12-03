@@ -49,3 +49,5 @@ a4d906b1b4bc54e41c5b6a6de1a3ef44876586f9
 
 # 2026-11-11: refactor: shrink routes.rs imports with a handlers glob import
 9fbca741f033ed35c8ec7ebc2fb08d87bafffb45
+# 2026-12-03: chore: fix typos across the codebase
+8add788a25b67b0eb19066c3447dc158589c5e1c

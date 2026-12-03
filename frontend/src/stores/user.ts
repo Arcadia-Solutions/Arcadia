@@ -1,5 +1,6 @@
 import type { User } from '@/services/api-schema'
 import { defineStore } from 'pinia'
+import { useNotificationsStore } from './notifications'
 
 const initialState: User = {
   artist_comments: 0,
@@ -59,6 +60,8 @@ export const useUserStore = defineStore('user', {
     },
     removeUser() {
       Object.assign(this.$state, initialState)
+      // zeroing the counts makes NotificationToasts clear its toasts
+      useNotificationsStore().$reset()
     },
   },
 })

@@ -56,6 +56,31 @@ const CustomThemePreset = definePreset(Aura, {
           900: '#1d1d1d',
           950: '#121212',
         },
+        // Aura's dialogs are 900 like the containers they hold, 800 keeps those visible
+        overlay: {
+          modal: {
+            background: '{surface.800}',
+          },
+        },
+      },
+    },
+  },
+  components: {
+    button: {
+      colorScheme: {
+        dark: {
+          root: {
+            // Aura's secondary buttons are 800 like the page background, shifted one step lighter to stand out from it
+            secondary: {
+              background: '{surface.700}',
+              hoverBackground: '{surface.600}',
+              activeBackground: '{surface.500}',
+              borderColor: '{surface.700}',
+              hoverBorderColor: '{surface.600}',
+              activeBorderColor: '{surface.500}',
+            },
+          },
+        },
       },
     },
   },

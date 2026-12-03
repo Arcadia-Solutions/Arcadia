@@ -248,6 +248,27 @@ impl ConnectionPool {
         .execute(&mut *tx)
         .await?;
 
+        // before the artists' amounts, which sum the torrents' seeders and leechers
+        sqlx::query!(
+            "UPDATE torrents
+             SET seeders = (
+                     SELECT COUNT(*)
+                     FROM peers
+                     WHERE peers.torrent_id = torrents.id
+                       AND peers.seeder = true
+                       AND peers.active = true
+                 ),
+                 leechers = (
+                     SELECT COUNT(*)
+                     FROM peers
+                     WHERE peers.torrent_id = torrents.id
+                       AND peers.seeder = false
+                       AND peers.active = true
+                 )"
+        )
+        .execute(&mut *tx)
+        .await?;
+
         sqlx::query!(
             "UPDATE artists
              SET seeders_amount = COALESCE((
@@ -274,26 +295,6 @@ impl ConnectionPool {
                      WHERE aa.artist_id = artists.id
                        AND t.deleted_at IS NULL
                  ), 0)"
-        )
-        .execute(&mut *tx)
-        .await?;
-
-        sqlx::query!(
-            "UPDATE torrents
-             SET seeders = (
-                     SELECT COUNT(*)
-                     FROM peers
-                     WHERE peers.torrent_id = torrents.id
-                       AND peers.seeder = true
-                       AND peers.active = true
-                 ),
-                 leechers = (
-                     SELECT COUNT(*)
-                     FROM peers
-                     WHERE peers.torrent_id = torrents.id
-                       AND peers.seeder = false
-                       AND peers.active = true
-                 )"
         )
         .execute(&mut *tx)
         .await?;

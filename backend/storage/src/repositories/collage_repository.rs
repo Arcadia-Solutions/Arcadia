@@ -8,12 +8,69 @@ use crate::{
         },
         common::PaginatedResults,
         title_group_stats::CatalogKind,
+        user::UserLite,
     },
 };
 use arcadia_common::error::{Error, Result};
+use chrono::Local;
 use sqlx::{Postgres, Transaction, query_as_unchecked, query_scalar};
 
 impl ConnectionPool {
+    /// collages whose id is in `collage_ids` or which contain `title_group_id`
+    pub async fn find_collage_search_results(
+        &self,
+        collage_ids: &[i64],
+        title_group_id: Option<i32>,
+    ) -> Result<Vec<CollageSearchResult>> {
+        let collage_rows = sqlx::query!(
+            r#"
+            SELECT
+                c.id, c.created_at, c.created_by_id,
+                u.id AS "u_id!", u.username AS "u_username!",
+                u.warned AS "u_warned!", u.banned AS "u_banned!",
+                c.name, c.cover, c.description, c.tags,
+                c.category AS "category: CollageCategory",
+                COUNT(ce.id)::BIGINT AS "entries_amount!",
+                MAX(ce.created_at) AS last_entry_at
+            FROM collage c
+            JOIN collage_entry ce ON ce.collage_id = c.id
+            JOIN users u ON u.id = c.created_by_id
+            WHERE c.id IN (
+                SELECT collage_id FROM collage_entry
+                WHERE collage_id = ANY($1) OR title_group_id = $2
+            )
+            GROUP BY c.id, u.id, u.username, u.warned, u.banned
+            ORDER BY c.created_at
+            "#,
+            collage_ids,
+            title_group_id
+        )
+        .fetch_all(&self.pool)
+        .await?;
+
+        Ok(collage_rows
+            .into_iter()
+            .map(|row| CollageSearchResult {
+                id: row.id,
+                created_at: row.created_at.with_timezone(&Local),
+                created_by_id: row.created_by_id,
+                created_by: UserLite {
+                    id: row.u_id,
+                    username: row.u_username,
+                    warned: row.u_warned,
+                    banned: row.u_banned,
+                },
+                name: row.name,
+                cover: row.cover,
+                description: row.description,
+                tags: row.tags,
+                category: row.category,
+                entries_amount: row.entries_amount,
+                last_entry_at: row.last_entry_at.map(|dt| dt.with_timezone(&Local)),
+            })
+            .collect())
+    }
+
     pub async fn create_collage(
         &self,
         collage: &UserCreatedCollage,

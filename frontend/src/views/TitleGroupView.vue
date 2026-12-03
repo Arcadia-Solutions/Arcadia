@@ -213,7 +213,7 @@
       />
     </Dialog>
     <Dialog modal :header="t('collage.add_collage_to_entry', 2)" v-model:visible="addCollagesDialogVisible">
-      <AddCollagesToEntryDialog :titleGroupId="titleGroupAndAssociatedData.title_group.id" @addedEntries="router.go(0)" />
+      <AddCollagesToEntryDialog :titleGroupId="titleGroupAndAssociatedData.title_group.id" @addedEntries="onCollagesAdded" />
     </Dialog>
     <LinkSimilarTitleGroupDialog
       v-model:visible="linkSimilarTitleDialogVisible"
@@ -293,6 +293,7 @@ import {
   unlinkSimilarTitleGroups,
   type AffiliatedArtistHierarchy,
   type SimilarTitleGroupLite,
+  type CollageSearchResult,
   type EditedTitleGroupComment,
   type TitleGroup,
   type TitleGroupAndAssociatedData,
@@ -334,6 +335,11 @@ const commentEdited = (editedComment: EditedTitleGroupComment, commentId: number
     titleGroupAndAssociatedData.value.title_group_comments[index] = { ...titleGroupAndAssociatedData.value.title_group_comments[index], ...editedComment }
     showToast('', t('title_group.comment_edited_success'), 'success', 2000)
   }
+}
+
+const onCollagesAdded = (addedTo: CollageSearchResult[]) => {
+  addCollagesDialogVisible.value = false
+  titleGroupAndAssociatedData.value!.collages.push(...addedTo)
 }
 
 const fetchTitleGroup = () => {

@@ -18,12 +18,12 @@ import { InputText, Button } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { onMounted } from 'vue'
-import { insertsEntriesIntoACollage, type CollageEntry, type UserCreatedCollageEntry } from '@/services/api-schema'
+import { insertsEntriesIntoACollage, type UserCreatedCollageEntry } from '@/services/api-schema'
 
 const { t } = useI18n()
 
 const emit = defineEmits<{
-  addedEntries: [CollageEntry[]]
+  addedEntries: []
 }>()
 const props = defineProps<{
   collageId: number
@@ -40,9 +40,7 @@ const sendCollageEntries = async () => {
     entry.title_group_id = id
   })
   insertsEntriesIntoACollage(newCollageEntries.value)
-    .then((data) => {
-      emit('addedEntries', data)
-    })
+    .then(() => emit('addedEntries'))
     .finally(() => (loading.value = false))
 }
 

@@ -6,7 +6,7 @@ use actix_web::{
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
-        collage::{CollageCategory, CollageEntry, UserCreatedCollageEntry},
+        collage::{CollageCategory, CollageSearchResult, UserCreatedCollageEntry},
         user::UserPermission,
     },
     redis::RedisPoolInterface,
@@ -21,7 +21,7 @@ use arcadia_storage::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the collage entries", body=Vec<CollageEntry>),
+        (status = 201, description = "Successfully created the collage entries, returns the collages they were added to", body=Vec<CollageSearchResult>),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(
@@ -29,20 +29,20 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    let mut collage_ids = collage_entries
+        .iter()
+        .map(|entry| entry.collage_id)
+        .collect::<Vec<_>>();
+    collage_ids.sort_unstable();
+    collage_ids.dedup();
+
     // personal collages and staff picks are curated by their creator, other collages are open to everyone
     if !arc
         .pool
         .user_has_permission(user.sub, &UserPermission::EditCollage)
         .await?
     {
-        let mut collage_ids = collage_entries
-            .iter()
-            .map(|entry| entry.collage_id)
-            .collect::<Vec<_>>();
-        collage_ids.sort_unstable();
-        collage_ids.dedup();
-
-        for collage_id in collage_ids {
+        for &collage_id in &collage_ids {
             let collage = arc.pool.find_collage(collage_id).await?;
             if matches!(
                 collage.category,
@@ -54,12 +54,13 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         }
     }
 
-    // TODO: instead, we should return Vec<CollageAndAssociatedData> so the frontend can hydrate the page
-    // without having to refetch everything
-    let collage_entries = arc
-        .pool
+    arc.pool
         .create_collage_entries(&collage_entries, user.sub)
         .await?;
+    let collages = arc
+        .pool
+        .find_collage_search_results(&collage_ids, None)
+        .await?;
 
-    Ok(HttpResponse::Created().json(collage_entries))
+    Ok(HttpResponse::Created().json(collages))
 }

@@ -2,7 +2,6 @@ use crate::{
     connection_pool::ConnectionPool,
     models::{
         artist::{AffiliatedArtistHierarchy, Artist, ArtistRole},
-        collage::{CollageCategory, CollageSearchResult},
         edition_group::{EditionGroup, EditionGroupHierarchy, Source},
         entity::{AffiliatedEntityHierarchy, Entity, EntityRole},
         series::SeriesLite,
@@ -138,7 +137,6 @@ impl ConnectionPool {
             series,
             subscriptions,
             master_group_entries,
-            collage_rows,
             active_peer_rows,
             torrent_activity_rows,
         ) = tokio::try_join!(
@@ -373,29 +371,6 @@ impl ConnectionPool {
                     None => Ok(vec![]),
                 }
             },
-            // Collages
-            sqlx::query!(
-                r#"
-                SELECT
-                    c.id, c.created_at, c.created_by_id,
-                    u.id AS "u_id!", u.username AS "u_username!",
-                    u.warned AS "u_warned!", u.banned AS "u_banned!",
-                    c.name, c.cover, c.description, c.tags,
-                    c.category AS "category: CollageCategory",
-                    COUNT(ce.id)::BIGINT AS "entries_amount!",
-                    MAX(ce.created_at) AS last_entry_at
-                FROM collage c
-                JOIN collage_entry ce ON ce.collage_id = c.id
-                JOIN users u ON u.id = c.created_by_id
-                WHERE c.id IN (
-                    SELECT collage_id FROM collage_entry WHERE title_group_id = $1
-                )
-                GROUP BY c.id, u.id, u.username, u.warned, u.banned
-                ORDER BY c.created_at
-                "#,
-                title_group_id
-            )
-            .fetch_all(&self.pool),
             // Active peers for the current user on this title group's torrents
             sqlx::query!(
                 r#"
@@ -702,33 +677,11 @@ impl ConnectionPool {
             })
             .collect();
 
-        // Build collages
-        let collages: Vec<CollageSearchResult> = collage_rows
-            .into_iter()
-            .map(|row| CollageSearchResult {
-                id: row.id,
-                created_at: row.created_at.with_timezone(&Local),
-                created_by_id: row.created_by_id,
-                created_by: UserLite {
-                    id: row.u_id,
-                    username: row.u_username,
-                    warned: row.u_warned,
-                    banned: row.u_banned,
-                },
-                name: row.name,
-                cover: row.cover,
-                description: row.description,
-                tags: row.tags,
-                category: row.category,
-                entries_amount: row.entries_amount,
-                last_entry_at: row.last_entry_at.map(|dt| dt.with_timezone(&Local)),
-            })
-            .collect();
-
-        let (related_threads, similar_title_groups, own_rating) = tokio::try_join!(
+        let (related_threads, similar_title_groups, own_rating, collages) = tokio::try_join!(
             self.find_related_forum_threads_for_title_group(title_group_id, user_id),
             self.find_similar_title_groups(title_group_id),
             self.find_user_title_group_rating(user_id, title_group_id),
+            self.find_collage_search_results(&[], Some(title_group_id)),
         )?;
 
         Ok(TitleGroupAndAssociatedData {

@@ -577,14 +577,6 @@ export interface CollageEnriched {
     'is_subscribed': boolean;
     'title_group_stats': TitleGroupStatsResponse;
 }
-export interface CollageEntry {
-    'collage_id': number;
-    'created_at': string;
-    'created_by_id': number;
-    'id': number;
-    'note'?: string | null;
-    'title_group_id': number;
-}
 export interface CollageLite {
     'cover'?: string | null;
     'id': number;
@@ -2169,8 +2161,8 @@ export interface IRCAuthCallback200Response {
     'data': IrcAuthResponse;
     'side_effects': Array<SideEffect>;
 }
-export interface InsertsEntriesIntoACollage200Response {
-    'data': Array<CollageEntry>;
+export interface InsertsEntriesIntoACollage201Response {
+    'data': Array<CollageSearchResult>;
     'side_effects': Array<SideEffect>;
 }
 export interface Invitation {
@@ -6574,8 +6566,8 @@ export const getCollage = async (id: number, options?: RawAxiosRequestConfig): P
 
 
 
-export const insertsEntriesIntoACollage = async (userCreatedCollageEntry: Array<UserCreatedCollageEntry>, options?: RawAxiosRequestConfig): Promise<InsertsEntriesIntoACollage200Response['data']> => {
-    const response = await globalAxios.request<InsertsEntriesIntoACollage200Response>({
+export const insertsEntriesIntoACollage = async (userCreatedCollageEntry: Array<UserCreatedCollageEntry>, options?: RawAxiosRequestConfig): Promise<InsertsEntriesIntoACollage201Response['data']> => {
+    const response = await globalAxios.request<InsertsEntriesIntoACollage201Response>({
         url: '/api/collages/entries',
         method: 'POST',
         data: userCreatedCollageEntry,

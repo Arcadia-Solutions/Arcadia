@@ -42,7 +42,7 @@
     </div>
     <CollageSidebar :collage="collage" :titleGroupStats class="sidebar" />
     <Dialog modal :header="t('collage.add_entry_to_collage', 2)" v-model:visible="addEntriesModalVisible">
-      <AddEntriesToCollageDialog :collageId="collage.id" @addedEntries="router.go(0)" />
+      <AddEntriesToCollageDialog :collageId="collage.id" @addedEntries="onEntriesAdded" />
     </Dialog>
     <Dialog modal :header="t('collage.edit_collage')" v-model:visible="editCollageDialogVisible">
       <EditCollageDialog :initialCollage="collage" @done="onCollageEdited" />
@@ -162,6 +162,12 @@ const onCollageDeleted = () => {
 const onDeleteEntry = (titleGroupId: number) => {
   titleGroupIdToDelete.value = titleGroupId
   deleteEntryDialogVisible.value = true
+}
+
+const onEntriesAdded = () => {
+  addEntriesModalVisible.value = false
+  fetchCollage()
+  fetchCollageEntries()
 }
 
 const onEntryDeleted = () => {

@@ -25,12 +25,12 @@ import { ref } from 'vue'
 import { onMounted } from 'vue'
 import CollageSearchBar from './CollageSearchBar.vue'
 import { getHostname } from '@/services/helpers'
-import { insertsEntriesIntoACollage, type CollageEntry, type CollageLite, type UserCreatedCollageEntry } from '@/services/api-schema'
+import { insertsEntriesIntoACollage, type CollageSearchResult, type CollageLite, type UserCreatedCollageEntry } from '@/services/api-schema'
 
 const { t } = useI18n()
 
 const emit = defineEmits<{
-  addedEntries: [CollageEntry[]]
+  addedEntries: [CollageSearchResult[]]
 }>()
 const props = defineProps<{
   titleGroupId: number

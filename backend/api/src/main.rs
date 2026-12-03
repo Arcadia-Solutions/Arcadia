@@ -104,17 +104,6 @@ async fn main() -> std::io::Result<()> {
         .await
         .expect("failed to connect to redis, check the redis configuration");
 
-    // Initialize and start periodic tasks before starting the web server
-    // This ensures that if periodic tasks fail to initialize (e.g., an invalid bonus formula),
-    // the entire application fails to start
-    let scheduler = run_periodic_tasks(
-        Arc::clone(&pool),
-        Arc::clone(&redis_pool),
-        config.periodic_tasks.clone(),
-    )
-    .await
-    .expect("Failed to initialize periodic tasks");
-
     // Load settings from database on startup
     let settings = pool
         .get_arcadia_settings()
@@ -127,6 +116,30 @@ async fn main() -> std::io::Result<()> {
         config,
         settings,
     ));
+
+    // Before the periodic tasks start, so their first run (e.g. the materialized view refresh) is
+    // done on the fixtures
+    let demo_fixtures = arc.api.demo_mode.then(|| {
+        DEMO_FIXTURES.expect(
+            "api.demo_mode is enabled but the API was built without it, rebuild it to embed the fixtures",
+        )
+    });
+    if let Some(fixtures) = demo_fixtures {
+        reset_demo(&arc, fixtures)
+            .await
+            .expect("Failed to reset the demo database to the fixtures");
+    }
+
+    // Initialize and start periodic tasks before starting the web server
+    // This ensures that if periodic tasks fail to initialize (e.g., an invalid bonus formula),
+    // the entire application fails to start
+    let scheduler = run_periodic_tasks(
+        Arc::clone(&pool),
+        Arc::clone(&redis_pool),
+        arc.periodic_tasks.clone(),
+    )
+    .await
+    .expect("Failed to initialize periodic tasks");
 
     // registered here as asking the providers needs the HTTP clients and the plugins of `Arcadia`
     let ratings_arc = arc.clone();
@@ -146,13 +159,7 @@ async fn main() -> std::io::Result<()> {
         .await
         .expect("Failed to schedule the public ratings fetch task");
 
-    if arc.api.demo_mode {
-        let fixtures = DEMO_FIXTURES.expect(
-            "api.demo_mode is enabled but the API was built without it, rebuild it to embed the fixtures",
-        );
-        reset_demo(&arc, fixtures)
-            .await
-            .expect("Failed to reset the demo database to the fixtures");
+    if let Some(fixtures) = demo_fixtures {
         let demo_arc = arc.clone();
         scheduler
             .add(

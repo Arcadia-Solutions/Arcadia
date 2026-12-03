@@ -18,7 +18,7 @@ For development tool installation instructions, see the [Developer Setup](dev-se
 
 1. Clone the repository and navigate to it:
    ```bash
-   git clone https://github.com/Arcadia-Solutions/arcadia.git
+   git clone --recurse-submodules https://github.com/Arcadia-Solutions/arcadia.git
    cd arcadia
    ```
 2. Set up PostgreSQL database and run migrations

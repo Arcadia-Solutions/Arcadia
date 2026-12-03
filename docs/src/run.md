@@ -5,8 +5,14 @@ Arcadia can be deployed using Docker Compose (recommended) or directly on bare m
 ## 1. Clone Repository
 
 ```bash
-git clone https://github.com/Arcadia-Solutions/arcadia.git
+git clone --recurse-submodules https://github.com/Arcadia-Solutions/arcadia.git
 cd arcadia
+```
+
+`--recurse-submodules` also fetches the `elysia` submodule, which the [image host](image-host.md) is built from. If you already cloned without it, fetch it with:
+
+```bash
+git submodule update --init elysia
 ```
 
 ## 2. Choose Deployment Method

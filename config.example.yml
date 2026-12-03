@@ -70,7 +70,7 @@ api:
   max_page_size: 100
   # Biggest torrent accepted on upload, in bytes (1 TiB here).
   max_torrent_size_bytes: 1099511627776
-  # Demo mode: the database is reset to the fixtures every day at midnight UTC, emails are not
+  # Demo mode: the database is reset to the fixtures on startup and every day at midnight UTC, emails are not
   # sent, some destructive actions can not be done and the tracker exits right after starting.
   # The fixtures are only embedded in the API when this is enabled at build time: the API must
   # be rebuilt after changing it.

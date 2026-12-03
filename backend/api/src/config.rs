@@ -118,7 +118,7 @@ pub struct ApiConfig {
     /// ip address when there is no reverse proxy.
     #[serde(default)]
     pub reverse_proxy_client_ip_header_name: Option<String>,
-    /// Demo mode: the database is reset to the fixtures every day, emails are not sent
+    /// Demo mode: the database is reset to the fixtures on startup and every day, emails are not sent
     /// and the actions that would break the demo for the other visitors are refused.
     #[serde(default)]
     pub demo_mode: bool,

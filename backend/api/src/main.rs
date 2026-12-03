@@ -57,7 +57,7 @@ async fn main() -> std::io::Result<()> {
 
     if config.api.demo_mode {
         log::info!(
-            "Demo mode enabled, the database is reset to the fixtures every day at midnight UTC"
+            "Demo mode enabled, the database is reset to the fixtures on startup and every day at midnight UTC"
         );
     }
 
@@ -150,6 +150,9 @@ async fn main() -> std::io::Result<()> {
         let fixtures = DEMO_FIXTURES.expect(
             "api.demo_mode is enabled but the API was built without it, rebuild it to embed the fixtures",
         );
+        reset_demo(&arc, fixtures)
+            .await
+            .expect("Failed to reset the demo database to the fixtures");
         let demo_arc = arc.clone();
         scheduler
             .add(

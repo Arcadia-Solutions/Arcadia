@@ -12,7 +12,7 @@ Arcadia's backend is a [REST](https://en.wikipedia.org/wiki/REST) API written in
 
 API calls are forwarded to `handlers`, database requests are done by `repositories`, objects are defined by `models`. Directories with those names contain the relevant code.
 
-A swagger for the API is available at `http://localhost:8080/swagger-ui/`
+A swagger for the API is available at `/api/swagger-ui/` and one for the tracker at `/announce/swagger-ui/`, their specs are served at `/api/openapi.json` and `/announce/openapi.json`
 
 ## Frontend
 

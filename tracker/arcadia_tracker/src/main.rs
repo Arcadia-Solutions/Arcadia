@@ -55,10 +55,10 @@ async fn main() -> std::io::Result<()> {
             .service(
                 web::scope("")
                     .wrap(TracingLogger::<RootSpanBuilderWithoutTarget>::new())
-                    // before the legacy `{passkey}` scope of `init`, which would match it otherwise
+                    // before the `/announce/{passkey}` and legacy `{passkey}` routes of `init`, which would match it otherwise
                     .service(
-                        SwaggerUi::new("/swagger-ui/{_:.*}")
-                            .url("/swagger-json/openapi.json", ApiDoc::openapi()),
+                        SwaggerUi::new("/announce/swagger-ui/{_:.*}")
+                            .url("/announce/openapi.json", ApiDoc::openapi()),
                     )
                     .configure(init),
             )

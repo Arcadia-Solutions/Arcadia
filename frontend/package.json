@@ -19,7 +19,7 @@
     "format": "prettier --write src/",
     "check-format": "prettier --check src",
     "kiwi:setup": "docker build --target kiwi-true -t arcadia-kiwi-builder -f Dockerfile .. && docker run --rm -v $(pwd)/../kiwiirc/dist:/out arcadia-kiwi-builder cp -r /kiwi/dist/. /out/",
-    "gen:api": "openapi-generator-cli generate -g typescript-axios -i ${OPENAPI_SPEC:-http://127.0.0.1:8080/swagger-json/openapi.json} -o ./src/services/api-schema -t .openapi-generator/templates --config .openapi-generator/openapi-generator.config.json --global-property=apiDocs=false,modelDocs=false,skipFormModel=false"
+    "gen:api": "openapi-generator-cli generate -g typescript-axios -i ${OPENAPI_SPEC:-http://127.0.0.1:8080/api/openapi.json} -o ./src/services/api-schema -t .openapi-generator/templates --config .openapi-generator/openapi-generator.config.json --global-property=apiDocs=false,modelDocs=false,skipFormModel=false"
   },
   "dependencies": {
     "@bbob/html": "^4.4.1",

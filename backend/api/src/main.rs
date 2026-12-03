@@ -17,7 +17,7 @@ use std::io::Write;
 use std::sync::Arc;
 use tracing_actix_web::TracingLogger;
 use utoipa::OpenApi;
-use utoipa_swagger_ui::SwaggerUi;
+use utoipa_swagger_ui::{Config as SwaggerConfig, SwaggerUi, Url};
 
 /// Name reported to the telemetry collector for this service.
 const OTEL_SERVICE_NAME: &str = "arcadia-api";
@@ -172,11 +172,17 @@ async fn main() -> std::io::Result<()> {
             .service(
                 web::scope("")
                     .wrap(TracingLogger::default())
-                    .configure(init::<RedisPool>)
+                    // public, and registered before the /api scope so its JWT authentication doesn't apply.
+                    // The tracker's spec is reached through the reverse proxy, see frontend/Caddyfile
                     .service(
-                        SwaggerUi::new("/swagger-ui/{_:.*}")
-                            .url("/swagger-json/openapi.json", ApiDoc::openapi()),
-                    ),
+                        SwaggerUi::new("/api/swagger-ui/{_:.*}")
+                            .url("/api/openapi.json", ApiDoc::openapi())
+                            .config(SwaggerConfig::new([
+                                Url::new("backend", "/api/openapi.json"),
+                                Url::new("tracker", "/announce/openapi.json"),
+                            ])),
+                    )
+                    .configure(init::<RedisPool>),
             )
     })
     .bind(server_url)?

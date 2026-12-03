@@ -24,6 +24,12 @@ arcadia.example.com {
         }
     }
 
+    # Tracker swagger-ui and API spec, the spec is also listed in the backend's swagger-ui at /api/swagger-ui/
+    @trackerDocs path /announce/openapi.json /announce/swagger-ui*
+    handle @trackerDocs {
+        reverse_proxy tracker:8081
+    }
+
     # KiwiIRC Web Client (static assets)
     redir /kiwiirc /kiwiirc/
     handle_path /kiwiirc/* {

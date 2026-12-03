@@ -194,6 +194,10 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+      '^/announce/(openapi\\.json|swagger-ui)': {
+        target: 'http://localhost:8081',
+        changeOrigin: true,
+      },
       '/webirc/websocket': {
         target: 'ws://localhost:8097',
         ws: true,

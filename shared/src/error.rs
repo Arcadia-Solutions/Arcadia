@@ -9,7 +9,7 @@ pub enum DecodeError {
 #[derive(Error, Debug)]
 pub enum Error {
     #[error("Database error: {0}")]
-    DatabseError(String),
+    DatabaseError(String),
     #[error("Decoding error: {0}")]
     DecodingError(String),
 }

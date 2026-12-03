@@ -197,7 +197,7 @@ pub struct UserCreatedTitleGroup {
     pub external_links: Vec<String>,
     pub trailers: Vec<String>,
     // pub artists_affiliated: //(multiple categories, multiple in each category) (composer, remixer, actors, developers, etc.)
-    // pub entities_affiliated (multiple categories, mutliple in each category) (publisher, record label, franchise, etc.)
+    // pub entities_affiliated (multiple categories, multiple in each category) (publisher, record label, franchise, etc.)
     pub category: Option<TitleGroupCategory>, // ((movie: feature film, short film), (music: ep, album, compilation))
     pub content_type: ContentType,            // movies, tv shows, books, games, etc
     pub tags: Vec<String>,

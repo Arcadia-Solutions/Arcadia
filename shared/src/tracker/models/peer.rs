@@ -129,7 +129,7 @@ pub async fn remove_peers_from_database(db: &PgPool, peers: &Vec<peer_update::In
     )
     .execute(db)
     .await
-    .map_err(|e| Error::DatabseError(e.to_string()));
+    .map_err(|e| Error::DatabaseError(e.to_string()));
 
     if let Err(e) = result {
         // TODO: reinsert the updates that failed and retry

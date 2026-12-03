@@ -703,10 +703,10 @@ export interface ConversationSearchQuery {
 export interface ConversationSearchResult {
     'conversation_created_at': string;
     'conversation_id': number;
-    'correspondant_banned': boolean;
-    'correspondant_id': number;
-    'correspondant_username': string;
-    'correspondant_warned': boolean;
+    'correspondent_banned': boolean;
+    'correspondent_id': number;
+    'correspondent_username': string;
+    'correspondent_warned': boolean;
     'last_message_created_at': string;
     'last_message_created_by_id': number;
     'last_message_created_by_username': string;
@@ -2714,10 +2714,10 @@ export interface PaginatedResultsConversationSearchResult {
 export interface PaginatedResultsConversationSearchResultResultsInner {
     'conversation_created_at': string;
     'conversation_id': number;
-    'correspondant_banned': boolean;
-    'correspondant_id': number;
-    'correspondant_username': string;
-    'correspondant_warned': boolean;
+    'correspondent_banned': boolean;
+    'correspondent_id': number;
+    'correspondent_username': string;
+    'correspondent_warned': boolean;
     'last_message_created_at': string;
     'last_message_created_by_id': number;
     'last_message_created_by_username': string;

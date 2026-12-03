@@ -487,7 +487,7 @@ pub struct UserWarning {
     pub expires_at: Option<DateTime<Utc>>,
     pub reason: String,
     pub created_by_id: i32,
-    pub ban: bool, // wether or not this warning bans the user
+    pub ban: bool, // whether or not this warning bans the user
     #[schema(value_type = Option<String>, format = DateTime)]
     pub removed_at: Option<DateTime<Utc>>,
     pub removed_by_id: Option<i32>,

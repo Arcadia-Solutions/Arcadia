@@ -4,7 +4,7 @@ use chrono::{DateTime, Local};
 use serde::{Deserialize, Serialize};
 // use sqlx::PgPool;
 
-// TODO: use this to populate the torrent activites table
+// TODO: use this to populate the torrent activities table
 // or something else if we find a better solution
 #[derive(Debug, Clone, Serialize, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord)]
 pub struct Index {

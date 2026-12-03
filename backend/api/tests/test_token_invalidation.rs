@@ -22,7 +22,7 @@ async fn test_reject_invalidated_tokens(pool: PgPool) {
     let (service, user) =
         create_test_app_and_login(Arc::clone(&pool), redis_pool, TestUser::Standard).await;
 
-    // test that valid token by sending a request to an authenitcated endpoint
+    // test that valid token by sending a request to an authenticated endpoint
     let req = TestRequest::get()
         .uri("/api/users/me")
         .insert_header(("authorization", format!("Bearer {}", user.token.clone())))

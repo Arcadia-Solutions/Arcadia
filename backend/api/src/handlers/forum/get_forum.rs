@@ -20,7 +20,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
-    let forum_categories = arc.pool.find_forum_cateogries_hierarchy(user.sub).await?;
+    let forum_categories = arc.pool.find_forum_categories_hierarchy(user.sub).await?;
     let search_forum_threads_form = ForumSearchQuery {
         thread_name: None,
         page_size: 5,

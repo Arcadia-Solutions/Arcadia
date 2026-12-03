@@ -73,10 +73,10 @@
           <template #body="slotProps">
             <UsernameEnriched
               :user="{
-                id: slotProps.data.correspondant_id,
-                username: slotProps.data.correspondant_username,
-                warned: slotProps.data.correspondant_warned,
-                banned: slotProps.data.correspondant_banned,
+                id: slotProps.data.correspondent_id,
+                username: slotProps.data.correspondent_username,
+                warned: slotProps.data.correspondent_warned,
+                banned: slotProps.data.correspondent_banned,
               }"
             />
           </template>

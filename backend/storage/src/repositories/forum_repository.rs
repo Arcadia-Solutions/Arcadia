@@ -482,7 +482,7 @@ impl ConnectionPool {
         Ok(())
     }
 
-    pub async fn find_forum_cateogries_hierarchy(
+    pub async fn find_forum_categories_hierarchy(
         &self,
         user_id: i32,
     ) -> Result<Vec<ForumCategoryHierarchy>> {

@@ -211,7 +211,7 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
         )
         .execute(db)
         .await
-        .map_err(|e| Error::DatabseError(e.to_string()));
+        .map_err(|e| Error::DatabaseError(e.to_string()));
 
         let peers_rows_affected = match result {
             Ok(query_result) => {
@@ -306,7 +306,7 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
         )
         .execute(db)
         .await
-        .map_err(|e| Error::DatabseError(e.to_string()));
+        .map_err(|e| Error::DatabaseError(e.to_string()));
 
         let torrent_activities_rows_affected = match torrent_activities_result {
             Ok(query_result) => query_result.rows_affected(),

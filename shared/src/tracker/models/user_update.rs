@@ -81,7 +81,7 @@ impl Flushable<UserUpdate> for Mutex<Queue<Index, UserUpdate>> {
                     &real_downloaded_deltas
                 )
                 .execute(db)
-                .await.map_err(|e| Error::DatabseError(e.to_string()));
+                .await.map_err(|e| Error::DatabaseError(e.to_string()));
 
         match result {
             Ok(query_result) => {

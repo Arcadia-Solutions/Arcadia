@@ -47,7 +47,7 @@
       </div>
     </div>
   </ContentContainer>
-  <!-- Only comments that containt the 'locked' key can be edited -->
+  <!-- Only comments that contain the 'locked' key can be edited -->
   <Dialog closeOnEscape modal v-model:visible="editCommentDialogVisible" v-if="'locked' in comment">
     <EditCommentDialog :initialComment="comment" @commentEdited="updateComment" :showLockOption="hasEditPermission" />
   </Dialog>

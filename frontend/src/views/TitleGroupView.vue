@@ -15,7 +15,7 @@
             <i
               v-else
               v-tooltip.top="t(`title_group.${titleGroupAndAssociatedData.is_subscribed_to_torrents ? 'un' : ''}subscribe_to_torrents`)"
-              @click="toggleTorrentSubscribtion"
+              @click="toggleTorrentSubscription"
               :class="`pi pi-bell${titleGroupAndAssociatedData.is_subscribed_to_torrents ? '-slash' : ''}`"
             />
             <span class="icon-letter">T</span>
@@ -23,7 +23,7 @@
             <i
               v-else
               v-tooltip.top="t(`title_group.${titleGroupAndAssociatedData.is_subscribed_to_comments ? 'un' : ''}subscribe_to_comments`)"
-              @click="toggleCommentSubscribtion"
+              @click="toggleCommentSubscription"
               :class="`pi pi-bell${titleGroupAndAssociatedData.is_subscribed_to_comments ? '-slash' : ''}`"
             />
             <span class="icon-letter">C</span>
@@ -398,7 +398,7 @@ const requestTorrent = () => {
   router.push({ path: '/new-torrent-request' })
 }
 
-const toggleTorrentSubscribtion = () => {
+const toggleTorrentSubscription = () => {
   const titleGroupData = titleGroupAndAssociatedData.value
   if (titleGroupData) {
     togglingTorrentSubscription.value = true
@@ -418,7 +418,7 @@ const toggleTorrentSubscribtion = () => {
       })
   }
 }
-const toggleCommentSubscribtion = () => {
+const toggleCommentSubscription = () => {
   const titleGroupData = titleGroupAndAssociatedData.value
   if (titleGroupData) {
     togglingCommentSubscription.value = true

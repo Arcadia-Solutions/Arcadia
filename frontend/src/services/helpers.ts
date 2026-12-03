@@ -517,7 +517,7 @@ export const formatDateTimeLabel = (period: string, interval: StatsInterval): st
 /**
  * Handle keydown events on a form and prevent implicit submit when the return key is pressed
  * Only use via @keydown.enter for now
- * @param {KeyboardEvent} event The keyboard event emmited by the form
+ * @param {KeyboardEvent} event The keyboard event emitted by the form
  *
  */
 export const validatePasswordStrength = (password: string, t: (key: string) => string): { isValid: boolean; message: string } => {

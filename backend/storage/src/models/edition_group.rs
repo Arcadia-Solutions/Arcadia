@@ -53,7 +53,7 @@ pub enum Source {
 
 // This represents encodes/transcodes of the same edition.
 // All the torrents in it originate from the same source.
-// It is independant people that produced multiple encodes/transcodes alongside the original one(s).
+// It is independent people that produced multiple encodes/transcodes alongside the original one(s).
 // Every attribute is specific to the edition, no information should be entered about the torrents or the title
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
 pub struct EditionGroup {

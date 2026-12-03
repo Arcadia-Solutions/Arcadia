@@ -147,7 +147,7 @@ impl Flushable<AnnounceErrorUpdate> for Mutex<Queue<Index, AnnounceErrorUpdate>>
         )
         .execute(db)
         .await
-        .map_err(|e| Error::DatabseError(e.to_string()));
+        .map_err(|e| Error::DatabaseError(e.to_string()));
 
         match result {
             Ok(query_result) => {

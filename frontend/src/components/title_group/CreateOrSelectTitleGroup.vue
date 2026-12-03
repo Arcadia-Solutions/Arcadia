@@ -89,7 +89,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   done: [titleGroup: TitleGroup | TitleGroupLite]
   editionGroupDataFound: [editionGroup: UserCreatedEditionGroup]
-  siwtchedToCreate: []
+  switchedToCreate: []
 }>()
 const action = ref<'select' | 'create'>('select')
 const existingTitleGroupModalVisible = ref(false)
@@ -149,7 +149,7 @@ const titleGroupCreated = (titleGroup: TitleGroup | TitleGroupLite) => {
 }
 const createNew = () => {
   action.value = 'create'
-  emit('siwtchedToCreate')
+  emit('switchedToCreate')
 }
 const updateTitleGroupForm = (form: Partial<UserCreatedTitleGroupForm>) => {
   if (form.affiliated_artists && form.affiliated_artists.length === 0) {

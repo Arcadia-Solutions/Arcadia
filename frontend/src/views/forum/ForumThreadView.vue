@@ -33,7 +33,7 @@
         <i
           v-else
           v-tooltip.top="t(`general.${forumThread.is_subscribed ? 'un' : ''}subscribe`)"
-          @click="toggleSubscribtion"
+          @click="toggleSubscription"
           :class="`pi pi-bell${forumThread.is_subscribed ? '-slash' : ''}`"
         />
       </div>
@@ -296,7 +296,7 @@ const sendPost = () => {
     .finally(() => (sendingPost.value = false))
 }
 
-const toggleSubscribtion = () => {
+const toggleSubscription = () => {
   if (forumThread.value) {
     togglingSubscription.value = true
     const threadId = parseInt(route.params.id.toString())

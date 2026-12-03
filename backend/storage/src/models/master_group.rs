@@ -13,7 +13,7 @@ use utoipa::ToSchema;
 // When they are used, SimilarMasterGroups should be favored over SimilarTitleGroups for similarities/recommendations
 //
 // To make the search faster, as this is a heavily used function of the site
-// we could have each torrent linked to their TitleGroup and MasterGroup in addition to the exising EditionGroup link
+// we could have each torrent linked to their TitleGroup and MasterGroup in addition to the existing EditionGroup link
 // this is a form of denormalization, but as torrents should not change groups (unless a rare edit), it might be a good consideration
 //
 // or adding some sort of cache/search engine on top, that has the data deserialized

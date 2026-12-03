@@ -22,11 +22,11 @@ use arcadia_storage::{
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(
-    serie: Json<UserCreatedSeries>,
+    form: Json<UserCreatedSeries>,
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
-    let series = arc.pool.create_series(&serie, user.sub).await?;
+    let series = arc.pool.create_series(&form, user.sub).await?;
 
     Ok(HttpResponse::Created().json(series))
 }

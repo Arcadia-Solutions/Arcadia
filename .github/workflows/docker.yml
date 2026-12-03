@@ -16,17 +16,51 @@ on:
       - "docs/**"
 
 jobs:
-  build:
+  # lists the images whose build inputs changed, each filter mirrors what its Dockerfile copies
+  changes:
     runs-on: ubuntu-latest
+    outputs:
+      services: ${{ github.event_name == 'workflow_dispatch' && '["backend","init_db","tracker","frontend","backup_cron"]' || steps.filter.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            backend:
+              - &common [.github/workflows/docker.yml, .dockerignore, compose.yml, config.ci.yml]
+              - &workspace [Cargo.toml, Cargo.lock, rust-toolchain, .sqlx/**, shared/**, backend/**/Cargo.toml, backend/api/vendored/**]
+              - backend/**
+              - tracker/arcadia_tracker/**
+            init_db:
+              - *common
+              - &init_db [backend/api/Dockerfile, backend/storage/migrations/**]
+            tracker:
+              - *common
+              - *workspace
+              # its smoke test runs the init_db image
+              - *init_db
+              - tracker/arcadia_tracker/**
+            frontend:
+              - *common
+              - frontend/**
+              - kiwiirc/**
+              - elysia
+            backup_cron:
+              - *common
+              - backup/cron.Dockerfile
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.services != '[]'
+    runs-on: ubuntu-latest
+    env:
+      # the images that serve http, smoke tested below
+      SMOKE: ${{ matrix.service == 'backend' || matrix.service == 'tracker' }}
     strategy:
       fail-fast: false
       matrix:
-        service: [backend, init_db, tracker, frontend, backup_cron]
-        include:
-          - service: backend
-            smoke: true
-          - service: tracker
-            smoke: true
+        service: ${{ fromJSON(needs.changes.outputs.services) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,8 +80,8 @@ jobs:
           source: .
           files: compose.yml
           # the smoke test runs the migrations, so it needs the init_db image too
-          targets: ${{ matrix.service }}${{ matrix.smoke && ',init_db' || '' }}
-          load: ${{ !!matrix.smoke }}
+          targets: ${{ matrix.service }}${{ env.SMOKE == 'true' && ',init_db' || '' }}
+          load: ${{ env.SMOKE == 'true' }}
           # tags match compose's own image names for the arcadia-ci project, so `up --no-build`
           # runs the images built here
           set: |
@@ -61,10 +95,10 @@ jobs:
       # starts the service with its database and checks it answers, which catches a runtime image
       # that cannot run the binary (e.g. "GLIBC_2.38 not found")
       - name: Smoke test
-        if: matrix.smoke
+        if: env.SMOKE == 'true'
         # waits on the compose healthcheck, which calls /health
         run: docker compose -p arcadia-ci up -d --no-build --wait --wait-timeout 180 ${{ matrix.service }}
 
       - name: Smoke test logs
-        if: failure() && matrix.smoke
+        if: failure() && env.SMOKE == 'true'
         run: docker compose -p arcadia-ci logs

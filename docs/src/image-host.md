@@ -48,7 +48,7 @@ auth:
     status_endpoint: "https://arcadia.example.com/api/oauth/users/{sub}/status"
 ```
 
-The issuer must be reachable from the `elysia` container.
+The issuer must be reachable from the `elysia_backend` container.
 
 In Arcadia's `config.yml`, configure the `oidc` section with the same values, and point `image_host` at Elysia's backend:
 

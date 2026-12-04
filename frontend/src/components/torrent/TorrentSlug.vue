@@ -98,7 +98,7 @@ const computedSlug = computed(() => {
   // if (props.editionGroup?.name && props.sortedBy !== 'edition') {
   //   firstPart.push(props.editionGroup.name)
   // }
-  if (props.torrent.container && props.torrent.audio_codec !== props.torrent.container) {
+  if (props.torrent.container && props.torrent.audio_codec?.toLowerCase() !== props.torrent.container.toLowerCase()) {
     firstPart.push(props.torrent.container)
   }
   if (props.torrent.audio_codec && props.sortedBy !== 'audio_codec') {

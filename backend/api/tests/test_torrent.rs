@@ -2262,3 +2262,38 @@ async fn test_uploader_cannot_delete_their_torrent_after_a_day(pool: PgPool) {
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
     assert!(pool.find_torrent(900).await.is_ok());
 }
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
+async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) {
+    #[derive(Debug, Deserialize)]
+    struct HomePage {
+        latest_uploads: Vec<TitleGroupHierarchyLite>,
+    }
+
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let get_home = || {
+        test::TestRequest::get()
+            .uri("/api/home")
+            .insert_header(auth_header(&user.token))
+            .to_request()
+    };
+
+    let home: HomePage =
+        common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::CREATED)
+            .await;
+    assert!(home.latest_uploads.is_empty());
+
+    let torrent: Value = upload_test_torrent(&service, &user.token, "TESTGROUP").await;
+
+    // listed right away, without waiting for the materialized view refresh
+    let home: HomePage =
+        common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::CREATED)
+            .await;
+    assert_eq!(home.latest_uploads.len(), 1);
+    assert_eq!(
+        home.latest_uploads[0].edition_groups.0[0].torrents.0[0].id as i64,
+        torrent["id"].as_i64().unwrap()
+    );
+}

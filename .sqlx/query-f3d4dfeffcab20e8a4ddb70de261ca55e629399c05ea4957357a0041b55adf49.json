@@ -1,0 +1,281 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT tg.id, tg.name, tg.covers,\n            tg.category AS \"category: _\", tg.content_type AS \"content_type: _\",\n            ARRAY(\n                SELECT tag.name\n                FROM title_group_applied_tags applied_tag\n                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id\n                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL\n            )::TEXT[] AS \"tags!\",\n            tg.original_release_date,\n            tg.original_release_date_only_year_known,\n            tg.platform AS \"platform: _\",\n            '[]'::jsonb AS \"edition_groups!: _\",\n            '[]'::jsonb AS \"affiliated_artists!: _\",\n            CASE\n                WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name)\n                ELSE NULL\n            END AS \"series: _\",\n            tg.user_rating_average,\n            tg.user_rating_count,\n            COALESCE((\n                SELECT jsonb_agg(jsonb_build_object(\n                    'external_link', r.external_link, 'rating', r.rating,\n                    'votes', r.votes, 'collected_at', r.collected_at\n                ) ORDER BY r.external_link)\n                FROM public_ratings r\n                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL\n            ), '[]') AS \"public_ratings!: _\"\n            FROM (\n                SELECT edition_groups.title_group_id, MAX(latest_torrents.created_at) AS latest_upload_at\n                FROM (\n                    -- ponytail: only looks at the latest uploads, a title group with more torrents\n                    -- than this among them leaves fewer title groups than asked for\n                    SELECT edition_group_id, created_at\n                    FROM torrents\n                    WHERE deleted_at IS NULL\n                    ORDER BY created_at DESC\n                    LIMIT $1::BIGINT * 10\n                ) AS latest_torrents\n                JOIN edition_groups ON edition_groups.id = latest_torrents.edition_group_id\n                GROUP BY edition_groups.title_group_id\n                ORDER BY latest_upload_at DESC\n                LIMIT $1\n            ) AS latest_title_groups\n            JOIN title_groups tg ON tg.id = latest_title_groups.title_group_id\n            LEFT JOIN series s ON s.id = tg.series_id\n            ORDER BY latest_title_groups.latest_upload_at DESC\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "covers",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "covers"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "category: _",
+        "type_info": {
+          "Custom": {
+            "name": "title_group_category_enum",
+            "kind": {
+              "Enum": [
+                "Ep",
+                "Album",
+                "Single",
+                "Soundtrack",
+                "Anthology",
+                "Compilation",
+                "Remix",
+                "Bootleg",
+                "Mixtape",
+                "ConcertRecording",
+                "DjMix",
+                "FeatureFilm",
+                "ShortFilm",
+                "Game",
+                "Program",
+                "Illustrated",
+                "Periodical",
+                "Book",
+                "Article",
+                "Manual",
+                "Other"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "content_type: _",
+        "type_info": {
+          "Custom": {
+            "name": "content_type_enum",
+            "kind": {
+              "Enum": [
+                "movie",
+                "video",
+                "tv_show",
+                "music",
+                "podcast",
+                "software",
+                "book",
+                "live_performance",
+                "collection"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "content_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tags!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "original_release_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "original_release_date"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "original_release_date_only_year_known",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "original_release_date_only_year_known"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "platform: _",
+        "type_info": {
+          "Custom": {
+            "name": "platform_enum",
+            "kind": {
+              "Enum": [
+                "Linux",
+                "MacOS",
+                "IOS",
+                "AppleBandaiPippin",
+                "AppleII",
+                "Android",
+                "Windows",
+                "DOS",
+                "Xbox",
+                "Xbox360",
+                "XboxOne",
+                "XboxSeriesXS",
+                "Playstation",
+                "Playstation2",
+                "Playstation3",
+                "Playstation4",
+                "Playstation5",
+                "PlaystationPortable",
+                "PlaystationVita",
+                "GameBoy",
+                "GameBoyAdvance",
+                "GameBoyColor",
+                "NES",
+                "SNES",
+                "N64",
+                "ThreeDS",
+                "New3DS",
+                "DS",
+                "VirtualBoy",
+                "GameCube",
+                "Wii",
+                "WiiU",
+                "Switch",
+                "Switch2",
+                "Dreamcast",
+                "GameGear",
+                "MasterSystem",
+                "MegaDrive",
+                "Pico",
+                "Saturn",
+                "SG1000",
+                "Atari2600",
+                "Atari5200",
+                "Atari7800",
+                "AtariJaguar",
+                "AtariLynx",
+                "AtariST",
+                "AmstradCPC",
+                "BandaiWonderSwan",
+                "BandaiWonderSwanColor",
+                "Commodore64",
+                "Commodore128",
+                "CommodoreAmiga",
+                "AmigaCD32",
+                "CommodorePlus4",
+                "CommodoreVIC20"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "platform"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "edition_groups!: _",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "affiliated_artists!: _",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "series: _",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "user_rating_average",
+        "type_info": "Float4",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "user_rating_average"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "user_rating_count",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "user_rating_count"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "public_ratings!: _",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      true,
+      false,
+      true,
+      null,
+      null,
+      null,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "f3d4dfeffcab20e8a4ddb70de261ca55e629399c05ea4957357a0041b55adf49"
+}

@@ -1006,6 +1006,98 @@ impl ConnectionPool {
         .await
         .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
 
+        let title_groups = self
+            .attach_edition_groups_and_torrents(
+                title_groups,
+                form,
+                requesting_user_id,
+                can_see_anonymous_uploads,
+            )
+            .await?;
+
+        Ok(PaginatedResults {
+            results: title_groups,
+            page: form.page as u32,
+            page_size: form.page_size as u32,
+            total_items: total_title_groups_count,
+        })
+    }
+
+    /// The title groups of the most recently uploaded torrents, read from the tables instead of
+    /// title_group_hierarchy_lite, so that a new upload is listed before the view is refreshed.
+    pub async fn find_latest_uploads(
+        &self,
+        form: &TorrentSearch,
+    ) -> Result<Vec<TitleGroupHierarchyLite>> {
+        let title_groups = sqlx::query_as!(
+            TitleGroupHierarchyLite,
+            r#"
+            SELECT tg.id, tg.name, tg.covers,
+            tg.category AS "category: _", tg.content_type AS "content_type: _",
+            ARRAY(
+                SELECT tag.name
+                FROM title_group_applied_tags applied_tag
+                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id
+                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL
+            )::TEXT[] AS "tags!",
+            tg.original_release_date,
+            tg.original_release_date_only_year_known,
+            tg.platform AS "platform: _",
+            '[]'::jsonb AS "edition_groups!: _",
+            '[]'::jsonb AS "affiliated_artists!: _",
+            CASE
+                WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name)
+                ELSE NULL
+            END AS "series: _",
+            tg.user_rating_average,
+            tg.user_rating_count,
+            COALESCE((
+                SELECT jsonb_agg(jsonb_build_object(
+                    'external_link', r.external_link, 'rating', r.rating,
+                    'votes', r.votes, 'collected_at', r.collected_at
+                ) ORDER BY r.external_link)
+                FROM public_ratings r
+                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
+            ), '[]') AS "public_ratings!: _"
+            FROM (
+                SELECT edition_groups.title_group_id, MAX(latest_torrents.created_at) AS latest_upload_at
+                FROM (
+                    -- ponytail: only looks at the latest uploads, a title group with more torrents
+                    -- than this among them leaves fewer title groups than asked for
+                    SELECT edition_group_id, created_at
+                    FROM torrents
+                    WHERE deleted_at IS NULL
+                    ORDER BY created_at DESC
+                    LIMIT $1::BIGINT * 10
+                ) AS latest_torrents
+                JOIN edition_groups ON edition_groups.id = latest_torrents.edition_group_id
+                GROUP BY edition_groups.title_group_id
+                ORDER BY latest_upload_at DESC
+                LIMIT $1
+            ) AS latest_title_groups
+            JOIN title_groups tg ON tg.id = latest_title_groups.title_group_id
+            LEFT JOIN series s ON s.id = tg.series_id
+            ORDER BY latest_title_groups.latest_upload_at DESC
+            "#,
+            form.page_size,
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
+
+        self.attach_edition_groups_and_torrents(title_groups, form, None, false)
+            .await
+    }
+
+    /// Fills the edition groups, torrents and affiliated artists of the title groups,
+    /// keeping only the ones matching the edition group and torrent filters of the form.
+    async fn attach_edition_groups_and_torrents(
+        &self,
+        title_groups: Vec<TitleGroupHierarchyLite>,
+        form: &TorrentSearch,
+        requesting_user_id: Option<i32>,
+        can_see_anonymous_uploads: bool,
+    ) -> Result<Vec<TitleGroupHierarchyLite>> {
         // second: get the edition groups that match the edition group filters, that are within the title groups
         // from the previous step
 
@@ -1200,7 +1292,7 @@ impl ConnectionPool {
             .find_affiliated_artists_lite_by_title_group_ids(&title_group_ids)
             .await?;
 
-        let title_groups = title_groups
+        Ok(title_groups
             .into_iter()
             .map(|mut tg| {
                 let edition_groups_with_torrents: Vec<EditionGroupHierarchyLite> = tg
@@ -1217,14 +1309,7 @@ impl ConnectionPool {
                 tg.affiliated_artists = Json(grouped_artists.remove(&tg.id).unwrap_or_default());
                 tg
             })
-            .collect();
-
-        Ok(PaginatedResults {
-            results: title_groups,
-            page: form.page as u32,
-            page_size: form.page_size as u32,
-            total_items: total_title_groups_count,
-        })
+            .collect())
     }
 
     #[expect(

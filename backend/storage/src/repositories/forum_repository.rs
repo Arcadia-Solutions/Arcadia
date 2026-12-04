@@ -507,12 +507,12 @@ impl ConnectionPool {
             FROM forum_sub_categories fsc
             INNER JOIN forum_categories fc ON fsc.forum_category_id = fc.id
             LEFT JOIN LATERAL (
-                SELECT fp.id, fp.created_at, fp.created_by_id, fp.forum_thread_id
-                FROM forum_posts fp
-                JOIN forum_threads ft_inner ON fp.forum_thread_id = ft_inner.id
+                SELECT ft_inner.latest_post_id
+                FROM forum_threads ft_inner
                 WHERE ft_inner.forum_sub_category_id = fsc.id
-                ORDER BY fp.created_at DESC LIMIT 1
-            ) AS fp ON TRUE
+                ORDER BY ft_inner.latest_post_created_at DESC NULLS LAST LIMIT 1
+            ) AS latest_thread ON TRUE
+            LEFT JOIN forum_posts fp ON fp.id = latest_thread.latest_post_id
             LEFT JOIN forum_threads ft ON fp.forum_thread_id = ft.id
             LEFT JOIN users u ON fp.created_by_id = u.id
             WHERE fsc.id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($1))
@@ -683,19 +683,8 @@ impl ConnectionPool {
                                 forum_threads ft
                             JOIN
                                 users u_thread ON ft.created_by_id = u_thread.id
-                            LEFT JOIN LATERAL (
-                                SELECT
-                                    fp.id,
-                                    fp.created_at,
-                                    fp.created_by_id
-                                FROM
-                                    forum_posts fp
-                                WHERE
-                                    fp.forum_thread_id = ft.id
-                                ORDER BY
-                                    fp.created_at DESC
-                                LIMIT 1
-                            ) AS fp_latest ON TRUE
+                            LEFT JOIN
+                                forum_posts fp_latest ON fp_latest.id = ft.latest_post_id
                             LEFT JOIN
                                 users u_post ON fp_latest.created_by_id = u_post.id
                             LEFT JOIN
@@ -1175,13 +1164,7 @@ impl ConnectionPool {
                 c.name AS category_name,
                 c.id AS category_id
             FROM forum_threads t
-            JOIN LATERAL (
-                SELECT p.*
-                FROM forum_posts p
-                WHERE p.forum_thread_id = t.id
-                ORDER BY p.created_at DESC
-                LIMIT 1
-            ) p ON TRUE
+            JOIN forum_posts p ON p.id = t.latest_post_id
             JOIN users u ON u.id = p.created_by_id
             JOIN forum_sub_categories s ON s.id = t.forum_sub_category_id
             JOIN forum_categories c ON c.id = s.forum_category_id
@@ -1189,7 +1172,7 @@ impl ConnectionPool {
             WHERE ($1::TEXT IS NULL OR t.name ILIKE '%' || $1 || '%')
               AND t.forum_sub_category_id NOT IN (SELECT * FROM forum_hidden_sub_category_ids($4))
 
-            ORDER BY p.created_at DESC
+            ORDER BY t.latest_post_created_at DESC NULLS LAST
 
             LIMIT $2 OFFSET $3;
             "#,

@@ -1,3 +1,4 @@
+use crate::services::home_cache_service::invalidate_home_cache;
 use actix_multipart::form::MultipartForm;
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_shared::tracker::models::torrent::APIInsertTorrent;
@@ -70,6 +71,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             arc.tracker.torrent_source_tag.as_deref(),
         )
         .await?;
+    invalidate_home_cache(&arc).await?;
 
     let payload = APIInsertTorrent {
         id: torrent.id as u32,

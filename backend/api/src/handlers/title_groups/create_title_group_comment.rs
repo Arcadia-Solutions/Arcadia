@@ -1,3 +1,4 @@
+use crate::services::home_cache_service::invalidate_home_cache;
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
     HttpResponse,
@@ -30,6 +31,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .pool
         .create_title_group_comment(&comment, user.sub)
         .await?;
+    invalidate_home_cache(&arc).await?;
 
     Ok(HttpResponse::Created().json(title_group_comment))
 }

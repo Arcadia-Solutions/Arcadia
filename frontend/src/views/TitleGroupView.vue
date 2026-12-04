@@ -77,7 +77,6 @@
           :editionGroups="titleGroupAndAssociatedData.edition_groups"
           :sortBy
           :preview="false"
-          showHeaders
           :seriesName="titleGroupAndAssociatedData.series?.name"
           :artistNames="titleGroupAndAssociatedData.affiliated_artists.map((a) => a.artist.name)"
           @editionGroupDeleted="editionGroupDeleted"

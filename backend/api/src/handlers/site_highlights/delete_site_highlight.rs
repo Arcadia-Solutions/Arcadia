@@ -32,6 +32,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let id = path.into_inner();
     arc.pool.delete_site_highlight(id).await?;
-    invalidate_home_cache(&arc, HomeCacheSection::SiteHighlights).await;
+    invalidate_home_cache(&arc, &[HomeCacheSection::SiteHighlights]).await;
     Ok(HttpResponse::Ok().finish())
 }

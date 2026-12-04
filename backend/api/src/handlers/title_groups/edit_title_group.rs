@@ -67,10 +67,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let updated_title_group = arc.pool.update_title_group(&form, title_group.id).await?;
     // the name and covers of the title group are shown in each of these sections
-    invalidate_home_cache(&arc, HomeCacheSection::LatestUploads).await;
-    invalidate_home_cache(&arc, HomeCacheSection::LatestTitleGroupComments).await;
-    invalidate_home_cache(&arc, HomeCacheSection::LatestTitleGroupRatings).await;
-    invalidate_home_cache(&arc, HomeCacheSection::SiteHighlights).await;
+    invalidate_home_cache(&arc, &HomeCacheSection::TITLE_GROUP_SECTIONS).await;
 
     fetch_title_group_public_ratings(
         &arc,

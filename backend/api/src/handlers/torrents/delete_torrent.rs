@@ -62,8 +62,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             "mark torrent as deleted",
         )
         .await;
-    // after the tracker, which must not wait on redis
-    invalidate_home_cache(&arc, HomeCacheSection::LatestUploads).await;
+    // after notifying the tracker, so that a slow or unreachable redis can't delay the tracker
+    // learning about the change, which affects announces
+    invalidate_home_cache(&arc, &[HomeCacheSection::LatestUploads]).await;
 
     Ok(HttpResponse::Ok().finish())
 }

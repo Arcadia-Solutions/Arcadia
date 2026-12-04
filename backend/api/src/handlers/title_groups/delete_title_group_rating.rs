@@ -41,7 +41,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc.pool
         .delete_title_group_rating(path.into_inner())
         .await?;
-    invalidate_home_cache(&arc, HomeCacheSection::LatestTitleGroupRatings).await;
+    invalidate_home_cache(&arc, &[HomeCacheSection::LatestTitleGroupRatings]).await;
 
     Ok(HttpResponse::Ok().finish())
 }

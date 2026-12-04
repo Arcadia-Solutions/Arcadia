@@ -118,7 +118,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .pool
         .update_torrent(&form, torrent.id, trumpable_notification.as_ref())
         .await?;
-    invalidate_home_cache(&arc, HomeCacheSection::LatestUploads).await;
+    invalidate_home_cache(&arc, &[HomeCacheSection::LatestUploads]).await;
 
     Ok(HttpResponse::Ok().json(updated_torrent))
 }

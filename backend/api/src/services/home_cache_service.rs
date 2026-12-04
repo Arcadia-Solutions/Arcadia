@@ -11,7 +11,6 @@ use arcadia_storage::{
             SiteWideTitleGroupRatingSearchQuery, TitleGroupRatingSearchOrderByColumn,
             TitleGroupRatingWithTitleGroup,
         },
-        torrent::{TorrentSearch, TorrentSearchOrderByColumn},
     },
     redis::{RedisInterface, RedisPoolInterface},
 };
@@ -49,6 +48,14 @@ impl HomeCacheSection {
         }
     }
 
+    /// the sections listing title groups, outdated by a change to a title group
+    pub const TITLE_GROUP_SECTIONS: [Self; 4] = [
+        Self::LatestUploads,
+        Self::LatestTitleGroupComments,
+        Self::LatestTitleGroupRatings,
+        Self::SiteHighlights,
+    ];
+
     fn generation_redis_key(self) -> String {
         format!("home_page_generation:{}", self.name())
     }
@@ -66,39 +73,29 @@ pub struct HomeCache {
     pub site_highlights: Vec<SiteHighlightForHome>,
 }
 
-async fn read_section_generation<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
-    section: HomeCacheSection,
-) -> std::result::Result<String, String> {
-    let generation = arc
-        .redis_pool
-        .connection()
-        .await
-        .map_err(|error| error.to_string())?
-        .get(section.generation_redis_key())
-        .await
-        .map_err(|error| error.to_string())?;
-    Ok(generation.unwrap_or_else(|| HOME_CACHE_INITIAL_GENERATION.to_string()))
-}
-
+/// Returns the section's current generation, and its cached value under that generation
 async fn read_section<R: RedisPoolInterface, T: DeserializeOwned>(
     arc: &Arcadia<R>,
     section: HomeCacheSection,
-    generation: &str,
-) -> std::result::Result<Option<T>, String> {
-    let cached_section = arc
+) -> std::result::Result<(String, Option<T>), String> {
+    let mut redis = arc
         .redis_pool
         .connection()
         .await
-        .map_err(|error| error.to_string())?
-        .get(section.redis_key(generation))
-        .await
         .map_err(|error| error.to_string())?;
-    cached_section
-        .map(|cached_section| {
-            serde_json::from_str(&cached_section).map_err(|error| error.to_string())
-        })
+    let generation = redis
+        .get(section.generation_redis_key())
+        .await
+        .map_err(|error| error.to_string())?
+        .unwrap_or_else(|| HOME_CACHE_INITIAL_GENERATION.to_string());
+    let cached_section = redis
+        .get(section.redis_key(&generation))
+        .await
+        .map_err(|error| error.to_string())?
+        .map(|cached_section| serde_json::from_str(&cached_section))
         .transpose()
+        .map_err(|error| error.to_string())?;
+    Ok((generation, cached_section))
 }
 
 async fn write_section<R: RedisPoolInterface, T: Serialize>(
@@ -131,21 +128,16 @@ where
     R: RedisPoolInterface,
     T: Serialize + DeserializeOwned,
 {
-    // read before the database, so that an invalidation happening during the rebuild discards it
-    let generation = match read_section_generation(arc, section).await {
-        Ok(generation) => Some(generation),
+    // the generation is read before the database, so that an invalidation happening during the
+    // rebuild discards it
+    let generation = match read_section(arc, section).await {
+        Ok((_, Some(value))) => return Ok(value),
+        Ok((generation, None)) => Some(generation),
         Err(error) => {
-            log::warn!("Could not read the home page cache generation: {error}");
+            log::warn!("Could not read the home page cache: {error}");
             None
         }
     };
-    if let Some(generation) = &generation {
-        match read_section(arc, section, generation).await {
-            Ok(Some(value)) => return Ok(value),
-            Ok(None) => {}
-            Err(error) => log::warn!("Could not read the home page cache: {error}"),
-        }
-    }
 
     let value = query.await?;
     if let Some(generation) = generation
@@ -157,32 +149,6 @@ where
 }
 
 pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<HomeCache> {
-    let latest_uploads_form = TorrentSearch {
-        title_group_name: None,
-        title_group_tags: None,
-        title_group_include_empty_groups: false,
-        title_group_content_type: Vec::new(),
-        title_group_category: Vec::new(),
-        edition_group_source: Vec::new(),
-        torrent_video_resolution: Vec::new(),
-        torrent_language: Vec::new(),
-        torrent_reported: None,
-        torrent_staff_checked: None,
-        torrent_trumpable: None,
-        torrent_created_by_id: None,
-        torrent_snatched_by_id: None,
-        torrent_created_by_username: None,
-        torrent_snatched_by_username: None,
-        page: 1,
-        page_size: HOME_LIST_SIZE.into(),
-        order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,
-        order_by_public_rating_domain: None,
-        order_by_direction: OrderByDirection::Desc,
-        artist_id: None,
-        collage_id: None,
-        series_id: None,
-        user_id_bookmarks: None,
-    };
     let latest_ratings_form = SiteWideTitleGroupRatingSearchQuery {
         user_id: None,
         minimum_rating: 0,
@@ -205,7 +171,7 @@ pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<
         find_cached_section(
             arc,
             HomeCacheSection::LatestUploads,
-            arc.pool.find_latest_uploads(&latest_uploads_form)
+            arc.pool.find_latest_uploads(HOME_LIST_SIZE.into())
         ),
         find_cached_section(
             arc,
@@ -234,23 +200,24 @@ pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<
     })
 }
 
-/// Called after a change to something listed in a section of the home page, the next visit
-/// rebuilds that section. A failure is only logged, the change it follows is already saved and
-/// the section expires anyway
+/// Called after a change to something listed in sections of the home page, the next visit
+/// rebuilds those sections. A failure is only logged, the change it follows is already saved and
+/// the sections expire anyway
 pub async fn invalidate_home_cache<R: RedisPoolInterface>(
     arc: &Arcadia<R>,
-    section: HomeCacheSection,
+    sections: &[HomeCacheSection],
 ) {
-    let new_generation: u64 = rand::rng().random();
-    let replacement = match arc.redis_pool.connection().await {
-        Ok(mut redis) => {
+    let invalidation = async {
+        let mut redis = arc.redis_pool.connection().await?;
+        for section in sections {
+            let new_generation: u64 = rand::rng().random();
             redis
                 .set(section.generation_redis_key(), new_generation.to_string())
-                .await
+                .await?;
         }
-        Err(error) => Err(error),
+        Ok::<_, arcadia_storage::redis::error::RedisError>(())
     };
-    if let Err(error) = replacement {
+    if let Err(error) = invalidation.await {
         log::warn!("Could not invalidate the home page cache: {error}");
     }
 }

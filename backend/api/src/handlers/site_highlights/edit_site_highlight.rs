@@ -40,6 +40,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let id = path.into_inner();
     let edited = arc.pool.edit_site_highlight(id, &payload, user.sub).await?;
-    invalidate_home_cache(&arc, HomeCacheSection::SiteHighlights).await;
+    invalidate_home_cache(&arc, &[HomeCacheSection::SiteHighlights]).await;
     Ok(HttpResponse::Ok().json(edited))
 }

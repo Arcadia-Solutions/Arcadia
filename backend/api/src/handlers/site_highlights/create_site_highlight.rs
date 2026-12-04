@@ -57,7 +57,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
 
     let created = arc.pool.create_site_highlight(&payload, user.sub).await?;
-    invalidate_home_cache(&arc, HomeCacheSection::SiteHighlights).await;
+    invalidate_home_cache(&arc, &[HomeCacheSection::SiteHighlights]).await;
 
     Ok(HttpResponse::Ok().json(created))
 }

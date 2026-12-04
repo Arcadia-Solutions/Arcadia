@@ -8,7 +8,8 @@ use crate::{
         title_group::{ContentType, TitleGroupCategory, TitleGroupHierarchyLite},
         torrent::{
             EditedTorrent, Features, Language, Torrent, TorrentHierarchyLite, TorrentSearch,
-            TorrentToDelete, TrumpableNotification, UploadedTorrent, VideoResolution,
+            TorrentSearchOrderByColumn, TorrentToDelete, TrumpableNotification, UploadedTorrent,
+            VideoResolution,
         },
         torrent_activity::{
             GetTorrentActivitiesQuery, TorrentActivity, TorrentActivityAndTitleGroup,
@@ -1025,10 +1026,7 @@ impl ConnectionPool {
 
     /// The title groups of the most recently uploaded torrents, read from the tables instead of
     /// title_group_hierarchy_lite, so that a new upload is listed before the view is refreshed.
-    pub async fn find_latest_uploads(
-        &self,
-        form: &TorrentSearch,
-    ) -> Result<Vec<TitleGroupHierarchyLite>> {
+    pub async fn find_latest_uploads(&self, limit: i64) -> Result<Vec<TitleGroupHierarchyLite>> {
         let title_groups = sqlx::query_as!(
             TitleGroupHierarchyLite,
             r#"
@@ -1091,13 +1089,40 @@ impl ConnectionPool {
             LEFT JOIN series s ON s.id = tg.series_id
             ORDER BY latest_title_groups.created_at DESC, latest_title_groups.torrent_id DESC
             "#,
-            form.page_size,
+            limit,
         )
         .fetch_all(&self.pool)
         .await
         .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
 
-        self.attach_edition_groups_and_torrents(title_groups, form, None, false)
+        // no filter, every edition group and torrent of the title groups is listed
+        let unfiltered_form = TorrentSearch {
+            title_group_name: None,
+            title_group_tags: None,
+            title_group_include_empty_groups: false,
+            title_group_content_type: Vec::new(),
+            title_group_category: Vec::new(),
+            edition_group_source: Vec::new(),
+            torrent_video_resolution: Vec::new(),
+            torrent_language: Vec::new(),
+            torrent_reported: None,
+            torrent_staff_checked: None,
+            torrent_trumpable: None,
+            torrent_created_by_id: None,
+            torrent_snatched_by_id: None,
+            torrent_created_by_username: None,
+            torrent_snatched_by_username: None,
+            page: 1,
+            page_size: limit,
+            order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,
+            order_by_public_rating_domain: None,
+            order_by_direction: OrderByDirection::Desc,
+            artist_id: None,
+            collage_id: None,
+            series_id: None,
+            user_id_bookmarks: None,
+        };
+        self.attach_edition_groups_and_torrents(title_groups, &unfiltered_form, None, false)
             .await
     }
 

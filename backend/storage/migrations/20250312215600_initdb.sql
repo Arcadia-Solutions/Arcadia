@@ -1049,8 +1049,6 @@ CREATE TABLE title_group_ratings (
     UNIQUE (title_group_id, user_id)
 );
 CREATE INDEX title_group_ratings_user_id_index ON title_group_ratings (user_id);
--- the ratings search orders by CASE expressions, which postgres reduces to these columns once the order is known
-CREATE INDEX title_group_ratings_created_at_id_index ON title_group_ratings (created_at DESC, id DESC);
 -- ratings of external links on their website, shared by every title group listing the link, asked
 -- to the single provider handling it. A row may be created before any title group lists its link
 -- (the plugin scraping a title can answer with its rating), and is deleted once none has for a while.

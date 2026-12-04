@@ -6,6 +6,8 @@ use std::net::IpAddr;
 #[derive(Clone, Deserialize)]
 pub struct VpndetectionConfig {
     pub priority: u32,
+    /// optional, sent as `X-Api-Key`: a free account's key answers the vpn flag on its quota
+    pub api_key: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -25,22 +27,26 @@ struct Asn {
 
 #[derive(Deserialize)]
 struct Response {
-    is_vpn: bool,
+    /// absent from some answers without a key: unknown, not false
+    is_vpn: Option<bool>,
     is_relay: bool,
     is_tor: bool,
     location: Location,
     asn: Asn,
 }
 
-pub async fn check(client: &reqwest::Client, ip: IpAddr) -> ProviderResult {
-    let response: Response = client
+pub async fn check(
+    client: &reqwest::Client,
+    config: &VpndetectionConfig,
+    ip: IpAddr,
+) -> ProviderResult {
+    let mut request = client
         .get(format!("https://api.vpndetection.io/{ip}"))
-        .timeout(REQUEST_TIMEOUT)
-        .send()
-        .await?
-        .error_for_status()?
-        .json()
-        .await?;
+        .timeout(REQUEST_TIMEOUT);
+    if let Some(api_key) = config.api_key.as_deref().filter(|key| !key.is_empty()) {
+        request = request.header("X-Api-Key", api_key);
+    }
+    let response: Response = request.send().await?.error_for_status()?.json().await?;
     Ok(into_result(response))
 }
 
@@ -58,7 +64,7 @@ fn into_result(response: Response) -> IpCheckResult {
             .filter(|number| *number != 0)
             .map(|number| format!("AS{number}")),
         organization: non_empty(name),
-        is_vpn: Some(response.is_vpn),
+        is_vpn: response.is_vpn,
         is_proxy: Some(response.is_relay),
         is_tor: Some(response.is_tor),
         is_hosting: non_empty(kind).map(|kind| kind == "hosting"),
@@ -95,5 +101,18 @@ mod tests {
         assert_eq!(result.organization, None);
         assert_eq!(result.is_hosting, None);
         assert_eq!(result.country_code, None);
+    }
+
+    #[test]
+    fn missing_vpn_flag_is_unknown() {
+        let response = serde_json::from_str(
+            r#"{"ip":"185.220.101.1","is_bogon":false,"is_relay":false,"is_tor":true,"is_anycast":false,"relay":{},"tor":{},"location":{"continent":"EU","continent_name":"Europe","country":"DE","country_name":"Germany","timezone":"Europe/Berlin"},"asn":{"asn":60729,"name":"Stiftung Erneuerbare Freiheit","domain":"zwiebelfreunde.de","prefix":"185.220.101.0/24","country":"DE","rpki_status":"valid"},"hostname":""}"#,
+        )
+        .unwrap();
+        let result = into_result(response);
+        assert_eq!(result.is_vpn, None);
+        assert_eq!(result.is_tor, Some(true));
+        assert_eq!(result.is_hosting, None);
+        assert_eq!(result.asn.as_deref(), Some("AS60729"));
     }
 }

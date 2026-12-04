@@ -3,8 +3,6 @@
   Arcadia
 </h1>
 
-### Development is going well, but I am currently actively looking for other devs to hop into the project!
-
 </br>
 
 <p align="center">
@@ -30,49 +28,42 @@ Here are some examples of what type of content can be hosted with Arcadia, and h
 
 ### Movies
 
-![](media/movie.png)
+![](media/movie.webp)
 
 ### TV Shows
 
 #### Season entry
 
-![](media/tvshow.png)
+![](media/tvshow.webp)
 
 #### Series view
 
-![](media/tvshow-series.png)
-
-### Software
-
-#### Video-Game
-
-![](media/software-game.png)
+![](media/tvshow-series.webp)
 
 ### Music
 
-![](media/music.png)
+![](media/music.webp)
 
 ### Books (ebooks and audiobooks)
 
-![](media/book.png)
+![](media/book.webp)
 
-### Book series
+## Demo
 
-#### Entry view
+A demo instance is available so you can see Arcadia in action and **provide feedback**. Please note:
 
-![](media/book-illustrated.png)
+- The data is reset every 24h at midnight UTC
+- The tracker (announce) is disabled, you cannot use it to actually transfer files (but you can try the upload process, and anything else on the site)
+- None of the files shown are actually downloadable, they are just for illustration purposes
+- Signups are open at [/register](https://arcadia-vault.xyz/register)
+- Some of the demo data has been created with AI, some mistakes might be there, feel free to report them in a [github issue](https://github.com/Arcadia-Solutions/Arcadia/issues)
+- Be respectful of this demo; do not post harmful/hate/nsfw/etc. content
+- Arcadia is in active development, any feedback is **greatly appreciated**!
 
-#### Series view
+### Links:
 
-![](media/book-illustrated-series.png)
-
-### Collections
-
-Collections represent a "grouping" of content, to avoid having multiple uploads to do and to limit the load on the tracker. This can be useful for site-dumps, full/finished series, monthly/yearly grouping of content etc.
-
-#### Example with a podcast
-
-![](media/collection-podcast.png)
+- Site: [https://arcadia-vault.xyz](https://arcadia-vault.xyz) (**admin account** username: picolo | password: test)
+- Grafana (monitoring): [https://graph.arcadia-vault.xyz](https://graph.arcadia-vault.xyz/d/arcadia-and-host-metrics/arcadia-and-host-metrics?from=now-2d&to=now&timezone=browser&var-tracker_log=$__all&refresh=30s) (read-only, no account needed)
 
 ## Acknlowedgements
 

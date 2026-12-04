@@ -1595,12 +1595,15 @@ impl ConnectionPool {
     pub async fn delete_forum_thread(&self, thread_id: i64) -> Result<()> {
         let mut tx = self.pool.begin().await?;
 
-        // Get thread info (sub_category_id, posts_amount, created_by_id) before deletion
+        // Get thread info (sub_category_id, posts_amount, created_by_id) before deletion. Locking the
+        // thread before its posts keeps the latest post trigger from deadlocking with a concurrent
+        // post deletion, and makes replies wait for the deletion instead of racing it
         let thread_info = sqlx::query!(
             r#"
             SELECT forum_sub_category_id, posts_amount, created_by_id
             FROM forum_threads
             WHERE id = $1
+            FOR UPDATE
             "#,
             thread_id
         )
@@ -1674,9 +1677,18 @@ impl ConnectionPool {
     pub async fn delete_forum_post(&self, post_id: i64) -> Result<()> {
         let mut tx = self.pool.begin().await?;
 
-        // Get post info (thread_id and created_by_id) before deletion
+        // Get post info (thread_id and created_by_id) before deletion. The thread is locked before the
+        // post: concurrent deletions in a thread then wait for each other here instead of deadlocking
+        // on the posts the latest post trigger points the thread to, and each one recomputes the
+        // latest post after the others committed. NO KEY UPDATE doesn't block replies being inserted
         let post_info = sqlx::query!(
-            r#"SELECT forum_thread_id, created_by_id FROM forum_posts WHERE id = $1"#,
+            r#"
+            SELECT fp.forum_thread_id, fp.created_by_id
+            FROM forum_posts fp
+            JOIN forum_threads ft ON ft.id = fp.forum_thread_id
+            WHERE fp.id = $1
+            FOR NO KEY UPDATE OF ft
+            "#,
             post_id
         )
         .fetch_one(&mut *tx)

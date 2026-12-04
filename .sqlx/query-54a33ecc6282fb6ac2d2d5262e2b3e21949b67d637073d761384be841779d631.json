@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT forum_thread_id, created_by_id FROM forum_posts WHERE id = $1",
+  "query": "\n            SELECT fp.forum_thread_id, fp.created_by_id\n            FROM forum_posts fp\n            JOIN forum_threads ft ON ft.id = fp.forum_thread_id\n            WHERE fp.id = $1\n            FOR NO KEY UPDATE OF ft\n            ",
   "describe": {
     "columns": [
       {
@@ -36,5 +36,5 @@
       false
     ]
   },
-  "hash": "b3a6bd8da38bf7f091f80f984d6e7999e476a9b1efab75efe0e9f77e6e71432a"
+  "hash": "54a33ecc6282fb6ac2d2d5262e2b3e21949b67d637073d761384be841779d631"
 }

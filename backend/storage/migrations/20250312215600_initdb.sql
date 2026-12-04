@@ -1437,20 +1437,6 @@ CREATE TRIGGER trg_forum_thread_latest_post
 AFTER INSERT OR DELETE ON forum_posts
 FOR EACH ROW
 EXECUTE FUNCTION update_forum_thread_latest_post();
--- locks the thread before the post row, so that concurrent deletions in a thread wait for each other
--- there instead of deadlocking on the posts they point to, and the recompute of the latest post then
--- sees the other deletions committed. NO KEY UPDATE doesn't block the KEY SHARE lock that inserting
--- a reply takes on the thread
-CREATE FUNCTION lock_forum_thread_of_deleted_post() RETURNS TRIGGER AS $$
-BEGIN
-    PERFORM 1 FROM forum_threads WHERE id = OLD.forum_thread_id FOR NO KEY UPDATE;
-    RETURN OLD;
-END;
-$$ LANGUAGE plpgsql;
-CREATE TRIGGER trg_lock_forum_thread_of_deleted_post
-BEFORE DELETE ON forum_posts
-FOR EACH ROW
-EXECUTE FUNCTION lock_forum_thread_of_deleted_post();
 INSERT INTO forum_posts (created_by_id, forum_thread_id, content) VALUES (1, 1, 'Welcome!');
 CREATE TABLE forum_thread_reads (
     user_id INT NOT NULL,

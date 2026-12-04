@@ -51,3 +51,5 @@ a4d906b1b4bc54e41c5b6a6de1a3ef44876586f9
 9fbca741f033ed35c8ec7ebc2fb08d87bafffb45
 # 2026-12-03: chore: fix typos across the codebase
 8add788a25b67b0eb19066c3447dc158589c5e1c
+# 2026-12-04: refactor: take &mut PgConnection instead of &mut Transaction in repository functions
+3f9fb10eaea1acbda6a505051153d9ce7e4091c4

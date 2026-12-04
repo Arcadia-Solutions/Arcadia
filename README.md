@@ -50,7 +50,7 @@ Here are some examples of what type of content can be hosted with Arcadia, and h
 
 ## Demo
 
-A demo instance is available so you can see Arcadia in action and **provide feedback**. Please note:
+A demo instance is available so you can see Arcadia in action and provide feedback. Please note:
 
 - The data is reset every 24h at midnight UTC
 - The tracker (announce) is disabled, you cannot use it to actually transfer files (but you can try the upload process, and anything else on the site)
@@ -63,7 +63,7 @@ A demo instance is available so you can see Arcadia in action and **provide feed
 ### Links:
 
 - Site: [https://arcadia-vault.xyz](https://arcadia-vault.xyz) (**admin account** username: picolo | password: test)
-- Grafana (monitoring): [https://graph.arcadia-vault.xyz](https://graph.arcadia-vault.xyz/d/arcadia-and-host-metrics/arcadia-and-host-metrics?from=now-2d&to=now&timezone=browser&var-tracker_log=$__all&refresh=30s) (read-only, no account needed)
+- Grafana (monitoring): [https://graph.arcadia-vault.xyz](https://graph.arcadia-vault.xyz/d/arcadia-and-host-metrics/arcadia-and-host-metrics?from=now-2d&to=now&timezone=browser&var-tracker_log=$__all&refresh=30s) (read-only, no account needed). Other services are running on this machine, so the graphs are for illustration purposes and might not reflect actual performance data.
 
 ## Acknlowedgements
 

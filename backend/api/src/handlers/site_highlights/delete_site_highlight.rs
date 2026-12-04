@@ -1,4 +1,4 @@
-use crate::services::home_cache_service::invalidate_home_cache;
+use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
     HttpRequest, HttpResponse,
@@ -32,6 +32,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let id = path.into_inner();
     arc.pool.delete_site_highlight(id).await?;
-    invalidate_home_cache(&arc).await;
+    invalidate_home_cache(&arc, HomeCacheSection::SiteHighlights).await;
     Ok(HttpResponse::Ok().finish())
 }

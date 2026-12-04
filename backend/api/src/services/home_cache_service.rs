@@ -16,19 +16,48 @@ use arcadia_storage::{
     redis::{RedisInterface, RedisPoolInterface},
 };
 use rand::RngExt as _;
-use serde::{Deserialize, Serialize};
+use serde::{Serialize, de::DeserializeOwned};
 
-// the cache is stored under a key holding the current generation, which an invalidation replaces.
-// a rebuild that read the database before an invalidation then writes under the replaced
-// generation, where nobody reads it, instead of bringing back outdated data
-const HOME_CACHE_GENERATION_REDIS_KEY: &str = "home_page_generation";
-const HOME_CACHE_INITIAL_GENERATION: &str = "initial";
 // the stats count the rows of most tables, they don't need to be exact
 const HOME_CACHE_SECONDS: usize = 300;
 const HOME_LIST_SIZE: u32 = 5;
+// each section is stored under a key holding its current generation, which an invalidation replaces.
+// a rebuild that read the database before an invalidation then writes under the replaced
+// generation, where nobody reads it, instead of bringing back outdated data
+const HOME_CACHE_INITIAL_GENERATION: &str = "initial";
 
-/// The parts of the home page that are the same for every user
-#[derive(Serialize, Deserialize)]
+/// The parts of the home page that are the same for every user, cached separately so that a
+/// change only rebuilds the part listing it
+#[derive(Clone, Copy)]
+pub enum HomeCacheSection {
+    /// never invalidated, only expires
+    Stats,
+    LatestUploads,
+    LatestTitleGroupComments,
+    LatestTitleGroupRatings,
+    SiteHighlights,
+}
+
+impl HomeCacheSection {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Stats => "stats",
+            Self::LatestUploads => "latest_uploads",
+            Self::LatestTitleGroupComments => "latest_title_group_comments",
+            Self::LatestTitleGroupRatings => "latest_title_group_ratings",
+            Self::SiteHighlights => "site_highlights",
+        }
+    }
+
+    fn generation_redis_key(self) -> String {
+        format!("home_page_generation:{}", self.name())
+    }
+
+    fn redis_key(self, generation: &str) -> String {
+        format!("home_page:{}:{generation}", self.name())
+    }
+}
+
 pub struct HomeCache {
     pub stats: HomeStats,
     pub latest_uploads: Vec<TitleGroupHierarchyLite>,
@@ -37,65 +66,73 @@ pub struct HomeCache {
     pub site_highlights: Vec<SiteHighlightForHome>,
 }
 
-fn home_cache_redis_key(generation: &str) -> String {
-    format!("home_page:{generation}")
-}
-
-async fn read_home_cache_generation<R: RedisPoolInterface>(
+async fn read_section_generation<R: RedisPoolInterface>(
     arc: &Arcadia<R>,
+    section: HomeCacheSection,
 ) -> std::result::Result<String, String> {
     let generation = arc
         .redis_pool
         .connection()
         .await
         .map_err(|error| error.to_string())?
-        .get(HOME_CACHE_GENERATION_REDIS_KEY)
+        .get(section.generation_redis_key())
         .await
         .map_err(|error| error.to_string())?;
     Ok(generation.unwrap_or_else(|| HOME_CACHE_INITIAL_GENERATION.to_string()))
 }
 
-async fn read_home_cache<R: RedisPoolInterface>(
+async fn read_section<R: RedisPoolInterface, T: DeserializeOwned>(
     arc: &Arcadia<R>,
+    section: HomeCacheSection,
     generation: &str,
-) -> std::result::Result<Option<HomeCache>, String> {
-    let cached_home = arc
+) -> std::result::Result<Option<T>, String> {
+    let cached_section = arc
         .redis_pool
         .connection()
         .await
         .map_err(|error| error.to_string())?
-        .get(home_cache_redis_key(generation))
+        .get(section.redis_key(generation))
         .await
         .map_err(|error| error.to_string())?;
-    cached_home
-        .map(|cached_home| serde_json::from_str(&cached_home).map_err(|error| error.to_string()))
+    cached_section
+        .map(|cached_section| {
+            serde_json::from_str(&cached_section).map_err(|error| error.to_string())
+        })
         .transpose()
 }
 
-async fn write_home_cache<R: RedisPoolInterface>(
+async fn write_section<R: RedisPoolInterface, T: Serialize>(
     arc: &Arcadia<R>,
+    section: HomeCacheSection,
     generation: &str,
-    home_cache: &HomeCache,
+    value: &T,
 ) -> std::result::Result<(), String> {
-    let serialized_home_cache =
-        serde_json::to_string(home_cache).map_err(|error| error.to_string())?;
+    let serialized_value = serde_json::to_string(value).map_err(|error| error.to_string())?;
     arc.redis_pool
         .connection()
         .await
         .map_err(|error| error.to_string())?
         .set_ex(
-            home_cache_redis_key(generation),
-            serialized_home_cache,
+            section.redis_key(generation),
+            serialized_value,
             HOME_CACHE_SECONDS,
         )
         .await
         .map_err(|error| error.to_string())
 }
 
-/// The cache only saves database work: when redis fails, the home page is built from the database
-pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<HomeCache> {
+/// The cache only saves database work: when redis fails, the section is read from the database
+async fn find_cached_section<R, T>(
+    arc: &Arcadia<R>,
+    section: HomeCacheSection,
+    query: impl Future<Output = Result<T>>,
+) -> Result<T>
+where
+    R: RedisPoolInterface,
+    T: Serialize + DeserializeOwned,
+{
     // read before the database, so that an invalidation happening during the rebuild discards it
-    let generation = match read_home_cache_generation(arc).await {
+    let generation = match read_section_generation(arc, section).await {
         Ok(generation) => Some(generation),
         Err(error) => {
             log::warn!("Could not read the home page cache generation: {error}");
@@ -103,13 +140,23 @@ pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<
         }
     };
     if let Some(generation) = &generation {
-        match read_home_cache(arc, generation).await {
-            Ok(Some(home_cache)) => return Ok(home_cache),
+        match read_section(arc, section, generation).await {
+            Ok(Some(value)) => return Ok(value),
             Ok(None) => {}
             Err(error) => log::warn!("Could not read the home page cache: {error}"),
         }
     }
 
+    let value = query.await?;
+    if let Some(generation) = generation
+        && let Err(error) = write_section(arc, section, &generation, &value).await
+    {
+        log::warn!("Could not write the home page cache: {error}");
+    }
+    Ok(value)
+}
+
+pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<HomeCache> {
     let latest_uploads_form = TorrentSearch {
         title_group_name: None,
         title_group_tags: None,
@@ -154,37 +201,51 @@ pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<
         latest_title_group_ratings,
         site_highlights,
     ) = tokio::try_join!(
-        arc.pool.find_home_stats(),
-        arc.pool.find_latest_uploads(&latest_uploads_form),
-        arc.pool.find_latest_title_group_comments(HOME_LIST_SIZE),
-        arc.pool
-            .search_title_group_ratings_site_wide(&latest_ratings_form),
-        arc.pool.find_enabled_site_highlights_for_home(),
+        find_cached_section(arc, HomeCacheSection::Stats, arc.pool.find_home_stats()),
+        find_cached_section(
+            arc,
+            HomeCacheSection::LatestUploads,
+            arc.pool.find_latest_uploads(&latest_uploads_form)
+        ),
+        find_cached_section(
+            arc,
+            HomeCacheSection::LatestTitleGroupComments,
+            arc.pool.find_latest_title_group_comments(HOME_LIST_SIZE)
+        ),
+        find_cached_section(arc, HomeCacheSection::LatestTitleGroupRatings, async {
+            Ok(arc
+                .pool
+                .search_title_group_ratings_site_wide(&latest_ratings_form)
+                .await?
+                .results)
+        }),
+        find_cached_section(
+            arc,
+            HomeCacheSection::SiteHighlights,
+            arc.pool.find_enabled_site_highlights_for_home()
+        ),
     )?;
-    let home_cache = HomeCache {
+    Ok(HomeCache {
         stats,
         latest_uploads,
         latest_title_group_comments,
-        latest_title_group_ratings: latest_title_group_ratings.results,
+        latest_title_group_ratings,
         site_highlights,
-    };
-
-    if let Some(generation) = generation
-        && let Err(error) = write_home_cache(arc, &generation, &home_cache).await
-    {
-        log::warn!("Could not write the home page cache: {error}");
-    }
-    Ok(home_cache)
+    })
 }
 
-/// Called after a change to something listed on the home page, the next visit rebuilds the cache.
-/// A failure is only logged, the change it follows is already saved and the cache expires anyway
-pub async fn invalidate_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) {
+/// Called after a change to something listed in a section of the home page, the next visit
+/// rebuilds that section. A failure is only logged, the change it follows is already saved and
+/// the section expires anyway
+pub async fn invalidate_home_cache<R: RedisPoolInterface>(
+    arc: &Arcadia<R>,
+    section: HomeCacheSection,
+) {
     let new_generation: u64 = rand::rng().random();
     let replacement = match arc.redis_pool.connection().await {
         Ok(mut redis) => {
             redis
-                .set(HOME_CACHE_GENERATION_REDIS_KEY, new_generation.to_string())
+                .set(section.generation_redis_key(), new_generation.to_string())
                 .await
         }
         Err(error) => Err(error),

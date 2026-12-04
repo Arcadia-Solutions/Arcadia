@@ -1049,6 +1049,8 @@ CREATE TABLE title_group_ratings (
     UNIQUE (title_group_id, user_id)
 );
 CREATE INDEX title_group_ratings_user_id_index ON title_group_ratings (user_id);
+-- the ratings search orders by CASE expressions, which postgres reduces to these columns once the order is known
+CREATE INDEX title_group_ratings_created_at_id_index ON title_group_ratings (created_at DESC, id DESC);
 -- ratings of external links on their website, shared by every title group listing the link, asked
 -- to the single provider handling it. A row may be created before any title group lists its link
 -- (the plugin scraping a title can answer with its rating), and is deleted once none has for a while.
@@ -1310,7 +1312,8 @@ CREATE TABLE forum_threads (
     locked BOOLEAN NOT NULL DEFAULT FALSE,
     views_count BIGINT NOT NULL DEFAULT 0,
     -- the thread's most recent post, kept up to date by the trg_forum_thread_latest_post trigger
-    -- so that listings don't have to look for it in every thread, NULL when it has no post
+    -- so that listings don't have to look for it in every thread, NULL when it has no post.
+    -- its foreign key is added after the creation of forum_posts
     latest_post_id BIGINT,
     latest_post_created_at TIMESTAMP WITH TIME ZONE,
 
@@ -1401,6 +1404,13 @@ CREATE TABLE forum_posts (
 );
 CREATE INDEX forum_posts_forum_thread_id_created_at_index ON forum_posts (forum_thread_id, created_at DESC);
 CREATE INDEX forum_posts_created_by_id_created_at_index ON forum_posts (created_by_id, created_at DESC);
+ALTER TABLE forum_threads
+ADD CONSTRAINT fk_forum_threads_latest_post
+FOREIGN KEY (latest_post_id)
+REFERENCES forum_posts(id)
+ON DELETE SET NULL;
+-- lets the deletion of a post find the thread pointing to it
+CREATE INDEX forum_threads_latest_post_id_index ON forum_threads (latest_post_id);
 CREATE FUNCTION update_forum_thread_latest_post() RETURNS TRIGGER AS $$
 BEGIN
     IF TG_OP = 'INSERT' THEN
@@ -1411,9 +1421,6 @@ BEGIN
         WHERE id = NEW.forum_thread_id
           AND (latest_post_created_at IS NULL OR (latest_post_created_at, latest_post_id) < (NEW.created_at, NEW.id));
     ELSE
-        -- the update below then reads the posts after any concurrent deletion in the thread committed.
-        -- NO KEY UPDATE doesn't block the KEY SHARE lock that inserting a reply takes on the thread
-        PERFORM 1 FROM forum_threads WHERE id = OLD.forum_thread_id FOR NO KEY UPDATE;
         UPDATE forum_threads ft
         SET (latest_post_id, latest_post_created_at) = (
             SELECT fp.id, fp.created_at
@@ -1422,7 +1429,8 @@ BEGIN
             ORDER BY fp.created_at DESC, fp.id DESC
             LIMIT 1
         )
-        WHERE ft.id = OLD.forum_thread_id AND ft.latest_post_id = OLD.id;
+        -- NULL when the foreign key already cleared the deleted latest post
+        WHERE ft.id = OLD.forum_thread_id AND (ft.latest_post_id = OLD.id OR ft.latest_post_id IS NULL);
     END IF;
     RETURN NULL;
 END;
@@ -1431,6 +1439,20 @@ CREATE TRIGGER trg_forum_thread_latest_post
 AFTER INSERT OR DELETE ON forum_posts
 FOR EACH ROW
 EXECUTE FUNCTION update_forum_thread_latest_post();
+-- locks the thread before the post row, so that concurrent deletions in a thread wait for each other
+-- there instead of deadlocking on the posts they point to, and the recompute of the latest post then
+-- sees the other deletions committed. NO KEY UPDATE doesn't block the KEY SHARE lock that inserting
+-- a reply takes on the thread
+CREATE FUNCTION lock_forum_thread_of_deleted_post() RETURNS TRIGGER AS $$
+BEGIN
+    PERFORM 1 FROM forum_threads WHERE id = OLD.forum_thread_id FOR NO KEY UPDATE;
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_lock_forum_thread_of_deleted_post
+BEFORE DELETE ON forum_posts
+FOR EACH ROW
+EXECUTE FUNCTION lock_forum_thread_of_deleted_post();
 INSERT INTO forum_posts (created_by_id, forum_thread_id, content) VALUES (1, 1, 'Welcome!');
 CREATE TABLE forum_thread_reads (
     user_id INT NOT NULL,
@@ -1641,6 +1663,7 @@ CREATE TABLE notifications_forum_thread_posts (
     FOREIGN KEY (forum_post_id) REFERENCES forum_posts(id) ON DELETE CASCADE
 );
 CREATE INDEX notifications_forum_thread_posts_user_id_read_status_index ON notifications_forum_thread_posts (user_id, read_status);
+CREATE INDEX notifications_forum_thread_posts_forum_post_id_index ON notifications_forum_thread_posts (forum_post_id);
 -- notifies of new torrents within a title group
 CREATE TABLE subscriptions_title_group_torrents (
     id BIGSERIAL PRIMARY KEY,

@@ -1,4 +1,4 @@
-use crate::services::home_cache_service::invalidate_home_cache;
+use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use actix_multipart::form::MultipartForm;
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_shared::tracker::models::torrent::APIInsertTorrent;
@@ -92,7 +92,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         )
         .await;
     // after the tracker, which must not wait on redis
-    invalidate_home_cache(&arc).await;
+    invalidate_home_cache(&arc, HomeCacheSection::LatestUploads).await;
 
     Ok(HttpResponse::Created().json(torrent))
 }

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notifications_mentions SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ba86dc04c84f46f72250a9caf86b10ce5d3f821d113454b152f209f6dc9f1c9c"
+}

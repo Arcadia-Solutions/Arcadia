@@ -819,6 +819,7 @@
     "replacement": "Replacement",
     "deleted_at": "Deleted at",
     "mark_selected_as_read": "Mark selected as read",
+    "mark_all_as_read": "Mark all notifications read",
     "mark_as_read": "Mark as read",
     "deletion_reason_trumped": "Trumped",
     "deletion_reason_duplicate": "Duplicate",

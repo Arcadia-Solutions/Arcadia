@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE torrent_deletion_notifications SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a5de5d2b5e82cf0efcbb892e57950667a634023aa54aac99d60b7fc467c24fc1"
+}

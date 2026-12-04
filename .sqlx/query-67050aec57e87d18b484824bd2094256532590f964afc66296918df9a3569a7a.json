@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notifications_artist_title_groups SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "67050aec57e87d18b484824bd2094256532590f964afc66296918df9a3569a7a"
+}

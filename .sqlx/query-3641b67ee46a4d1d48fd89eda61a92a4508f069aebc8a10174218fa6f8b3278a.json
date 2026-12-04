@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notifications_torrent_request_comments SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3641b67ee46a4d1d48fd89eda61a92a4508f069aebc8a10174218fa6f8b3278a"
+}

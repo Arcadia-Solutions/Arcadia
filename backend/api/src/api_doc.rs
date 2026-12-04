@@ -28,6 +28,7 @@ use arcadia_storage::models::forum::{
 use arcadia_storage::models::invitation::{
     InvitationSearchOrderByColumn, SearchSentInvitationsQuery,
 };
+use arcadia_storage::models::notification::NotificationKind;
 use arcadia_storage::models::reaction::{ContentReaction, ForumPostReactionUsers};
 use arcadia_storage::models::series::{SearchSeriesQuery, SeriesSearchOrderByColumn};
 use arcadia_storage::models::title_group_comment::{
@@ -217,6 +218,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::subscriptions::remove_subscription_torrent_request_comments::exec,
         crate::handlers::notifications::get_notifications::exec,
         crate::handlers::notifications::get_notification_counts::exec,
+        crate::handlers::notifications::mark_all_as_read::exec,
         crate::handlers::notifications::mark_torrent_deletions_as_read::exec,
         crate::handlers::notifications::mark_reseed_requests_as_read::exec,
         crate::handlers::title_groups::create_title_group_comment::exec,
@@ -389,6 +391,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
     ),
     components(schemas(
         UserTorrentsArchiveKind,
+        NotificationKind,
         APIKey,
         APIKeyScope,
         CreatedAPIKey,

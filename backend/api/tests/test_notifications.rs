@@ -79,6 +79,20 @@ async fn test_subscriber_receives_notification_on_new_title_group_comment(pool: 
         .to_request();
     let counts: NotificationCounts = common::call_and_read_body_json(&service_b, me_req).await;
     assert_eq!(counts.title_group_comments, 1);
+
+    let req = test::TestRequest::post()
+        .uri("/api/notifications/title_group_comments/read-all")
+        .insert_header(auth_header(&user_b.token))
+        .to_request();
+    let resp = test::call_service(&service_b, req).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    let me_req = test::TestRequest::get()
+        .uri("/api/notifications/counts")
+        .insert_header(auth_header(&user_b.token))
+        .to_request();
+    let counts: NotificationCounts = common::call_and_read_body_json(&service_b, me_req).await;
+    assert_eq!(counts.title_group_comments, 0);
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]

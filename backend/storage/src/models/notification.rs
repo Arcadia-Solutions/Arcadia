@@ -192,3 +192,19 @@ pub struct Notifications {
     pub reseed_requests: Vec<NotificationReseedRequest>,
     pub mentions: Vec<NotificationMention>,
 }
+
+/// The notification tabs whose notifications can all be marked as read at once
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum NotificationKind {
+    Mentions,
+    ForumSubCategoryThreads,
+    ForumThreadPosts,
+    TitleGroupComments,
+    TitleGroupTorrents,
+    ReseedRequests,
+    ArtistTitleGroups,
+    Collages,
+    TorrentRequestComments,
+    TorrentDeletions,
+}

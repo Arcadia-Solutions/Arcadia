@@ -4,9 +4,10 @@ use crate::{
         notification::{
             NotificationAnnounceError, NotificationArtistTitleGroup, NotificationCollage,
             NotificationCounts, NotificationForumSubCategoryThread, NotificationForumThreadPost,
-            NotificationMention, NotificationReseedRequest, NotificationStaffPmMessage,
-            NotificationTitleGroupComment, NotificationTitleGroupTorrent,
-            NotificationTorrentDeletion, NotificationTorrentRequestComment, Notifications,
+            NotificationKind, NotificationMention, NotificationReseedRequest,
+            NotificationStaffPmMessage, NotificationTitleGroupComment,
+            NotificationTitleGroupTorrent, NotificationTorrentDeletion,
+            NotificationTorrentRequestComment, Notifications,
         },
         torrent::TorrentDeletionReason,
         user::UserLite,
@@ -489,6 +490,98 @@ impl ConnectionPool {
         )
         .execute(&self.pool)
         .await
+        .map_err(Error::CouldNotMarkNotificationAsRead)?;
+
+        Ok(())
+    }
+
+    pub async fn mark_all_notifications_as_read(
+        &self,
+        user_id: i32,
+        kind: NotificationKind,
+    ) -> Result<()> {
+        match kind {
+            NotificationKind::Mentions => {
+                sqlx::query!(
+                    "UPDATE notifications_mentions SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::ForumSubCategoryThreads => {
+                sqlx::query!(
+                    "UPDATE notifications_forum_sub_category_threads SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::ForumThreadPosts => {
+                sqlx::query!(
+                    "UPDATE notifications_forum_thread_posts SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::TitleGroupComments => {
+                sqlx::query!(
+                    "UPDATE notifications_title_group_comments SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::TitleGroupTorrents => {
+                sqlx::query!(
+                    "UPDATE notifications_title_group_torrents SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::ReseedRequests => {
+                sqlx::query!(
+                    "UPDATE notifications_reseed_requests SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::ArtistTitleGroups => {
+                sqlx::query!(
+                    "UPDATE notifications_artist_title_groups SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::Collages => {
+                sqlx::query!(
+                    "UPDATE notifications_collages SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::TorrentRequestComments => {
+                sqlx::query!(
+                    "UPDATE notifications_torrent_request_comments SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::TorrentDeletions => {
+                sqlx::query!(
+                    "UPDATE torrent_deletion_notifications SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+        }
         .map_err(Error::CouldNotMarkNotificationAsRead)?;
 
         Ok(())

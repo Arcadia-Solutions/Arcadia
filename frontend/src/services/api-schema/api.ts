@@ -2482,6 +2482,26 @@ export interface NotificationForumThreadPost {
     'read_status': boolean;
 }
 /**
+ * The notification tabs whose notifications can all be marked as read at once
+ */
+
+export const NotificationKind = {
+    Mentions: 'mentions',
+    ForumSubCategoryThreads: 'forum_sub_category_threads',
+    ForumThreadPosts: 'forum_thread_posts',
+    TitleGroupComments: 'title_group_comments',
+    TitleGroupTorrents: 'title_group_torrents',
+    ReseedRequests: 'reseed_requests',
+    ArtistTitleGroups: 'artist_title_groups',
+    Collages: 'collages',
+    TorrentRequestComments: 'torrent_request_comments',
+    TorrentDeletions: 'torrent_deletions'
+} as const;
+
+export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
+
+
+/**
  * An @username in a forum post or a comment
  */
 export interface NotificationMention {
@@ -7508,6 +7528,18 @@ export const getNotifications = async (includeRead: boolean, options?: RawAxiosR
         ...options
     });
     return response.data.data;
+};
+
+
+
+
+export const markAllNotificationsAsRead = async (kind: NotificationKind, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: `/api/notifications/{kind}/read-all`.replace('{' + 'kind' + '}', String(kind)),
+        method: 'POST',
+        ...options
+    });
+    return response.data;
 };
 
 

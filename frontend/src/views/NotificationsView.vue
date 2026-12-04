@@ -7,6 +7,15 @@
       </Tab>
     </TabList>
     <TabPanels v-if="isPageReady">
+      <div v-if="currentTab !== 'announce_errors'" class="wrapper-center mb-2">
+        <Button
+          :label="t('notification.mark_all_as_read')"
+          icon="pi pi-check"
+          size="small"
+          :disabled="unreadCounts[currentTab] === 0"
+          @click="markAllAsRead(currentTab)"
+        />
+      </div>
       <TabPanel value="mentions"> <MentionsNotifications :notifications="notifications.mentions" /> </TabPanel>
       <TabPanel value="forum_sub_category_threads">
         <ForumSubCategoryThreadsNotifications :notifications="notifications.forum_sub_category_threads" />
@@ -28,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { Badge, Tab, TabList, TabPanel, TabPanels, Tabs } from 'primevue'
+import { Badge, Button, Tab, TabList, TabPanel, TabPanels, Tabs } from 'primevue'
 import MentionsNotifications from '@/components/notification/MentionsNotifications.vue'
 import ForumSubCategoryThreadsNotifications from '@/components/notification/ForumSubCategoryThreadsNotifications.vue'
 import ForumThreadPostsNotifications from '@/components/notification/ForumThreadPostsNotifications.vue'
@@ -44,7 +53,8 @@ import SkeletonList from '@/components/SkeletonList.vue'
 import { useI18n } from 'vue-i18n'
 import { onMounted, computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { getNotifications, type Notifications } from '@/services/api-schema'
+import { getNotifications, markAllNotificationsAsRead, type NotificationKind, type Notifications } from '@/services/api-schema'
+import { useNotificationsStore } from '@/stores/notifications'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -99,6 +109,16 @@ const unreadCounts = computed(() => ({
   // announce errors have no read status, they are removed once resolved
   announce_errors: notifications.value.announce_errors.length,
 }))
+
+const notificationsStore = useNotificationsStore()
+
+// the page only lists unread notifications, so the marked ones are removed from it
+const markAllAsRead = (kind: NotificationKind) => {
+  markAllNotificationsAsRead(kind).then(() => {
+    notifications.value[kind] = []
+    notificationsStore[kind] = 0
+  })
+}
 
 onMounted(() => {
   const tab = router.currentRoute.value.query.tab

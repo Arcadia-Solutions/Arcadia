@@ -2114,7 +2114,6 @@ export type HideableUserList = typeof HideableUserList[keyof typeof HideableUser
 
 
 export interface HomePage {
-    'bonus_points_alias': string;
     'latest_posts_in_threads': Array<ForumSearchResult>;
     'latest_title_group_comments': Array<TitleGroupCommentSearchResult>;
     'latest_title_group_ratings': Array<TitleGroupRatingWithTitleGroup>;

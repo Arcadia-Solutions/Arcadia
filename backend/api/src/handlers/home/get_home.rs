@@ -26,7 +26,6 @@ pub struct HomePage {
     latest_posts_in_threads: Vec<ForumSearchResult>,
     latest_title_group_comments: Vec<TitleGroupCommentSearchResult>,
     latest_title_group_ratings: Vec<TitleGroupRatingWithTitleGroup>,
-    bonus_points_alias: String,
     site_highlights: Vec<SiteHighlightForHome>,
 }
 
@@ -58,8 +57,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         find_home_cache(&arc),
     )?;
 
-    let bonus_points_alias = arc.settings.lock().bonus_points_alias.clone();
-
     Ok(HttpResponse::Created().json(json!({
         "recent_announcements":recent_announcements,
         "stats": home_cache.stats,
@@ -67,7 +64,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         "latest_posts_in_threads": latest_posts_in_threads.results,
         "latest_title_group_comments": home_cache.latest_title_group_comments,
         "latest_title_group_ratings": home_cache.latest_title_group_ratings,
-        "bonus_points_alias": bonus_points_alias,
         "site_highlights": home_cache.site_highlights,
     })))
 }

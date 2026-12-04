@@ -6,7 +6,7 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use sqlx::{Postgres, Transaction};
+use sqlx::PgConnection;
 
 impl ConnectionPool {
     pub async fn create_gift(&self, gift: &UserCreatedGift, current_user_id: i32) -> Result<Gift> {
@@ -92,7 +92,7 @@ impl ConnectionPool {
     }
 
     pub async fn decrement_bonus_points_and_freeleech_tokens(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         user_id: i32,
         bonus_points: i64,
         freeleech_tokens: i32,
@@ -107,7 +107,7 @@ impl ConnectionPool {
             "#,
             user_id
         )
-        .fetch_one(&mut **tx)
+        .fetch_one(&mut *tx)
         .await?;
         if balance.bonus_points < bonus_points {
             return Err(Error::NotEnoughBonusPointsAvailable);
@@ -126,14 +126,14 @@ impl ConnectionPool {
             freeleech_tokens,
             user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         Ok(())
     }
 
     async fn increment_bonus_points_and_freeleech_tokens(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         user_id: i32,
         bonus_points: i64,
         freeleech_tokens: i32,
@@ -148,7 +148,7 @@ impl ConnectionPool {
             freeleech_tokens,
             user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         Ok(())

@@ -1,6 +1,6 @@
 use crate::{connection_pool::ConnectionPool, models::bonus_points_log::BonusPointsLogAction};
 use arcadia_common::error::Result;
-use sqlx::{Postgres, Transaction};
+use sqlx::PgConnection;
 
 impl ConnectionPool {
     pub async fn purchase_upload(
@@ -57,11 +57,7 @@ impl ConnectionPool {
         Ok(())
     }
 
-    async fn add_upload(
-        tx: &mut Transaction<'_, Postgres>,
-        user_id: i32,
-        bytes: i64,
-    ) -> Result<()> {
+    async fn add_upload(tx: &mut PgConnection, user_id: i32, bytes: i64) -> Result<()> {
         sqlx::query!(
             r#"
                 UPDATE users
@@ -71,14 +67,14 @@ impl ConnectionPool {
             bytes,
             user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         Ok(())
     }
 
     async fn add_freeleech_tokens(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         user_id: i32,
         quantity: i32,
     ) -> Result<()> {
@@ -91,7 +87,7 @@ impl ConnectionPool {
             quantity,
             user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         Ok(())

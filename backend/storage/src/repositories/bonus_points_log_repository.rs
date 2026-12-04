@@ -9,11 +9,11 @@ use crate::{
     },
 };
 use arcadia_common::error::Result;
-use sqlx::{Postgres, Transaction};
+use sqlx::PgConnection;
 
 impl ConnectionPool {
     pub async fn log_bonus_points_change_tx(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         user_id: i32,
         action: BonusPointsLogAction,
         amount: i64,
@@ -31,7 +31,7 @@ impl ConnectionPool {
             details,
             item_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
         Ok(())
     }

@@ -16,7 +16,7 @@ use crate::{
 };
 use arcadia_common::error::{Error, Result};
 use chrono::{DateTime, Utc};
-use sqlx::{PgExecutor, Postgres, Transaction, types::Json};
+use sqlx::{PgConnection, PgExecutor, types::Json};
 
 fn map_advent_calendar_write_error(error: sqlx::Error) -> Error {
     if let sqlx::Error::Database(database_error) = &error
@@ -225,7 +225,7 @@ impl ConnectionPool {
 
     /// creates the door when it has no id, updates it otherwise
     async fn upsert_advent_calendar_door(
-        transaction: &mut Transaction<'_, Postgres>,
+        transaction: &mut PgConnection,
         door_id: Option<i32>,
         calendar_id: i32,
         position: i32,
@@ -299,7 +299,7 @@ impl ConnectionPool {
             door.bonus_points_distribution as AdventCalendarRewardDistribution,
             door.locked_message,
         )
-        .execute(&mut **transaction)
+        .execute(&mut *transaction)
         .await?;
 
         Ok(())

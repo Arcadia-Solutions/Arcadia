@@ -24,7 +24,7 @@ use crate::{
 use arcadia_common::error::{Error, Result};
 use chrono::{DateTime, Local, Utc};
 use serde_json::Value;
-use sqlx::{PgExecutor, Postgres, Transaction, types::Json};
+use sqlx::{PgConnection, PgExecutor, types::Json};
 use std::collections::HashMap;
 
 impl ConnectionPool {
@@ -1521,7 +1521,7 @@ impl ConnectionPool {
     /// Deletes the title groups and everything cascading from them, keeping the cached
     /// amounts of their artists and creators in sync. Their torrents must all be soft-deleted
     /// already, soft deletion having decremented the artists' torrents_amount
-    async fn delete_title_groups(tx: &mut Transaction<'_, Postgres>, ids: &[i32]) -> Result<()> {
+    async fn delete_title_groups(tx: &mut PgConnection, ids: &[i32]) -> Result<()> {
         if ids.is_empty() {
             return Ok(());
         }
@@ -1544,7 +1544,7 @@ impl ConnectionPool {
             "#,
             ids
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         sqlx::query!(
@@ -1567,7 +1567,7 @@ impl ConnectionPool {
             "#,
             ids
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         sqlx::query!(
@@ -1584,7 +1584,7 @@ impl ConnectionPool {
             "#,
             ids
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         // collage_entry has no ON DELETE CASCADE
@@ -1592,11 +1592,11 @@ impl ConnectionPool {
             "DELETE FROM collage_entry WHERE title_group_id = ANY($1)",
             ids
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         sqlx::query!("DELETE FROM title_groups WHERE id = ANY($1)", ids)
-            .execute(&mut **tx)
+            .execute(&mut *tx)
             .await?;
 
         Ok(())

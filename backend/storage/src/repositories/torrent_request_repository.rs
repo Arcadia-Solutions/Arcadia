@@ -16,12 +16,12 @@ use arcadia_common::error::{Error, Result};
 use arcadia_shared::utils::format_title_group_name;
 use chrono::{Duration, Utc};
 use serde_json::Value;
-use sqlx::{Postgres, Transaction, query_as};
+use sqlx::{PgConnection, query_as};
 use std::collections::HashMap;
 
 impl ConnectionPool {
     pub async fn fetch_title_group_name_for_torrent_request(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         torrent_request_id: i64,
     ) -> Result<String> {
         let row = sqlx::query!(
@@ -36,7 +36,7 @@ impl ConnectionPool {
             "#,
             torrent_request_id
         )
-        .fetch_one(&mut **tx)
+        .fetch_one(&mut *tx)
         .await?;
 
         Ok(format_title_group_name(
@@ -263,7 +263,7 @@ impl ConnectionPool {
     /// filler. With `take_back`, undoes all of that instead, letting the balances go negative.
     /// Returns the ids of the users whose balance changed.
     async fn transfer_fill_bounty_tx(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         torrent_request_id: i64,
         torrent_uploader_id: i32,
         filler_id: i32,
@@ -279,7 +279,7 @@ impl ConnectionPool {
             "#,
             torrent_request_id
         )
-        .fetch_one(&mut **tx)
+        .fetch_one(&mut *tx)
         .await?;
 
         let receiver_ids = if torrent_uploader_id == filler_id {
@@ -307,7 +307,7 @@ impl ConnectionPool {
             bonus_points_share,
             direction
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         if bonus_points_share != 0 {

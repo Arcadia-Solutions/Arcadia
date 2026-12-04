@@ -31,7 +31,7 @@ use crate::{
 use arcadia_common::error::{Error, Result};
 use chrono::Local;
 use serde_json::Value;
-use sqlx::{PgConnection, Postgres, Transaction};
+use sqlx::PgConnection;
 
 /// Maps a forum item write rejected because its minimum user class doesn't exist to the unknown
 /// class error, and any other failure with `other_error`
@@ -430,7 +430,7 @@ impl ConnectionPool {
     }
 
     pub async fn upsert_forum_thread_read(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         thread_id: i64,
         post_id: i64,
         user_id: i32,
@@ -452,7 +452,7 @@ impl ConnectionPool {
             thread_id,
             post_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotUpsertForumThreadRead)?;
 
@@ -1919,7 +1919,7 @@ impl ConnectionPool {
     }
 
     pub async fn insert_related_forum_thread_tx(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         item_type: SiteHighlightItemType,
         item_id: i64,
         forum_thread_id: i64,
@@ -1937,7 +1937,7 @@ impl ConnectionPool {
                     forum_thread_id,
                     user_id,
                 )
-                .execute(&mut **tx)
+                .execute(&mut *tx)
                 .await
                 .map_err(Error::CouldNotCreateRelatedThread)?;
             }
@@ -1952,7 +1952,7 @@ impl ConnectionPool {
                     forum_thread_id,
                     user_id,
                 )
-                .execute(&mut **tx)
+                .execute(&mut *tx)
                 .await
                 .map_err(Error::CouldNotCreateRelatedThread)?;
             }
@@ -1967,7 +1967,7 @@ impl ConnectionPool {
                     forum_thread_id,
                     user_id,
                 )
-                .execute(&mut **tx)
+                .execute(&mut *tx)
                 .await
                 .map_err(Error::CouldNotCreateRelatedThread)?;
             }
@@ -1976,7 +1976,7 @@ impl ConnectionPool {
     }
 
     pub async fn delete_related_forum_thread_tx(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         item_type: SiteHighlightItemType,
         item_id: i64,
         forum_thread_id: i64,
@@ -1990,7 +1990,7 @@ impl ConnectionPool {
                 item_id as i32,
                 forum_thread_id,
             )
-            .execute(&mut **tx)
+            .execute(&mut *tx)
             .await
             .map_err(Error::CouldNotDeleteRelatedThread)?
             .rows_affected(),
@@ -2002,7 +2002,7 @@ impl ConnectionPool {
                 item_id,
                 forum_thread_id,
             )
-            .execute(&mut **tx)
+            .execute(&mut *tx)
             .await
             .map_err(Error::CouldNotDeleteRelatedThread)?
             .rows_affected(),
@@ -2014,7 +2014,7 @@ impl ConnectionPool {
                 item_id,
                 forum_thread_id,
             )
-            .execute(&mut **tx)
+            .execute(&mut *tx)
             .await
             .map_err(Error::CouldNotDeleteRelatedThread)?
             .rows_affected(),

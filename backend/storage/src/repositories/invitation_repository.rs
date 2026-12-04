@@ -11,7 +11,7 @@ use rand::{
     distr::{Alphanumeric, SampleString},
     rng,
 };
-use sqlx::{Postgres, Transaction};
+use sqlx::PgConnection;
 
 impl ConnectionPool {
     pub async fn create_invitation(
@@ -87,7 +87,7 @@ impl ConnectionPool {
     }
 
     pub async fn decrement_invitations_available(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         current_user_id: i32,
     ) -> Result<()> {
         // only spend an invitation that is still available, so that concurrent
@@ -99,7 +99,7 @@ impl ConnectionPool {
             "#,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await?;
 
         if decremented.rows_affected() != 1 {

@@ -15,7 +15,7 @@ use crate::{
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_shared::tracker::models::announce_error_update::AnnounceErrorCode;
-use sqlx::{Postgres, Transaction};
+use sqlx::{PgConnection, Postgres, Transaction};
 use std::ops::Range;
 
 /// The item whose content can mention users
@@ -424,7 +424,7 @@ impl ConnectionPool {
     }
 
     pub async fn record_torrent_deletion(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         torrent_id: i32,
         title_group_name: &str,
         deletion_reason: TorrentDeletionReason,
@@ -445,7 +445,7 @@ impl ConnectionPool {
             replacement_torrent_id,
             deleted_by_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -467,7 +467,7 @@ impl ConnectionPool {
             torrent_id,
             deleted_by_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -612,7 +612,7 @@ impl ConnectionPool {
     }
 
     pub async fn notify_users_title_group_torrents(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         title_group_id: i32,
         torrent_id: i32,
         current_user_id: i32,
@@ -635,7 +635,7 @@ impl ConnectionPool {
             torrent_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -719,7 +719,7 @@ impl ConnectionPool {
     /// requester, so re-requests by the same requester are ignored and additional requesters are
     /// merged into the existing line.
     pub async fn notify_users_reseed_request(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         torrent_id: i32,
         requested_by_id: i32,
     ) -> Result<()> {
@@ -736,7 +736,7 @@ impl ConnectionPool {
             torrent_id,
             requested_by_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -744,7 +744,7 @@ impl ConnectionPool {
     }
 
     pub async fn notify_users_artist_title_groups(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         artist_ids: &[i64],
         title_group_id: i32,
         current_user_id: i32,
@@ -777,7 +777,7 @@ impl ConnectionPool {
             title_group_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -785,7 +785,7 @@ impl ConnectionPool {
     }
 
     pub async fn notify_users_collages(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         collage_id: i64,
         title_group_id: i32,
         current_user_id: i32,
@@ -809,13 +809,13 @@ impl ConnectionPool {
             title_group_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
         Ok(())
     }
     pub async fn notify_users_forum_sub_category_threads(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         forum_sub_category_id: i32,
         thread_id: i64,
         current_user_id: i32,
@@ -850,7 +850,7 @@ impl ConnectionPool {
             thread_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -885,7 +885,7 @@ impl ConnectionPool {
     }
 
     pub async fn notify_users_forum_thread_posts(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         thread_id: i64,
         post_id: i64,
         current_user_id: i32,
@@ -917,7 +917,7 @@ impl ConnectionPool {
             post_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -1012,7 +1012,7 @@ impl ConnectionPool {
 
     /// Notifies the users subscribed to the comments of a title group of a new comment or rating.
     pub async fn notify_users_title_group_comments(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         title_group_id: i32,
         comment_id: Option<i64>,
         rating_id: Option<i64>,
@@ -1046,7 +1046,7 @@ impl ConnectionPool {
             current_user_id,
             rating_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -1075,7 +1075,7 @@ impl ConnectionPool {
     }
 
     pub async fn notify_users_torrent_request_comments(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         torrent_request_id: i64,
         comment_id: i64,
         current_user_id: i32,
@@ -1106,7 +1106,7 @@ impl ConnectionPool {
             comment_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -1135,7 +1135,7 @@ impl ConnectionPool {
     }
 
     pub async fn notify_users_staff_pm_messages(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         staff_pm_id: i64,
         staff_pm_message_id: i64,
         current_user_id: i32,
@@ -1172,7 +1172,7 @@ impl ConnectionPool {
             staff_pm_message_id,
             current_user_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -1321,10 +1321,7 @@ impl ConnectionPool {
 
     /// Turns the @username mentions of existing users into links to their profile, returning
     /// the linked content and the mentioned users' ids
-    pub async fn link_mentions(
-        tx: &mut Transaction<'_, Postgres>,
-        content: &str,
-    ) -> Result<(String, Vec<i32>)> {
+    pub async fn link_mentions(tx: &mut PgConnection, content: &str) -> Result<(String, Vec<i32>)> {
         let mentions = find_mentions(content);
         if mentions.is_empty() {
             return Ok((content.to_string(), Vec::new()));
@@ -1338,7 +1335,7 @@ impl ConnectionPool {
             "SELECT id, username FROM users WHERE LOWER(username) = ANY($1)",
             &lowercase_usernames
         )
-        .fetch_all(&mut **tx)
+        .fetch_all(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 
@@ -1365,7 +1362,7 @@ impl ConnectionPool {
     /// Notifies the mentioned users, except the author and, for a forum post, the users who
     /// can't see its thread. Users already notified for this item are skipped.
     pub async fn notify_users_mentions(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         mentioned_user_ids: &[i32],
         source: MentionSource,
         mentioned_by_id: i32,
@@ -1394,7 +1391,7 @@ impl ConnectionPool {
             title_group_comment_id,
             torrent_request_comment_id
         )
-        .execute(&mut **tx)
+        .execute(&mut *tx)
         .await
         .map_err(Error::CouldNotCreateNotification)?;
 

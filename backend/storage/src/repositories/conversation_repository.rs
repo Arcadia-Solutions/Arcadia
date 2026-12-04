@@ -12,7 +12,7 @@ use crate::{
 };
 use arcadia_common::error::{Error, Result};
 use serde_json::Value;
-use sqlx::{Postgres, Transaction};
+use sqlx::PgConnection;
 
 impl ConnectionPool {
     pub async fn create_conversation(
@@ -364,7 +364,7 @@ impl ConnectionPool {
 
     /// Sends a message from a sender to multiple recipients, creating a new conversation for each.
     pub async fn send_batch_messages_tx(
-        tx: &mut Transaction<'_, Postgres>,
+        tx: &mut PgConnection,
         sender_id: i32,
         recipient_ids: &[i32],
         subject: &str,
@@ -383,7 +383,7 @@ impl ConnectionPool {
                 recipient_id,
                 locked
             )
-            .fetch_one(&mut **tx)
+            .fetch_one(&mut *tx)
             .await
             .map_err(Error::CouldNotCreateConversation)?;
 
@@ -396,7 +396,7 @@ impl ConnectionPool {
                 sender_id,
                 content
             )
-            .execute(&mut **tx)
+            .execute(&mut *tx)
             .await
             .map_err(Error::CouldNotCreateConversation)?;
         }

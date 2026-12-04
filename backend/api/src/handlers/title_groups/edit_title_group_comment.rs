@@ -66,6 +66,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .pool
         .update_title_group_comment(&form, comment_id)
         .await?;
-    invalidate_home_cache(&arc).await?;
+    invalidate_home_cache(&arc).await;
     Ok(HttpResponse::Ok().json(updated_comment))
 }

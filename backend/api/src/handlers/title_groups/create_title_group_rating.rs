@@ -54,7 +54,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .pool
         .create_title_group_rating(&rating, user.sub)
         .await?;
-    invalidate_home_cache(&arc).await?;
+    invalidate_home_cache(&arc).await;
 
     Ok(HttpResponse::Created().json(created_rating))
 }

@@ -1,3 +1,4 @@
+use crate::services::home_cache_service::invalidate_home_cache;
 use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Json},
@@ -52,6 +53,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     arc.pool.remove_torrent(&form, user.sub).await?;
+    invalidate_home_cache(&arc).await;
 
     arc.pool
         .notify_tracker(

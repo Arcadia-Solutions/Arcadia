@@ -1032,6 +1032,33 @@ impl ConnectionPool {
         let title_groups = sqlx::query_as!(
             TitleGroupHierarchyLite,
             r#"
+            -- walks the uploads from the latest one, each step takes the next upload of a title group
+            -- that wasn't picked yet, so that a batch of uploads in one title group can't hide the others
+            WITH RECURSIVE latest_title_groups(title_group_id, created_at, torrent_id, picked_title_group_ids) AS (
+                (
+                    SELECT edition_groups.title_group_id, torrents.created_at, torrents.id, ARRAY[edition_groups.title_group_id]
+                    FROM torrents
+                    JOIN edition_groups ON edition_groups.id = torrents.edition_group_id
+                    WHERE torrents.deleted_at IS NULL
+                    ORDER BY torrents.created_at DESC, torrents.id DESC
+                    LIMIT 1
+                )
+                UNION ALL
+                SELECT next_upload.title_group_id, next_upload.created_at, next_upload.id,
+                       previous_upload.picked_title_group_ids || next_upload.title_group_id
+                FROM latest_title_groups previous_upload
+                CROSS JOIN LATERAL (
+                    SELECT edition_groups.title_group_id, torrents.created_at, torrents.id
+                    FROM torrents
+                    JOIN edition_groups ON edition_groups.id = torrents.edition_group_id
+                    WHERE torrents.deleted_at IS NULL
+                      AND (torrents.created_at, torrents.id) < (previous_upload.created_at, previous_upload.torrent_id)
+                      AND edition_groups.title_group_id <> ALL(previous_upload.picked_title_group_ids)
+                    ORDER BY torrents.created_at DESC, torrents.id DESC
+                    LIMIT 1
+                ) AS next_upload
+                WHERE CARDINALITY(previous_upload.picked_title_group_ids) < $1::BIGINT
+            )
             SELECT tg.id, tg.name, tg.covers,
             tg.category AS "category: _", tg.content_type AS "content_type: _",
             ARRAY(
@@ -1059,25 +1086,10 @@ impl ConnectionPool {
                 FROM public_ratings r
                 WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
             ), '[]') AS "public_ratings!: _"
-            FROM (
-                SELECT edition_groups.title_group_id, MAX(latest_torrents.created_at) AS latest_upload_at
-                FROM (
-                    -- ponytail: only looks at the latest uploads, a title group with more torrents
-                    -- than this among them leaves fewer title groups than asked for
-                    SELECT edition_group_id, created_at
-                    FROM torrents
-                    WHERE deleted_at IS NULL
-                    ORDER BY created_at DESC
-                    LIMIT $1::BIGINT * 10
-                ) AS latest_torrents
-                JOIN edition_groups ON edition_groups.id = latest_torrents.edition_group_id
-                GROUP BY edition_groups.title_group_id
-                ORDER BY latest_upload_at DESC
-                LIMIT $1
-            ) AS latest_title_groups
+            FROM latest_title_groups
             JOIN title_groups tg ON tg.id = latest_title_groups.title_group_id
             LEFT JOIN series s ON s.id = tg.series_id
-            ORDER BY latest_title_groups.latest_upload_at DESC
+            ORDER BY latest_title_groups.created_at DESC, latest_title_groups.torrent_id DESC
             "#,
             form.page_size,
         )
@@ -1170,7 +1182,7 @@ impl ConnectionPool {
                 CASE
                     -- the permission to see the anonymous uploads only reveals the uploader
                     -- searched by the requesting user, not everyone in the results
-                    WHEN tar.uploaded_as_anonymous AND tar.created_by_id != $5
+                    WHEN tar.uploaded_as_anonymous AND tar.created_by_id IS DISTINCT FROM $5
                         AND NOT ($9::BOOLEAN AND tar.created_by_id IS NOT DISTINCT FROM $2) THEN
                         NULL
                     ELSE
@@ -1809,7 +1821,7 @@ impl ConnectionPool {
                 tar.edition_group_id AS "edition_group_id!",
                 tar.created_at AS "created_at!: _",
                 CASE
-                    WHEN tar.uploaded_as_anonymous AND tar.created_by_id != $2 THEN
+                    WHEN tar.uploaded_as_anonymous AND tar.created_by_id IS DISTINCT FROM $2 THEN
                         NULL
                     ELSE
                         ROW(u.id, u.username, u.warned, u.banned)

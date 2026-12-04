@@ -2292,8 +2292,8 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
         common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::CREATED)
             .await;
     assert_eq!(home.latest_uploads.len(), 1);
-    assert_eq!(
-        home.latest_uploads[0].edition_groups.0[0].torrents.0[0].id as i64,
-        torrent["id"].as_i64().unwrap()
-    );
+    let listed_torrent = &home.latest_uploads[0].edition_groups.0[0].torrents.0[0];
+    assert_eq!(listed_torrent.id as i64, torrent["id"].as_i64().unwrap());
+    // the test torrent is uploaded as anonymous, and the cache is shared by every user
+    assert!(listed_torrent.created_by.is_none());
 }

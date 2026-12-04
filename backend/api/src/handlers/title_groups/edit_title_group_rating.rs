@@ -49,7 +49,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     let updated_rating = arc.pool.update_title_group_rating(&form, rating_id).await?;
-    invalidate_home_cache(&arc).await?;
+    invalidate_home_cache(&arc).await;
 
     Ok(HttpResponse::Ok().json(updated_rating))
 }

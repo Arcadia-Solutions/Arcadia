@@ -32,10 +32,47 @@ pub struct HomeCache {
     pub site_highlights: Vec<SiteHighlightForHome>,
 }
 
+async fn read_home_cache<R: RedisPoolInterface>(
+    arc: &Arcadia<R>,
+) -> std::result::Result<Option<HomeCache>, String> {
+    let cached_home = arc
+        .redis_pool
+        .connection()
+        .await
+        .map_err(|error| error.to_string())?
+        .get(HOME_CACHE_REDIS_KEY)
+        .await
+        .map_err(|error| error.to_string())?;
+    cached_home
+        .map(|cached_home| serde_json::from_str(&cached_home).map_err(|error| error.to_string()))
+        .transpose()
+}
+
+async fn write_home_cache<R: RedisPoolInterface>(
+    arc: &Arcadia<R>,
+    home_cache: &HomeCache,
+) -> std::result::Result<(), String> {
+    let serialized_home_cache =
+        serde_json::to_string(home_cache).map_err(|error| error.to_string())?;
+    arc.redis_pool
+        .connection()
+        .await
+        .map_err(|error| error.to_string())?
+        .set_ex(
+            HOME_CACHE_REDIS_KEY,
+            serialized_home_cache,
+            HOME_CACHE_SECONDS,
+        )
+        .await
+        .map_err(|error| error.to_string())
+}
+
+/// The cache only saves database work: when redis fails, the home page is built from the database
 pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<HomeCache> {
-    let mut redis = arc.redis_pool.connection().await?;
-    if let Some(cached_home) = redis.get(HOME_CACHE_REDIS_KEY).await? {
-        return Ok(serde_json::from_str(&cached_home)?);
+    match read_home_cache(arc).await {
+        Ok(Some(home_cache)) => return Ok(home_cache),
+        Ok(None) => {}
+        Err(error) => log::warn!("Could not read the home page cache: {error}"),
     }
 
     let latest_uploads_form = TorrentSearch {
@@ -97,22 +134,20 @@ pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<
         site_highlights,
     };
 
-    redis
-        .set_ex(
-            HOME_CACHE_REDIS_KEY,
-            serde_json::to_string(&home_cache)?,
-            HOME_CACHE_SECONDS,
-        )
-        .await?;
+    if let Err(error) = write_home_cache(arc, &home_cache).await {
+        log::warn!("Could not write the home page cache: {error}");
+    }
     Ok(home_cache)
 }
 
-/// Called after a change to something listed on the home page, the next visit rebuilds the cache
-pub async fn invalidate_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<()> {
-    arc.redis_pool
-        .connection()
-        .await?
-        .delete(HOME_CACHE_REDIS_KEY)
-        .await?;
-    Ok(())
+/// Called after a change to something listed on the home page, the next visit rebuilds the cache.
+/// A failure is only logged, the change it follows is already saved and the cache expires anyway
+pub async fn invalidate_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) {
+    let deletion = match arc.redis_pool.connection().await {
+        Ok(mut redis) => redis.delete(HOME_CACHE_REDIS_KEY).await,
+        Err(error) => Err(error),
+    };
+    if let Err(error) = deletion {
+        log::warn!("Could not invalidate the home page cache: {error}");
+    }
 }

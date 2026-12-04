@@ -71,7 +71,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             arc.tracker.torrent_source_tag.as_deref(),
         )
         .await?;
-    invalidate_home_cache(&arc).await?;
+    invalidate_home_cache(&arc).await;
 
     let payload = APIInsertTorrent {
         id: torrent.id as u32,

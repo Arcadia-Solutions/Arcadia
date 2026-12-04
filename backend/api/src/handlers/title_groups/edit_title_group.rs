@@ -1,3 +1,4 @@
+use crate::services::home_cache_service::invalidate_home_cache;
 use actix_web::{
     HttpResponse,
     web::{Data, Json},
@@ -65,6 +66,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     let updated_title_group = arc.pool.update_title_group(&form, title_group.id).await?;
+    invalidate_home_cache(&arc).await;
 
     fetch_title_group_public_ratings(
         &arc,

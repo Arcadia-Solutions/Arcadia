@@ -1,3 +1,4 @@
+use crate::services::home_cache_service::invalidate_home_cache;
 use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Json},
@@ -117,6 +118,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .pool
         .update_torrent(&form, torrent.id, trumpable_notification.as_ref())
         .await?;
+    invalidate_home_cache(&arc).await;
 
     Ok(HttpResponse::Ok().json(updated_torrent))
 }

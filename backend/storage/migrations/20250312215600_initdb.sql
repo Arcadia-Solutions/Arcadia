@@ -1018,7 +1018,7 @@ CREATE TABLE torrents (
 );
 CREATE INDEX torrents_edition_group_id_index ON torrents (edition_group_id);
 CREATE INDEX torrents_created_by_id_created_at_index ON torrents (created_by_id, created_at DESC);
-CREATE INDEX torrents_created_at_index ON torrents (created_at DESC) WHERE deleted_at IS NULL;
+CREATE INDEX torrents_created_at_id_index ON torrents (created_at DESC, id DESC) WHERE deleted_at IS NULL;
 CREATE TABLE title_group_comments (
     id BIGSERIAL PRIMARY KEY,
     content TEXT NOT NULL,
@@ -1402,18 +1402,25 @@ CREATE TABLE forum_posts (
 CREATE INDEX forum_posts_forum_thread_id_created_at_index ON forum_posts (forum_thread_id, created_at DESC);
 CREATE INDEX forum_posts_created_by_id_created_at_index ON forum_posts (created_by_id, created_at DESC);
 CREATE FUNCTION update_forum_thread_latest_post() RETURNS TRIGGER AS $$
-DECLARE
-    thread_id BIGINT := CASE WHEN TG_OP = 'DELETE' THEN OLD.forum_thread_id ELSE NEW.forum_thread_id END;
 BEGIN
-    UPDATE forum_threads ft
-    SET (latest_post_id, latest_post_created_at) = (
-        SELECT fp.id, fp.created_at
-        FROM forum_posts fp
-        WHERE fp.forum_thread_id = ft.id
-        ORDER BY fp.created_at DESC
-        LIMIT 1
-    )
-    WHERE ft.id = thread_id;
+    IF TG_OP = 'INSERT' THEN
+        -- the condition is checked again against the committed row when a concurrent reply
+        -- updated it first, so the most recent post is the one kept
+        UPDATE forum_threads
+        SET latest_post_id = NEW.id, latest_post_created_at = NEW.created_at
+        WHERE id = NEW.forum_thread_id
+          AND (latest_post_created_at IS NULL OR (latest_post_created_at, latest_post_id) < (NEW.created_at, NEW.id));
+    ELSE
+        UPDATE forum_threads ft
+        SET (latest_post_id, latest_post_created_at) = (
+            SELECT fp.id, fp.created_at
+            FROM forum_posts fp
+            WHERE fp.forum_thread_id = ft.id
+            ORDER BY fp.created_at DESC, fp.id DESC
+            LIMIT 1
+        )
+        WHERE ft.id = OLD.forum_thread_id AND ft.latest_post_id = OLD.id;
+    END IF;
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;

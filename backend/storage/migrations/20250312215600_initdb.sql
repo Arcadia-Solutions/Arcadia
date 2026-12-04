@@ -740,6 +740,7 @@ CREATE TABLE similar_title_groups (
     FOREIGN KEY (group_2_id) REFERENCES title_groups(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id)
 );
+CREATE INDEX similar_title_groups_group_2_id_index ON similar_title_groups (group_2_id);
 CREATE TABLE title_group_tags (
     id SERIAL PRIMARY KEY,
     name VARCHAR(40) NOT NULL,
@@ -793,6 +794,7 @@ CREATE TABLE title_group_applied_tags (
     FOREIGN KEY (title_group_id) REFERENCES title_groups(id) ON DELETE CASCADE,
     FOREIGN KEY (tag_id) REFERENCES title_group_tags(id) ON DELETE CASCADE
 );
+CREATE INDEX title_group_applied_tags_tag_id_index ON title_group_applied_tags (tag_id);
 CREATE TYPE artist_role_enum AS ENUM (
     'main',
     'guest',
@@ -873,6 +875,7 @@ CREATE TABLE edition_groups (
     FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE
     SET NULL
 );
+CREATE INDEX edition_groups_title_group_id_index ON edition_groups (title_group_id);
 CREATE TYPE audio_codec_enum AS ENUM (
     'mp2',
     'mp3',
@@ -1013,6 +1016,9 @@ CREATE TABLE torrents (
     FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL,
     UNIQUE (info_hash)
 );
+CREATE INDEX torrents_edition_group_id_index ON torrents (edition_group_id);
+CREATE INDEX torrents_created_by_id_created_at_index ON torrents (created_by_id, created_at DESC);
+CREATE INDEX torrents_created_at_id_index ON torrents (created_at DESC, id DESC) WHERE deleted_at IS NULL;
 CREATE TABLE title_group_comments (
     id BIGSERIAL PRIMARY KEY,
     content TEXT NOT NULL,
@@ -1028,6 +1034,10 @@ CREATE TABLE title_group_comments (
     FOREIGN KEY (refers_to_torrent_id) REFERENCES torrents(id) ON DELETE SET NULL,
     FOREIGN KEY (answers_to_comment_id) REFERENCES title_group_comments(id) ON DELETE SET NULL
 );
+CREATE INDEX title_group_comments_title_group_id_created_at_index ON title_group_comments (title_group_id, created_at);
+CREATE INDEX title_group_comments_created_by_id_created_at_index ON title_group_comments (created_by_id, created_at DESC);
+CREATE INDEX title_group_comments_created_at_index ON title_group_comments (created_at DESC);
+CREATE INDEX title_group_comments_answers_to_comment_id_index ON title_group_comments (answers_to_comment_id) WHERE answers_to_comment_id IS NOT NULL;
 CREATE TABLE title_group_ratings (
     id BIGSERIAL PRIMARY KEY,
     title_group_id INT NOT NULL REFERENCES title_groups(id) ON DELETE CASCADE,
@@ -1085,6 +1095,7 @@ CREATE TABLE torrent_requests (
     FOREIGN KEY (filled_by_user_id) REFERENCES users(id),
     FOREIGN KEY (filled_by_torrent_id) REFERENCES torrents(id) ON DELETE CASCADE
 );
+CREATE INDEX torrent_requests_title_group_id_index ON torrent_requests (title_group_id);
 CREATE TABLE torrent_request_votes(
     id BIGSERIAL PRIMARY KEY,
     torrent_request_id BIGINT NOT NULL,
@@ -1095,6 +1106,7 @@ CREATE TABLE torrent_request_votes(
     FOREIGN KEY (torrent_request_id) REFERENCES torrent_requests(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE CASCADE
 );
+CREATE INDEX torrent_request_votes_torrent_request_id_created_by_id_index ON torrent_request_votes (torrent_request_id, created_by_id);
 -- history of the fills that were undone, the request itself goes back to being unfilled
 CREATE TABLE torrent_request_unfills (
     id BIGSERIAL PRIMARY KEY,
@@ -1114,6 +1126,8 @@ CREATE TABLE torrent_request_comments (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
+CREATE INDEX torrent_request_comments_torrent_request_id_created_at_index ON torrent_request_comments (torrent_request_id, created_at);
+CREATE INDEX torrent_request_comments_created_by_id_created_at_index ON torrent_request_comments (created_by_id, created_at DESC);
 CREATE TABLE torrent_reports (
     id BIGSERIAL PRIMARY KEY,
     reported_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
@@ -1123,6 +1137,7 @@ CREATE TABLE torrent_reports (
     FOREIGN KEY (reported_by_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (reported_torrent_id) REFERENCES torrents(id) ON DELETE CASCADE
 );
+CREATE INDEX torrent_reports_reported_torrent_id_index ON torrent_reports (reported_torrent_id);
 CREATE TABLE peers (
     peer_id bytea NOT NULL,
     ip INET NOT NULL,
@@ -1141,7 +1156,6 @@ CREATE TABLE peers (
     -- visible boolean NOT NULL,
     PRIMARY KEY (user_id, torrent_id, peer_id)
 );
-CREATE INDEX peers_idx_seeder_user_id ON peers (seeder, user_id);
 CREATE INDEX peers_torrent_id_foreign ON peers (torrent_id);
 CREATE INDEX peers_active_index ON peers (active);
 ALTER TABLE peers
@@ -1170,6 +1184,7 @@ CREATE TABLE torrent_activities (
 
     UNIQUE (torrent_id, user_id)
 );
+CREATE INDEX torrent_activities_user_id_completed_at_index ON torrent_activities (user_id, completed_at DESC);
 CREATE TABLE entities (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
@@ -1202,6 +1217,7 @@ CREATE TABLE affiliated_entities (
     FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE SET NULL
 );
+CREATE INDEX affiliated_entities_title_group_id_index ON affiliated_entities (title_group_id);
 CREATE TYPE collage_category_enum AS ENUM (
     'Personal',
     'Staff Picks',
@@ -1231,6 +1247,7 @@ CREATE TABLE collage_entry (
 CREATE UNIQUE INDEX unique_title_group_per_collage
 ON collage_entry (collage_id, title_group_id)
 WHERE title_group_id IS NOT NULL;
+CREATE INDEX collage_entry_title_group_id_index ON collage_entry (title_group_id);
 CREATE TABLE forum_categories (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -1292,11 +1309,17 @@ CREATE TABLE forum_threads (
     pinned BOOLEAN NOT NULL DEFAULT FALSE,
     locked BOOLEAN NOT NULL DEFAULT FALSE,
     views_count BIGINT NOT NULL DEFAULT 0,
+    -- the thread's most recent post, kept up to date by the trg_forum_thread_latest_post trigger
+    -- so that listings don't have to look for it in every thread, NULL when it has no post.
+    -- its foreign key is added after the creation of forum_posts
+    latest_post_id BIGINT,
+    latest_post_created_at TIMESTAMP WITH TIME ZONE,
 
     FOREIGN KEY (created_by_id) REFERENCES users(id),
     FOREIGN KEY (forum_sub_category_id) REFERENCES forum_sub_categories(id)
 );
-CREATE INDEX forum_threads_forum_sub_category_id_index ON forum_threads (forum_sub_category_id);
+CREATE INDEX forum_threads_sub_category_id_latest_post_created_at_index ON forum_threads (forum_sub_category_id, latest_post_created_at DESC NULLS LAST);
+CREATE INDEX forum_threads_latest_post_created_at_index ON forum_threads (latest_post_created_at DESC NULLS LAST);
 INSERT INTO forum_threads (created_by_id, forum_sub_category_id, name, posts_amount) VALUES (1, 1, 'Welcome to the site!', 1);
 -- users allowed in a forum item regardless of its minimum user class
 CREATE TABLE forum_category_allowed_users (
@@ -1377,6 +1400,43 @@ CREATE TABLE forum_posts (
     FOREIGN KEY (created_by_id) REFERENCES users(id),
     FOREIGN KEY (forum_thread_id) REFERENCES forum_threads(id)
 );
+CREATE INDEX forum_posts_forum_thread_id_created_at_index ON forum_posts (forum_thread_id, created_at DESC);
+CREATE INDEX forum_posts_created_by_id_created_at_index ON forum_posts (created_by_id, created_at DESC);
+ALTER TABLE forum_threads
+ADD CONSTRAINT fk_forum_threads_latest_post
+FOREIGN KEY (latest_post_id)
+REFERENCES forum_posts(id)
+ON DELETE SET NULL;
+-- lets the deletion of a post find the thread pointing to it
+CREATE INDEX forum_threads_latest_post_id_index ON forum_threads (latest_post_id);
+CREATE FUNCTION update_forum_thread_latest_post() RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        -- the condition is checked again against the committed row when a concurrent reply
+        -- updated it first, so the most recent post is the one kept
+        UPDATE forum_threads
+        SET latest_post_id = NEW.id, latest_post_created_at = NEW.created_at
+        WHERE id = NEW.forum_thread_id
+          AND (latest_post_created_at IS NULL OR (latest_post_created_at, latest_post_id) < (NEW.created_at, NEW.id));
+    ELSE
+        UPDATE forum_threads ft
+        SET (latest_post_id, latest_post_created_at) = (
+            SELECT fp.id, fp.created_at
+            FROM forum_posts fp
+            WHERE fp.forum_thread_id = ft.id
+            ORDER BY fp.created_at DESC, fp.id DESC
+            LIMIT 1
+        )
+        -- NULL when the foreign key already cleared the deleted latest post
+        WHERE ft.id = OLD.forum_thread_id AND (ft.latest_post_id = OLD.id OR ft.latest_post_id IS NULL);
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_forum_thread_latest_post
+AFTER INSERT OR DELETE ON forum_posts
+FOR EACH ROW
+EXECUTE FUNCTION update_forum_thread_latest_post();
 INSERT INTO forum_posts (created_by_id, forum_thread_id, content) VALUES (1, 1, 'Welcome!');
 CREATE TABLE forum_thread_reads (
     user_id INT NOT NULL,
@@ -1388,6 +1448,7 @@ CREATE TABLE forum_thread_reads (
     FOREIGN KEY (forum_thread_id) REFERENCES forum_threads(id) ON DELETE CASCADE,
     FOREIGN KEY (last_read_post_id) REFERENCES forum_posts(id) ON DELETE CASCADE
 );
+CREATE INDEX forum_thread_reads_last_read_post_id_index ON forum_thread_reads (last_read_post_id);
 CREATE TABLE forum_polls (
     id BIGSERIAL PRIMARY KEY,
     forum_thread_id BIGINT NOT NULL UNIQUE,
@@ -1478,6 +1539,7 @@ CREATE TABLE title_group_bookmarks (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (title_group_id) REFERENCES title_groups(id) ON DELETE CASCADE
 );
+CREATE INDEX title_group_bookmarks_user_id_title_group_id_index ON title_group_bookmarks (user_id, title_group_id);
 CREATE TABLE conversations (
     id BIGSERIAL PRIMARY KEY,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW() NOT NULL,
@@ -1518,6 +1580,7 @@ CREATE TABLE staff_pm_messages (
 	created_by_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 	content TEXT NOT NULL
 );
+CREATE INDEX staff_pm_messages_staff_pm_id_created_at_index ON staff_pm_messages (staff_pm_id, created_at DESC);
 CREATE TABLE subscriptions_collages (
     id BIGSERIAL PRIMARY KEY,
     collage_id BIGINT NOT NULL,
@@ -1527,6 +1590,7 @@ CREATE TABLE subscriptions_collages (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (collage_id, user_id)
 );
+CREATE INDEX subscriptions_collages_user_id_index ON subscriptions_collages (user_id);
 CREATE TABLE notifications_collages (
     id BIGSERIAL PRIMARY KEY,
     collage_id BIGINT NOT NULL,
@@ -1549,6 +1613,7 @@ CREATE TABLE subscriptions_forum_sub_category_threads (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (forum_sub_category_id, user_id)
 );
+CREATE INDEX subscriptions_forum_sub_category_threads_user_id_index ON subscriptions_forum_sub_category_threads (user_id);
 CREATE TABLE notifications_forum_sub_category_threads (
     id BIGSERIAL PRIMARY KEY,
     forum_sub_category_id INT NOT NULL,
@@ -1570,6 +1635,7 @@ CREATE TABLE subscriptions_forum_thread_posts (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (forum_thread_id, user_id)
 );
+CREATE INDEX subscriptions_forum_thread_posts_user_id_index ON subscriptions_forum_thread_posts (user_id);
 CREATE TABLE notifications_forum_thread_posts (
     id BIGSERIAL PRIMARY KEY,
     forum_thread_id BIGINT NOT NULL,
@@ -1581,6 +1647,7 @@ CREATE TABLE notifications_forum_thread_posts (
     FOREIGN KEY (forum_post_id) REFERENCES forum_posts(id) ON DELETE CASCADE
 );
 CREATE INDEX notifications_forum_thread_posts_user_id_read_status_index ON notifications_forum_thread_posts (user_id, read_status);
+CREATE INDEX notifications_forum_thread_posts_forum_post_id_index ON notifications_forum_thread_posts (forum_post_id);
 -- notifies of new torrents within a title group
 CREATE TABLE subscriptions_title_group_torrents (
     id BIGSERIAL PRIMARY KEY,
@@ -1591,6 +1658,7 @@ CREATE TABLE subscriptions_title_group_torrents (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (title_group_id, user_id)
 );
+CREATE INDEX subscriptions_title_group_torrents_user_id_index ON subscriptions_title_group_torrents (user_id);
 CREATE TABLE notifications_title_group_torrents  (
     id BIGSERIAL PRIMARY KEY,
     torrent_id INT NOT NULL,
@@ -1611,6 +1679,7 @@ CREATE TABLE subscriptions_title_group_comments (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (title_group_id, user_id)
 );
+CREATE INDEX subscriptions_title_group_comments_user_id_index ON subscriptions_title_group_comments (user_id);
 -- also notifies of new ratings with a comment, each notification points to either a title group comment or a rating
 CREATE TABLE notifications_title_group_comments (
     id BIGSERIAL PRIMARY KEY,
@@ -1636,6 +1705,7 @@ CREATE TABLE subscriptions_torrent_request_comments (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (torrent_request_id, user_id)
 );
+CREATE INDEX subscriptions_torrent_request_comments_user_id_index ON subscriptions_torrent_request_comments (user_id);
 CREATE TABLE notifications_torrent_request_comments (
     id BIGSERIAL PRIMARY KEY,
     torrent_request_id BIGINT NOT NULL,
@@ -1679,6 +1749,7 @@ CREATE TABLE subscriptions_artist_title_groups (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     UNIQUE (artist_id, user_id)
 );
+CREATE INDEX subscriptions_artist_title_groups_user_id_index ON subscriptions_artist_title_groups (user_id);
 CREATE TABLE notifications_artist_title_groups (
     id BIGSERIAL PRIMARY KEY,
     artist_id BIGINT NOT NULL,
@@ -1702,6 +1773,7 @@ CREATE TABLE notifications_staff_pm_messages (
     FOREIGN KEY (staff_pm_message_id) REFERENCES staff_pm_messages(id) ON DELETE CASCADE
 );
 CREATE INDEX notifications_staff_pm_messages_user_id_read_status_index ON notifications_staff_pm_messages (user_id, read_status);
+CREATE INDEX notifications_staff_pm_messages_staff_pm_id_index ON notifications_staff_pm_messages (staff_pm_id);
 CREATE TABLE notifications_reseed_requests (
     torrent_id      INT NOT NULL REFERENCES torrents(id) ON DELETE CASCADE,
     user_id         INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1803,6 +1875,7 @@ CREATE TABLE bonus_points_logs (
     details TEXT,
     item_id BIGINT
 );
+CREATE INDEX bonus_points_logs_user_id_created_at_index ON bonus_points_logs (user_id, created_at DESC);
 CREATE TABLE user_edit_change_logs (
     id BIGSERIAL PRIMARY KEY,
     item_type VARCHAR(50) NOT NULL,
@@ -2146,5 +2219,10 @@ LEFT JOIN LATERAL (
 LEFT JOIN edition_groups ON edition_groups.title_group_id = title_groups.id
 LEFT JOIN torrents ON torrents.edition_group_id = edition_groups.id AND torrents.deleted_at IS NULL
 LEFT JOIN series ON series.id = title_groups.series_id;
+
+-- hash rather than btree: it serves the `title_group_id = ANY(...)` lookups the same way, but having no
+-- order it can't lure the torrent search into a slower full index scan to merge join with title_groups
+CREATE INDEX title_group_hierarchy_lite_title_group_id_index ON title_group_hierarchy_lite USING HASH (title_group_id);
+CREATE INDEX title_group_hierarchy_lite_torrent_id_index ON title_group_hierarchy_lite (torrent_id);
 
 -- the materialized view is refreshed periodically by the periodic tasks in the backend

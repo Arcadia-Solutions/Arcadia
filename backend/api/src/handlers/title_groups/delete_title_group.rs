@@ -1,3 +1,4 @@
+use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
 use arcadia_common::error::Result;
@@ -35,6 +36,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
 
     arc.pool.delete_title_group(query.title_group_id).await?;
+    invalidate_home_cache(&arc, &HomeCacheSection::TITLE_GROUP_SECTIONS).await;
 
     Ok(HttpResponse::Ok().finish())
 }

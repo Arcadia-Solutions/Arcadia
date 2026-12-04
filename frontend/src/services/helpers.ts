@@ -19,6 +19,7 @@ import {
   VideoResolution,
   StatsInterval,
   OrderByDirection,
+  type TitleGroupCategory,
 } from './api-schema'
 import type { LocationQueryValue } from 'vue-router'
 import { config } from '@/config'
@@ -163,6 +164,17 @@ export const getSelectableContentTypes = (): ContentType[] => {
     ContentType.LivePerformance,
     ContentType.Collection,
   ]
+}
+export const selectableCategories: Record<ContentType, TitleGroupCategory[]> = {
+  book: ['Illustrated', 'Periodical', 'Book', 'Article', 'Manual'],
+  music: ['Single', 'Album', 'Ep', 'Soundtrack', 'Anthology', 'Compilation', 'Remix', 'Bootleg', 'Mixtape', 'ConcertRecording', 'DjMix'],
+  podcast: [],
+  movie: ['FeatureFilm', 'ShortFilm'],
+  video: [],
+  software: ['Program', 'Game'],
+  collection: ['Other'],
+  tv_show: [],
+  live_performance: [],
 }
 export const getCollageCategories = (): CollageCategory[] => {
   return [CollageCategory.External, CollageCategory.Personal, CollageCategory.StaffPicks, CollageCategory.Theme]

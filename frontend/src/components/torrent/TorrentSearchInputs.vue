@@ -109,7 +109,7 @@
           <FloatLabel>
             <MultiSelect
               v-model="searchForm.title_group_category"
-              :options="getSelectableTitleGroupCategories()"
+              :options="titleGroupCategoryOptions"
               size="small"
               input-id="categorySelect"
               class="multiselect"
@@ -207,7 +207,7 @@ import { Checkbox, Dropdown, Listbox, MultiSelect, SelectButton, Textarea } from
 import { useRouter } from 'vue-router'
 import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch, type UserLite } from '@/services/api-schema'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
-import { getOrderByDirectionOptions, getSelectableContentTypes, getSelectableVideoResolutions, getLanguages } from '@/services/helpers'
+import { getOrderByDirectionOptions, getSelectableContentTypes, getSelectableVideoResolutions, getLanguages, selectableCategories } from '@/services/helpers'
 import { Source, TitleGroupCategory } from '@/services/api-schema'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { publicRatingWebsites } from '@/config'
@@ -218,7 +218,11 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 
 const contentTypeOptions = computed(() => getSelectableContentTypes().map((ct) => ({ label: t(`title_group.content_type.${ct}`), value: ct })))
 const getSelectableSources = () => Object.values(Source)
-const getSelectableTitleGroupCategories = () => Object.values(TitleGroupCategory)
+// no content type selected means all of them, so every category stays available
+const titleGroupCategoryOptions = computed<TitleGroupCategory[]>(() => {
+  const contentTypes = searchForm.value.title_group_content_type ?? []
+  return contentTypes.length === 0 ? Object.values(TitleGroupCategory) : [...new Set(contentTypes.flatMap((ct) => selectableCategories[ct]))]
+})
 
 const props = defineProps<{
   loading: boolean
@@ -452,6 +456,10 @@ watch(
   },
   { deep: true },
 )
+
+watch(titleGroupCategoryOptions, (options) => {
+  searchForm.value.title_group_category = searchForm.value.title_group_category?.filter((category) => options.includes(category))
+})
 
 watch(
   () => searchForm.value.torrent_snatched_by_username,

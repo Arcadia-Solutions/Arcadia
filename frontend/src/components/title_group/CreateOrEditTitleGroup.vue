@@ -268,6 +268,7 @@ import {
   formatDateToLocalString,
   parseDateStringToLocal,
   onFormKeydown,
+  selectableCategories,
 } from '@/services/helpers'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
@@ -282,9 +283,7 @@ import TitleGroupTagsInput from '../TitleGroupTagsInput.vue'
 import {
   createTitleGroup,
   editTitleGroup,
-  TitleGroupCategory,
   type AffiliatedArtistHierarchy,
-  type ContentType,
   type EditedTitleGroup,
   type TitleGroup,
   type UserCreatedAffiliatedArtist,
@@ -404,17 +403,6 @@ const selectableCountries = [
   'Ukraine',
   'Vietnam',
 ]
-const selectableCategories: Record<ContentType, TitleGroupCategory[]> = {
-  book: ['Illustrated', 'Periodical', 'Book', 'Article', 'Manual'],
-  music: ['Single', 'Album', 'Ep'],
-  podcast: [],
-  movie: ['FeatureFilm', 'ShortFilm'],
-  video: [],
-  software: ['Program', 'Game'],
-  collection: ['Other'],
-  tv_show: [],
-  live_performance: [],
-}
 
 const { t } = useI18n()
 

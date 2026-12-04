@@ -53,7 +53,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     arc.pool.remove_torrent(&form, user.sub).await?;
-    invalidate_home_cache(&arc).await;
 
     arc.pool
         .notify_tracker(
@@ -63,6 +62,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             "mark torrent as deleted",
         )
         .await;
+    // after the tracker, which must not wait on redis
+    invalidate_home_cache(&arc).await;
 
     Ok(HttpResponse::Ok().finish())
 }

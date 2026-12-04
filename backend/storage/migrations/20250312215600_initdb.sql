@@ -1411,6 +1411,9 @@ BEGIN
         WHERE id = NEW.forum_thread_id
           AND (latest_post_created_at IS NULL OR (latest_post_created_at, latest_post_id) < (NEW.created_at, NEW.id));
     ELSE
+        -- the update below then reads the posts after any concurrent deletion in the thread committed.
+        -- NO KEY UPDATE doesn't block the KEY SHARE lock that inserting a reply takes on the thread
+        PERFORM 1 FROM forum_threads WHERE id = OLD.forum_thread_id FOR NO KEY UPDATE;
         UPDATE forum_threads ft
         SET (latest_post_id, latest_post_created_at) = (
             SELECT fp.id, fp.created_at

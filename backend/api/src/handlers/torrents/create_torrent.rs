@@ -71,7 +71,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             arc.tracker.torrent_source_tag.as_deref(),
         )
         .await?;
-    invalidate_home_cache(&arc).await;
 
     let payload = APIInsertTorrent {
         id: torrent.id as u32,
@@ -92,6 +91,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             "insert new torrent",
         )
         .await;
+    // after the tracker, which must not wait on redis
+    invalidate_home_cache(&arc).await;
 
     Ok(HttpResponse::Created().json(torrent))
 }

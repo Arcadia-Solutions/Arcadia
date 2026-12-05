@@ -31,7 +31,7 @@ enum Provider<'a> {
     IpapiIs(&'a ipapi_is::IpapiIsConfig),
     Ipqualityscore(&'a ipqualityscore::IpqualityscoreConfig),
     Vpnapi(&'a vpnapi::VpnapiConfig),
-    Vpndetection,
+    Vpndetection(&'a vpndetection::VpndetectionConfig),
 }
 
 impl Provider<'_> {
@@ -42,7 +42,7 @@ impl Provider<'_> {
             Provider::IpapiIs(_) => IpCheckProvider::IpapiIs,
             Provider::Ipqualityscore(_) => IpCheckProvider::Ipqualityscore,
             Provider::Vpnapi(_) => IpCheckProvider::Vpnapi,
-            Provider::Vpndetection => IpCheckProvider::Vpndetection,
+            Provider::Vpndetection(_) => IpCheckProvider::Vpndetection,
         }
     }
 
@@ -53,7 +53,7 @@ impl Provider<'_> {
             Provider::IpapiIs(config) => ipapi_is::check(client, config, ip).await,
             Provider::Ipqualityscore(config) => ipqualityscore::check(client, config, ip).await,
             Provider::Vpnapi(config) => vpnapi::check(client, config, ip).await,
-            Provider::Vpndetection => vpndetection::check(client, ip).await,
+            Provider::Vpndetection(config) => vpndetection::check(client, config, ip).await,
         }
     }
 }
@@ -82,7 +82,7 @@ impl IpCheckProvidersConfig {
                 .map(|config| (config.priority, Provider::Vpnapi(config))),
             self.vpndetection
                 .as_ref()
-                .map(|config| (config.priority, Provider::Vpndetection)),
+                .map(|config| (config.priority, Provider::Vpndetection(config))),
         ]
         .into_iter()
         .flatten()

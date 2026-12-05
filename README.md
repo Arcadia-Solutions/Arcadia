@@ -52,10 +52,11 @@ Here are some examples of what type of content can be hosted with Arcadia, and h
 
 A demo instance is available so you can see Arcadia in action and provide feedback. Please note:
 
+- **DO NOT** enter any personal or sensitive data (including at registration), the admin account is open for everyone to see
 - The data is reset every 24h at midnight UTC
 - The tracker (announce) is disabled, you cannot use it to actually transfer files (but you can try the upload process, and anything else on the site)
 - None of the files shown are actually downloadable, they are just for illustration purposes
-- Signups are open at [/register](https://arcadia-vault.xyz/register)
+- Signups are open at [/register](https://arcadia-vault.xyz/register) (emails are disabled, you can enter fake addresses)
 - Some of the demo data has been created with AI, some mistakes might be there, feel free to report them in a [github issue](https://github.com/Arcadia-Solutions/Arcadia/issues)
 - Be respectful of this demo; do not post harmful/hate/nsfw/etc. content
 - Arcadia is in active development, any feedback is **greatly appreciated**!

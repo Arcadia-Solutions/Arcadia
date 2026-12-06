@@ -19,12 +19,12 @@
 import { useI18n } from 'vue-i18n'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import type { IpCheckProvider, IpCheckResult } from '@/services/api-schema'
+import type { IpCheckResult } from '@/services/api-schema'
 
 const { t } = useI18n()
 
 defineProps<{
-  check: IpCheckResult & { provider?: IpCheckProvider | null }
+  check: IpCheckResult & { provider?: string | null }
 }>()
 
 const flags = ['is_vpn', 'is_proxy', 'is_tor', 'is_hosting'] as const

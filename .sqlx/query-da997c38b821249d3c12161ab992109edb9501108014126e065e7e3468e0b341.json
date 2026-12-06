@@ -6,21 +6,7 @@
     "parameters": {
       "Left": [
         "Int4",
-        {
-          "Custom": {
-            "name": "ip_check_provider_enum",
-            "kind": {
-              "Enum": [
-                "ip_api",
-                "proxycheck",
-                "ipapi_is",
-                "ipqualityscore",
-                "vpnapi",
-                "vpndetection"
-              ]
-            }
-          }
-        },
+        "Text",
         "Text",
         "Text",
         "Text",

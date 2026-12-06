@@ -49,3 +49,4 @@ Some services bundled with Arcadia require additional configuration:
 - **IRC Server (Ergo & KiwiIRC)**: See [IRC Server](irc-server.md).
 - **Image Hosting (Elysia)**: See [Image Host](image-host.md).
 - **Telemetry & Monitoring**: See [OpenTelemetry](telemetry.md).
+- **Registration IP checks**: See [IP Check Providers](ip-check-providers.md).

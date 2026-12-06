@@ -3,9 +3,7 @@ use crate::{common, mocks};
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
-use arcadia_storage::models::ip_check::{
-    IpCheck, IpCheckProvider, IpCheckResult, UserRegistrationIp,
-};
+use arcadia_storage::models::ip_check::{IpCheck, IpCheckResult, UserRegistrationIp};
 use common::{TestUser, auth_header, create_test_app_and_login};
 use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
@@ -34,7 +32,7 @@ async fn test_get_user_registration_ip_with_its_check(pool: PgPool) {
         registration_ip.registered_from_ip.ip().to_string(),
         "10.10.4.88"
     );
-    assert_eq!(registration_ip.provider, Some(IpCheckProvider::Proxycheck));
+    assert_eq!(registration_ip.provider.as_deref(), Some("proxycheck"));
     assert_eq!(registration_ip.city.as_deref(), Some("Paris"));
     assert_eq!(registration_ip.is_vpn, Some(true));
     assert_eq!(registration_ip.is_hosting, None);
@@ -51,7 +49,7 @@ async fn test_set_user_registration_ip_check(pool: PgPool) {
     .await;
 
     let check = IpCheck {
-        provider: IpCheckProvider::Vpnapi,
+        provider: "vpnapi".into(),
         result: IpCheckResult {
             city: Some("Berlin".into()),
             is_tor: Some(true),
@@ -67,7 +65,7 @@ async fn test_set_user_registration_ip_check(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::OK);
 
     let registration_ip = pool.find_user_registration_ip(BASIC_USER_ID).await.unwrap();
-    assert_eq!(registration_ip.provider, Some(IpCheckProvider::Vpnapi));
+    assert_eq!(registration_ip.provider.as_deref(), Some("vpnapi"));
     assert_eq!(registration_ip.city.as_deref(), Some("Berlin"));
     assert_eq!(registration_ip.is_tor, Some(true));
 }

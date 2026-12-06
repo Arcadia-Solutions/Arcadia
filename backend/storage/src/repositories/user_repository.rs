@@ -5,7 +5,7 @@ use crate::{
         bonus_points_log::BonusPointsLogAction,
         common::PaginatedResults,
         conversation::MassMessageRecipient,
-        ip_check::{IpCheck, IpCheckProvider, UserRegistrationIp},
+        ip_check::{IpCheck, UserRegistrationIp},
         user::{
             EditedUser, EditedUserClass, HideableUserList, PublicUser, SearchUsersQuery, UserClass,
             UserCreatedUserClass, UserCreatedUserWarning, UserLite, UserParanoiaSettings,
@@ -289,7 +289,7 @@ impl ConnectionPool {
                 WHERE id = $1
             "#,
             user_id,
-            registration_ip_check.provider as _,
+            registration_ip_check.provider,
             result.country_code,
             result.country,
             result.region,
@@ -314,7 +314,7 @@ impl ConnectionPool {
             UserRegistrationIp,
             r#"
                 SELECT registered_from_ip,
-                       registration_ip_check_provider AS "provider: IpCheckProvider",
+                       registration_ip_check_provider AS provider,
                        registration_ip_country_code AS country_code,
                        registration_ip_country AS country,
                        registration_ip_region AS region,

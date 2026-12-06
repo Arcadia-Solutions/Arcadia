@@ -2,19 +2,6 @@ use serde::{Deserialize, Serialize};
 use sqlx::types::ipnetwork::IpNetwork;
 use utoipa::ToSchema;
 
-/// The services an ip address can be checked with.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, sqlx::Type, ToSchema, PartialEq, Eq)]
-#[sqlx(type_name = "ip_check_provider_enum", rename_all = "snake_case")]
-#[serde(rename_all = "snake_case")]
-pub enum IpCheckProvider {
-    IpApi,
-    Proxycheck,
-    IpapiIs,
-    Ipqualityscore,
-    Vpnapi,
-    Vpndetection,
-}
-
 /// What a provider tells about an ip address. Each field is `None` when the provider does not
 /// report it.
 #[derive(Debug, Default, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
@@ -38,7 +25,8 @@ pub struct IpCheckResult {
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
 pub struct IpCheck {
-    pub provider: IpCheckProvider,
+    /// Name of the provider in the configuration.
+    pub provider: String,
     pub result: IpCheckResult,
 }
 
@@ -48,7 +36,7 @@ pub struct IpCheck {
 pub struct UserRegistrationIp {
     #[schema(value_type = String)]
     pub registered_from_ip: IpNetwork,
-    pub provider: Option<IpCheckProvider>,
+    pub provider: Option<String>,
     pub country_code: Option<String>,
     pub country: Option<String>,
     pub region: Option<String>,

@@ -91,6 +91,9 @@ api:
   # result is stored), and on demand by the users with the view_registration_ips permission
   # (the result is only stored if they choose to). The users whose ip was never checked can be
   # checked with a maintenance tool.
+  # Each provider is an HTTP API returning JSON, configured with the url to call and where each
+  # field of the result is in its response. Ready to use configurations for several providers
+  # and the reference of every key are in the documentation (docs/src/ip-check-providers.md).
   # A provider is enabled when its entry is present. They are tried from the lowest priority
   # number to the highest one, the next one being used when a provider fails (down, rate
   # limited, quota exhausted, etc.). Their requests go through http_proxy when it is set.
@@ -100,29 +103,27 @@ api:
   #   # proxycheck.io: 100 requests per day without a key, 1000 with a free account's key.
   #   proxycheck:
   #     priority: 1
+  #     url: "https://proxycheck.io/v3/{ip}"
   #     api_key: your_proxycheck_api_key
-  #   # ipapi.is: 1000 requests per day with a free account's key (required).
-  #   ipapi_is:
-  #     priority: 2
-  #     api_key: your_ipapi_is_api_key
-  #   # IPQualityScore: 1000 requests per month with a free account's key (required).
-  #   ipqualityscore:
-  #     priority: 3
-  #     api_key: your_ipqualityscore_api_key
-  #   # vpnapi.io: 1000 requests per day with a free account's key (required). No datacenter flag.
-  #   vpnapi:
-  #     priority: 4
-  #     api_key: your_vpnapi_api_key
-  #   # ip-api.com: no key, 45 requests per minute, free for non-commercial use only. Its proxy
-  #   # flag also covers vpns and tor.
-  #   # WARNING: its free tier is http only, the ips of the users are sent unencrypted.
-  #   ip_api:
-  #     priority: 5
-  #   # vpndetection.io: no key required (terms: https://vpndetection.io/terms, privacy:
-  #   # https://vpndetection.io/privacy). Its datacenter flag comes from the network's type, its
-  #   # proxy flag covers relays like iCloud Private Relay, and it has no region or city.
-  #   vpndetection:
-  #     priority: 6
+  #     query:
+  #       key: "{api_key}"
+  #     success:
+  #       path: status
+  #       equals: [ok, warning]
+  #     error_message: message
+  #     fields:
+  #       country_code: "{ip}.location.country_code"
+  #       country: "{ip}.location.country_name"
+  #       region: "{ip}.location.region_name"
+  #       city: "{ip}.location.city_name"
+  #       latitude: "{ip}.location.latitude"
+  #       longitude: "{ip}.location.longitude"
+  #       asn: "{ip}.network.asn"
+  #       organization: "{ip}.network.provider"
+  #       is_vpn: "{ip}.detections.vpn"
+  #       is_proxy: "{ip}.detections.proxy"
+  #       is_tor: "{ip}.detections.tor"
+  #       is_hosting: "{ip}.detections.hosting"
 
   # Optional: header provided by the reverse proxy that contains the original ip address of
   # the client, stored as the registration/application ip. The last address of the comma

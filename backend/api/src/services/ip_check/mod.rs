@@ -99,10 +99,13 @@ impl ProviderConfig {
         ip: IpAddr,
     ) -> std::result::Result<Url, Box<dyn std::error::Error + Send + Sync>> {
         let ip = ip.to_string();
-        let encoded_api_key: Option<String> = self
-            .api_key
-            .as_deref()
-            .map(|api_key| url::form_urlencoded::byte_serialize(api_key.as_bytes()).collect());
+        // form-urlencoded uses '+' for spaces, which is only meaningful in the query
+        // string; in a path, '+' is a literal plus.
+        let encoded_api_key: Option<String> = self.api_key.as_deref().map(|api_key| {
+            url::form_urlencoded::byte_serialize(api_key.as_bytes())
+                .collect::<String>()
+                .replace('+', "%20")
+        });
         let url = fill(&self.url, &ip, encoded_api_key.as_deref())
             .ok_or("the url needs an api_key, which is not set")?;
         let mut url = Url::parse(&url)?;
@@ -278,7 +281,7 @@ mod tests {
         let ip: IpAddr = "2001:db8::1".parse().unwrap();
         assert_eq!(
             provider.url(ip).unwrap().as_str(),
-            "https://api.example/check/a%2Fb+c/2001:db8::1?fields=all&ip=2001%3Adb8%3A%3A1&key=a%2Fb+c"
+            "https://api.example/check/a%2Fb%20c/2001:db8::1?fields=all&ip=2001%3Adb8%3A%3A1&key=a%2Fb+c"
         );
         let request = provider
             .request(&reqwest::Client::new(), ip)

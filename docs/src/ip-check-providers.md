@@ -96,7 +96,7 @@ Missing values, `null` and empty strings are read as unknown. The values are con
 
 ### Environment variables
 
-Like any setting, the keys can be set with [environment variables](configuration.md#environment-variables), the name of the provider being part of the path. For example, the `api_key` of a provider named `proxycheck` can be set with `ARCADIA_API__IP_CHECK_PROVIDERS__PROXYCHECK__API_KEY`. The rest of the provider still has to be in `config.yml`.
+Like any setting, the keys can be set with [environment variables](configuration.md#environment-variables), the name of the provider being part of the path. For example, the `api_key` of a provider named `proxycheck` can be set with `ARCADIA_API__IP_CHECK_PROVIDERS__PROXYCHECK__API_KEY`. The path is matched to the name in `config.yml` without regard to case, so a provider named `Acme` is also set with `ARCADIA_API__IP_CHECK_PROVIDERS__ACME__API_KEY`. The rest of the provider still has to be in `config.yml`.
 
 ## Providers
 
@@ -284,7 +284,7 @@ api:
 <details>
 <summary>vpndetection.io</summary>
 
-No key required (terms: <https://vpndetection.io/terms>, privacy: <https://vpndetection.io/privacy>). Its datacenter flag comes from the network's type, its proxy flag covers relays like iCloud Private Relay, and it has no region or city.
+The key is optional; the vpn flag comes with a free account's key, and an answer without it fails the success condition, so the next provider is tried (terms: <https://vpndetection.io/terms>, privacy: <https://vpndetection.io/privacy>). Its datacenter flag comes from the network's type, which takes a paid key, its proxy flag covers relays like iCloud Private Relay, and it has no region or city.
 
 ```yaml
 api:
@@ -292,6 +292,10 @@ api:
     vpndetection:
       priority: 6
       url: "https://api.vpndetection.io/{ip}"
+      # optional
+      api_key: your_vpndetection_api_key
+      headers:
+        Authorization: "Bearer {api_key}"
       success:
         path: is_vpn
       fields:

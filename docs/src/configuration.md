@@ -21,7 +21,7 @@ For a local test with Docker Compose, the default credentials work out of the bo
 ## Environment Variables
 
 Any setting in `config.yml` can be overridden via environment variables using the naming convention:
-`ARCADIA_<SECTION>__<KEY>` (single underscore after `ARCADIA_`, double underscore `__` between sections and keys). Environment variables always take precedence over values in `config.yml`.
+`ARCADIA_<SECTION>__<KEY>` (single underscore after `ARCADIA_`, double underscore `__` between sections and keys). Environment variable paths are lowercased and applied to the matching key of `config.yml` without regard to case. Environment variables always take precedence over values in `config.yml`.
 
 > [!NOTE]
 > **Docker Compose vs. Host Environment**: Docker Compose uses `.env` to interpolate `${VARIABLE}` expressions defined in `compose.yml`. Arbitrary `ARCADIA_<SECTION>__<KEY>` variables placed in `.env` are **not** automatically forwarded into containers unless they are explicitly declared under `environment:` in `compose.yml` or added via [`compose.override.yml`](compose-override.md#3-override-configuration-with-environment-variables).

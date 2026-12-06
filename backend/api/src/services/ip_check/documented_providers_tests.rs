@@ -309,6 +309,42 @@ fn vpndetection() {
 }
 
 #[test]
+fn vpndetection_request() {
+    let provider = provider("vpndetection");
+    let ip: IpAddr = "8.8.8.8".parse().unwrap();
+    assert_eq!(
+        provider.url(ip).unwrap().as_str(),
+        "https://api.vpndetection.io/8.8.8.8"
+    );
+    let authorization = provider
+        .request(&reqwest::Client::new(), ip)
+        .unwrap()
+        .build()
+        .unwrap()
+        .headers()
+        .get("Authorization")
+        .unwrap()
+        .clone();
+    assert_eq!(authorization, "Bearer your_vpndetection_api_key");
+    assert!(authorization.is_sensitive());
+
+    let keyless = ProviderConfig {
+        api_key: None,
+        ..provider
+    };
+    assert!(
+        keyless
+            .request(&reqwest::Client::new(), ip)
+            .unwrap()
+            .build()
+            .unwrap()
+            .headers()
+            .get("Authorization")
+            .is_none()
+    );
+}
+
+#[test]
 fn ip2location_io() {
     // free plan, without the proxy details
     let result = check(

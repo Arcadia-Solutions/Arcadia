@@ -28,6 +28,22 @@ pub fn find_configuration_file() -> Option<PathBuf> {
     None
 }
 
+/// The key in `mapping` that `segment` should write to: the exact key when it is already
+/// there, otherwise the existing key that matches it case-insensitively, or `segment` itself
+/// when none does. Environment paths are lowercased, so this keeps overrides on mixed-case
+/// YAML keys instead of creating a second entry.
+fn existing_or_new_key(mapping: &yaml_serde::Mapping, segment: &str) -> String {
+    if mapping.contains_key(segment) {
+        return segment.to_string();
+    }
+    mapping
+        .keys()
+        .filter_map(|key| key.as_str())
+        .find(|key| key.eq_ignore_ascii_case(segment))
+        .unwrap_or(segment)
+        .to_string()
+}
+
 /// Sets `val` at the path of `segments` under `value`, turning every non-mapping value on that path
 /// into a mapping. `val` stays a string when it replaces a string, otherwise it is parsed as YAML.
 fn set_nested_value(value: &mut yaml_serde::Value, segments: &[String], val: String) {
@@ -42,9 +58,10 @@ fn set_nested_value(value: &mut yaml_serde::Value, segments: &[String], val: Str
         yaml_serde::Value::Mapping(mapping) => mapping,
         _ => yaml_serde::Mapping::new(),
     };
+    let key = existing_or_new_key(&mapping, segment);
     set_nested_value(
         mapping
-            .entry(yaml_serde::Value::String(segment.clone()))
+            .entry(yaml_serde::Value::String(key))
             .or_insert(yaml_serde::Value::Null),
         rest,
         val,
@@ -287,6 +304,50 @@ api:
 
         // Cleanup
         unsafe { std::env::remove_var(CONFIGURATION_PATH_VARIABLE) };
+    }
+
+    #[test]
+    fn test_merge_env_vars_matches_existing_keys_case_insensitively() {
+        let yaml = r#"
+api:
+  ip_check_providers:
+    Acme:
+      priority: 1
+      url: "https://api.example/{ip}"
+"#;
+        let mut root: yaml_serde::Value = yaml_serde::from_str(yaml).unwrap();
+        merge_env_vars(
+            &mut root,
+            [(
+                "ARCADIA_API__IP_CHECK_PROVIDERS__ACME__API_KEY".into(),
+                "secret".into(),
+            )],
+        );
+
+        #[derive(Debug, Deserialize)]
+        struct ProvidersConfig {
+            api: ProvidersApiConfig,
+        }
+
+        #[derive(Debug, Deserialize)]
+        struct ProvidersApiConfig {
+            ip_check_providers: std::collections::BTreeMap<String, TestProviderConfig>,
+        }
+
+        #[derive(Debug, Deserialize)]
+        struct TestProviderConfig {
+            priority: u32,
+            url: String,
+            api_key: Option<String>,
+        }
+
+        let parsed: ProvidersConfig = yaml_serde::from_value(root).unwrap();
+        assert_eq!(parsed.api.ip_check_providers.len(), 1);
+        let (name, provider) = parsed.api.ip_check_providers.iter().next().unwrap();
+        assert_eq!(name, "Acme");
+        assert_eq!(provider.priority, 1);
+        assert_eq!(provider.url, "https://api.example/{ip}");
+        assert_eq!(provider.api_key.as_deref(), Some("secret"));
     }
 
     #[test]

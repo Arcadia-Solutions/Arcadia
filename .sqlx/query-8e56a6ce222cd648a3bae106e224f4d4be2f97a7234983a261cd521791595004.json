@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                s.id,\n                s.name,\n                s.created_at,\n                s.created_by_id,\n                s.covers,\n                s.banners,\n                s.tags,\n                COALESCE(tg_count.cnt, 0) AS title_groups_amount\n            FROM series s\n            LEFT JOIN (\n                SELECT series_id, COUNT(*) AS cnt\n                FROM title_groups\n                WHERE series_id IS NOT NULL\n                GROUP BY series_id\n            ) tg_count ON tg_count.series_id = s.id\n            WHERE (s.name ILIKE '%' || $1 || '%')\n            ORDER BY\n                CASE WHEN $4 = 'name' AND $5 = 'asc' THEN s.name END ASC,\n                CASE WHEN $4 = 'name' AND $5 = 'desc' THEN s.name END DESC,\n                CASE WHEN $4 = 'title_groups_amount' AND $5 = 'asc' THEN COALESCE(tg_count.cnt, 0) END ASC,\n                CASE WHEN $4 = 'title_groups_amount' AND $5 = 'desc' THEN COALESCE(tg_count.cnt, 0) END DESC\n            OFFSET $2\n            LIMIT $3\n            ",
+  "query": "\n            SELECT\n                s.id,\n                s.name,\n                s.created_at,\n                s.created_by_id,\n                s.covers,\n                s.banners,\n                s.tags,\n                COALESCE(tg_count.cnt, 0) AS \"title_groups_amount!\"\n            FROM series s\n            LEFT JOIN (\n                SELECT series_id, COUNT(*) AS cnt\n                FROM title_groups\n                WHERE series_id IS NOT NULL\n                GROUP BY series_id\n            ) tg_count ON tg_count.series_id = s.id\n            WHERE (s.name ILIKE '%' || $1 || '%')\n            ORDER BY\n                CASE WHEN $4 = 'name' AND $5 = 'asc' THEN s.name END ASC,\n                CASE WHEN $4 = 'name' AND $5 = 'desc' THEN s.name END DESC,\n                CASE WHEN $4 = 'title_groups_amount' AND $5 = 'asc' THEN COALESCE(tg_count.cnt, 0) END ASC,\n                CASE WHEN $4 = 'title_groups_amount' AND $5 = 'desc' THEN COALESCE(tg_count.cnt, 0) END DESC\n            OFFSET $2\n            LIMIT $3\n            ",
   "describe": {
     "columns": [
       {
@@ -82,7 +82,7 @@
       },
       {
         "ordinal": 7,
-        "name": "title_groups_amount",
+        "name": "title_groups_amount!",
         "type_info": "Int8",
         "origin": "Expression"
       }
@@ -107,5 +107,5 @@
       null
     ]
   },
-  "hash": "982022bdfd14694069d4d10301fda8a79f1703a6ab233bb4e152c76b82ed7943"
+  "hash": "8e56a6ce222cd648a3bae106e224f4d4be2f97a7234983a261cd521791595004"
 }

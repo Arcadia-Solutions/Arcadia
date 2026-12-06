@@ -13,7 +13,7 @@ use crate::{
 };
 use arcadia_common::error::{Error, Result};
 use chrono::Local;
-use sqlx::{Postgres, Transaction, query_as_unchecked, query_scalar};
+use sqlx::{Postgres, Transaction, query_as, query_scalar};
 
 impl ConnectionPool {
     /// collages whose id is in `collage_ids` or which contain `title_group_id`
@@ -227,21 +227,21 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let results = query_as_unchecked!(
+        let results = query_as!(
             CollageSearchResult,
             r#"
             SELECT
                 c.id,
                 c.created_at,
                 c.created_by_id,
-                ROW(u.id, u.username, u.warned, u.banned) AS created_by,
+                ROW(u.id, u.username, u.warned, u.banned) AS "created_by!: UserLite",
                 c.name,
                 c.cover,
                 c.description,
                 c.tags,
-                c.category,
-                COUNT(ce.id) AS entries_amount,
-                MAX(ce.created_at) AS last_entry_at
+                c.category AS "category: CollageCategory",
+                COUNT(ce.id) AS "entries_amount!",
+                MAX(ce.created_at) AS "last_entry_at: _"
             FROM
                 collage c
             JOIN

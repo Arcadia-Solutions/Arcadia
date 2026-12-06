@@ -177,7 +177,7 @@ impl ConnectionPool {
         current_user_id: i32,
         can_read_staff_pm: bool,
     ) -> Result<Value> {
-        let row = sqlx::query_unchecked!(
+        let row = sqlx::query!(
             r#"
 			SELECT
 				COALESCE(
@@ -241,7 +241,7 @@ impl ConnectionPool {
         current_user_id: i32,
         can_read_staff_pm: bool,
     ) -> Result<Value> {
-        let row = sqlx::query_unchecked!(
+        let row = sqlx::query!(
             r#"
 			SELECT
 				json_build_object(

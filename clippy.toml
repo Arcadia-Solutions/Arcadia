@@ -3,3 +3,11 @@ allow-expect-in-tests = true
 allow-indexing-slicing-in-tests = true
 allow-dbg-in-tests = true
 allow-print-in-tests = true
+disallowed-macros = [
+    { path = "sqlx::query_unchecked", reason = "use query! instead" },
+    { path = "sqlx::query_as_unchecked", reason = "use query_as! instead" },
+    { path = "sqlx::query_scalar_unchecked", reason = "use query_scalar! instead" },
+    { path = "sqlx::query_file_unchecked", reason = "use query_file! instead" },
+    { path = "sqlx::query_file_as_unchecked", reason = "use query_file_as! instead" },
+    { path = "sqlx::query_file_scalar_unchecked", reason = "use query_file_scalar! instead" },
+]

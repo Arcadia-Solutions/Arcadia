@@ -10,7 +10,7 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use sqlx::{query_as_unchecked, query_scalar};
+use sqlx::{query_as, query_scalar};
 
 impl ConnectionPool {
     pub async fn create_series(&self, series: &UserCreatedSeries, user_id: i32) -> Result<Series> {
@@ -109,7 +109,7 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        let results = query_as_unchecked!(
+        let results = query_as!(
             SeriesSearchResult,
             r#"
             SELECT
@@ -120,7 +120,7 @@ impl ConnectionPool {
                 s.covers,
                 s.banners,
                 s.tags,
-                COALESCE(tg_count.cnt, 0) AS title_groups_amount
+                COALESCE(tg_count.cnt, 0) AS "title_groups_amount!"
             FROM series s
             LEFT JOIN (
                 SELECT series_id, COUNT(*) AS cnt

@@ -6,7 +6,7 @@ use actix_web::{
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
-        collage::{CollageCategory, CollageSearchResult, UserCreatedCollageEntry},
+        collage::{CollageCategory, TitleGroupCollage, UserCreatedCollageEntry},
         user::UserPermission,
     },
     redis::RedisPoolInterface,
@@ -21,7 +21,7 @@ use arcadia_storage::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 201, description = "Successfully created the collage entries, returns the collages they were added to", body=Vec<CollageSearchResult>),
+        (status = 201, description = "Successfully created the collage entries, returns the collages they were added to", body=Vec<TitleGroupCollage>),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(
@@ -57,10 +57,25 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc.pool
         .create_collage_entries(&collage_entries, user.sub)
         .await?;
-    let collages = arc
-        .pool
-        .find_collage_search_results(&collage_ids, None)
-        .await?;
+    let mut title_group_ids = collage_entries
+        .iter()
+        .map(|entry| entry.title_group_id)
+        .collect::<Vec<_>>();
+    title_group_ids.sort_unstable();
+    title_group_ids.dedup();
+    let mut collages = Vec::new();
+    for title_group_id in title_group_ids {
+        let added_to_collage_ids = collage_entries
+            .iter()
+            .filter(|entry| entry.title_group_id == title_group_id)
+            .map(|entry| entry.collage_id)
+            .collect::<Vec<_>>();
+        collages.extend(
+            arc.pool
+                .find_title_group_collages(title_group_id, Some(&added_to_collage_ids))
+                .await?,
+        );
+    }
 
     Ok(HttpResponse::Created().json(collages))
 }

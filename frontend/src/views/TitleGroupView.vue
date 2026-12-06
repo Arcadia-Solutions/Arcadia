@@ -89,7 +89,7 @@
         <AccordionPanel value="0">
           <AccordionHeader> {{ t('collage.collage', 2) }} ({{ titleGroupAndAssociatedData.collages.length }}) </AccordionHeader>
           <AccordionContent>
-            <CollagesTable :collages="titleGroupAndAssociatedData.collages" />
+            <CollagesTable :collages="titleGroupAndAssociatedData.collages" addedBy />
           </AccordionContent>
         </AccordionPanel>
       </Accordion>
@@ -292,7 +292,7 @@ import {
   unlinkSimilarTitleGroups,
   type AffiliatedArtistHierarchy,
   type SimilarTitleGroupLite,
-  type CollageSearchResult,
+  type TitleGroupCollage,
   type EditedTitleGroupComment,
   type TitleGroup,
   type TitleGroupAndAssociatedData,
@@ -336,7 +336,7 @@ const commentEdited = (editedComment: EditedTitleGroupComment, commentId: number
   }
 }
 
-const onCollagesAdded = (addedTo: CollageSearchResult[]) => {
+const onCollagesAdded = (addedTo: TitleGroupCollage[]) => {
   addCollagesDialogVisible.value = false
   titleGroupAndAssociatedData.value!.collages.push(...addedTo)
 }

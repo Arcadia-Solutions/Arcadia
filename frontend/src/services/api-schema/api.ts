@@ -2161,7 +2161,7 @@ export interface IRCAuthCallback200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface InsertsEntriesIntoACollage201Response {
-    'data': Array<CollageSearchResult>;
+    'data': Array<TitleGroupCollage>;
     'side_effects': Array<SideEffect>;
 }
 export interface Invitation {
@@ -4205,7 +4205,7 @@ export interface TitleGroupAndAssociatedData {
     'affiliated_artists': Array<AffiliatedArtistHierarchy>;
     'affiliated_entities': Array<AffiliatedEntityHierarchy>;
     'bookmark_id'?: number | null;
-    'collages': Array<CollageSearchResult>;
+    'collages': Array<TitleGroupCollage>;
     'edition_groups': Array<EditionGroupHierarchy>;
     'in_same_master_group': Array<MasterGroupEntry>;
     'is_subscribed_to_comments': boolean;
@@ -4289,6 +4289,23 @@ export const TitleGroupCategory = {
 } as const;
 
 export type TitleGroupCategory = typeof TitleGroupCategory[keyof typeof TitleGroupCategory];
+
+
+/**
+ * a collage containing a given title group, with the user who added it there
+ */
+export interface TitleGroupCollage {
+    'added_by': UserLite;
+    'category': CollageCategory;
+    'cover'?: string | null;
+    'created_at': string;
+    'description': string;
+    'entries_amount': number;
+    'id': number;
+    'last_entry_at': string;
+    'name': string;
+    'tags': Array<string>;
+}
 
 
 export interface TitleGroupComment {

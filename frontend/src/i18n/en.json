@@ -73,6 +73,7 @@
     "deleted_at": "Deleted at",
     "show_deleted": "Show deleted",
     "started_by": "Started by",
+    "added_by": "Added by",
     "created_at": "Created at",
     "updated_at": "Updated at",
     "add": "Add",

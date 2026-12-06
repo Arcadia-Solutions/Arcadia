@@ -14,7 +14,7 @@ use super::{
     title_group_rating::TitleGroupRating,
 };
 use crate::models::{
-    collage::CollageSearchResult, entity::AffiliatedEntityHierarchy, torrent::Language,
+    collage::TitleGroupCollage, entity::AffiliatedEntityHierarchy, torrent::Language,
     torrent_request::TorrentRequestHierarchyLite,
 };
 
@@ -283,7 +283,7 @@ pub struct TitleGroupAndAssociatedData {
     /// the requesting user's rating of this title group
     pub own_rating: Option<TitleGroupRating>,
     pub in_same_master_group: Vec<MasterGroupEntry>,
-    pub collages: Vec<CollageSearchResult>,
+    pub collages: Vec<TitleGroupCollage>,
     pub related_threads: Vec<crate::models::forum::RelatedForumThread>,
     pub similar_title_groups: Vec<SimilarTitleGroupLite>,
 }

@@ -681,7 +681,7 @@ impl ConnectionPool {
             self.find_related_forum_threads_for_title_group(title_group_id, user_id),
             self.find_similar_title_groups(title_group_id),
             self.find_user_title_group_rating(user_id, title_group_id),
-            self.find_collage_search_results(&[], Some(title_group_id)),
+            self.find_title_group_collages(title_group_id, None),
         )?;
 
         Ok(TitleGroupAndAssociatedData {

@@ -15,9 +15,9 @@
         {{ slotProps.data.tags.join(', ') }}
       </template>
     </Column>
-    <Column :header="t('general.started_by')" sortField="created_by" :sortable style="width: 12em">
+    <Column :header="t(addedBy ? 'general.added_by' : 'general.started_by')" sortField="created_by" :sortable style="width: 12em">
       <template #body="slotProps">
-        <UsernameEnriched :user="slotProps.data.created_by" />
+        <UsernameEnriched :user="addedBy ? slotProps.data.added_by : slotProps.data.created_by" />
       </template>
     </Column>
     <Column :header="t('general.created_at')" field="created_at" :sortable style="width: 9em">
@@ -40,12 +40,14 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import UsernameEnriched from '../user/UsernameEnriched.vue'
 import SkeletonList from '../SkeletonList.vue'
-import type { CollageSearchOrderByColumn, CollageSearchResult } from '@/services/api-schema'
+import type { CollageSearchOrderByColumn, CollageSearchResult, TitleGroupCollage } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
 
 defineProps<{
-  collages: CollageSearchResult[]
+  collages: CollageSearchResult[] | TitleGroupCollage[]
   showTags?: boolean
+  /** Shows who added the title group into each collage instead of who started it */
+  addedBy?: boolean
   /** Shows this many placeholder rows instead of the results while they load */
   skeletonCount?: number
   sortable?: boolean

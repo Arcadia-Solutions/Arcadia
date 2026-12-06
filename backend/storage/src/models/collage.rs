@@ -100,6 +100,23 @@ pub struct CollageSearchResult {
     pub last_entry_at: Option<DateTime<Local>>,
 }
 
+/// a collage containing a given title group, with the user who added it there
+#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+pub struct TitleGroupCollage {
+    pub id: i64,
+    #[schema(value_type = String, format = DateTime)]
+    pub created_at: DateTime<Local>,
+    pub added_by: UserLite,
+    pub name: String,
+    pub cover: Option<String>,
+    pub description: String,
+    pub tags: Vec<String>,
+    pub category: CollageCategory,
+    pub entries_amount: i64,
+    #[schema(value_type = String, format = DateTime)]
+    pub last_entry_at: Option<DateTime<Local>>,
+}
+
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct SearchCollagesQuery {
     pub name: Option<String>,

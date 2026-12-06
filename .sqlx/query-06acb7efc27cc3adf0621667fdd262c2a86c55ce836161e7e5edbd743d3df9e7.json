@@ -1,0 +1,134 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                c.id, c.created_at,\n                ROW(u.id, u.username, u.warned, u.banned) AS \"added_by!: UserLite\",\n                c.name, c.cover, c.description, c.tags,\n                c.category AS \"category: CollageCategory\",\n                entry_stats.entries_amount AS \"entries_amount!\",\n                entry_stats.last_entry_at AS \"last_entry_at: DateTime<Local>\"\n            FROM collage_entry ce\n            JOIN collage c ON c.id = ce.collage_id\n            JOIN users u ON u.id = ce.created_by_id\n            CROSS JOIN LATERAL (\n                SELECT COUNT(*) AS entries_amount, MAX(created_at) AS last_entry_at\n                FROM collage_entry\n                WHERE collage_id = c.id\n            ) entry_stats\n            WHERE ce.title_group_id = $1\n              AND ($2::BIGINT[] IS NULL OR ce.collage_id = ANY($2))\n            ORDER BY ce.created_at\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "added_by!: UserLite",
+        "type_info": "Record",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "cover",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "cover"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "tags",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "tags"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "category: CollageCategory",
+        "type_info": {
+          "Custom": {
+            "name": "collage_category_enum",
+            "kind": {
+              "Enum": [
+                "Personal",
+                "Staff Picks",
+                "External",
+                "Theme"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "collage",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "entries_amount!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "last_entry_at: DateTime<Local>",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "06acb7efc27cc3adf0621667fdd262c2a86c55ce836161e7e5edbd743d3df9e7"
+}

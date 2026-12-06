@@ -4,7 +4,7 @@ use crate::{
         collage::{
             Collage, CollageCategory, CollageEnriched, CollageEntry, CollageLite,
             CollageSearchResult, EditedCollage, SearchCollagesLiteQuery, SearchCollagesQuery,
-            UserCreatedCollage, UserCreatedCollageEntry,
+            TitleGroupCollage, UserCreatedCollage, UserCreatedCollageEntry,
         },
         common::PaginatedResults,
         title_group_stats::CatalogKind,
@@ -12,63 +12,45 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use chrono::Local;
+use chrono::{DateTime, Local};
 use sqlx::{Postgres, Transaction, query_as, query_scalar};
 
 impl ConnectionPool {
-    /// collages whose id is in `collage_ids` or which contain `title_group_id`
-    pub async fn find_collage_search_results(
+    /// collages containing `title_group_id`, restricted to `collage_ids` when given
+    pub async fn find_title_group_collages(
         &self,
-        collage_ids: &[i64],
-        title_group_id: Option<i32>,
-    ) -> Result<Vec<CollageSearchResult>> {
-        let collage_rows = sqlx::query!(
+        title_group_id: i32,
+        collage_ids: Option<&[i64]>,
+    ) -> Result<Vec<TitleGroupCollage>> {
+        let collages = sqlx::query_as!(
+            TitleGroupCollage,
             r#"
             SELECT
-                c.id, c.created_at, c.created_by_id,
-                u.id AS "u_id!", u.username AS "u_username!",
-                u.warned AS "u_warned!", u.banned AS "u_banned!",
+                c.id, c.created_at,
+                ROW(u.id, u.username, u.warned, u.banned) AS "added_by!: UserLite",
                 c.name, c.cover, c.description, c.tags,
                 c.category AS "category: CollageCategory",
-                COUNT(ce.id)::BIGINT AS "entries_amount!",
-                MAX(ce.created_at) AS last_entry_at
-            FROM collage c
-            JOIN collage_entry ce ON ce.collage_id = c.id
-            JOIN users u ON u.id = c.created_by_id
-            WHERE c.id IN (
-                SELECT collage_id FROM collage_entry
-                WHERE collage_id = ANY($1) OR title_group_id = $2
-            )
-            GROUP BY c.id, u.id, u.username, u.warned, u.banned
-            ORDER BY c.created_at
+                entry_stats.entries_amount AS "entries_amount!",
+                entry_stats.last_entry_at AS "last_entry_at: DateTime<Local>"
+            FROM collage_entry ce
+            JOIN collage c ON c.id = ce.collage_id
+            JOIN users u ON u.id = ce.created_by_id
+            CROSS JOIN LATERAL (
+                SELECT COUNT(*) AS entries_amount, MAX(created_at) AS last_entry_at
+                FROM collage_entry
+                WHERE collage_id = c.id
+            ) entry_stats
+            WHERE ce.title_group_id = $1
+              AND ($2::BIGINT[] IS NULL OR ce.collage_id = ANY($2))
+            ORDER BY ce.created_at
             "#,
-            collage_ids,
-            title_group_id
+            title_group_id,
+            collage_ids
         )
         .fetch_all(&self.pool)
         .await?;
 
-        Ok(collage_rows
-            .into_iter()
-            .map(|row| CollageSearchResult {
-                id: row.id,
-                created_at: row.created_at.with_timezone(&Local),
-                created_by_id: row.created_by_id,
-                created_by: UserLite {
-                    id: row.u_id,
-                    username: row.u_username,
-                    warned: row.u_warned,
-                    banned: row.u_banned,
-                },
-                name: row.name,
-                cover: row.cover,
-                description: row.description,
-                tags: row.tags,
-                category: row.category,
-                entries_amount: row.entries_amount,
-                last_entry_at: row.last_entry_at.map(|dt| dt.with_timezone(&Local)),
-            })
-            .collect())
+        Ok(collages)
     }
 
     pub async fn create_collage(

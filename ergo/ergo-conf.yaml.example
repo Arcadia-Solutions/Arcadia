@@ -32,6 +32,11 @@ server:
 
   motd: ergo.motd
 
+  # Required by the websocket listener
+  enforce-utf8: true
+
+  max-sendq: 96k
+
   # IPs/CIDRs allowed to use the PROXY command (keep restricted to localhost)
   proxy-allowed-from:
     - localhost
@@ -143,6 +148,23 @@ logging:
   - method: stderr
     type: "* -userinput -useroutput"
     level: info
+
+# Required: ergo has no defaults for these and refuses to start without them.
+limits:
+  nicklen: 32
+  identlen: 20
+  realnamelen: 150
+  channellen: 64
+  awaylen: 390
+  kicklen: 390
+  topiclen: 390
+  monitor-entries: 100
+  whowas-entries: 100
+  chan-list-modes: 100
+  registration-messages: 1024
+  multiline:
+    max-bytes: 4096
+    max-lines: 100
 
 lock-file: "ircd.lock"
 

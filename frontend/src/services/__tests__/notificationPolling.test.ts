@@ -120,6 +120,18 @@ describe('notification polling', () => {
     expect(shownNotifications).toHaveLength(1)
   })
 
+  it('does not poll anymore once stopped', async () => {
+    respondWith({})
+    const pollInterval = await start()
+    const { stopNotificationPolling } = await import('@/services/notificationPolling')
+    stopNotificationPolling()
+
+    await vi.advanceTimersByTimeAsync(pollInterval)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(getNotificationCounts).toHaveBeenCalledTimes(1)
+  })
+
   it('does not poll once logged out', async () => {
     localStorage.removeItem('arcadia_token')
     await start()

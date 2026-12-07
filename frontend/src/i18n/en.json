@@ -58,7 +58,6 @@
     "create_new_one": "Create a new one",
     "remove": "Remove",
     "view": "View",
-    "dismiss": "Dismiss",
     "see_the_list": "See the list",
     "cancel": "Cancel",
     "confirm": "Confirm",
@@ -800,6 +799,7 @@
   },
   "notification": {
     "notification": "Notification | Notifications",
+    "hide_until_page_reload": "Hide until page reload",
     "forum_sub_category_threads": "Forum sub-category threads",
     "forum_thread_posts": "Forum thread posts",
     "title_group_comments": "Title group comments and ratings",

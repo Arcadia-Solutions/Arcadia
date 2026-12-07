@@ -9,9 +9,10 @@ let pollInterval: ReturnType<typeof setInterval> | undefined
 let isLeaderTab = false
 // the first fetch only loads the counts, the notifications are for what arrives afterwards
 let hasFetchedCounts = false
+let isStopped = false
 
 export function refreshNotificationCounts() {
-  if (!localStorage.getItem('arcadia_token')) return
+  if (isStopped || !localStorage.getItem('arcadia_token')) return
   getNotificationCounts().then((counts) => {
     const notificationsStore = useNotificationsStore()
     if (hasFetchedCounts && window.Notification?.permission === 'granted') {
@@ -47,4 +48,9 @@ export function startNotificationPolling() {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshNotificationCounts()
   })
+}
+
+// stays stopped until the page is reloaded
+export function stopNotificationPolling() {
+  isStopped = true
 }

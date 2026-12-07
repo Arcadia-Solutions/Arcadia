@@ -3,11 +3,10 @@
     <template #message="slotProps">
       <div class="p-toast-detail notification">
         {{ slotProps.message.detail }}
-        <br />
-        <RouterLink :to="viewRoutes[slotProps.message.summary!]">{{ t('general.view') }}</RouterLink>
-        <span v-if="slotProps.message.summary === 'announce_error'" class="dismiss-link" @click="$toast.remove(slotProps.message)" aria-label="Close">
-          {{ t('general.dismiss') }}
-        </span>
+        <div class="actions">
+          <RouterLink :to="viewRoutes[slotProps.message.summary!]"><i v-tooltip.top="t('general.view')" class="pi pi-eye" /></RouterLink>
+          <i v-tooltip.top="t('notification.hide_until_page_reload')" class="pi pi-times cursor-pointer" @click="dismiss" />
+        </div>
       </div>
     </template>
   </Toast>
@@ -15,16 +14,25 @@
 
 <script setup lang="ts">
 import { removeToastGroup, showToast } from '@/main'
+import { stopNotificationPolling } from '@/services/notificationPolling'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
 import { Toast } from 'primevue'
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 const notificationsStore = useNotificationsStore()
 const userStore = useUserStore()
 const { t } = useI18n()
+// the counts still change when notifications are read, so the toasts must stay hidden on their own
+const isDismissed = ref(false)
+
+const dismiss = () => {
+  isDismissed.value = true
+  removeToastGroup('bottom-right')
+  stopNotificationPolling()
+}
 
 const viewRoutes = computed<Record<string, string>>(() => ({
   announcement: '/forum/sub-category/1',
@@ -76,6 +84,7 @@ watch(
     newAnnounceErrors,
     newMentions,
   ]) => {
+    if (isDismissed.value) return
     removeToastGroup('bottom-right')
     nextTick().then(() => {
       if (newAnnouncements > 0) {
@@ -140,11 +149,15 @@ watch(
 </script>
 <style scoped>
 .notification {
+  flex: 1;
   margin-bottom: -0.25rem;
+  text-align: center;
 }
-.dismiss-link {
-  margin-left: 0.5rem;
-  color: var(--p-primary-color);
-  cursor: pointer;
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.25rem;
+  color: var(--color-secondary);
 }
 </style>

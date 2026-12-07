@@ -13,7 +13,7 @@ The backend is built with Rust for speed and safety. The frontend is built with 
 Arcadia supports a wide variety of content types including:
 
 ### Movies
-- **Feature Film**: Full-length films with rich metadata support.
+- **Feature Film**: Full-length films.
 - **Short Film**: Shorter cinematic works.
 <div>
     <img src="media/movie.webp" alt="Movie entry">
@@ -21,7 +21,6 @@ Arcadia supports a wide variety of content types including:
 </div>
 
 ### TV Shows
-- Series and seasons with episode tracking capabilities.
 
 <div>
     <img src="media/tvshow.webp" alt="TV Show - Season entry">
@@ -34,12 +33,12 @@ Arcadia supports a wide variety of content types including:
 
 ### Music
 - **Album**: Includes "live album" as an "edition."
-- **EP**: Extended plays.
-- **Single**: Individual tracks.
+- **EP**.
+- **Single**.
 - **Soundtrack**: Music from movies, TV shows, or games.
 - **Anthology**: Collections of works by an artist or group.
-- **Compilation**: Curated collections of tracks.
-- **Remix**: Reimagined versions of original tracks.
+- **Compilation**.
+- **Remix**.
 - **Bootleg**: Unofficial recordings.
 - **Mixtape**: Curated playlists or unofficial releases.
 - **Concert Recording**: Live performance recordings.
@@ -51,11 +50,11 @@ Arcadia supports a wide variety of content types including:
 </div>
 
 ### Software
-- **Game**: Video games of all genres.
+- **Game**: Video games.
 - **Program**: Applications and utilities.
 
 ### Written Documents
-- **Book**: Includes hardcover, paperback, and digital formats.
+- **Book**.
 - **Illustrated**: Includes mangas, comics, and visual novels.
 - **Periodical**: Newspapers, magazines, and journals.
 - **Article**: Studies, theses, essays, and research papers.

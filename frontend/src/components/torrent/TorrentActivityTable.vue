@@ -5,12 +5,13 @@
       :loading
       size="small"
       scrollable
+      v-scroll-shadows
       lazy
       :sortField
       :sortOrder
       @sort="onSort"
       tableStyle="table-layout: fixed"
-      class="torrent-activity-table"
+      class="torrent-activity-table nested-scroll-table"
     >
       <template #empty>{{ t('shop.no_activities') }}</template>
       <Column field="username" :header="t('user.user')" sortable style="width: 12em">
@@ -137,6 +138,7 @@ onMounted(fetchActivities)
 
 <style scoped>
 .torrent-activity-table :deep(.p-datatable-column-header-content) {
+  margin-left: 0.5rem;
   margin-right: 1rem;
 }
 </style>

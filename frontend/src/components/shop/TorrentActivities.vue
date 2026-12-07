@@ -48,11 +48,22 @@
     </div>
 
     <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="onPageChange">
-      <DataTable :value="activities" :loading="loading" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
+      <DataTable
+        :value="activities"
+        :loading="loading"
+        size="small"
+        scrollable
+        v-scroll-shadows
+        tableStyle="table-layout: fixed"
+        lazy
+        :sortField
+        :sortOrder
+        @sort="onSort"
+      >
         <template #empty>
           <div class="empty-message">{{ t('shop.no_activities') }}</div>
         </template>
-        <Column :header="t('shop.torrent')">
+        <Column :header="t('shop.torrent')" style="width: 25em">
           <template #body="slotProps">
             <TitleGroupSlimHeader
               :titleGroup="slotProps.data.title_group"
@@ -289,6 +300,7 @@ onMounted(() => {
 
 .calculator-form {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem;
   margin-bottom: 1rem;
@@ -300,6 +312,7 @@ onMounted(() => {
 
 .overview-grid {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 

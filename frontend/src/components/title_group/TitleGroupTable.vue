@@ -107,7 +107,7 @@
         <AccordionPanel value="4">
           <AccordionHeader>{{ t('torrent.file_list') }}</AccordionHeader>
           <AccordionContent>
-            <DataTable :value="slotProps.data.file_list.files" tableStyle="min-width: 50rem">
+            <DataTable :value="slotProps.data.file_list.files" scrollable v-scroll-shadows class="nested-scroll-table" tableStyle="min-width: 50rem">
               <Column field="name" :header="(slotProps.data.file_list.parent_folder ?? '') + '/'"></Column>
               <Column field="size" :header="t('torrent.size')">
                 <template #body="slotProps">

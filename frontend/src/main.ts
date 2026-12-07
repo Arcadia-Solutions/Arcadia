@@ -10,6 +10,7 @@ import { createPinia } from 'pinia'
 import router from './router'
 import './assets/main.css'
 import Tooltip from 'primevue/tooltip'
+import { scrollShadows } from './directives/scrollShadows'
 import DataTable from 'primevue/datatable'
 import ToastService from 'primevue/toastservice'
 import ConfirmationService from 'primevue/confirmationservice'
@@ -108,6 +109,7 @@ app.use(i18n)
 app.use(ToastService)
 app.use(ConfirmationService)
 app.directive('tooltip', Tooltip)
+app.directive('scroll-shadows', scrollShadows)
 
 // clicking a column that isn't the sorted one sorts it descending first, on every table.
 // DataTable only takes this as a per-table prop, so the default of its base component's prop is changed instead

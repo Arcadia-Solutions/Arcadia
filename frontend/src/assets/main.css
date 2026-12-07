@@ -162,6 +162,39 @@ a {
   padding: 10px !important;
 }
 
+/* edge shadows toggled by the v-scroll-shadows directive */
+.scroll-shadows::before,
+.scroll-shadows::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.scroll-shadows::before {
+  left: 0;
+  background: linear-gradient(to right, color-mix(in srgb, var(--p-text-color) 25%, transparent), transparent);
+}
+.scroll-shadows::after {
+  right: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--p-text-color) 25%, transparent), transparent);
+}
+.scroll-shadows.can-scroll-left::before,
+.scroll-shadows.can-scroll-right::after {
+  opacity: 1;
+}
+
+/* for a scrollable DataTable nested in another table: width: 0 keeps it out of the outer table's sizing,
+   min-width: 100% then fills the space the outer table gives it, scrolling the overflow */
+.nested-scroll-table {
+  width: 0;
+  min-width: 100%;
+}
+
 .p-floatlabel-over {
   margin-top: 1.5rem;
 }

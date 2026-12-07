@@ -1,6 +1,6 @@
 # Introduction
 
-Arcadia is a comprehensive torrent platform designed to be:
+Arcadia is a comprehensive torrent site framework designed to be:
 - Easy to setup - Get running quickly with minimal configuration
 - Highly configurable - Customize the platform to your needs
 - Content agnostic - Support for movies, TV shows, music, books, software, and more

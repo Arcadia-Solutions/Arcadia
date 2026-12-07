@@ -30,9 +30,12 @@
         @click="emit('download', torrent)"
       />
       <i v-tooltip.top="t('general.report')" class="action pi pi-flag" @click="emit('report', torrent.id)" />
-      <RouterLink :to="`/title-group/${titleGroup.id}?torrentId=${torrent.id}`" style="color: var(--p-text-color)">
-        <i v-tooltip.top="t('torrent.permalink')" class="action pi pi-link" />
-      </RouterLink>
+      <RouterLink
+        v-tooltip.top="t('torrent.permalink')"
+        :to="`/title-group/${titleGroup.id}?torrentId=${torrent.id}`"
+        class="action pi pi-link"
+        style="color: var(--p-text-color)"
+      />
       <i
         v-tooltip.top="t('general.delete')"
         class="action pi pi-trash"

@@ -3,6 +3,8 @@
   "extends": ["config:recommended"],
   "automerge": false,
   "schedule": ["before 6am on monday"],
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": { "enabled": true },
   "customManagers": [
     {
       "customType": "regex",

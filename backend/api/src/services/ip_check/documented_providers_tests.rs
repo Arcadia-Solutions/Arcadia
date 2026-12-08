@@ -57,27 +57,8 @@ fn text(value: &str) -> Option<String> {
 }
 
 #[test]
-fn every_documented_provider_is_tested() {
-    let names: Vec<String> = documented_providers().into_keys().collect();
-    assert_eq!(
-        names,
-        [
-            "ip2location_io",
-            "ip_api",
-            "ipapi_is",
-            "ipqualityscore",
-            "proxycheck",
-            "vpnapi",
-            "vpndetection"
-        ]
-    );
-}
-
-#[test]
 fn documented_providers_are_a_valid_configuration() {
-    let config = IpCheckProvidersConfig {
-        providers: documented_providers(),
-    };
+    let config = IpCheckProvidersConfig::try_from(documented_providers()).unwrap();
     let names: Vec<&str> = config
         .providers_by_priority()
         .into_iter()
@@ -91,8 +72,7 @@ fn documented_providers_are_a_valid_configuration() {
             "ipqualityscore",
             "vpnapi",
             "ip_api",
-            "vpndetection",
-            "ip2location_io"
+            "vpndetection"
         ]
     );
 }
@@ -341,88 +321,5 @@ fn vpndetection_request() {
             .headers()
             .get("Authorization")
             .is_none()
-    );
-}
-
-#[test]
-fn ip2location_io() {
-    // free plan, without the proxy details
-    let result = check(
-        "ip2location_io",
-        "8.8.8.8",
-        &json!({"ip":"8.8.8.8","country_code":"US","country_name":"United States of America","region_name":"California","city_name":"Mountain View","latitude":37.38605,"longitude":-122.08385,"zip_code":"94043","time_zone":"-08:00","asn":"15169","as":"Google LLC","is_proxy":false}),
-    );
-    assert_eq!(
-        result,
-        IpCheckResult {
-            country_code: text("US"),
-            country: text("United States of America"),
-            region: text("California"),
-            city: text("Mountain View"),
-            latitude: Some(37.38605),
-            longitude: Some(-122.08385),
-            asn: text("AS15169"),
-            organization: text("Google LLC"),
-            is_vpn: None,
-            is_proxy: Some(false),
-            is_tor: None,
-            is_hosting: None,
-        }
-    );
-
-    // paid plan, with the proxy details
-    let result = check(
-        "ip2location_io",
-        "185.65.135.230",
-        &json!({"ip":"185.65.135.230","country_code":"SE","country_name":"Sweden","region_name":"Stockholms lan","city_name":"Stockholm","latitude":59.33275,"longitude":18.06484,"asn":"39351","as":"31173 Services AB","is_proxy":true,"proxy":{"proxy_type":"VPN","threat":"-","provider":"Mullvad","is_vpn":true,"is_tor":false,"is_data_center":false,"is_public_proxy":false}}),
-    );
-    assert_eq!(
-        result,
-        IpCheckResult {
-            country_code: text("SE"),
-            country: text("Sweden"),
-            region: text("Stockholms lan"),
-            city: text("Stockholm"),
-            latitude: Some(59.33275),
-            longitude: Some(18.06484),
-            asn: text("AS39351"),
-            organization: text("31173 Services AB"),
-            is_vpn: Some(true),
-            is_proxy: Some(true),
-            is_tor: Some(false),
-            is_hosting: Some(false),
-        }
-    );
-
-    let result = check(
-        "ip2location_io",
-        "8.8.8.8",
-        &json!({"ip":"8.8.8.8","country_code":"US","country_name":"United States of America","region_name":"-","city_name":"-","latitude":0,"longitude":0,"asn":"-","as":"-","is_proxy":false}),
-    );
-    assert_eq!(result.region, None);
-    assert_eq!(result.asn, None);
-    assert_eq!(result.organization, None);
-
-    assert!(fails(
-        "ip2location_io",
-        &json!({"error":{"error_code":10000,"error_message":"Invalid API key."}})
-    ));
-}
-
-#[test]
-fn ip2location_io_query() {
-    let provider = provider("ip2location_io");
-    let ip: IpAddr = "8.8.8.8".parse().unwrap();
-    assert_eq!(
-        provider.url(ip).unwrap().as_str(),
-        "https://api.ip2location.io/?ip=8.8.8.8&key=your_ip2location_io_api_key"
-    );
-    let keyless = ProviderConfig {
-        api_key: None,
-        ..provider
-    };
-    assert_eq!(
-        keyless.url(ip).unwrap().as_str(),
-        "https://api.ip2location.io/?ip=8.8.8.8"
     );
 }

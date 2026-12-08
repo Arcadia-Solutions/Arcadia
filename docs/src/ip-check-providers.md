@@ -15,7 +15,7 @@ The checks are made with external HTTP APIs returning JSON. None is hard-coded: 
 ```yaml
 api:
   ip_check_providers:
-    # any name, shown with the results of its checks
+    # any lowercase name, shown with the results of its checks
     my_provider:
       priority: 1
       # called with a GET request, {ip} and {api_key} are replaced
@@ -54,7 +54,7 @@ api:
 | :--- | :--- | :--- |
 | `priority` | yes | Order in which the providers are tried, lowest first. |
 | `url` | yes | Url called with a `GET` request. `{ip}` is replaced by the checked address, `{api_key}` by `api_key`. |
-| `api_key` | no | The key of the account at the provider, see [Environment variables](#environment-variables) to keep it out of `config.yml`. |
+| `api_key` | no | The key of the account at the provider, see [Environment variables](#environment-variables) to keep it out of `config.yml`. Required when the `url` uses `{api_key}`, Arcadia refusing to start without it. |
 | `query` | no | Query parameters added to the url. A parameter using `{api_key}` is left out when `api_key` is not set, for the APIs usable without a key. |
 | `headers` | no | Headers sent with the request. Like the query parameters, a header using `{api_key}` is left out when `api_key` is not set. |
 | `success` | no | The check fails when the value at `path` is not one of `equals`. Without `equals`, `path` only has to be in the response. |
@@ -96,7 +96,7 @@ Missing values, `null` and empty strings are read as unknown. The values are con
 
 ### Environment variables
 
-Like any setting, the keys can be set with [environment variables](configuration.md#environment-variables), the name of the provider being part of the path. For example, the `api_key` of a provider named `proxycheck` can be set with `ARCADIA_API__IP_CHECK_PROVIDERS__PROXYCHECK__API_KEY`. The path is matched to the name in `config.yml` without regard to case, so a provider named `Acme` is also set with `ARCADIA_API__IP_CHECK_PROVIDERS__ACME__API_KEY`. The rest of the provider still has to be in `config.yml`.
+Like any setting, the keys can be set with [environment variables](configuration.md#environment-variables), the name of the provider being part of the path. For example, the `api_key` of a provider named `proxycheck` can be set with `ARCADIA_API__IP_CHECK_PROVIDERS__PROXYCHECK__API_KEY`. The paths of the variables are lowercased, so the names of the providers must be lowercase too, Arcadia refusing to start otherwise. The rest of the provider still has to be in `config.yml`.
 
 ## Providers
 
@@ -309,46 +309,6 @@ api:
         is_tor: is_tor
         # isp, hosting, education, government or business
         is_hosting: { path: asn.type, true_values: [hosting] }
-```
-
-</details>
-
-<details>
-<summary>IP2Location.io</summary>
-
-1000 requests per day without a key, 50,000 per month with a free account's key. On the free plan, `is_proxy` should only cover public proxies, and the vpn, tor and datacenter flags are only returned with the paid plans: they stay unknown otherwise. Documentation: <https://www.ip2location.io/ip2location-documentation>
-
-```yaml
-api:
-  ip_check_providers:
-    ip2location_io:
-      priority: 7
-      url: "https://api.ip2location.io/"
-      # optional
-      api_key: your_ip2location_io_api_key
-      query:
-        key: "{api_key}"
-        ip: "{ip}"
-      # errors are sent as {"error": {"error_message": "..."}}
-      success:
-        path: ip
-      error_message: error.error_message
-      # "-" is sent for what is not known
-      fields:
-        country_code: { path: country_code, unknown_values: ["-"] }
-        country: { path: country_name, unknown_values: ["-"] }
-        region: { path: region_name, unknown_values: ["-"] }
-        city: { path: city_name, unknown_values: ["-"] }
-        latitude: latitude
-        longitude: longitude
-        # sent without the AS prefix
-        asn: { path: asn, prefix: AS, unknown_values: ["-"] }
-        organization: { path: as, unknown_values: ["-"] }
-        is_proxy: is_proxy
-        # only returned with the paid plans
-        is_vpn: proxy.is_vpn
-        is_tor: proxy.is_tor
-        is_hosting: proxy.is_data_center
 ```
 
 </details>

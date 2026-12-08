@@ -1,7 +1,7 @@
 //! Checks of ip addresses with HTTP APIs returning JSON, each one configured by the instance
 //! administrator: the url to call and where every field of `IpCheckResult` is in the response.
 
-pub mod mapping;
+mod mapping;
 
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::ip_check::{IpCheck, IpCheckResult};
@@ -20,65 +20,87 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 const IP_PLACEHOLDER: &str = "{ip}";
 const API_KEY_PLACEHOLDER: &str = "{api_key}";
 
-type ProviderResult = std::result::Result<IpCheckResult, Box<dyn std::error::Error + Send + Sync>>;
+type BoxError = Box<dyn std::error::Error + Send + Sync>;
+type ProviderResult = std::result::Result<IpCheckResult, BoxError>;
 
-/// The providers keyed by their name, which is stored with the checks they make.
+/// The providers keyed by their name, which is stored with the checks they make. The
+/// configuration is validated when it is read, so a mistake stops the startup.
 #[derive(Clone, Default, Deserialize)]
-#[serde(transparent)]
+#[serde(try_from = "BTreeMap<String, ProviderConfig>")]
 pub struct IpCheckProvidersConfig {
     providers: BTreeMap<String, ProviderConfig>,
 }
 
-#[derive(Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ProviderConfig {
-    /// The providers are tried from the lowest priority to the highest one.
-    pub priority: u32,
-    /// Called with a GET request, `{ip}` and `{api_key}` being replaced.
-    pub url: String,
-    /// Replaces `{api_key}` in the url, the query parameters and the headers.
-    #[serde(default)]
-    pub api_key: Option<String>,
-    /// Added to the url, `{ip}` and `{api_key}` being replaced. A parameter using `{api_key}` is
-    /// left out when there is no `api_key`, for the providers usable without one.
-    #[serde(default)]
-    pub query: BTreeMap<String, String>,
-    /// Sent with the request, `{ip}` and `{api_key}` being replaced. A header using `{api_key}`
-    /// is left out when there is no `api_key`.
-    #[serde(default)]
-    pub headers: BTreeMap<String, String>,
-    /// For the providers sending their errors with a successful status code: the check fails
-    /// when the response does not meet it.
-    #[serde(default)]
-    pub success: Option<SuccessCondition>,
-    /// Path of the reason of a failure in the response, logged when the check fails.
-    #[serde(default)]
-    pub error_message: Option<Path>,
-    pub fields: FieldMapping,
+impl TryFrom<BTreeMap<String, ProviderConfig>> for IpCheckProvidersConfig {
+    type Error = String;
+
+    fn try_from(
+        providers: BTreeMap<String, ProviderConfig>,
+    ) -> std::result::Result<Self, Self::Error> {
+        for (name, provider) in &providers {
+            // the paths of the environment variables are lowercased
+            if name.chars().any(|character| character.is_ascii_uppercase()) {
+                return Err(format!(
+                    "ip check provider '{name}': the name must be lowercase, to be set with environment variables"
+                ));
+            }
+            if provider.url.contains(API_KEY_PLACEHOLDER) && provider.api_key.is_none() {
+                return Err(format!(
+                    "ip check provider '{name}': the url needs an api_key, which is not set"
+                ));
+            }
+        }
+        Ok(Self { providers })
+    }
 }
 
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct SuccessCondition {
-    pub path: Path,
+struct ProviderConfig {
+    /// The providers are tried from the lowest priority to the highest one.
+    priority: u32,
+    /// Called with a GET request, `{ip}` and `{api_key}` being replaced.
+    url: String,
+    /// Replaces `{api_key}` in the url, the query parameters and the headers.
+    #[serde(default)]
+    api_key: Option<String>,
+    /// Added to the url, `{ip}` and `{api_key}` being replaced. A parameter using `{api_key}` is
+    /// left out when there is no `api_key`, for the providers usable without one.
+    #[serde(default)]
+    query: BTreeMap<String, String>,
+    /// Sent with the request, `{ip}` and `{api_key}` being replaced. A header using `{api_key}`
+    /// is left out when there is no `api_key`.
+    #[serde(default)]
+    headers: BTreeMap<String, String>,
+    /// For the providers sending their errors with a successful status code: the check fails
+    /// when the response does not meet it.
+    #[serde(default)]
+    success: Option<SuccessCondition>,
+    /// Path of the reason of a failure in the response, logged when the check fails.
+    #[serde(default)]
+    error_message: Option<Path>,
+    fields: FieldMapping,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SuccessCondition {
+    path: Path,
     /// The value at `path` must be one of those. When empty, `path` only has to be in the
     /// response.
     #[serde(default)]
-    pub equals: Vec<Value>,
+    equals: Vec<Value>,
 }
 
 impl SuccessCondition {
     fn is_met(&self, response: &Value, ip: IpAddr) -> bool {
-        match self.path.lookup(response, ip) {
-            Some(value) => {
-                self.equals.is_empty()
-                    || self
-                        .equals
-                        .iter()
-                        .any(|expected| loosely_equal(value, expected))
-            }
-            None => false,
-        }
+        self.path.lookup(response, ip).is_some_and(|value| {
+            self.equals.is_empty()
+                || self
+                    .equals
+                    .iter()
+                    .any(|expected| loosely_equal(value, expected))
+        })
     }
 }
 
@@ -94,10 +116,7 @@ fn fill(template: &str, ip: &str, api_key: Option<&str>) -> Option<String> {
 }
 
 impl ProviderConfig {
-    fn url(
-        &self,
-        ip: IpAddr,
-    ) -> std::result::Result<Url, Box<dyn std::error::Error + Send + Sync>> {
+    fn url(&self, ip: IpAddr) -> std::result::Result<Url, BoxError> {
         let ip = ip.to_string();
         // form-urlencoded uses '+' for spaces, which is only meaningful in the query
         // string; in a path, '+' is a literal plus.
@@ -124,8 +143,7 @@ impl ProviderConfig {
         &self,
         client: &reqwest::Client,
         ip: IpAddr,
-    ) -> std::result::Result<reqwest::RequestBuilder, Box<dyn std::error::Error + Send + Sync>>
-    {
+    ) -> std::result::Result<reqwest::RequestBuilder, BoxError> {
         let mut request = client.get(self.url(ip)?).timeout(REQUEST_TIMEOUT);
         let ip_text = ip.to_string();
         for (name, template) in &self.headers {
@@ -320,6 +338,32 @@ mod tests {
             r#"{priority: 1, url: "https://api.example/{api_key}/{ip}", fields: {city: city}}"#,
         );
         assert!(provider.url(ip).is_err());
+    }
+
+    #[test]
+    fn a_url_needing_a_missing_api_key_is_refused_at_startup() {
+        let config =
+            r#"{priority: 1, url: "https://api.example/{api_key}/{ip}", fields: {city: city}}"#;
+        let error = yaml_serde::from_str::<IpCheckProvidersConfig>(&format!("acme: {config}"))
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("'acme'"), "{error}");
+        assert!(error.to_string().contains("api_key"), "{error}");
+
+        let config = config.replace("fields", "api_key: secret, fields");
+        assert!(yaml_serde::from_str::<IpCheckProvidersConfig>(&format!("acme: {config}")).is_ok());
+    }
+
+    #[test]
+    fn provider_names_must_be_lowercase() {
+        let config = r#"{priority: 1, url: "https://api.example/{ip}", fields: {city: city}}"#;
+        let error = yaml_serde::from_str::<IpCheckProvidersConfig>(&format!("Acme: {config}"))
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("'Acme'"), "{error}");
+        assert!(
+            yaml_serde::from_str::<IpCheckProvidersConfig>(&format!("acme_2: {config}")).is_ok()
+        );
     }
 
     #[test]

@@ -28,45 +28,9 @@ pub fn find_configuration_file() -> Option<PathBuf> {
     None
 }
 
-/// The key in `mapping` that `segment` should write to: the exact key when it is already
-/// there, otherwise the existing key that matches it case-insensitively, or `segment` itself
-/// when none does. Environment paths are lowercased, so this keeps overrides on mixed-case
-/// YAML keys instead of creating a second entry. More than one case-insensitive match is
-/// rejected, so an override cannot be applied to the wrong key.
-fn existing_or_new_key(mapping: &yaml_serde::Mapping, segment: &str, env_key: &str) -> String {
-    if mapping.contains_key(segment) {
-        return segment.to_string();
-    }
-    let mut matches: Vec<&str> = mapping
-        .keys()
-        .filter_map(|key| key.as_str())
-        .filter(|key| key.eq_ignore_ascii_case(segment))
-        .collect();
-    matches.sort_unstable();
-    match matches.as_slice() {
-        [] => segment.to_string(),
-        [key] => key.to_string(),
-        _ => {
-            let candidates = matches
-                .iter()
-                .map(|key| format!("'{key}'"))
-                .collect::<Vec<_>>()
-                .join(", ");
-            panic!(
-                "cannot apply the environment variable '{env_key}': more than one key matches this path without regard to case ({candidates})"
-            )
-        }
-    }
-}
-
 /// Sets `val` at the path of `segments` under `value`, turning every non-mapping value on that path
 /// into a mapping. `val` stays a string when it replaces a string, otherwise it is parsed as YAML.
-fn set_nested_value(
-    value: &mut yaml_serde::Value,
-    segments: &[String],
-    val: String,
-    env_key: &str,
-) {
+fn set_nested_value(value: &mut yaml_serde::Value, segments: &[String], val: String) {
     let Some((segment, rest)) = segments.split_first() else {
         *value = match value {
             yaml_serde::Value::String(_) => yaml_serde::Value::String(val),
@@ -78,14 +42,12 @@ fn set_nested_value(
         yaml_serde::Value::Mapping(mapping) => mapping,
         _ => yaml_serde::Mapping::new(),
     };
-    let key = existing_or_new_key(&mapping, segment, env_key);
     set_nested_value(
         mapping
-            .entry(yaml_serde::Value::String(key))
+            .entry(yaml_serde::Value::String(segment.clone()))
             .or_insert(yaml_serde::Value::Null),
         rest,
         val,
-        env_key,
     );
     *value = yaml_serde::Value::Mapping(mapping);
 }
@@ -118,7 +80,7 @@ pub fn merge_env_vars(
             continue;
         }
 
-        set_nested_value(root, &segments, val, &key);
+        set_nested_value(root, &segments, val);
     }
 }
 
@@ -325,86 +287,6 @@ api:
 
         // Cleanup
         unsafe { std::env::remove_var(CONFIGURATION_PATH_VARIABLE) };
-    }
-
-    #[test]
-    fn test_merge_env_vars_matches_existing_keys_case_insensitively() {
-        let yaml = r#"
-api:
-  ip_check_providers:
-    Acme:
-      priority: 1
-      url: "https://api.example/{ip}"
-"#;
-        let mut root: yaml_serde::Value = yaml_serde::from_str(yaml).unwrap();
-        merge_env_vars(
-            &mut root,
-            [(
-                "ARCADIA_API__IP_CHECK_PROVIDERS__ACME__API_KEY".into(),
-                "secret".into(),
-            )],
-        );
-
-        #[derive(Debug, Deserialize)]
-        struct ProvidersConfig {
-            api: ProvidersApiConfig,
-        }
-
-        #[derive(Debug, Deserialize)]
-        struct ProvidersApiConfig {
-            ip_check_providers: std::collections::BTreeMap<String, TestProviderConfig>,
-        }
-
-        #[derive(Debug, Deserialize)]
-        struct TestProviderConfig {
-            priority: u32,
-            url: String,
-            api_key: Option<String>,
-        }
-
-        let parsed: ProvidersConfig = yaml_serde::from_value(root).unwrap();
-        assert_eq!(parsed.api.ip_check_providers.len(), 1);
-        let (name, provider) = parsed.api.ip_check_providers.iter().next().unwrap();
-        assert_eq!(name, "Acme");
-        assert_eq!(provider.priority, 1);
-        assert_eq!(provider.url, "https://api.example/{ip}");
-        assert_eq!(provider.api_key.as_deref(), Some("secret"));
-    }
-
-    #[test]
-    fn test_merge_env_vars_rejects_ambiguous_case_insensitive_keys() {
-        let yaml = r#"
-api:
-  ip_check_providers:
-    Acme:
-      priority: 1
-      url: "https://api.example/{ip}"
-    ACME:
-      priority: 2
-      url: "https://other.example/{ip}"
-"#;
-        let mut root: yaml_serde::Value = yaml_serde::from_str(yaml).unwrap();
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            merge_env_vars(
-                &mut root,
-                [(
-                    "ARCADIA_API__IP_CHECK_PROVIDERS__ACME__API_KEY".into(),
-                    "secret".into(),
-                )],
-            );
-        }));
-        let payload = result.expect_err("ambiguous keys must be rejected");
-        let message = payload
-            .downcast_ref::<String>()
-            .cloned()
-            .or_else(|| payload.downcast_ref::<&str>().map(|s| (*s).to_string()))
-            .expect("panic payload is a message");
-        assert!(
-            message.contains("ARCADIA_API__IP_CHECK_PROVIDERS__ACME__API_KEY"),
-            "{message}"
-        );
-        assert!(message.contains("'Acme'"), "{message}");
-        assert!(message.contains("'ACME'"), "{message}");
     }
 
     #[test]

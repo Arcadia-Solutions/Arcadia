@@ -1,34 +1,35 @@
 //! How the JSON response of a provider is read into an `IpCheckResult`, as configured by the
 //! `fields` of the provider.
 
+use super::IP_PLACEHOLDER;
 use arcadia_storage::models::ip_check::IpCheckResult;
 use lazy_regex::Regex;
 use serde::{Deserialize, Deserializer};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::net::IpAddr;
 
 /// Where each field of `IpCheckResult` is read from. The fields that are not mapped stay `None`.
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct FieldMapping {
-    pub country_code: Option<Field>,
-    pub country: Option<Field>,
-    pub region: Option<Field>,
-    pub city: Option<Field>,
-    pub latitude: Option<Field>,
-    pub longitude: Option<Field>,
-    pub asn: Option<Field>,
-    pub organization: Option<Field>,
-    pub is_vpn: Option<Field>,
-    pub is_proxy: Option<Field>,
-    pub is_tor: Option<Field>,
-    pub is_hosting: Option<Field>,
+pub(super) struct FieldMapping {
+    country_code: Option<Field>,
+    country: Option<Field>,
+    region: Option<Field>,
+    city: Option<Field>,
+    latitude: Option<Field>,
+    longitude: Option<Field>,
+    asn: Option<Field>,
+    organization: Option<Field>,
+    is_vpn: Option<Field>,
+    is_proxy: Option<Field>,
+    is_tor: Option<Field>,
+    is_hosting: Option<Field>,
 }
 
 /// A field is either only the path of the value in the response, or the path with options
 /// telling how to read the value.
 #[derive(Clone)]
-pub struct Field {
+struct Field {
     path: Path,
     /// Values that mean the provider does not know (e.g. `0` or `"-"`), read as `None`.
     unknown_values: Vec<Value>,
@@ -43,16 +44,9 @@ pub struct Field {
 }
 
 #[derive(Deserialize)]
-#[serde(untagged)]
-enum RawField {
-    Path(String),
-    Detailed(DetailedField),
-}
-
-#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DetailedField {
-    path: String,
+    path: Path,
     #[serde(default)]
     unknown_values: Vec<Value>,
     #[serde(default)]
@@ -65,16 +59,13 @@ struct DetailedField {
 
 impl<'de> Deserialize<'de> for Field {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let field = match RawField::deserialize(deserializer)? {
-            RawField::Path(path) => DetailedField {
-                path,
-                unknown_values: Vec::new(),
-                prefix: None,
-                pattern: None,
-                true_values: Vec::new(),
-            },
-            RawField::Detailed(field) => field,
+        // Going through a `Value` rather than an untagged enum keeps the error of
+        // `deny_unknown_fields`, which names the key that is wrong.
+        let value = match Value::deserialize(deserializer)? {
+            path @ Value::String(_) => json!({ "path": path }),
+            value => value,
         };
+        let field = DetailedField::deserialize(value).map_err(serde::de::Error::custom)?;
         let pattern = field
             .pattern
             .as_deref()
@@ -82,7 +73,7 @@ impl<'de> Deserialize<'de> for Field {
             .transpose()
             .map_err(serde::de::Error::custom)?;
         Ok(Field {
-            path: Path::parse(&field.path).map_err(serde::de::Error::custom)?,
+            path: field.path,
             unknown_values: field.unknown_values,
             prefix: field.prefix,
             pattern,
@@ -94,9 +85,9 @@ impl<'de> Deserialize<'de> for Field {
 /// A dot separated path in the response, e.g. `location.country_code`. `{ip}` in a segment is
 /// replaced by the checked ip address (some responses are keyed by it) and a number selects an
 /// element of an array.
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(try_from = "String")]
-pub struct Path(Vec<String>);
+pub(super) struct Path(Vec<String>);
 
 impl TryFrom<String> for Path {
     type Error = String;
@@ -107,7 +98,7 @@ impl TryFrom<String> for Path {
 }
 
 impl Path {
-    pub fn parse(path: &str) -> Result<Self, String> {
+    fn parse(path: &str) -> Result<Self, String> {
         let segments: Vec<String> = path.split('.').map(String::from).collect();
         if segments.iter().any(String::is_empty) {
             return Err(format!("invalid path in the ip check provider: '{path}'"));
@@ -117,11 +108,11 @@ impl Path {
 
     /// The value at the path, `None` when it is missing, `null` or an empty string (providers
     /// send those for what they do not know).
-    pub fn lookup<'a>(&self, response: &'a Value, ip: IpAddr) -> Option<&'a Value> {
+    pub(super) fn lookup<'a>(&self, response: &'a Value, ip: IpAddr) -> Option<&'a Value> {
         let ip = ip.to_string();
         let mut value = response;
         for segment in &self.0 {
-            let segment = segment.replace("{ip}", &ip);
+            let segment = segment.replace(IP_PLACEHOLDER, &ip);
             value = match value {
                 Value::Object(object) => object.get(&segment)?,
                 Value::Array(array) => array.get(segment.parse::<usize>().ok()?)?,
@@ -137,7 +128,7 @@ impl Path {
 }
 
 /// `"1"` and `1` are the same value, configured values being compared to the response loosely.
-pub fn loosely_equal(value: &Value, expected: &Value) -> bool {
+pub(super) fn loosely_equal(value: &Value, expected: &Value) -> bool {
     match (value, expected) {
         (Value::String(value), Value::String(expected)) => value.trim() == expected,
         (Value::String(text), Value::Number(number))
@@ -225,7 +216,7 @@ impl Field {
 }
 
 impl FieldMapping {
-    pub fn read(&self, response: &Value, ip: IpAddr) -> IpCheckResult {
+    pub(super) fn read(&self, response: &Value, ip: IpAddr) -> IpCheckResult {
         let text = |field: &Option<Field>| field.as_ref()?.text(response, ip);
         let number = |field: &Option<Field>| field.as_ref()?.number(response, ip);
         let boolean = |field: &Option<Field>| field.as_ref()?.boolean(response, ip);
@@ -324,7 +315,13 @@ mod tests {
 
     #[test]
     fn unknown_options_and_fields_are_refused() {
-        assert!(serde_json::from_value::<Field>(json!({"path": "a", "prefx": "AS"})).is_err());
+        let error = serde_json::from_value::<Field>(json!({"path": "a", "prefx": "AS"}))
+            .err()
+            .unwrap();
+        assert!(
+            error.to_string().contains("unknown field `prefx`"),
+            "{error}"
+        );
         assert!(serde_json::from_value::<Field>(json!({"path": "a", "pattern": "("})).is_err());
         assert!(serde_json::from_value::<FieldMapping>(json!({"county": "country"})).is_err());
     }

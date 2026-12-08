@@ -548,6 +548,8 @@ export const validatePasswordStrength = (password: string, t: (key: string) => s
   return { isValid: true, message: '' }
 }
 
+export const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+
 export const onFormKeydown = (event: KeyboardEvent) => {
   const target = event.target
 

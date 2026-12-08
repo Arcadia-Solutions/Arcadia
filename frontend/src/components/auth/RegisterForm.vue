@@ -44,7 +44,7 @@ import { useRoute } from 'vue-router'
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import { Message } from 'primevue'
 import { register, type Register } from '@/services/api-schema'
-import { routeValue, validatePasswordStrength } from '@/services/helpers'
+import { isValidEmail, routeValue, validatePasswordStrength } from '@/services/helpers'
 
 const formRef = ref()
 
@@ -78,7 +78,6 @@ const handleRegister = ({ valid }: FormSubmitEvent) => {
     })
 }
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // (alphanumeric, underscore, dash, 4-15 chars)
 const usernameRegex = /^[a-zA-Z0-9_-]{4,15}$/
 // Reserved for the anonymous IRC guests, whose nicknames ergo formats as `Guest-<number>`
@@ -88,7 +87,7 @@ const resolver = ({ values }: FormResolverOptions) => {
   const errors: Partial<Record<keyof Register, { message: string }[]>> = {}
 
   // Email validation
-  if (!emailRegex.test(values.email)) {
+  if (!isValidEmail(values.email)) {
     errors.email = [{ message: t('auth_validation.email_invalid') }]
   }
 

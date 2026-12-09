@@ -99,7 +99,7 @@ setup() {
     mkdir -p "$W" "$BDUMPS" "$(dirname "$BPULLED")"
     # without the elysia submodule, a directory: elysia_database is a plain postgres image
     git -C "$SRC" ls-files -co --exclude-standard -z | grep -zvx elysia |
-        (cd "$SRC" && xargs -0 cp --parents -t "$W")
+        (cd "$SRC" && xargs -0 cp -P --parents -t "$W")
     cd "$W"
     # compose reads the ARCADIA_<section>__<key> database credentials from .env (it only auto-loads
     # .env, not example.env). restore.sh runs on the host via sudo (no exported env), so the docker-mode

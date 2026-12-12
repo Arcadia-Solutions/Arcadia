@@ -149,7 +149,7 @@ services:
 
   otel-lgtm:
     profiles: [full, telemetry]
-    image: grafana/otel-lgtm:0.41.2
+    image: grafana/otel-lgtm:0.43.0
     ports:
       - 3000:3000 # Grafana UI
     volumes:
@@ -168,7 +168,7 @@ services:
 
   hostmetrics:
     profiles: [full, telemetry]
-    image: otel/opentelemetry-collector-contrib:0.166.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     restart: always
     pid: host
     privileged: true

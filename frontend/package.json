@@ -67,7 +67,7 @@
     "npm-run-all2": "^7.0.2",
     "oxlint": "^0.18.0",
     "postcss-html": "^2.0.1",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "sass-embedded": "^1.85.1",
     "sirv": "^3.0.0",
     "stylelint": "^18.1.0",

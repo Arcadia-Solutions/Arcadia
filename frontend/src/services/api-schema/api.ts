@@ -2203,27 +2203,12 @@ export type InvitationSearchOrderByColumn = typeof InvitationSearchOrderByColumn
 
 
 export interface IpCheck {
-    'provider': IpCheckProvider;
+    /**
+     * Name of the provider in the configuration.
+     */
+    'provider': string;
     'result': IpCheckResult;
 }
-
-
-/**
- * The services an ip address can be checked with.
- */
-
-export const IpCheckProvider = {
-    IpApi: 'ip_api',
-    Proxycheck: 'proxycheck',
-    IpapiIs: 'ipapi_is',
-    Ipqualityscore: 'ipqualityscore',
-    Vpnapi: 'vpnapi',
-    Vpndetection: 'vpndetection'
-} as const;
-
-export type IpCheckProvider = typeof IpCheckProvider[keyof typeof IpCheckProvider];
-
-
 /**
  * What a provider tells about an ip address. Each field is `None` when the provider does not report it.
  */
@@ -5926,12 +5911,10 @@ export interface UserRegistrationIp {
     'latitude'?: number | null;
     'longitude'?: number | null;
     'organization'?: string | null;
-    'provider'?: IpCheckProvider | null;
+    'provider'?: string | null;
     'region'?: string | null;
     'registered_from_ip': string;
 }
-
-
 export interface UserResetPassword {
     'new_password': string;
     'new_password_verify': string;

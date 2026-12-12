@@ -15,6 +15,7 @@
   - [IRC Server (Ergo & KiwiIRC)](irc-server.md)
   - [Image Hosting (Elysia)](image-host.md)
   - [Monitoring (OpenTelemetry)](telemetry.md)
+  - [IP Check Providers](ip-check-providers.md)
 
 # Operations & Maintenance
 - [Upgrading](upgrade.md)

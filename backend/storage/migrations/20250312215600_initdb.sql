@@ -187,14 +187,6 @@ CREATE TYPE displayable_user_lists_enum AS ENUM (
     'request_comments',
     'title_group_ratings'
 );
-CREATE TYPE ip_check_provider_enum AS ENUM (
-    'ip_api',
-    'proxycheck',
-    'ipapi_is',
-    'ipqualityscore',
-    'vpnapi',
-    'vpndetection'
-);
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     username VARCHAR(15) UNIQUE NOT NULL,
@@ -204,7 +196,8 @@ CREATE TABLE users (
     registered_from_ip INET NOT NULL,
     -- what an ip check provider told about registered_from_ip on registration, every column is
     -- NULL when it could not be checked, and the ones the provider does not report stay NULL
-    registration_ip_check_provider ip_check_provider_enum,
+    -- name of the provider in the configuration
+    registration_ip_check_provider TEXT,
     -- ISO 3166-1 alpha-2
     registration_ip_country_code TEXT,
     registration_ip_country TEXT,

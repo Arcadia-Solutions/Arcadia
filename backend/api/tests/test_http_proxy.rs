@@ -78,14 +78,18 @@ async fn test_build_no_proxy_http_client_bypasses_proxy() {
     );
 }
 
-/// The ip checks go through the proxy, for the http (ip-api.com) and https providers.
+/// The ip checks go through the proxy, for the http and https providers.
 #[tokio::test]
 async fn test_ip_checks_route_through_proxy() {
     let (proxy_address, connection_count) = spawn_connection_counter();
     let client = arcadia_api::build_http_client(Some(&format!("http://{proxy_address}")));
-    let config: arcadia_api::services::ip_check::IpCheckProvidersConfig =
-        serde_json::from_str(r#"{"ip_api": {"priority": 1}, "proxycheck": {"priority": 2}}"#)
-            .unwrap();
+    let config: arcadia_api::services::ip_check::IpCheckProvidersConfig = serde_json::from_str(
+        r#"{
+            "http": {"priority": 1, "url": "http://ip-api.com/json/{ip}", "fields": {"city": "city"}},
+            "https": {"priority": 2, "url": "https://proxycheck.io/v3/{ip}", "fields": {"city": "{ip}.location.city_name"}}
+        }"#,
+    )
+    .unwrap();
 
     // every provider fails, the fake proxy not being a real one
     assert!(

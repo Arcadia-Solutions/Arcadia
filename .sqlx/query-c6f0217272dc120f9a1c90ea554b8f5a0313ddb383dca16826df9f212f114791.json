@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                SELECT registered_from_ip,\n                       registration_ip_check_provider AS \"provider: IpCheckProvider\",\n                       registration_ip_country_code AS country_code,\n                       registration_ip_country AS country,\n                       registration_ip_region AS region,\n                       registration_ip_city AS city,\n                       registration_ip_latitude AS latitude,\n                       registration_ip_longitude AS longitude,\n                       registration_ip_asn AS asn,\n                       registration_ip_organization AS organization,\n                       registration_ip_is_vpn AS is_vpn,\n                       registration_ip_is_proxy AS is_proxy,\n                       registration_ip_is_tor AS is_tor,\n                       registration_ip_is_hosting AS is_hosting\n                FROM users\n                WHERE id = $1\n            ",
+  "query": "\n                SELECT registered_from_ip,\n                       registration_ip_check_provider AS provider,\n                       registration_ip_country_code AS country_code,\n                       registration_ip_country AS country,\n                       registration_ip_region AS region,\n                       registration_ip_city AS city,\n                       registration_ip_latitude AS latitude,\n                       registration_ip_longitude AS longitude,\n                       registration_ip_asn AS asn,\n                       registration_ip_organization AS organization,\n                       registration_ip_is_vpn AS is_vpn,\n                       registration_ip_is_proxy AS is_proxy,\n                       registration_ip_is_tor AS is_tor,\n                       registration_ip_is_hosting AS is_hosting\n                FROM users\n                WHERE id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -16,22 +16,8 @@
       },
       {
         "ordinal": 1,
-        "name": "provider: IpCheckProvider",
-        "type_info": {
-          "Custom": {
-            "name": "ip_check_provider_enum",
-            "kind": {
-              "Enum": [
-                "ip_api",
-                "proxycheck",
-                "ipapi_is",
-                "ipqualityscore",
-                "vpnapi",
-                "vpndetection"
-              ]
-            }
-          }
-        },
+        "name": "provider",
+        "type_info": "Text",
         "origin": {
           "Table": {
             "table": "users",
@@ -194,5 +180,5 @@
       true
     ]
   },
-  "hash": "d87d849839177ef2d2f9976787320b00e78e8fd12a9e47c6589d92521934af3c"
+  "hash": "c6f0217272dc120f9a1c90ea554b8f5a0313ddb383dca16826df9f212f114791"
 }

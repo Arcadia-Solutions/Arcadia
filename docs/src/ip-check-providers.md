@@ -284,7 +284,7 @@ api:
 <details>
 <summary>vpndetection.io</summary>
 
-The key is optional; the vpn flag comes with a free account's key, and an answer without it fails the success condition, so the next provider is tried (terms: <https://vpndetection.io/terms>, privacy: <https://vpndetection.io/privacy>). Its datacenter flag comes from the network's type, which takes a paid key, its proxy flag covers relays like iCloud Private Relay, and it has no region or city.
+The key is optional: without one the `Authorization` header is left out, and the vpn, relay and tor flags, the location and the network are still sent (terms: <https://vpndetection.io/terms>, privacy: <https://vpndetection.io/privacy>). Its datacenter flag comes from the network's type, which takes a paid key and stays unset without one, its proxy flag covers relays like iCloud Private Relay, and it has no region or city.
 
 ```yaml
 api:

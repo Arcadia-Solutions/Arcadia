@@ -100,30 +100,11 @@ api:
   # Private addresses (e.g. when the client ip is not forwarded by the reverse proxy) are not
   # checked.
   # ip_check_providers:
-  #   # proxycheck.io: 100 requests per day without a key, 1000 with a free account's key.
+  #   # the name of the provider, in lowercase
   #   proxycheck:
   #     priority: 1
-  #     url: "https://proxycheck.io/v3/{ip}"
   #     api_key: your_proxycheck_api_key
-  #     query:
-  #       key: "{api_key}"
-  #     success:
-  #       path: status
-  #       equals: [ok, warning]
-  #     error_message: message
-  #     fields:
-  #       country_code: "{ip}.location.country_code"
-  #       country: "{ip}.location.country_name"
-  #       region: "{ip}.location.region_name"
-  #       city: "{ip}.location.city_name"
-  #       latitude: "{ip}.location.latitude"
-  #       longitude: "{ip}.location.longitude"
-  #       asn: "{ip}.network.asn"
-  #       organization: "{ip}.network.provider"
-  #       is_vpn: "{ip}.detections.vpn"
-  #       is_proxy: "{ip}.detections.proxy"
-  #       is_tor: "{ip}.detections.tor"
-  #       is_hosting: "{ip}.detections.hosting"
+  #     # url, query, success and fields: copy them from docs/src/ip-check-providers.md
 
   # Optional: header provided by the reverse proxy that contains the original ip address of
   # the client, stored as the registration/application ip. The last address of the comma

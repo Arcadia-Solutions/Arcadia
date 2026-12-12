@@ -6,80 +6,81 @@ use arcadia_storage::models::ip_check::IpCheckResult;
 use lazy_regex::Regex;
 use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
-use std::net::IpAddr;
 
 /// Where each field of `IpCheckResult` is read from. The fields that are not mapped stay `None`.
 #[derive(Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct FieldMapping {
+    #[serde(default, deserialize_with = "deserialize_field")]
     country_code: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     country: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     region: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     city: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     latitude: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     longitude: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     asn: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     organization: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     is_vpn: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     is_proxy: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     is_tor: Option<Field>,
+    #[serde(default, deserialize_with = "deserialize_field")]
     is_hosting: Option<Field>,
 }
 
-/// A field is either only the path of the value in the response, or the path with options
-/// telling how to read the value.
-#[derive(Clone)]
+/// How the value of a field is read from the response. In the configuration, a field is either
+/// only the path of the value, or the path with options (see `deserialize_field`).
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Field {
     path: Path,
     /// Values that mean the provider does not know (e.g. `0` or `"-"`), read as `None`.
+    #[serde(default)]
     unknown_values: Vec<Value>,
     /// Text fields: prepended to the value when it does not start with it already, e.g. `AS`.
     prefix: Option<String>,
     /// Text fields: only the first capture group (or the whole match when there is none) of the
     /// value is kept, `None` when it does not match.
+    #[serde(default, deserialize_with = "deserialize_pattern")]
     pattern: Option<Regex>,
     /// Boolean fields: the value is `true` when it is one of those, `false` otherwise, e.g.
     /// `["Data Center"]` for a connection type.
-    true_values: Vec<Value>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct DetailedField {
-    path: Path,
-    #[serde(default)]
-    unknown_values: Vec<Value>,
-    #[serde(default)]
-    prefix: Option<String>,
-    #[serde(default)]
-    pattern: Option<String>,
     #[serde(default)]
     true_values: Vec<Value>,
 }
 
-impl<'de> Deserialize<'de> for Field {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        // Going through a `Value` rather than an untagged enum keeps the error of
-        // `deny_unknown_fields`, which names the key that is wrong.
-        let value = match Value::deserialize(deserializer)? {
+/// A plain string is the path of the field, anything else is read as the options of the field.
+/// Going through a `Value` rather than an untagged enum keeps the error of
+/// `deny_unknown_fields`, which names the key that is wrong.
+fn deserialize_field<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Field>, D::Error> {
+    Option::<Value>::deserialize(deserializer)?
+        .map(|value| match value {
             path @ Value::String(_) => json!({ "path": path }),
             value => value,
-        };
-        let field = DetailedField::deserialize(value).map_err(serde::de::Error::custom)?;
-        let pattern = field
-            .pattern
-            .as_deref()
-            .map(Regex::new)
-            .transpose()
-            .map_err(serde::de::Error::custom)?;
-        Ok(Field {
-            path: field.path,
-            unknown_values: field.unknown_values,
-            prefix: field.prefix,
-            pattern,
-            true_values: field.true_values,
         })
-    }
+        .map(Field::deserialize)
+        .transpose()
+        .map_err(serde::de::Error::custom)
+}
+
+fn deserialize_pattern<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<Regex>, D::Error> {
+    Option::<String>::deserialize(deserializer)?
+        .map(|pattern| Regex::new(&pattern))
+        .transpose()
+        .map_err(serde::de::Error::custom)
 }
 
 /// A dot separated path in the response, e.g. `location.country_code`. `{ip}` in a segment is
@@ -108,11 +109,10 @@ impl Path {
 
     /// The value at the path, `None` when it is missing, `null` or an empty string (providers
     /// send those for what they do not know).
-    pub(super) fn lookup<'a>(&self, response: &'a Value, ip: IpAddr) -> Option<&'a Value> {
-        let ip = ip.to_string();
+    pub(super) fn lookup<'a>(&self, response: &'a Value, ip: &str) -> Option<&'a Value> {
         let mut value = response;
         for segment in &self.0 {
-            let segment = segment.replace(IP_PLACEHOLDER, &ip);
+            let segment = segment.replace(IP_PLACEHOLDER, ip);
             value = match value {
                 Value::Object(object) => object.get(&segment)?,
                 Value::Array(array) => array.get(segment.parse::<usize>().ok()?)?,
@@ -127,34 +127,25 @@ impl Path {
     }
 }
 
-/// `"1"` and `1` are the same value, configured values being compared to the response loosely.
-pub(super) fn loosely_equal(value: &Value, expected: &Value) -> bool {
+/// Numbers are compared as floats (`1` and `1.0` are the same), anything else as it is.
+pub(super) fn same_value(value: &Value, expected: &Value) -> bool {
     match (value, expected) {
-        (Value::String(value), Value::String(expected)) => value.trim() == expected,
-        (Value::String(text), Value::Number(number))
-        | (Value::Number(number), Value::String(text)) => {
-            text.trim().parse::<f64>().ok() == number.as_f64()
-        }
-        (Value::String(text), Value::Bool(boolean))
-        | (Value::Bool(boolean), Value::String(text)) => {
-            text.trim().parse::<bool>().ok() == Some(*boolean)
-        }
         (Value::Number(value), Value::Number(expected)) => value.as_f64() == expected.as_f64(),
         _ => value == expected,
     }
 }
 
 impl Field {
-    fn value<'a>(&self, response: &'a Value, ip: IpAddr) -> Option<&'a Value> {
+    fn value<'a>(&self, response: &'a Value, ip: &str) -> Option<&'a Value> {
         self.path.lookup(response, ip).filter(|value| {
             !self
                 .unknown_values
                 .iter()
-                .any(|unknown| loosely_equal(value, unknown))
+                .any(|unknown| same_value(value, unknown))
         })
     }
 
-    fn text(&self, response: &Value, ip: IpAddr) -> Option<String> {
+    fn text(&self, response: &Value, ip: &str) -> Option<String> {
         let text = match self.value(response, ip)? {
             Value::String(text) => text.trim().to_string(),
             value @ (Value::Number(_) | Value::Bool(_)) => value.to_string(),
@@ -180,7 +171,7 @@ impl Field {
         })
     }
 
-    fn number(&self, response: &Value, ip: IpAddr) -> Option<f64> {
+    fn number(&self, response: &Value, ip: &str) -> Option<f64> {
         match self.value(response, ip)? {
             Value::Number(number) => number.as_f64(),
             // some providers send coordinates as strings
@@ -189,13 +180,13 @@ impl Field {
         }
     }
 
-    fn boolean(&self, response: &Value, ip: IpAddr) -> Option<bool> {
+    fn boolean(&self, response: &Value, ip: &str) -> Option<bool> {
         let value = self.value(response, ip)?;
         if !self.true_values.is_empty() {
             return Some(
                 self.true_values
                     .iter()
-                    .any(|expected| loosely_equal(value, expected)),
+                    .any(|expected| same_value(value, expected)),
             );
         }
         match value {
@@ -216,7 +207,7 @@ impl Field {
 }
 
 impl FieldMapping {
-    pub(super) fn read(&self, response: &Value, ip: IpAddr) -> IpCheckResult {
+    pub(super) fn read(&self, response: &Value, ip: &str) -> IpCheckResult {
         let text = |field: &Option<Field>| field.as_ref()?.text(response, ip);
         let number = |field: &Option<Field>| field.as_ref()?.number(response, ip);
         let boolean = |field: &Option<Field>| field.as_ref()?.boolean(response, ip);
@@ -240,16 +231,15 @@ impl FieldMapping {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
 
     const IP: &str = "8.8.8.8";
 
     fn field(config: Value) -> Field {
-        serde_json::from_value(config).unwrap()
+        deserialize_field(config).unwrap().unwrap()
     }
 
-    fn ip() -> IpAddr {
-        IP.parse().unwrap()
+    fn ip() -> &'static str {
+        IP
     }
 
     #[test]

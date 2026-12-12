@@ -5,14 +5,17 @@ mod mapping;
 
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::ip_check::{IpCheck, IpCheckResult};
-use mapping::{FieldMapping, Path, loosely_equal};
+use mapping::{FieldMapping, Path, same_value};
 use reqwest::{
     Url,
     header::{HeaderName, HeaderValue},
 };
-use serde::Deserialize;
+use serde::{
+    Deserialize, Deserializer,
+    de::{self, MapAccess},
+};
 use serde_json::Value;
-use std::{collections::BTreeMap, net::IpAddr, time::Duration};
+use std::{collections::BTreeMap, fmt, net::IpAddr, time::Duration};
 
 /// A slow provider must not hold the next ones back for too long.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
@@ -25,10 +28,44 @@ type ProviderResult = std::result::Result<IpCheckResult, BoxError>;
 
 /// The providers keyed by their name, which is stored with the checks they make. The
 /// configuration is validated when it is read, so a mistake stops the startup.
-#[derive(Clone, Default, Deserialize)]
-#[serde(try_from = "BTreeMap<String, ProviderConfig>")]
+#[derive(Clone, Default)]
 pub struct IpCheckProvidersConfig {
     providers: BTreeMap<String, ProviderConfig>,
+}
+
+impl<'de> Deserialize<'de> for IpCheckProvidersConfig {
+    /// Every provider is read on its own, so that its name is in the error of a mistake. An
+    /// administrator upgrading from the built-in providers gets there first: their entries have
+    /// no `url` nor `fields`.
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
+        struct ProvidersVisitor;
+
+        impl<'de> de::Visitor<'de> for ProvidersVisitor {
+            type Value = IpCheckProvidersConfig;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+                formatter.write_str("a map of ip check providers keyed by name")
+            }
+
+            fn visit_map<A: MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> std::result::Result<Self::Value, A::Error> {
+                let mut providers = BTreeMap::new();
+                while let Some(name) = map.next_key::<String>()? {
+                    let provider = map.next_value::<ProviderConfig>().map_err(|error| {
+                        de::Error::custom(format!(
+                            "ip check provider '{name}': {error}. The configuration of the providers is in docs/src/ip-check-providers.md, see \"Upgrading from the built-in providers\" for the former format"
+                        ))
+                    })?;
+                    providers.insert(name, provider);
+                }
+                IpCheckProvidersConfig::try_from(providers).map_err(de::Error::custom)
+            }
+        }
+
+        deserializer.deserialize_map(ProvidersVisitor)
+    }
 }
 
 impl TryFrom<BTreeMap<String, ProviderConfig>> for IpCheckProvidersConfig {
@@ -49,6 +86,19 @@ impl TryFrom<BTreeMap<String, ProviderConfig>> for IpCheckProvidersConfig {
                     "ip check provider '{name}': the url needs an api_key, which is not set"
                 ));
             }
+            // without it, every check would be of the address of the server, and succeed with
+            // data that is wrong for the ip that is checked
+            let uses_the_ip = provider.url.contains(IP_PLACEHOLDER)
+                || provider
+                    .query
+                    .values()
+                    .chain(provider.headers.values())
+                    .any(|value| value.contains(IP_PLACEHOLDER));
+            if !uses_the_ip {
+                return Err(format!(
+                    "ip check provider '{name}': none of the url, the query parameters and the headers has {IP_PLACEHOLDER}, so the ip checked would not be sent"
+                ));
+            }
         }
         Ok(Self { providers })
     }
@@ -62,7 +112,6 @@ struct ProviderConfig {
     /// Called with a GET request, `{ip}` and `{api_key}` being replaced.
     url: String,
     /// Replaces `{api_key}` in the url, the query parameters and the headers.
-    #[serde(default)]
     api_key: Option<String>,
     /// Added to the url, `{ip}` and `{api_key}` being replaced. A parameter using `{api_key}` is
     /// left out when there is no `api_key`, for the providers usable without one.
@@ -74,10 +123,8 @@ struct ProviderConfig {
     headers: BTreeMap<String, String>,
     /// For the providers sending their errors with a successful status code: the check fails
     /// when the response does not meet it.
-    #[serde(default)]
     success: Option<SuccessCondition>,
     /// Path of the reason of a failure in the response, logged when the check fails.
-    #[serde(default)]
     error_message: Option<Path>,
     fields: FieldMapping,
 }
@@ -93,13 +140,13 @@ struct SuccessCondition {
 }
 
 impl SuccessCondition {
-    fn is_met(&self, response: &Value, ip: IpAddr) -> bool {
+    fn is_met(&self, response: &Value, ip: &str) -> bool {
         self.path.lookup(response, ip).is_some_and(|value| {
             self.equals.is_empty()
                 || self
                     .equals
                     .iter()
-                    .any(|expected| loosely_equal(value, expected))
+                    .any(|expected| same_value(value, expected))
         })
     }
 }
@@ -125,8 +172,11 @@ impl ProviderConfig {
                 .collect::<String>()
                 .replace('+', "%20")
         });
-        let url = fill(&self.url, &ip, encoded_api_key.as_deref())
-            .ok_or("the url needs an api_key, which is not set")?;
+        // the api key is set when the url needs it, which is checked at startup
+        let url = self.url.replace(IP_PLACEHOLDER, &ip).replace(
+            API_KEY_PLACEHOLDER,
+            encoded_api_key.as_deref().unwrap_or_default(),
+        );
         let mut url = Url::parse(&url)?;
         let query: Vec<(&String, String)> = self
             .query
@@ -169,6 +219,8 @@ impl ProviderConfig {
     }
 
     fn read(&self, response: &Value, ip: IpAddr) -> ProviderResult {
+        let ip = ip.to_string();
+        let ip = ip.as_str();
         if let Some(success) = &self.success
             && !success.is_met(response, ip)
         {
@@ -333,11 +385,6 @@ mod tests {
             .build()
             .unwrap();
         assert!(request.headers().get("X-Key").is_none());
-
-        let provider = self::provider(
-            r#"{priority: 1, url: "https://api.example/{api_key}/{ip}", fields: {city: city}}"#,
-        );
-        assert!(provider.url(ip).is_err());
     }
 
     #[test]
@@ -352,6 +399,41 @@ mod tests {
 
         let config = config.replace("fields", "api_key: secret, fields");
         assert!(yaml_serde::from_str::<IpCheckProvidersConfig>(&format!("acme: {config}")).is_ok());
+    }
+
+    #[test]
+    fn a_provider_not_using_the_ip_is_refused_at_startup() {
+        let error = yaml_serde::from_str::<IpCheckProvidersConfig>(
+            r#"acme: {priority: 1, url: "https://api.example/check", fields: {city: city}}"#,
+        )
+        .err()
+        .unwrap();
+        assert!(error.to_string().contains("'acme'"), "{error}");
+        assert!(error.to_string().contains("{ip}"), "{error}");
+
+        for config in [
+            r#"acme: {priority: 1, url: "https://api.example/{ip}", fields: {city: city}}"#,
+            r#"acme: {priority: 1, url: "https://api.example/", query: {ip: "{ip}"}, fields: {city: city}}"#,
+            r#"acme: {priority: 1, url: "https://api.example/", headers: {X-Ip: "{ip}"}, fields: {city: city}}"#,
+        ] {
+            assert!(
+                yaml_serde::from_str::<IpCheckProvidersConfig>(config).is_ok(),
+                "{config}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_former_format_is_refused_with_the_provider_and_the_documentation() {
+        let error = yaml_serde::from_str::<IpCheckProvidersConfig>(
+            "proxycheck: {priority: 1, api_key: secret}",
+        )
+        .err()
+        .unwrap()
+        .to_string();
+        assert!(error.contains("'proxycheck'"), "{error}");
+        assert!(error.contains("missing field `url`"), "{error}");
+        assert!(error.contains("docs/src/ip-check-providers.md"), "{error}");
     }
 
     #[test]

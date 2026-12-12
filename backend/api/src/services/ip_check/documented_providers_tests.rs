@@ -285,6 +285,26 @@ fn vpndetection() {
         }
     );
 
+    // without a key the network has no type, the rest is the same
+    let result = check(
+        "vpndetection",
+        "8.8.8.8",
+        &json!({"ip":"8.8.8.8","is_bogon":false,"is_vpn":false,"is_relay":false,"is_tor":false,"is_anycast":true,"relay":{},"tor":{},"location":{"continent":"NA","continent_name":"North America","country":"US","country_name":"United States"},"asn":{"asn":15169,"name":"Google LLC","domain":"google.com","prefix":"8.8.8.0/24","country":"US","rpki_status":"valid"}}),
+    );
+    assert_eq!(
+        result,
+        IpCheckResult {
+            country_code: text("US"),
+            country: text("United States"),
+            asn: text("AS15169"),
+            organization: text("Google LLC"),
+            is_vpn: Some(false),
+            is_proxy: Some(false),
+            is_tor: Some(false),
+            ..Default::default()
+        }
+    );
+
     assert!(fails("vpndetection", &json!({"detail":"Not found"})));
 }
 

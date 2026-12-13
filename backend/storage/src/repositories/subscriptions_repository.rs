@@ -273,36 +273,9 @@ impl ConnectionPool {
             .map(|(title_group_id, _)| *title_group_id)
             .collect();
 
-        let mut title_groups = sqlx::query_as!(
-            TitleGroupHierarchyLite,
-            r#"
-                SELECT DISTINCT ON (tgh.title_group_id)
-                    tgh.title_group_id AS "id!",
-                    tgh.title_group_name AS "name!",
-                    tgh.title_group_covers AS "covers!",
-                    tgh.title_group_category AS "category!: _",
-                    tgh.title_group_content_type AS "content_type!: _",
-                    tgh.title_group_tag_names AS "tags!",
-                    tgh.title_group_original_release_date AS "original_release_date",
-                    tgh.title_group_original_release_date_only_year_known AS "original_release_date_only_year_known!",
-                    tgh.title_group_platform AS "platform!: _",
-                    '[]'::jsonb AS "edition_groups!: _",
-                    '[]'::jsonb AS "affiliated_artists!: _",
-                    CASE
-                        WHEN tgh.title_group_series_id IS NOT NULL THEN jsonb_build_object('id', tgh.title_group_series_id, 'name', tgh.title_group_series_name)
-                        ELSE NULL
-                    END AS "series: _",
-                    tg.user_rating_average,
-                    tg.user_rating_count,
-                    '[]'::jsonb AS "public_ratings!: _"
-                FROM title_group_hierarchy_lite tgh
-                JOIN title_groups tg ON tg.id = tgh.title_group_id
-                WHERE tgh.title_group_id = ANY($1)
-            "#,
-            &title_group_ids
-        )
-        .fetch_all(&self.pool)
-        .await?;
+        let mut title_groups = self
+            .find_title_group_hierarchy_lite_by_ids(&title_group_ids)
+            .await?;
 
         self.enrich_title_groups_with_affiliated_artists(&mut title_groups)
             .await?;

@@ -117,8 +117,7 @@ async fn main() -> std::io::Result<()> {
         settings,
     ));
 
-    // Before the periodic tasks start, so their first run (e.g. the materialized view refresh) is
-    // done on the fixtures
+    // Before the periodic tasks start, so that none of them runs while the database is being reset
     let demo_fixtures = arc.api.demo_mode.then(|| {
         DEMO_FIXTURES.expect(
             "api.demo_mode is enabled but the API was built without it, rebuild it to embed the fixtures",

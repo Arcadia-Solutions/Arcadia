@@ -163,8 +163,7 @@ async fn test_paranoia_settings_hide_user_information(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrents_of_basic_user",
-    "with_test_snatch_of_basic_user",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_snatch_of_basic_user"
 ))]
 async fn test_hiding_a_count_also_hides_its_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -219,8 +218,7 @@ async fn test_hiding_a_count_also_hides_its_list(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrents_of_basic_user",
-    "with_test_snatch_of_basic_user",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_snatch_of_basic_user"
 ))]
 async fn test_paranoia_settings_hide_the_snatched_torrents_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -305,8 +303,7 @@ async fn test_paranoia_settings_hide_the_snatched_torrents_list(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrents_of_basic_user",
-    "with_test_snatch_of_basic_user",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_snatch_of_basic_user"
 ))]
 async fn test_paranoia_settings_hide_the_uploaded_torrents_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));

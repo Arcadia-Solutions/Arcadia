@@ -33,7 +33,6 @@ periodic_tasks:
   seedtime_and_bonus_points_update_seconds: 1800
   user_torrent_stats_update_seconds: 3600
   inactive_user_ban_seconds: 86400
-  materialized_view_refresh_seconds: 120
   expired_warnings_seconds: 3600
   artist_peer_stats_update_seconds: 1800
   user_badges_evaluation_seconds: 86400

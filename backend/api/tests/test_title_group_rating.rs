@@ -245,8 +245,7 @@ async fn test_rating_requires_snatch_or_seeding_when_enabled(pool: PgPool) {
 #[sqlx::test(fixtures(
     "with_test_users",
     "with_test_title_group",
-    "with_test_title_group_ratings",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_title_group_ratings"
 ))]
 async fn test_search_torrents_sorts_by_rating(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));

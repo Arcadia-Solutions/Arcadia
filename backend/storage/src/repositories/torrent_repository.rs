@@ -732,152 +732,98 @@ impl ConnectionPool {
         let limit = form.page_size;
         let offset = (form.page - 1) * form.page_size;
 
-        // we apply filters on 3 tables: title_groups, edition_groups, and torrents
-
-        // first: get title groups that have editions and torrents (and the title groups themselves)
-        // matching the filters on the 3 tables right away, thanks to the materialized view
-
-        let title_groups = sqlx::query_as!(
-            TitleGroupHierarchyLite,
+        // filters apply on title_groups, edition_groups and torrents. The title groups are only
+        // ranked here, their details are fetched for the requested page only
+        let page = sqlx::query!(
             r#"
-             SELECT title_group_id AS "id!", title_group_name AS "name!", title_group_covers AS "covers!",
-             title_group_category AS "category!: _", title_group_content_type AS "content_type!: _", title_group_tag_names AS "tags!",
-             title_group_original_release_date AS "original_release_date",
-             title_group_original_release_date_only_year_known AS "original_release_date_only_year_known!",
-             title_group_platform AS "platform!: _",
-             '[]'::jsonb AS "edition_groups!: _",
-             '[]'::jsonb AS "affiliated_artists!: _",
-             CASE
-                WHEN title_group_series_id IS NOT NULL THEN jsonb_build_object('id', title_group_series_id, 'name', title_group_series_name)
-                ELSE NULL
-             END AS "series: _",
-             tg.user_rating_average,
-             tg.user_rating_count,
-             COALESCE((
-                 SELECT jsonb_agg(jsonb_build_object(
-                     'external_link', r.external_link, 'rating', r.rating,
-                     'votes', r.votes, 'collected_at', r.collected_at
-                 ) ORDER BY r.external_link)
-                 FROM public_ratings r
-                 WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
-             ), '[]') AS "public_ratings!: _"
-
-             FROM title_group_hierarchy_lite tgh
-             JOIN title_groups tg ON tg.id = tgh.title_group_id
-             LEFT JOIN LATERAL (
-                 SELECT CASE WHEN $1 = 'title_group_public_rating' THEN MAX(r.rating) ELSE MAX(r.votes)::DOUBLE PRECISION END AS value
-                 FROM public_ratings r, substring(r.external_link FROM '^[a-zA-Z]+://([^/:?#]+)') host
-                 WHERE r.external_link = ANY(tg.external_links) AND (host = $25 OR host LIKE '%.' || $25)
-             ) public_rating ON $1 IN ('title_group_public_rating', 'title_group_public_rating_votes')
-
-             WHERE ($4::BOOLEAN IS NULL OR tgh.torrent_staff_checked = $4)
-             AND ($5::BOOLEAN IS NULL OR tgh.torrent_reported = $5)
-             AND ($24::BOOLEAN IS NULL OR (NULLIF(tgh.torrent_trumpable, '') IS NOT NULL) = $24)
-             AND (
-                $7::INT IS NULL OR
-                -- don't return torrents created as anonymous
-                -- unless the requesting user is the uploader or is allowed to see them
-                (tgh.torrent_created_by_id = $7 AND (
-                   tgh.torrent_created_by_id = $8 OR
-                   $23::BOOLEAN OR
-                   NOT tgh.torrent_uploaded_as_anonymous)
+            WITH matching AS (
+                SELECT tg.id, ROW_NUMBER() OVER (ORDER BY
+                    CASE WHEN $1 = 'title_group_original_release_date' AND $6 = 'asc' THEN tg.original_release_date END ASC NULLS LAST,
+                    CASE WHEN $1 = 'title_group_original_release_date' AND $6 = 'desc' THEN tg.original_release_date END DESC NULLS LAST,
+                    CASE WHEN $1 = 'torrent_size' AND $6 = 'asc' THEN MIN(t.size) END ASC,
+                    CASE WHEN $1 = 'torrent_size' AND $6 = 'desc' THEN MAX(t.size) END DESC,
+                    CASE WHEN $1 = 'torrent_created_at' AND $6 = 'asc' THEN MIN(t.created_at) END ASC,
+                    CASE WHEN $1 = 'torrent_created_at' AND $6 = 'desc' THEN MAX(t.created_at) END DESC,
+                    CASE WHEN $1 = 'torrent_seeders' AND $6 = 'asc' THEN MIN(t.seeders) END ASC,
+                    CASE WHEN $1 = 'torrent_seeders' AND $6 = 'desc' THEN MAX(t.seeders) END DESC,
+                    CASE WHEN $1 = 'torrent_leechers' AND $6 = 'asc' THEN MIN(t.leechers) END ASC,
+                    CASE WHEN $1 = 'torrent_leechers' AND $6 = 'desc' THEN MAX(t.leechers) END DESC,
+                    CASE WHEN $1 = 'torrent_snatched' AND $6 = 'asc' THEN MIN(t.times_completed) END ASC,
+                    CASE WHEN $1 = 'torrent_snatched' AND $6 = 'desc' THEN MAX(t.times_completed) END DESC,
+                    CASE WHEN $1 = 'torrent_bonus_points_snatch_cost' AND $6 = 'asc' THEN MIN(t.bonus_points_snatch_cost) END ASC NULLS LAST,
+                    CASE WHEN $1 = 'torrent_bonus_points_snatch_cost' AND $6 = 'desc' THEN MAX(t.bonus_points_snatch_cost) END DESC NULLS LAST,
+                    CASE WHEN $1 = 'torrent_snatched_at' AND $6 = 'asc' THEN
+                        MIN((SELECT ta.completed_at FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20))
+                    END ASC NULLS LAST,
+                    CASE WHEN $1 = 'torrent_snatched_at' AND $6 = 'desc' THEN
+                        MAX((SELECT ta.completed_at FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20))
+                    END DESC NULLS LAST,
+                    CASE WHEN $1 = 'title_group_user_rating_average' AND $6 = 'asc' THEN tg.user_rating_average END ASC NULLS LAST,
+                    CASE WHEN $1 = 'title_group_user_rating_average' AND $6 = 'desc' THEN tg.user_rating_average END DESC NULLS LAST,
+                    CASE WHEN $1 = 'title_group_user_rating_count' AND $6 = 'asc' THEN tg.user_rating_count END ASC NULLS LAST,
+                    CASE WHEN $1 = 'title_group_user_rating_count' AND $6 = 'desc' THEN tg.user_rating_count END DESC NULLS LAST,
+                    CASE WHEN $6 = 'asc' THEN public_rating.value END ASC NULLS LAST,
+                    CASE WHEN $6 = 'desc' THEN public_rating.value END DESC NULLS LAST,
+                    tg.original_release_date ASC,
+                    tg.name ASC,
+                    tg.id ASC
+                ) AS position
+                FROM title_groups tg
+                LEFT JOIN series s ON s.id = tg.series_id
+                LEFT JOIN edition_groups eg ON eg.title_group_id = tg.id
+                LEFT JOIN torrents t ON t.edition_group_id = eg.id AND t.deleted_at IS NULL
+                LEFT JOIN LATERAL (
+                    SELECT CASE WHEN $1 = 'title_group_public_rating' THEN MAX(r.rating) ELSE MAX(r.votes)::DOUBLE PRECISION END AS value
+                    FROM public_ratings r, substring(r.external_link FROM '^[a-zA-Z]+://([^/:?#]+)') host
+                    WHERE r.external_link = ANY(tg.external_links) AND (host = $25 OR host LIKE '%.' || $25)
+                ) public_rating ON $1 IN ('title_group_public_rating', 'title_group_public_rating_votes')
+                WHERE ($4::BOOLEAN IS NULL OR t.staff_checked = $4)
+                AND ($5::BOOLEAN IS NULL OR EXISTS (SELECT 1 FROM torrent_reports tr WHERE tr.reported_torrent_id = t.id) = $5)
+                AND ($24::BOOLEAN IS NULL OR (NULLIF(t.trumpable, '') IS NOT NULL) = $24)
+                AND (
+                    $7::INT IS NULL OR
+                    (t.created_by_id = $7 AND (t.created_by_id = $8 OR $23::BOOLEAN OR NOT t.uploaded_as_anonymous))
                 )
-            )
-            AND (
-                $9::BIGINT IS NULL OR
-                EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tgh.title_group_id AND aa.artist_id = $9)
-            )
-            -- name filter (partial match) or external link match or series name match
-            AND (
-                $10::TEXT IS NULL OR
-                tgh.title_group_name ILIKE '%' || $10 || '%' ESCAPE '\' OR
-                tgh.title_group_series_name ILIKE '%' || $10 || '%' ESCAPE '\' OR
-                EXISTS (SELECT 1 FROM unnest(tgh.title_group_name_aliases) alias WHERE alias ILIKE '%' || $10 || '%')
-            )
-            AND (
-                $11::TEXT IS NULL
-                OR EXISTS (
-                    SELECT 1 FROM unnest(tgh.title_group_external_links) link
-                    WHERE rtrim(link, '/') = $11
+                AND ($9::BIGINT IS NULL OR EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tg.id AND aa.artist_id = $9))
+                AND (
+                    $10::TEXT IS NULL OR
+                    tg.name ILIKE '%' || $10 || '%' ESCAPE '\' OR
+                    s.name ILIKE '%' || $10 || '%' ESCAPE '\' OR
+                    EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $10 || '%')
                 )
-            )
-            AND ($12::BOOLEAN IS TRUE OR tgh.torrent_id IS NOT NULL)
-            AND ($13::BIGINT IS NULL OR tgh.title_group_series_id = $13)
-            AND (
-                $14::INT IS NULL OR
-                EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tgh.title_group_id AND ce.collage_id = $14)
-            )
-            AND (CARDINALITY($15::content_type_enum[]) = 0 OR tgh.title_group_content_type = ANY($15))
-            AND (CARDINALITY($16::title_group_category_enum[]) = 0 OR tgh.title_group_category = ANY($16))
-            AND (CARDINALITY($17::source_enum[]) = 0 OR tgh.edition_group_source = ANY($17))
-            AND (CARDINALITY($18::video_resolution_enum[]) = 0 OR tgh.torrent_video_resolution = ANY($18))
-            AND (CARDINALITY($19::language_enum[]) = 0 OR tgh.torrent_languages && $19)
-            AND (
-                $20::INT IS NULL OR
-                EXISTS (
-                    SELECT 1 FROM torrent_activities ta
-                    WHERE ta.torrent_id = tgh.torrent_id
-                    AND ta.user_id = $20
-                    AND ta.completed_at IS NOT NULL
+                AND ($11::TEXT IS NULL OR EXISTS (SELECT 1 FROM unnest(tg.external_links) link WHERE rtrim(link, '/') = $11))
+                AND ($12::BOOLEAN IS TRUE OR t.id IS NOT NULL)
+                AND ($13::BIGINT IS NULL OR tg.series_id = $13)
+                AND ($14::INT IS NULL OR EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tg.id AND ce.collage_id = $14))
+                AND (CARDINALITY($15::content_type_enum[]) = 0 OR tg.content_type = ANY($15))
+                AND (CARDINALITY($16::title_group_category_enum[]) = 0 OR tg.category = ANY($16))
+                AND (CARDINALITY($17::source_enum[]) = 0 OR eg.source = ANY($17))
+                AND (CARDINALITY($18::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($18))
+                AND (CARDINALITY($19::language_enum[]) = 0 OR t.languages && $19)
+                AND ($20::INT IS NULL OR EXISTS (
+                    SELECT 1 FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20 AND ta.completed_at IS NOT NULL
+                ))
+                AND (
+                    $21::JSONB IS NULL OR
+                    EXISTS (
+                        SELECT 1
+                        FROM jsonb_array_elements($21) AS clause, (
+                            SELECT ARRAY(
+                                SELECT tag.name FROM title_group_applied_tags tat
+                                JOIN title_group_tags tag ON tag.id = tat.tag_id
+                                WHERE tat.title_group_id = tg.id AND tag.deleted_at IS NULL
+                            ) AS names
+                        ) title_group_tag_names
+                        WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names.names
+                        AND NOT title_group_tag_names.names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')
+                    )
                 )
+                AND ($22::BIGINT IS NULL OR EXISTS (SELECT 1 FROM title_group_bookmarks tgb WHERE tgb.title_group_id = tg.id AND tgb.user_id = $22))
+                GROUP BY tg.id, public_rating.value
             )
-            AND (
-                $21::JSONB IS NULL OR
-                EXISTS (
-                    SELECT 1 FROM jsonb_array_elements($21) AS clause
-                    WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names
-                    AND NOT title_group_tag_names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')
-                )
-            )
-            AND (
-                $22::BIGINT IS NULL OR
-                EXISTS (
-                    SELECT 1 FROM title_group_bookmarks tgb
-                    WHERE tgb.title_group_id = tgh.title_group_id
-                    AND tgb.user_id = $22
-                )
-            )
-
-            GROUP BY title_group_id, title_group_name, title_group_covers, title_group_category,
-            title_group_content_type, title_group_tag_names, title_group_original_release_date,
-            title_group_original_release_date_only_year_known, title_group_platform,
-            tgh.title_group_series_id, tgh.title_group_series_name, tg.id, public_rating.value
-
-            ORDER BY
-                CASE WHEN $1 = 'title_group_original_release_date' AND $6 = 'asc' THEN title_group_original_release_date END ASC NULLS LAST,
-                CASE WHEN $1 = 'title_group_original_release_date' AND $6 = 'desc' THEN title_group_original_release_date END DESC NULLS LAST,
-                CASE WHEN $1 = 'torrent_size' AND $6 = 'asc' THEN MIN(torrent_size) END ASC,
-                CASE WHEN $1 = 'torrent_size' AND $6 = 'desc' THEN MAX(torrent_size) END DESC,
-                CASE WHEN $1 = 'torrent_created_at' AND $6 = 'asc' THEN MIN(torrent_created_at) END ASC,
-                CASE WHEN $1 = 'torrent_created_at' AND $6 = 'desc' THEN MAX(torrent_created_at) END DESC,
-                CASE WHEN $1 = 'torrent_seeders' AND $6 = 'asc' THEN MIN(torrent_seeders) END ASC,
-                CASE WHEN $1 = 'torrent_seeders' AND $6 = 'desc' THEN MAX(torrent_seeders) END DESC,
-                CASE WHEN $1 = 'torrent_leechers' AND $6 = 'asc' THEN MIN(torrent_leechers) END ASC,
-                CASE WHEN $1 = 'torrent_leechers' AND $6 = 'desc' THEN MAX(torrent_leechers) END DESC,
-                CASE WHEN $1 = 'torrent_snatched' AND $6 = 'asc' THEN MIN(torrent_times_completed) END ASC,
-                CASE WHEN $1 = 'torrent_snatched' AND $6 = 'desc' THEN MAX(torrent_times_completed) END DESC,
-                CASE WHEN $1 = 'torrent_bonus_points_snatch_cost' AND $6 = 'asc' THEN
-                    MIN((SELECT t.bonus_points_snatch_cost FROM torrents t WHERE t.id = tgh.torrent_id))
-                END ASC NULLS LAST,
-                CASE WHEN $1 = 'torrent_bonus_points_snatch_cost' AND $6 = 'desc' THEN
-                    MAX((SELECT t.bonus_points_snatch_cost FROM torrents t WHERE t.id = tgh.torrent_id))
-                END DESC NULLS LAST,
-                CASE WHEN $1 = 'torrent_snatched_at' AND $6 = 'asc' THEN
-                    MIN((SELECT ta.completed_at FROM torrent_activities ta WHERE ta.torrent_id = tgh.torrent_id AND ta.user_id = $20))
-                END ASC NULLS LAST,
-                CASE WHEN $1 = 'torrent_snatched_at' AND $6 = 'desc' THEN
-                    MAX((SELECT ta.completed_at FROM torrent_activities ta WHERE ta.torrent_id = tgh.torrent_id AND ta.user_id = $20))
-                END DESC NULLS LAST,
-                CASE WHEN $1 = 'title_group_user_rating_average' AND $6 = 'asc' THEN tg.user_rating_average END ASC NULLS LAST,
-                CASE WHEN $1 = 'title_group_user_rating_average' AND $6 = 'desc' THEN tg.user_rating_average END DESC NULLS LAST,
-                CASE WHEN $1 = 'title_group_user_rating_count' AND $6 = 'asc' THEN tg.user_rating_count END ASC NULLS LAST,
-                CASE WHEN $1 = 'title_group_user_rating_count' AND $6 = 'desc' THEN tg.user_rating_count END DESC NULLS LAST,
-                CASE WHEN $6 = 'asc' THEN public_rating.value END ASC NULLS LAST,
-                CASE WHEN $6 = 'desc' THEN public_rating.value END DESC NULLS LAST,
-                title_group_original_release_date ASC,
-                title_group_name ASC
-
-            LIMIT $2 OFFSET $3
+            SELECT
+                (SELECT COUNT(*) FROM matching) AS "total!",
+                ARRAY(SELECT id FROM matching WHERE position > $3 ORDER BY position LIMIT $2) AS "ids!"
             "#,
             form.order_by_column.to_string(),
             limit,
@@ -899,113 +845,21 @@ impl ConnectionPool {
             form.torrent_video_resolution.as_slice() as &[VideoResolution],
             form.torrent_language.as_slice() as &[Language],
             form.torrent_snatched_by_id,
-            tag_filter_jsonb.clone() as Option<serde_json::Value>,
+            tag_filter_jsonb as Option<serde_json::Value>,
             form.user_id_bookmarks,
             can_see_anonymous_uploads,
             form.torrent_trumpable,
             form.order_by_public_rating_domain
         )
-        .fetch_all(&self.pool)
-        .await
-        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
-
-        // amount of results for pagination
-        let total_title_groups_count = sqlx::query_scalar!(
-            r#"
-            SELECT COUNT(DISTINCT title_group_id) AS "count!"
-            FROM title_group_hierarchy_lite tgh
-            WHERE ($1::BOOLEAN IS NULL OR tgh.torrent_staff_checked = $1)
-              AND ($2::BOOLEAN IS NULL OR tgh.torrent_reported = $2)
-              AND ($20::BOOLEAN IS NULL OR (NULLIF(tgh.torrent_trumpable, '') IS NOT NULL) = $20)
-              AND (
-                 $3::INT IS NULL OR
-                 -- don't return torrents created as anonymous
-                 -- unless the requesting user is the uploader or is allowed to see them
-                 (tgh.torrent_created_by_id = $3 AND (
-                    tgh.torrent_created_by_id = $4 OR
-                    $19::BOOLEAN OR
-                    NOT tgh.torrent_uploaded_as_anonymous)
-                 )
-             )
-
-            AND (
-                $5::TEXT IS NULL OR
-                    tgh.title_group_name ILIKE '%' || $5 || '%' ESCAPE '\' OR
-                    tgh.title_group_series_name ILIKE '%' || $5 || '%' ESCAPE '\' OR
-                    EXISTS (SELECT 1 FROM unnest(tgh.title_group_name_aliases) alias WHERE alias ILIKE '%' || $5 || '%')
-            )
-            AND (
-                $6::TEXT IS NULL
-                OR EXISTS (
-                    SELECT 1 FROM unnest(tgh.title_group_external_links) link
-                    WHERE rtrim(link, '/') = $6
-                )
-            )
-            AND ($7::BOOLEAN IS TRUE OR tgh.torrent_id IS NOT NULL)
-            AND (
-                $8::INT IS NULL OR
-                EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tgh.title_group_id AND ce.collage_id = $8)
-            )
-            AND (
-                $18::BIGINT IS NULL OR
-                EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tgh.title_group_id AND aa.artist_id = $18)
-            )
-            AND (CARDINALITY($9::content_type_enum[]) = 0 OR tgh.title_group_content_type = ANY($9))
-            AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tgh.title_group_category = ANY($10))
-            AND (CARDINALITY($11::source_enum[]) = 0 OR tgh.edition_group_source = ANY($11))
-            AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR tgh.torrent_video_resolution = ANY($12))
-            AND (CARDINALITY($13::language_enum[]) = 0 OR tgh.torrent_languages && $13)
-            AND ($14::BIGINT IS NULL OR tgh.title_group_series_id = $14)
-            AND (
-                $15::INT IS NULL OR
-                EXISTS (
-                    SELECT 1 FROM torrent_activities ta
-                    WHERE ta.torrent_id = tgh.torrent_id
-                    AND ta.user_id = $15
-                    AND ta.completed_at IS NOT NULL
-                )
-            )
-            AND (
-                $16::JSONB IS NULL OR
-                EXISTS (
-                    SELECT 1 FROM jsonb_array_elements($16) AS clause
-                    WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names
-                    AND NOT title_group_tag_names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')
-                )
-            )
-            AND (
-                $17::BIGINT IS NULL OR
-                EXISTS (
-                    SELECT 1 FROM title_group_bookmarks tgb
-                    WHERE tgb.title_group_id = tgh.title_group_id
-                    AND tgb.user_id = $17
-                )
-            )
-            "#,
-            form.torrent_staff_checked,
-            form.torrent_reported,
-            form.torrent_created_by_id,
-            requesting_user_id,
-            name_filter,
-            external_link_filter,
-            form.title_group_include_empty_groups,
-            form.collage_id,
-            form.title_group_content_type.as_slice() as &[ContentType],
-            form.title_group_category.as_slice() as &[TitleGroupCategory],
-            form.edition_group_source.as_slice() as &[Source],
-            form.torrent_video_resolution.as_slice() as &[VideoResolution],
-            form.torrent_language.as_slice() as &[Language],
-            form.series_id,
-            form.torrent_snatched_by_id,
-            tag_filter_jsonb as Option<serde_json::Value>,
-            form.user_id_bookmarks,
-            form.artist_id,
-            can_see_anonymous_uploads,
-            form.torrent_trumpable
-        )
         .fetch_one(&self.pool)
         .await
         .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
+
+        let mut title_groups = self
+            .find_title_group_hierarchy_lite_by_ids(&page.ids)
+            .await?;
+        title_groups
+            .sort_by_key(|title_group| page.ids.iter().position(|id| *id == title_group.id));
 
         let title_groups = self
             .attach_edition_groups_and_torrents(
@@ -1020,12 +874,57 @@ impl ConnectionPool {
             results: title_groups,
             page: form.page as u32,
             page_size: form.page_size as u32,
-            total_items: total_title_groups_count,
+            total_items: page.total,
         })
     }
 
-    /// The title groups of the most recently uploaded torrents, read from the tables instead of
-    /// title_group_hierarchy_lite, so that a new upload is listed before the view is refreshed.
+    /// The title groups with these ids, without their edition groups and affiliated artists, in no
+    /// particular order.
+    pub(crate) async fn find_title_group_hierarchy_lite_by_ids(
+        &self,
+        title_group_ids: &[i32],
+    ) -> Result<Vec<TitleGroupHierarchyLite>> {
+        Ok(sqlx::query_as!(
+            TitleGroupHierarchyLite,
+            r#"
+            SELECT tg.id AS "id!", tg.name AS "name!", tg.covers AS "covers!",
+            tg.category AS "category: _", tg.content_type AS "content_type!: _",
+            ARRAY(
+                SELECT tag.name
+                FROM title_group_applied_tags applied_tag
+                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id
+                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL
+            )::TEXT[] AS "tags!",
+            tg.original_release_date,
+            tg.original_release_date_only_year_known AS "original_release_date_only_year_known!",
+            tg.platform AS "platform: _",
+            '[]'::jsonb AS "edition_groups!: _",
+            '[]'::jsonb AS "affiliated_artists!: _",
+            CASE
+                WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name)
+                ELSE NULL
+            END AS "series: _",
+            tg.user_rating_average,
+            tg.user_rating_count AS "user_rating_count!",
+            COALESCE((
+                SELECT jsonb_agg(jsonb_build_object(
+                    'external_link', r.external_link, 'rating', r.rating,
+                    'votes', r.votes, 'collected_at', r.collected_at
+                ) ORDER BY r.external_link)
+                FROM public_ratings r
+                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
+            ), '[]') AS "public_ratings!: _"
+            FROM title_groups tg
+            LEFT JOIN series s ON s.id = tg.series_id
+            WHERE tg.id = ANY($1)
+            "#,
+            title_group_ids
+        )
+        .fetch_all(&self.pool)
+        .await?)
+    }
+
+    /// The title groups of the most recently uploaded torrents, one per title group.
     pub async fn find_latest_uploads(&self, limit: i64) -> Result<Vec<TitleGroupHierarchyLite>> {
         let title_groups = sqlx::query_as!(
             TitleGroupHierarchyLite,
@@ -1665,8 +1564,8 @@ impl ConnectionPool {
             TorrentActivityOrderByColumn::TotalSeedTime => "ta.total_seed_time".to_string(),
             TorrentActivityOrderByColumn::Uploaded => "ta.uploaded".to_string(),
             TorrentActivityOrderByColumn::Downloaded => "ta.downloaded".to_string(),
-            TorrentActivityOrderByColumn::TorrentSize => "tgh.torrent_size".to_string(),
-            TorrentActivityOrderByColumn::TorrentSeeders => "tgh.torrent_seeders".to_string(),
+            TorrentActivityOrderByColumn::TorrentSize => "t.size".to_string(),
+            TorrentActivityOrderByColumn::TorrentSeeders => "t.seeders".to_string(),
             TorrentActivityOrderByColumn::BonusPoints => "ta.bonus_points".to_string(),
             TorrentActivityOrderByColumn::BonusPointsPerDay => format!(
                 "COALESCE((SELECT ROUND({formula})::bigint FROM torrents t INNER JOIN peers p ON p.torrent_id = t.id AND p.user_id = ta.user_id WHERE t.id = ta.torrent_id AND t.staff_checked AND p.seeder = true AND p.active = true LIMIT 1), 0)",
@@ -1686,16 +1585,17 @@ impl ConnectionPool {
 
         let activity_refs_query = format!(
             r#"
-            SELECT tgh.torrent_id,
-                   tgh.edition_group_id,
-                   tgh.title_group_id
-            FROM title_group_hierarchy_lite tgh
-            INNER JOIN torrent_activities ta ON ta.torrent_id = tgh.torrent_id
+            SELECT t.id AS torrent_id,
+                   t.edition_group_id,
+                   eg.title_group_id
+            FROM torrents t
+            INNER JOIN edition_groups eg ON eg.id = t.edition_group_id
+            INNER JOIN torrent_activities ta ON ta.torrent_id = t.id
             WHERE ta.user_id = $1
-              AND tgh.torrent_id IS NOT NULL
+              AND t.deleted_at IS NULL
               AND ($4::BOOLEAN OR EXISTS (
                   SELECT 1 FROM peers p
-                  WHERE p.torrent_id = tgh.torrent_id
+                  WHERE p.torrent_id = t.id
                     AND p.user_id = $1
                     AND p.seeder = true
                     AND p.active = true
@@ -1723,13 +1623,13 @@ impl ConnectionPool {
         let total_count = sqlx::query_scalar!(
             r#"
             SELECT COUNT(*) AS "count!"
-            FROM title_group_hierarchy_lite tgh
-            INNER JOIN torrent_activities ta ON ta.torrent_id = tgh.torrent_id
+            FROM torrents t
+            INNER JOIN torrent_activities ta ON ta.torrent_id = t.id
             WHERE ta.user_id = $1
-              AND tgh.torrent_id IS NOT NULL
+              AND t.deleted_at IS NULL
               AND ($2::BOOLEAN OR EXISTS (
                   SELECT 1 FROM peers p
-                  WHERE p.torrent_id = tgh.torrent_id
+                  WHERE p.torrent_id = t.id
                     AND p.user_id = $1
                     AND p.seeder = true
                     AND p.active = true
@@ -1766,37 +1666,9 @@ impl ConnectionPool {
             .collect();
 
         // Step 3: Title group data
-        let title_groups = sqlx::query_as!(
-            TitleGroupHierarchyLite,
-            r#"
-            SELECT DISTINCT ON (title_group_id)
-                title_group_id AS "id!",
-                title_group_name AS "name!",
-                title_group_covers AS "covers!",
-                title_group_category AS "category!: _",
-                title_group_content_type AS "content_type!: _",
-                title_group_tag_names AS "tags!",
-                title_group_original_release_date AS "original_release_date",
-                title_group_original_release_date_only_year_known AS "original_release_date_only_year_known!",
-                title_group_platform AS "platform!: _",
-                '[]'::jsonb AS "edition_groups!: _",
-                '[]'::jsonb AS "affiliated_artists!: _",
-                CASE
-                    WHEN title_group_series_id IS NOT NULL THEN jsonb_build_object('id', title_group_series_id, 'name', title_group_series_name)
-                    ELSE NULL
-                END AS "series: _",
-                tg.user_rating_average,
-                tg.user_rating_count,
-                '[]'::jsonb AS "public_ratings!: _"
-            FROM title_group_hierarchy_lite
-            JOIN title_groups tg ON tg.id = title_group_id
-            WHERE title_group_id = ANY($1)
-            "#,
-            &title_group_ids
-        )
-        .fetch_all(&self.pool)
-        .await
-        .map_err(|error| Error::ErrorSearchingForTorrents(error.to_string()))?;
+        let title_groups = self
+            .find_title_group_hierarchy_lite_by_ids(&title_group_ids)
+            .await?;
 
         let mut title_group_map: HashMap<i32, TitleGroupHierarchyLite> = HashMap::new();
         for tg in title_groups {

@@ -18,8 +18,6 @@ pub struct PeriodicTasksConfig {
     pub user_torrent_stats_update_seconds: u64,
     /// Interval for checking and banning inactive users, in seconds.
     pub inactive_user_ban_seconds: u64,
-    /// Interval for refreshing the `title_group_hierarchy_lite` materialized view, in seconds.
-    pub materialized_view_refresh_seconds: u64,
     /// Interval for clearing expired user warnings, in seconds.
     pub expired_warnings_seconds: u64,
     /// Interval for aggregating artist peer stats from torrents, in seconds.

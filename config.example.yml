@@ -242,8 +242,6 @@ periodic_tasks:
   user_torrent_stats_update_seconds: 3600
   # Checking and banning inactive users.
   inactive_user_ban_seconds: 86400
-  # Refreshing the title_group_hierarchy_lite materialized view, used for the torrent search.
-  materialized_view_refresh_seconds: 120
   # Clearing expired user warnings.
   expired_warnings_seconds: 3600
   # Aggregating artist peer stats (seeders, leechers, snatches) from torrents.

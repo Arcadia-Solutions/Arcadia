@@ -13,6 +13,5 @@ arcadia-storage.workspace = true
 arcadia-common.workspace = true
 arcadia-shared.workspace = true
 log.workspace = true
-chrono = { workspace = true, default-features = true, features = ["serde"] }
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "macros"] }
 serde_json.workspace = true

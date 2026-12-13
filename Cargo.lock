@@ -413,7 +413,6 @@ dependencies = [
  "arcadia-common",
  "arcadia-shared",
  "arcadia-storage",
- "chrono 0.4.45",
  "log",
  "serde",
  "serde_json",

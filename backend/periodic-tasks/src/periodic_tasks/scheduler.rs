@@ -11,7 +11,6 @@ use crate::config::{PeriodicTasksConfig, formula_to_sql};
 
 use super::bonus_points::update_seedtime_and_bonus_points;
 use super::inactive_users::ban_inactive_users;
-use super::materialized_views::refresh_title_group_hierarchy_lite;
 use super::seeding_size::update_user_torrent_stats;
 use super::user_badges::evaluate_user_badges;
 use super::user_classes::process_user_class_changes;
@@ -144,18 +143,6 @@ pub async fn run_periodic_tasks(
             |pool| async move { pool.update_artist_peer_stats().await },
         )?)
         .await?;
-
-    let mut materialized_view_refresh_job = repeated_job(
-        &pool,
-        config.materialized_view_refresh_seconds,
-        "materialized_view_refresh",
-        refresh_title_group_hierarchy_lite,
-    )?;
-    // first tick on startup instead of one interval after it
-    let mut materialized_view_refresh_job_data = materialized_view_refresh_job.job_data()?;
-    materialized_view_refresh_job_data.next_tick = chrono::Utc::now().timestamp() as u64;
-    materialized_view_refresh_job.set_job_data(materialized_view_refresh_job_data)?;
-    scheduler.add(materialized_view_refresh_job).await?;
 
     scheduler
         .add(repeated_job(

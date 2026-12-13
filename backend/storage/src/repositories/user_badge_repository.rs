@@ -466,43 +466,46 @@ impl ConnectionPool {
         let ids = sqlx::query_scalar!(
             r#"
             WITH matching AS (
-              SELECT DISTINCT tgh.title_group_id, tgh.torrent_created_by_id
-              FROM title_group_hierarchy_lite tgh
-              WHERE ($1::BOOLEAN IS NULL OR tgh.torrent_staff_checked = $1)
-              AND ($2::BOOLEAN IS NULL OR tgh.torrent_reported = $2)
-              AND ($17::BOOLEAN IS NULL OR (NULLIF(tgh.torrent_trumpable, '') IS NOT NULL) = $17)
+              SELECT DISTINCT tg.id AS title_group_id, t.created_by_id AS torrent_created_by_id
+              FROM title_groups tg
+              LEFT JOIN series s ON s.id = tg.series_id
+              LEFT JOIN edition_groups eg ON eg.title_group_id = tg.id
+              LEFT JOIN torrents t ON t.edition_group_id = eg.id AND t.deleted_at IS NULL
+              WHERE ($1::BOOLEAN IS NULL OR t.staff_checked = $1)
+              AND ($2::BOOLEAN IS NULL OR EXISTS (SELECT 1 FROM torrent_reports tr WHERE tr.reported_torrent_id = t.id) = $2)
+              AND ($17::BOOLEAN IS NULL OR (NULLIF(t.trumpable, '') IS NOT NULL) = $17)
               AND (
                 $3::BIGINT IS NULL OR
-                EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tgh.title_group_id AND aa.artist_id = $3)
+                EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tg.id AND aa.artist_id = $3)
               )
               AND (
                 $4::TEXT IS NULL OR
-                tgh.title_group_name ILIKE '%' || $4 || '%' ESCAPE '\' OR
-                tgh.title_group_series_name ILIKE '%' || $4 || '%' ESCAPE '\' OR
-                EXISTS (SELECT 1 FROM unnest(tgh.title_group_name_aliases) alias WHERE alias ILIKE '%' || $4 || '%')
+                tg.name ILIKE '%' || $4 || '%' ESCAPE '\' OR
+                s.name ILIKE '%' || $4 || '%' ESCAPE '\' OR
+                EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $4 || '%')
               )
               AND (
                 $5::TEXT IS NULL
                 OR EXISTS (
-                    SELECT 1 FROM unnest(tgh.title_group_external_links) link
+                    SELECT 1 FROM unnest(tg.external_links) link
                     WHERE rtrim(link, '/') = $5
                 )
               )
-              AND ($6::BOOLEAN IS TRUE OR tgh.torrent_id IS NOT NULL)
-              AND ($7::BIGINT IS NULL OR tgh.title_group_series_id = $7)
+              AND ($6::BOOLEAN IS TRUE OR t.id IS NOT NULL)
+              AND ($7::BIGINT IS NULL OR tg.series_id = $7)
               AND ($8::INT IS NULL OR
-                EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tgh.title_group_id AND ce.collage_id = $8)
+                EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tg.id AND ce.collage_id = $8)
               )
-              AND (CARDINALITY($9::content_type_enum[]) = 0 OR tgh.title_group_content_type = ANY($9))
-              AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tgh.title_group_category = ANY($10))
-              AND (CARDINALITY($11::source_enum[]) = 0 OR tgh.edition_group_source = ANY($11))
-              AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR tgh.torrent_video_resolution = ANY($12))
-              AND (CARDINALITY($13::language_enum[]) = 0 OR tgh.torrent_languages && $13)
+              AND (CARDINALITY($9::content_type_enum[]) = 0 OR tg.content_type = ANY($9))
+              AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tg.category = ANY($10))
+              AND (CARDINALITY($11::source_enum[]) = 0 OR eg.source = ANY($11))
+              AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($12))
+              AND (CARDINALITY($13::language_enum[]) = 0 OR t.languages && $13)
               AND (
                 $14::INT IS NULL OR
                 EXISTS (
                     SELECT 1 FROM torrent_activities ta
-                    WHERE ta.torrent_id = tgh.torrent_id
+                    WHERE ta.torrent_id = t.id
                       AND ta.user_id = $14
                       AND ta.completed_at IS NOT NULL
                 )
@@ -510,9 +513,16 @@ impl ConnectionPool {
               AND (
                 $15::JSONB IS NULL OR
                 EXISTS (
-                    SELECT 1 FROM jsonb_array_elements($15) AS clause
-                    WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names
-                    AND NOT title_group_tag_names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')
+                    SELECT 1
+                    FROM jsonb_array_elements($15) AS clause, (
+                        SELECT ARRAY(
+                            SELECT tag.name FROM title_group_applied_tags tat
+                            JOIN title_group_tags tag ON tag.id = tat.tag_id
+                            WHERE tat.title_group_id = tg.id AND tag.deleted_at IS NULL
+                        ) AS names
+                    ) title_group_tag_names
+                    WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names.names
+                    AND NOT title_group_tag_names.names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')
                 )
               )
             ),

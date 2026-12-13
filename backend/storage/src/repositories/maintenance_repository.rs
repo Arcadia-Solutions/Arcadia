@@ -327,9 +327,6 @@ impl ConnectionPool {
             .await
             .map_err(sqlx::Error::from)?;
         sqlx::raw_sql(fixtures).execute(&mut *tx).await?;
-        sqlx::query!("REFRESH MATERIALIZED VIEW title_group_hierarchy_lite")
-            .execute(&mut *tx)
-            .await?;
 
         tx.commit().await?;
 

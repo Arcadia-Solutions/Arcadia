@@ -441,8 +441,7 @@ async fn test_fill_torrent_request_uploader_only_within_first_hour(pool: PgPool)
     "with_test_users",
     "with_test_title_group",
     "with_test_edition_group",
-    "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_torrent"
 ))]
 async fn test_find_torrents_by_external_link(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -500,8 +499,7 @@ async fn test_find_torrents_by_external_link(pool: PgPool) {
     "with_test_users",
     "with_test_title_group",
     "with_test_edition_group",
-    "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_torrent"
 ))]
 async fn test_find_torrents_by_external_link_with_trailing_slash(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -559,8 +557,7 @@ async fn test_find_torrents_by_external_link_with_trailing_slash(pool: PgPool) {
     "with_test_users",
     "with_test_title_group",
     "with_test_edition_group",
-    "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_torrent"
 ))]
 async fn test_find_torrents_by_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -618,8 +615,7 @@ async fn test_find_torrents_by_name(pool: PgPool) {
     "with_test_users",
     "with_test_title_group",
     "with_test_edition_group",
-    "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_torrent"
 ))]
 async fn test_find_torrents_no_link_or_name_provided(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -678,8 +674,7 @@ async fn test_find_torrents_no_link_or_name_provided(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_test_public_ratings",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_public_ratings"
 ))]
 async fn test_sort_torrents_by_the_public_rating_of_a_website(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -1244,8 +1239,7 @@ async fn test_upload_torrent_bonus_points_cost_below_min(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_test_title_group_bookmark",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_title_group_bookmark"
 ))]
 async fn test_search_torrents_by_own_bookmarks(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -1305,8 +1299,7 @@ async fn test_search_torrents_by_own_bookmarks(pool: PgPool) {
     "with_test_users",
     "with_test_title_group",
     "with_test_edition_group",
-    "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_torrent"
 ))]
 async fn test_create_bookmark_then_search(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -1399,8 +1392,7 @@ async fn test_create_bookmark_then_search(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_test_title_group_bookmark",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_title_group_bookmark"
 ))]
 async fn test_search_torrents_by_other_user_bookmarks_forbidden(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -1455,8 +1447,7 @@ async fn test_search_torrents_by_other_user_bookmarks_forbidden(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_test_torrent_bonus_points_snatch_costs",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_torrent_bonus_points_snatch_costs"
 ))]
 async fn test_search_torrents_ordered_by_bonus_points_snatch_cost(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -1538,8 +1529,7 @@ async fn test_search_torrents_ordered_by_bonus_points_snatch_cost(pool: PgPool) 
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_trumpable_torrent",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_trumpable_torrent"
 ))]
 async fn test_search_torrents_by_trumpable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -1961,8 +1951,7 @@ fn search_uploads_of_anonymous_uploader_request(token: &str) -> Request {
     "with_test_users",
     "with_test_title_group",
     "with_test_edition_group",
-    "with_test_anonymous_torrent_of_basic_user",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_anonymous_torrent_of_basic_user"
 ))]
 async fn test_searching_the_torrents_uploaded_anonymously_by_a_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -2016,7 +2005,6 @@ const SNATCHING_USER_ID: i32 = 101;
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_anonymous_torrent_of_basic_user",
-    "with_refreshed_title_group_hierarchy_lite",
     "with_test_snatch_of_the_anonymous_torrent_by_the_edit_artist_user"
 ))]
 async fn test_the_uploader_of_a_snatched_anonymous_torrent_stays_hidden(pool: PgPool) {
@@ -2112,8 +2100,7 @@ async fn test_cannot_create_title_group_edition_group_or_torrent_when_uploads_di
     "with_test_torrents_of_basic_user",
     "with_test_snatch_of_basic_user",
     "with_test_artist",
-    "with_test_affiliated_artist",
-    "with_refreshed_title_group_hierarchy_lite"
+    "with_test_affiliated_artist"
 ))]
 async fn test_torrent_search_and_user_activities_include_affiliated_artists(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -2287,7 +2274,6 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
 
     let torrent: Value = upload_test_torrent(&service, &user.token, "TESTGROUP").await;
 
-    // listed right away, without waiting for the materialized view refresh
     let home: HomePage =
         common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::CREATED)
             .await;

@@ -142,7 +142,6 @@ async fn test_does_not_revoke_when_revoke_flag_off(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite",
     "with_test_forum_category",
     "with_test_forum_sub_category",
     "with_test_forum_thread",
@@ -176,7 +175,6 @@ async fn test_awards_torrents_uploaded_badge_with_search_filters(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
-    "with_refreshed_title_group_hierarchy_lite",
     "with_test_forum_category",
     "with_test_forum_sub_category",
     "with_test_forum_thread",
@@ -240,7 +238,6 @@ async fn test_awards_account_age_badge(pool: PgPool) {
 #[sqlx::test(fixtures(
     "with_test_users",
     "with_test_title_group",
-    "with_refreshed_title_group_hierarchy_lite",
     "with_test_title_group_ratings",
     "with_test_title_group_ratings_badges"
 ))]

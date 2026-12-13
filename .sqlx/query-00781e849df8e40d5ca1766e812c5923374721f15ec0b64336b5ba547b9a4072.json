@@ -1,12 +1,12 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT COUNT(DISTINCT title_group_id) AS \"count!\"\n            FROM title_group_hierarchy_lite tgh\n            WHERE ($1::BOOLEAN IS NULL OR tgh.torrent_staff_checked = $1)\n              AND ($2::BOOLEAN IS NULL OR tgh.torrent_reported = $2)\n              AND ($20::BOOLEAN IS NULL OR (NULLIF(tgh.torrent_trumpable, '') IS NOT NULL) = $20)\n              AND (\n                 $3::INT IS NULL OR\n                 -- don't return torrents created as anonymous\n                 -- unless the requesting user is the uploader or is allowed to see them\n                 (tgh.torrent_created_by_id = $3 AND (\n                    tgh.torrent_created_by_id = $4 OR\n                    $19::BOOLEAN OR\n                    NOT tgh.torrent_uploaded_as_anonymous)\n                 )\n             )\n\n            AND (\n                $5::TEXT IS NULL OR\n                    tgh.title_group_name ILIKE '%' || $5 || '%' ESCAPE '\\' OR\n                    tgh.title_group_series_name ILIKE '%' || $5 || '%' ESCAPE '\\' OR\n                    EXISTS (SELECT 1 FROM unnest(tgh.title_group_name_aliases) alias WHERE alias ILIKE '%' || $5 || '%')\n            )\n            AND (\n                $6::TEXT IS NULL\n                OR EXISTS (\n                    SELECT 1 FROM unnest(tgh.title_group_external_links) link\n                    WHERE rtrim(link, '/') = $6\n                )\n            )\n            AND ($7::BOOLEAN IS TRUE OR tgh.torrent_id IS NOT NULL)\n            AND (\n                $8::INT IS NULL OR\n                EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tgh.title_group_id AND ce.collage_id = $8)\n            )\n            AND (\n                $18::BIGINT IS NULL OR\n                EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tgh.title_group_id AND aa.artist_id = $18)\n            )\n            AND (CARDINALITY($9::content_type_enum[]) = 0 OR tgh.title_group_content_type = ANY($9))\n            AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tgh.title_group_category = ANY($10))\n            AND (CARDINALITY($11::source_enum[]) = 0 OR tgh.edition_group_source = ANY($11))\n            AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR tgh.torrent_video_resolution = ANY($12))\n            AND (CARDINALITY($13::language_enum[]) = 0 OR tgh.torrent_languages && $13)\n            AND ($14::BIGINT IS NULL OR tgh.title_group_series_id = $14)\n            AND (\n                $15::INT IS NULL OR\n                EXISTS (\n                    SELECT 1 FROM torrent_activities ta\n                    WHERE ta.torrent_id = tgh.torrent_id\n                    AND ta.user_id = $15\n                    AND ta.completed_at IS NOT NULL\n                )\n            )\n            AND (\n                $16::JSONB IS NULL OR\n                EXISTS (\n                    SELECT 1 FROM jsonb_array_elements($16) AS clause\n                    WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names\n                    AND NOT title_group_tag_names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')\n                )\n            )\n            AND (\n                $17::BIGINT IS NULL OR\n                EXISTS (\n                    SELECT 1 FROM title_group_bookmarks tgb\n                    WHERE tgb.title_group_id = tgh.title_group_id\n                    AND tgb.user_id = $17\n                )\n            )\n            ",
+  "query": "\n            WITH matching AS (\n              SELECT DISTINCT tg.id AS title_group_id, t.created_by_id AS torrent_created_by_id\n              FROM title_groups tg\n              LEFT JOIN series s ON s.id = tg.series_id\n              LEFT JOIN edition_groups eg ON eg.title_group_id = tg.id\n              LEFT JOIN torrents t ON t.edition_group_id = eg.id AND t.deleted_at IS NULL\n              WHERE ($1::BOOLEAN IS NULL OR t.staff_checked = $1)\n              AND ($2::BOOLEAN IS NULL OR EXISTS (SELECT 1 FROM torrent_reports tr WHERE tr.reported_torrent_id = t.id) = $2)\n              AND ($17::BOOLEAN IS NULL OR (NULLIF(t.trumpable, '') IS NOT NULL) = $17)\n              AND (\n                $3::BIGINT IS NULL OR\n                EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tg.id AND aa.artist_id = $3)\n              )\n              AND (\n                $4::TEXT IS NULL OR\n                tg.name ILIKE '%' || $4 || '%' ESCAPE '\\' OR\n                s.name ILIKE '%' || $4 || '%' ESCAPE '\\' OR\n                EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $4 || '%')\n              )\n              AND (\n                $5::TEXT IS NULL\n                OR EXISTS (\n                    SELECT 1 FROM unnest(tg.external_links) link\n                    WHERE rtrim(link, '/') = $5\n                )\n              )\n              AND ($6::BOOLEAN IS TRUE OR t.id IS NOT NULL)\n              AND ($7::BIGINT IS NULL OR tg.series_id = $7)\n              AND ($8::INT IS NULL OR\n                EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tg.id AND ce.collage_id = $8)\n              )\n              AND (CARDINALITY($9::content_type_enum[]) = 0 OR tg.content_type = ANY($9))\n              AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tg.category = ANY($10))\n              AND (CARDINALITY($11::source_enum[]) = 0 OR eg.source = ANY($11))\n              AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($12))\n              AND (CARDINALITY($13::language_enum[]) = 0 OR t.languages && $13)\n              AND (\n                $14::INT IS NULL OR\n                EXISTS (\n                    SELECT 1 FROM torrent_activities ta\n                    WHERE ta.torrent_id = t.id\n                      AND ta.user_id = $14\n                      AND ta.completed_at IS NOT NULL\n                )\n              )\n              AND (\n                $15::JSONB IS NULL OR\n                EXISTS (\n                    SELECT 1\n                    FROM jsonb_array_elements($15) AS clause, (\n                        SELECT ARRAY(\n                            SELECT tag.name FROM title_group_applied_tags tat\n                            JOIN title_group_tags tag ON tag.id = tat.tag_id\n                            WHERE tat.title_group_id = tg.id AND tag.deleted_at IS NULL\n                        ) AS names\n                    ) title_group_tag_names\n                    WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names.names\n                    AND NOT title_group_tag_names.names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')\n                )\n              )\n            ),\n            contributions AS (\n              SELECT torrent_created_by_id AS user_id, title_group_id\n              FROM matching\n              WHERE $18::SMALLINT IS NULL AND torrent_created_by_id IS NOT NULL\n              UNION ALL\n              SELECT ratings.user_id, ratings.title_group_id\n              FROM title_group_ratings ratings\n              WHERE ratings.rating BETWEEN $18 AND $19\n                AND ratings.title_group_id IN (SELECT title_group_id FROM matching)\n            )\n            SELECT contributions.user_id AS \"user_id!\"\n            FROM contributions\n            JOIN users u ON u.id = contributions.user_id AND u.banned = FALSE\n            GROUP BY contributions.user_id\n            HAVING COUNT(DISTINCT contributions.title_group_id) >= $16\n            ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "count!",
-        "type_info": "Int8",
+        "name": "user_id!",
+        "type_info": "Int4",
         "origin": "Expression"
       }
     ],
@@ -14,11 +14,11 @@
       "Left": [
         "Bool",
         "Bool",
-        "Int4",
-        "Int4",
+        "Int8",
         "Text",
         "Text",
         "Bool",
+        "Int8",
         "Int4",
         {
           "Custom": {
@@ -219,18 +219,17 @@
             }
           }
         },
-        "Int8",
         "Int4",
         "Jsonb",
         "Int8",
-        "Int8",
         "Bool",
-        "Bool"
+        "Int2",
+        "Int2"
       ]
     },
     "nullable": [
       null
     ]
   },
-  "hash": "e415027a66b94601999eb543f7b3d76d84c56d5cc236f238c7e8d10386b31c20"
+  "hash": "00781e849df8e40d5ca1766e812c5923374721f15ec0b64336b5ba547b9a4072"
 }

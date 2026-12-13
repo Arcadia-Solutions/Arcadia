@@ -887,8 +887,8 @@ impl ConnectionPool {
         Ok(sqlx::query_as!(
             TitleGroupHierarchyLite,
             r#"
-            SELECT tg.id, tg.name, tg.covers,
-            tg.category AS "category: _", tg.content_type AS "content_type: _",
+            SELECT tg.id AS "id!", tg.name AS "name!", tg.covers AS "covers!",
+            tg.category AS "category: _", tg.content_type AS "content_type!: _",
             ARRAY(
                 SELECT tag.name
                 FROM title_group_applied_tags applied_tag
@@ -896,7 +896,7 @@ impl ConnectionPool {
                 WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL
             )::TEXT[] AS "tags!",
             tg.original_release_date,
-            tg.original_release_date_only_year_known,
+            tg.original_release_date_only_year_known AS "original_release_date_only_year_known!",
             tg.platform AS "platform: _",
             '[]'::jsonb AS "edition_groups!: _",
             '[]'::jsonb AS "affiliated_artists!: _",
@@ -905,7 +905,7 @@ impl ConnectionPool {
                 ELSE NULL
             END AS "series: _",
             tg.user_rating_average,
-            tg.user_rating_count,
+            tg.user_rating_count AS "user_rating_count!",
             COALESCE((
                 SELECT jsonb_agg(jsonb_build_object(
                     'external_link', r.external_link, 'rating', r.rating,

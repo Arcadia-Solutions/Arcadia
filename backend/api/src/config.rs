@@ -2,8 +2,10 @@ use arcadia_periodic_tasks::config::PeriodicTasksConfig;
 use arcadia_shared::config::{
     DatabaseConfig, TelemetryConfig, default_log_level, deserialize_secret,
 };
+use arcadia_storage::models::arcadia_settings::HttpMethod;
 use reqwest::Url;
 use serde::Deserialize;
+use std::num::NonZeroU32;
 
 use std::collections::BTreeMap;
 
@@ -35,6 +37,9 @@ pub struct Config {
     pub oidc: Option<OidcConfig>,
     #[serde(default)]
     pub frontend: FrontendConfig,
+    /// Optional: per subject rate limiting. Absent = rate limiting is disabled.
+    #[serde(default)]
+    pub rate_limits: Option<RateLimitsConfig>,
 }
 
 impl Config {
@@ -271,4 +276,30 @@ impl ExternalSourcePlugin {
                 && (host == website.domain || host.ends_with(&format!(".{}", website.domain)))
         })
     }
+}
+
+/// Quota applied to every request that no rule matches.
+#[derive(Clone, Copy, Deserialize)]
+pub struct RateLimitQuotaConfig {
+    pub requests: NonZeroU32,
+    pub per_seconds: NonZeroU32,
+}
+
+/// A single rule of the ordered list. `method` applies to every method when it is unset.
+#[derive(Clone, Deserialize)]
+pub struct RateLimitRuleConfig {
+    pub path_prefix: String,
+    #[serde(default)]
+    pub method: Option<HttpMethod>,
+    pub requests: NonZeroU32,
+    pub per_seconds: NonZeroU32,
+}
+
+/// The rules are matched in the order they are written in the configuration file, and the
+/// first match wins.
+#[derive(Clone, Deserialize)]
+pub struct RateLimitsConfig {
+    pub default: RateLimitQuotaConfig,
+    #[serde(default)]
+    pub rules: Vec<RateLimitRuleConfig>,
 }

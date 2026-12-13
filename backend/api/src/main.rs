@@ -171,6 +171,23 @@ async fn main() -> std::io::Result<()> {
             .await
             .expect("Failed to schedule the demo reset task");
     }
+
+    if let Some(rate_limit_policy) = arc.rate_limit_policy.clone() {
+        let endpoint_paths: Vec<String> = ApiDoc::openapi().paths.paths.into_keys().collect();
+
+        for path_prefix in rate_limit_policy.rules_matching_no_endpoint(&endpoint_paths) {
+            log::warn!(
+                "the rate limit rule '{path_prefix}' matches no endpoint of the API, so it \
+                 can never apply"
+            );
+        }
+
+        log::info!("Rate limiting enabled");
+        rate_limit_policy.spawn_sweeper();
+    } else {
+        log::info!("Rate limiting not configured - no request is rate limited");
+    }
+
     let server = HttpServer::new(move || {
         let cors = Cors::permissive();
         App::new()

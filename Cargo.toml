@@ -49,6 +49,7 @@ deadpool = "0.13.0"
 deadpool-redis = "0.23.0"
 futures = "0.3"
 futures-util = "0.3.32"
+governor = "0.10.4"
 indexmap = { version = "2.14.0", default-features = false }
 ipnetwork = "0.21"
 jsonwebtoken = "10.4.0"

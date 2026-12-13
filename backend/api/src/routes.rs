@@ -5,15 +5,22 @@ use arcadia_storage::redis::RedisPoolInterface;
 use crate::handlers::*;
 use crate::middlewares::auth_middleware::authenticate_user;
 use crate::middlewares::page_size_cap::cap_page_size_middleware;
+use crate::middlewares::rate_limit::rate_limit_middleware;
 use crate::middlewares::side_effects::side_effects_middleware;
 
 pub fn init<R: RedisPoolInterface + 'static>(cfg: &mut web::ServiceConfig) {
     // registered before /api so its middlewares (JWT authentication, side effects envelope) don't
     // apply: these OAuth2 protocol endpoints authenticate the client or its opaque access token
-    // themselves, and answer the raw JSON the OAuth2 spec defines
-    cfg.service(scope("/api/oauth").configure(oauth::config::<R>));
+    // themselves, and answer the raw JSON the OAuth2 spec defines. Still rate limited, keyed on the
+    // client address since no request of this scope carries an Arcadia session
+    cfg.service(
+        scope("/api/oauth")
+            .wrap(actix_web::middleware::from_fn(rate_limit_middleware::<R>))
+            .configure(oauth::config::<R>),
+    );
     cfg.service(
         web::scope("/api")
+            .wrap(actix_web::middleware::from_fn(rate_limit_middleware::<R>))
             .wrap(actix_web::middleware::from_fn(side_effects_middleware::<R>))
             .wrap(actix_web::middleware::from_fn(
                 cap_page_size_middleware::<R>,

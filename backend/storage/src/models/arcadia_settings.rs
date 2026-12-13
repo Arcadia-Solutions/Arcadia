@@ -164,7 +164,7 @@ pub struct RatingIcon {
     pub icon_url: String,
 }
 
-#[derive(Debug, Default, Clone, Serialize, Deserialize, ToSchema, PartialEq)]
+#[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, ToSchema, PartialEq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum HttpMethod {
     #[default]

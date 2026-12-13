@@ -17,6 +17,9 @@
   - [Monitoring (OpenTelemetry)](telemetry.md)
   - [IP Check Providers](ip-check-providers.md)
 
+# Using the Site
+- [Site Concepts](concepts.md)
+
 # Operations & Maintenance
 - [Upgrading](upgrade.md)
 - [Backups & Recovery](backup.md)

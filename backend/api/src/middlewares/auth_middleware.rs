@@ -8,7 +8,7 @@ use crate::{
 use actix_web::{
     Error, FromRequest, HttpMessage as _, HttpRequest,
     dev::{Payload, ServiceRequest},
-    error::ErrorUnauthorized,
+    error::{ErrorInternalServerError, ErrorUnauthorized},
     http::StatusCode,
     web::Data,
 };
@@ -138,7 +138,7 @@ async fn validate_token<R: RedisPoolInterface + 'static>(
         .auth
         .is_invalidated(user_id, token_data.claims.iat)
         .await
-        .map_err(|e| ErrorUnauthorized(e.to_string()))?;
+        .map_err(ErrorInternalServerError)?;
 
     if is_invalidated {
         return Err(ErrorUnauthorized("token invalidated"));
@@ -176,7 +176,10 @@ async fn validate_user_api_key<R: RedisPoolInterface + 'static>(
 
     let (user_id, scopes) = match arc.pool.find_user_id_and_scopes_with_api_key(api_key).await {
         Ok(user_id_and_scopes) => user_id_and_scopes,
-        Err(e) => return Err((actix_web::error::ErrorUnauthorized(e.to_string()), req)),
+        Err(e @ arcadia_common::error::Error::InvalidAPIKeyOrBanned) => {
+            return Err((ErrorUnauthorized(e.to_string()), req));
+        }
+        Err(e) => return Err((ErrorInternalServerError(e), req)),
     };
 
     if !is_endpoint_allowed_for_scopes(req.method(), routed_path(&req), &scopes) {

@@ -432,7 +432,6 @@ dependencies = [
 name = "arcadia-shared"
 version = "0.1.0"
 dependencies = [
- "actix-web",
  "anyhow",
  "chrono 0.4.45",
  "indexmap",

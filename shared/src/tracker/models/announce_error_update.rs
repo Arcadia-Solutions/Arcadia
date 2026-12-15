@@ -3,10 +3,7 @@ use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
-use crate::{
-    error::Error,
-    tracker::models::{Flushable, Mergeable, Queue, peer_id::PeerId},
-};
+use crate::tracker::models::{Flushable, Mergeable, Queue, peer_id::PeerId};
 
 /// Announce errors that are reported to the user, the other ones are either
 /// client bugs or can't be attributed to a user
@@ -74,7 +71,7 @@ impl Flushable<AnnounceErrorUpdate> for Mutex<Queue<Index, AnnounceErrorUpdate>>
         let mut first_seen_ats: Vec<DateTime<Utc>> = Vec::with_capacity(updates.len());
         let mut last_seen_ats: Vec<DateTime<Utc>> = Vec::with_capacity(updates.len());
 
-        for (index, update) in updates {
+        for (index, update) in &updates {
             user_ids.push(index.user_id as i32);
             info_hashes.push(index.info_hash.to_vec());
             torrent_ids.push(update.torrent_id.map(|torrent_id| torrent_id as i32));
@@ -146,8 +143,7 @@ impl Flushable<AnnounceErrorUpdate> for Mutex<Queue<Index, AnnounceErrorUpdate>>
             &last_seen_ats
         )
         .execute(db)
-        .await
-        .map_err(|e| Error::DatabaseError(e.to_string()));
+        .await;
 
         match result {
             Ok(query_result) => {
@@ -156,6 +152,7 @@ impl Flushable<AnnounceErrorUpdate> for Mutex<Queue<Index, AnnounceErrorUpdate>>
             }
             Err(error) => {
                 log::error!("Failed to insert announce error updates: {error}");
+                self.lock().requeue(updates, &error);
                 0
             }
         }

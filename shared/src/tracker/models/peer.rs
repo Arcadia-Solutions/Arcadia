@@ -1,4 +1,3 @@
-use crate::error::Error;
 use crate::tracker::models::peer_id::PeerId;
 use crate::tracker::models::peer_update;
 use chrono::serde::ts_seconds;
@@ -128,14 +127,13 @@ pub async fn remove_peers_from_database(db: &PgPool, peers: &Vec<peer_update::In
         &peer_ids
     )
     .execute(db)
-    .await
-    .map_err(|e| Error::DatabaseError(e.to_string()));
+    .await;
 
-    if let Err(e) = result {
-        // TODO: reinsert the updates that failed and retry
-        panic!("Failed removing peers from db: {e}");
-    } else {
-        log::info!("Removed {} peers", peers.len());
+    match result {
+        Ok(_) => log::info!("Removed {} peers", peers.len()),
+        // the rows are left in the database, the tracker loads them back in memory on its next
+        // start and removes them again
+        Err(error) => log::error!("Failed removing peers from db: {error}"),
     }
 }
 

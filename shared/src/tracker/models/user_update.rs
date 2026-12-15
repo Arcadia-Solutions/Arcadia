@@ -2,10 +2,7 @@ use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
-use crate::{
-    error::Error,
-    tracker::models::{Flushable, Mergeable, Queue},
-};
+use crate::tracker::models::{Flushable, Mergeable, Queue};
 
 // Fields must be in same order as database primary key
 #[derive(Debug, Clone, Serialize, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord)]
@@ -52,7 +49,7 @@ impl Flushable<UserUpdate> for Mutex<Queue<Index, UserUpdate>> {
         let mut real_uploaded_deltas = Vec::new();
         let mut real_downloaded_deltas = Vec::new();
 
-        for (index, update) in updates {
+        for (index, update) in &updates {
             user_ids.push(index.user_id as i32);
             uploaded_deltas.push(update.uploaded_delta as i64);
             downloaded_deltas.push(update.downloaded_delta as i64);
@@ -81,7 +78,7 @@ impl Flushable<UserUpdate> for Mutex<Queue<Index, UserUpdate>> {
                     &real_downloaded_deltas
                 )
                 .execute(db)
-                .await.map_err(|e| Error::DatabaseError(e.to_string()));
+                .await;
 
         match result {
             Ok(query_result) => {
@@ -89,8 +86,9 @@ impl Flushable<UserUpdate> for Mutex<Queue<Index, UserUpdate>> {
                 query_result.rows_affected()
             }
             Err(error) => {
-                // TODO: reinsert the updates that failed and retry
-                panic!("failed inserting user updates: {error}");
+                log::error!("failed inserting user updates: {error}");
+                self.lock().requeue(updates, &error);
+                0
             }
         }
     }

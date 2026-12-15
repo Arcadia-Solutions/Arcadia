@@ -1,7 +1,4 @@
-use crate::{
-    error::Error,
-    tracker::models::{Flushable, Mergeable, Queue},
-};
+use crate::tracker::models::{Flushable, Mergeable, Queue};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -45,7 +42,7 @@ impl Flushable<TorrentUpdate> for Mutex<Queue<Index, TorrentUpdate>> {
         let mut leecher_deltas = Vec::new();
         let mut times_completed_deltas = Vec::new();
 
-        for (index, update) in updates {
+        for (index, update) in &updates {
             torrent_ids.push(index.torrent_id as i32);
             seeder_deltas.push(update.seeder_delta as i64);
             leecher_deltas.push(update.leecher_delta as i64);
@@ -71,8 +68,7 @@ impl Flushable<TorrentUpdate> for Mutex<Queue<Index, TorrentUpdate>> {
                     &times_completed_deltas,
                 )
                 .execute(db)
-                .await
-                .map_err(|e| Error::DatabaseError(e.to_string()));
+                .await;
 
         match result {
             Ok(query_result) => {
@@ -80,8 +76,9 @@ impl Flushable<TorrentUpdate> for Mutex<Queue<Index, TorrentUpdate>> {
                 query_result.rows_affected()
             }
             Err(error) => {
-                // TODO: reinsert the updates that failed and retry
-                panic!("Failed to insert torrent updates: {error}");
+                log::error!("Failed to insert torrent updates: {error}");
+                self.lock().requeue(updates, &error);
+                0
             }
         }
     }

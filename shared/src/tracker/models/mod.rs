@@ -74,4 +74,81 @@ where
             .and_modify(|update| update.merge(&value))
             .or_push_back(value);
     }
+
+    /// Puts back the updates of a failed flush, merged with the ones queued since, so that the
+    /// next flush retries them. Only done when the error is transient: any other one would fail
+    /// again and make every later flush fail.
+    pub fn requeue(&mut self, updates: Vec<(K, V)>, error: &sqlx::Error) {
+        let transient = match error {
+            sqlx::Error::Io(_)
+            | sqlx::Error::Tls(_)
+            | sqlx::Error::Protocol(_)
+            | sqlx::Error::PoolTimedOut
+            | sqlx::Error::PoolClosed
+            | sqlx::Error::WorkerCrashed
+            | sqlx::Error::BeginFailed => true,
+            // SQLSTATE classes of a lost connection, a deadlock or serialization failure, a lack
+            // of resources and an administrator's intervention such as a restart
+            sqlx::Error::Database(error) => error.code().is_some_and(|code| {
+                ["08", "40", "53", "57"]
+                    .iter()
+                    .any(|class| code.starts_with(class))
+            }),
+            _ => false,
+        };
+        if !transient {
+            return;
+        }
+        for (key, value) in updates {
+            self.upsert(key, value);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use user_update::{Index, UserUpdate};
+
+    fn update(uploaded_delta: u64) -> UserUpdate {
+        UserUpdate {
+            uploaded_delta,
+            downloaded_delta: 0,
+            real_uploaded_delta: 0,
+            real_downloaded_delta: 0,
+        }
+    }
+
+    #[test]
+    fn requeue_merges_the_failed_updates_into_the_queued_ones() {
+        let mut queue = Queue::default();
+        queue.upsert(Index { user_id: 1 }, update(5));
+
+        queue.requeue(
+            vec![
+                (Index { user_id: 1 }, update(10)),
+                (Index { user_id: 2 }, update(3)),
+            ],
+            &sqlx::Error::PoolTimedOut,
+        );
+        assert_eq!(queue.records[&Index { user_id: 1 }].uploaded_delta, 15);
+        assert_eq!(queue.records[&Index { user_id: 2 }].uploaded_delta, 3);
+    }
+
+    #[test]
+    fn requeue_only_keeps_the_updates_of_a_transient_error() {
+        let mut queue = Queue::default();
+        queue.requeue(
+            vec![(Index { user_id: 1 }, update(10))],
+            &sqlx::Error::Protocol("unexpected message".to_owned()),
+        );
+        assert!(!queue.is_empty());
+
+        let mut queue = Queue::default();
+        queue.requeue(
+            vec![(Index { user_id: 1 }, update(10))],
+            &sqlx::Error::ColumnNotFound("uploaded".to_owned()),
+        );
+        assert!(queue.is_empty());
+    }
 }

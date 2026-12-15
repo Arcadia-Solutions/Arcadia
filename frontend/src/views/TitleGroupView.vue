@@ -212,7 +212,7 @@
       modal
       :header="t('title_group.complete_missing_attributes')"
       v-model:visible="missingAttributesDialogVisible"
-      @hide="checkMissingAttributes = false"
+      @hide="titleGroupIdToCheckForMissingAttributes = null"
     >
       <CompleteMissingAttributesDialog :editionGroups="titleGroupAndAssociatedData.edition_groups" @completed="fetchTitleGroup" />
     </Dialog>
@@ -347,11 +347,11 @@ const onCollagesAdded = (addedTo: TitleGroupCollage[]) => {
   titleGroupAndAssociatedData.value!.collages.push(...addedTo)
 }
 
-// after a change of content type or media kind, the user is asked for the attributes it made required
-const checkMissingAttributes = ref(false)
+// after a change of content type or media kind, the user is asked for the attributes it made required in the title group it changed
+const titleGroupIdToCheckForMissingAttributes = ref<number | null>(null)
 const missingAttributesDialogVisible = ref(false)
 const refreshAndCompleteMissingAttributes = () => {
-  checkMissingAttributes.value = true
+  titleGroupIdToCheckForMissingAttributes.value = parseInt(route.params.id.toString())
   fetchTitleGroup()
 }
 
@@ -359,7 +359,8 @@ const fetchTitleGroup = () => {
   getTitleGroup(parseInt(route.params.id.toString())).then((data) => {
     titleGroupAndAssociatedData.value = data
     missingAttributesDialogVisible.value =
-      checkMissingAttributes.value && data.edition_groups.some((editionGroup) => editionGroup.torrents.some(isTorrentMissingAttributes))
+      titleGroupIdToCheckForMissingAttributes.value === data.title_group.id &&
+      data.edition_groups.some((editionGroup) => editionGroup.torrents.some(isTorrentMissingAttributes))
 
     // the torrents can be sorted by the media attributes they have
     const torrents = data.edition_groups.flatMap((editionGroup) => editionGroup.torrents)
@@ -574,7 +575,7 @@ const unlinkSimilarTitle = (similarId: number) => {
 const titleGroupMerged = (targetId: number) => {
   mergeTitleGroupDialogVisible.value = false
   // the target title group is fetched when the route changes
-  checkMissingAttributes.value = true
+  titleGroupIdToCheckForMissingAttributes.value = targetId
   router.push({ path: `/title-group/${targetId}` })
 }
 

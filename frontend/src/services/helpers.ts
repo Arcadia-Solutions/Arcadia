@@ -29,6 +29,7 @@ import {
 import type { LocationQueryValue } from 'vue-router'
 import { config } from '@/config'
 import { referrerPolicyFor } from './referrerPolicy'
+import { useUserStore } from '@/stores/user'
 
 export type MediaKind = TorrentMedia['media_kind']
 // same as media_kind() in the database, the upload and request forms need it before the torrent or request exists
@@ -68,9 +69,11 @@ export const getEditionGroupForm = (editionGroup: EditionGroupHierarchy): UserCr
   distributor: editionGroup.distributor,
   ...getEditionGroupAttributes(editionGroup.details),
 })
-// a torrent moved to another media kind can miss the attributes it requires, same requirements as the torrent form, extras have none
+// a torrent moved to another media kind can miss the attributes it requires, same requirements as the torrent form, extras have none,
+// only the torrents the current user can edit are considered
 export const isTorrentMissingAttributes = (torrent: TorrentHierarchy): boolean => {
-  if (torrent.extras.length > 0) return false
+  const userStore = useUserStore()
+  if (torrent.extras.length > 0 || (torrent.created_by?.id !== userStore.id && !userStore.permissions.includes('edit_torrent'))) return false
   const { media } = torrent
   return (
     ('languages' in media && media.languages.length === 0) ||

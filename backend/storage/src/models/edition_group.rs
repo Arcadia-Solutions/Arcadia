@@ -40,19 +40,25 @@ pub fn require_book_format(
 }
 
 impl EditionGroupAttributes {
-    /// Requires the format of books and removes the hyphens and spaces of the isbn-13
+    /// Requires the format of books and removes the hyphens and spaces of the isbn-13, an empty
+    /// isbn-13 clears it
     pub fn validated(mut self, content_type: &ContentType) -> Result<Self> {
         require_book_format(content_type, self.book_format)?;
-        if let Some(isbn_13) = &self.isbn_13 {
-            let isbn_13: String = isbn_13
+        self.isbn_13 = match self.isbn_13.as_deref().map(|isbn_13| {
+            isbn_13
                 .chars()
                 .filter(|character| *character != '-' && !character.is_whitespace())
-                .collect();
-            if isbn_13.len() != 13 || !isbn_13.chars().all(|character| character.is_ascii_digit()) {
+                .collect::<String>()
+        }) {
+            Some(isbn_13) if isbn_13.is_empty() => None,
+            Some(isbn_13)
+                if isbn_13.len() != 13
+                    || !isbn_13.chars().all(|character| character.is_ascii_digit()) =>
+            {
                 return Err(Error::InvalidIsbn);
             }
-            self.isbn_13 = Some(isbn_13);
-        }
+            isbn_13 => isbn_13,
+        };
         Ok(self)
     }
 }

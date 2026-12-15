@@ -120,7 +120,7 @@
             <MultiSelect v-model="searchForm.edition_group_source" :options="getSelectableSources()" size="small" input-id="sourceSelect" class="multiselect" />
             <label for="sourceSelect">{{ t('edition_group.source') }}</label>
           </FloatLabel>
-          <FloatLabel v-if="bookFormatFilterAvailable">
+          <FloatLabel v-if="bookFormatFilterAvailable || searchForm.edition_group_book_format?.length">
             <MultiSelect
               v-model="searchForm.edition_group_book_format"
               :options="Object.values(BookFormat)"

@@ -66,7 +66,7 @@
         <InputNumber v-model="torrentsUploadedCriteria.minimum_title_group_amount" :min="1" />
         <label>{{ t('user_badge.minimum_title_group_amount') }}</label>
       </FloatLabel>
-      <TorrentSearchInputs :loading="false" :initialForm="torrentsUploadedCriteria.search" hideSearchButton />
+      <TorrentSearchInputs ref="searchInputsRef" :loading="false" :initialForm="torrentsUploadedCriteria.search" hideSearchButton />
     </template>
 
     <template v-else-if="badge.badge_type === UserBadgeType.ForumPosts && forumPostsCriteria">
@@ -139,7 +139,7 @@
         <InputNumber v-model="titleGroupRatingsCriteria.maximum_rating" :min="0" :max="100" size="small" />
         <label>{{ t('user_badge.maximum_rating') }}</label>
       </FloatLabel>
-      <TorrentSearchInputs :loading="false" :initialForm="titleGroupRatingsCriteria.search" hideSearchButton />
+      <TorrentSearchInputs ref="searchInputsRef" :loading="false" :initialForm="titleGroupRatingsCriteria.search" hideSearchButton />
     </template>
 
     <div class="wrapper-center mt-3">
@@ -333,8 +333,14 @@ const onTypeChanged = (newType: typeof badge.value.badge_type) => {
   }
 }
 
+// the search inputs edit a copy of the criteria search
+const searchInputsRef = ref<InstanceType<typeof TorrentSearchInputs>>()
+
 const save = () => {
   loading.value = true
+  if (badge.value.criteria && 'search' in badge.value.criteria && searchInputsRef.value) {
+    badge.value.criteria.search = { ...searchInputsRef.value.searchForm }
+  }
 
   const promise = isEditMode.value && props.initialBadge ? editUserBadge({ ...badge.value, id: props.initialBadge.id }) : createUserBadge(badge.value)
 

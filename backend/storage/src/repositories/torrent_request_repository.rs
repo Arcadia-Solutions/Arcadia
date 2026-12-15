@@ -975,7 +975,10 @@ impl ConnectionPool {
         let result = sqlx::query!(
             r#"
         SELECT json_build_object(
-                    'torrent_request', tr,
+                    'torrent_request', (to_jsonb(tr) - ARRAY[
+                        'languages', 'subtitle_languages', 'video_codec', 'video_resolution', 'video_resolution_other_x',
+                        'video_resolution_other_y', 'audio_codec', 'audio_channels', 'audio_bitrate_sampling'
+                    ]) || jsonb_build_object('media', torrent_request_media(tr)),
                     'title_group', tg,
                     'affiliated_artists', COALESCE((
                         SELECT json_agg(

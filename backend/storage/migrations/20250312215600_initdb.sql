@@ -1188,6 +1188,9 @@ BEGIN
     IF edition_content_type <> 'book' THEN
         NEW.isbn_13 := NULL;
         NEW.book_format := NULL;
+    ELSE
+        -- the title group can become a book after the attributes were validated against its former content type
+        NEW.book_format := COALESCE(NEW.book_format, 'ebook');
     END IF;
     RETURN NEW;
 END;
@@ -1246,6 +1249,8 @@ DECLARE
 BEGIN
     IF request_content_type <> 'book' THEN
         NEW.book_format := NULL;
+    ELSE
+        NEW.book_format := COALESCE(NEW.book_format, 'ebook');
     END IF;
     request_media_kind := media_kind(request_content_type, NEW.book_format);
     IF request_media_kind = 'music' THEN

@@ -57,8 +57,8 @@
             style="color: var(--p-text-color); font-size: 0.8em"
           />
         </template>
-        <template v-else-if="groupBy === 'video_resolution'">{{ slotProps.data.video_resolution }}</template>
-        <template v-else-if="groupBy === 'audio_codec'">{{ slotProps.data.audio_codec }}</template>
+        <template v-else-if="groupBy === 'media.video_resolution'">{{ slotProps.data.media.video_resolution }}</template>
+        <template v-else-if="groupBy === 'media.audio_codec'">{{ slotProps.data.media.audio_codec }}</template>
       </div>
     </template>
     <template #expansion="slotProps" v-if="!preview">
@@ -506,16 +506,16 @@ const groupBy = computed(() => {
     case 'edition':
       return 'edition_group_id'
     case 'video_resolution':
-      return 'video_resolution'
+      return 'media.video_resolution'
     case 'audio_codec':
-      return 'audio_codec'
+      return 'media.audio_codec'
     default:
       return undefined
   }
 })
 const sortedTorrents = computed(() => {
-  // `sortBy` is a user facing option, `groupBy` is the field it actually maps to
-  const sortField = groupBy.value ?? sortBy
+  // `sortBy` is a user facing option, the field of the torrent or of its media it sorts by
+  const sortField = sortBy === 'edition' ? 'edition_group_id' : sortBy
   const flatTorrents = editionGroups.flatMap((edition_group: EditionGroupHierarchyLite) => edition_group.torrents)
 
   // Add placeholder rows for empty edition groups so their group header still appears
@@ -537,8 +537,8 @@ const sortedTorrents = computed(() => {
   const compareBySortField = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number => {
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- sortBy is a free-form string prop naming a torrent field
     const field = sortField as keyof TorrentHierarchyLite
-    const aVal = a[field]
-    const bVal = b[field]
+    const aVal = { ...a, ...a.media }[field]
+    const bVal = { ...b, ...b.media }[field]
     if (enumOrder) return enumOrder.indexOf(String(aVal)) - enumOrder.indexOf(String(bVal))
     if (aVal == null && bVal == null) return 0
     if (aVal == null) return 1

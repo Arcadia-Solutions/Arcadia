@@ -45,7 +45,12 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Err(Error::from(UserPermission::EditEditionGroup));
     }
 
-    if let Some(edits) = compute_diff(&edition_group, &form, &["id"]) {
+    let updated_edition_group = arc
+        .pool
+        .update_edition_group(&form, edition_group.title_group_id)
+        .await?;
+
+    if let Some(edits) = compute_diff(&edition_group, &updated_edition_group, &["updated_at"]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "edition_group".to_string(),
@@ -56,9 +61,5 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             .await?;
     }
 
-    let updated_edition_group = arc
-        .pool
-        .update_edition_group(&form, edition_group.title_group_id)
-        .await?;
     Ok(HttpResponse::Ok().json(updated_edition_group))
 }

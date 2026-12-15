@@ -287,6 +287,7 @@ const updateEditionGroupForm = (form: UserCreatedEditionGroup) => {
   nextTick().then(() => {
     setReleaseDateFieldValue()
     formRef.value?.setFieldValue('source', editionGroupForm.value.source)
+    formRef.value?.setFieldValue('book_format', editionGroupForm.value.book_format)
   })
 }
 

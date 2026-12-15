@@ -425,7 +425,7 @@ const resolver = ({ values }: FormResolverOptions) => {
   if (values.name.length < 1) {
     errors.name = [{ message: t('error.write_more_than_x_chars', [0]) }]
   }
-  if (!titleGroupForm.value.category && selectableCategories[titleGroupForm.value.content_type]) {
+  if (!titleGroupForm.value.category && selectableCategories[titleGroupForm.value.content_type].length) {
     errors.category = [{ message: t('error.select_category') }]
   }
   if (titleGroupForm.value.description.length < 10) {

@@ -8,6 +8,10 @@ members = [
 
 resolver = "2"
 
+# also bump frontend/package.json, see docs/src/contributing.md
+[workspace.package]
+version = "1.0.0"
+
 [workspace.lints.rust]
 unreachable_pub = "warn"
 

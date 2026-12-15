@@ -13509,6 +13509,542 @@ Forced                                 : No', NULL, true, 'MKV', 3221226708, 468
     (2274, 100, 100, 49, 2, 421, 1502, 1195, '2026-06-13 05:43:22.009542+00', '2026-06-13 05:43:22.009542+00', 137, NULL, NULL, '\x753a0b5456874d9937eccd319b0643fe3a6324c6', '\x64353a66696c65736c64363a6c656e677468693433383936363165343a706174686c31393a3031202d204c6f7665204d6520446f2e6d7033656564363a6c656e677468693338333933323265343a706174686c32343a3032202d20502e532e2049204c6f766520596f752e6d7033656564363a6c656e677468693433393134383365343a706174686c34343a3033202d204c6f7665204d6520446f202831312053657074656d62657220313936322074616b65292e6d7033656564363a6c656e67746869393638303465343a706174686c393a636f7665722e6a7067656565343a6e616d6535333a54686520426561746c6573202d204c6f7665204d6520446f202857697272616c20536f756e6420417263686976652c20323031332931323a7069656365206c656e67746869313637373732313665363a70696563657332303af36f4952aabdb839e9b684e6f97a1735fbd5b26a65', '{}', 'The.Beatles.Love.Me.Do.2013.WEB.MP3.V0-GrooveMerchant', 'GrooveMerchant', 'Transcoded from the 24/96 download, no gain change.', '{"mp3": 3, "jpg": 1}', false, 'manual', '{"files": [{"name": "The Beatles - Love Me Do (Wirral Sound Archive, 2013)/01 - Love Me Do.mp3", "size": 4389661}, {"name": "The Beatles - Love Me Do (Wirral Sound Archive, 2013)/02 - P.S. I Love You.mp3", "size": 3839322}, {"name": "The Beatles - Love Me Do (Wirral Sound Archive, 2013)/03 - Love Me Do (11 September 1962 take).mp3", "size": 4391483}, {"name": "The Beatles - Love Me Do (Wirral Sound Archive, 2013)/cover.jpg", "size": 96804}], "parent_folder": "The Beatles - Love Me Do (Wirral Sound Archive, 2013)"}', E'General\nComplete name                            : The Beatles - Love Me Do (Wirral Sound Archive, 2013)/01 - Love Me Do.mp3\nFormat                                   : MPEG Audio\nFile size                                : 4.19 MiB\nDuration                                 : 0:02:22\nOverall bit rate                         : 245 kb/s\nAlbum                                    : Love Me Do / P.S. I Love You\nPerformer                                : The Beatles\nComposer                                 : John Lennon, Paul McCartney\nTrack name                               : Love Me Do\nTrack/Position                           : 1/3\nGenre                                    : Rock\n\nAudio\nFormat                                   : MPEG Audio\nChannel(s)                               : 1 channel\nSampling rate                            : 44.1 kHz\nBit rate                                 : 245 kb/s', NULL, true, 'MP3', 12717270, 408, 'mp3', 245, 'V0 (VBR)', '1.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0)
 ;
 
+-- Fake rip logs on the torrents of the CD editions that hold audio (music and audiobooks,
+-- not their scans), spread by torrent id: a perfect log, one with deductions, one without a
+-- checksum, one edited after it was signed and a two disc rip. Their scores and checksum
+-- states are the ones arcadia computes for them.
+UPDATE public.torrents t SET
+    log = rip_log.log,
+    log_score = rip_log.score,
+    log_checksum = rip_log.checksum::log_checksum_enum,
+    log_deductions = rip_log.deductions
+FROM public.edition_groups eg, (VALUES
+    (0, $log$Exact Audio Copy V1.6 from 23. October 2020
+
+EAC extraction logfile from 3. March 2024, 18:41
+
+Lindenhall Consort / Session Recordings
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+        2  |  3:30.00 |  4:12.40 |     15750    |    34689
+        3  |  7:42.40 |  2:58.15 |     34690    |    48054
+
+
+Track  1
+
+     Filename C:\Rips\Session Recordings - 01.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 6D3B1F0A
+     Copy CRC 6D3B1F0A
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename C:\Rips\Session Recordings - 02.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 9E04C2B7
+     Copy CRC 9E04C2B7
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  3
+
+     Filename C:\Rips\Session Recordings - 03.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 1F7A55D3
+     Copy CRC 1F7A55D3
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report
+
+==== Log checksum 7165F680DDBB3FB5C15C19D52FD189BB049BD46809BC5583A90646BDF440725B ====$log$, 100, 'valid', ARRAY[]::TEXT[]),
+    (1, $log$Exact Audio Copy V1.6 from 23. October 2020
+
+EAC extraction logfile from 9. June 2023, 21:07
+
+Aurelio Bassani / Evening Pieces
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : Yes
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+        2  |  3:30.00 |  4:12.40 |     15750    |    34689
+        3  |  7:42.40 |  2:58.15 |     34690    |    48054
+
+
+Track  1
+
+     Filename C:\Rips\Evening Pieces - 01.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Copy CRC 2C81E0F4
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename C:\Rips\Evening Pieces - 02.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Copy CRC B7D3016A
+     Track not present in AccurateRip database
+     Copy OK
+
+Track  3
+
+     Filename C:\Rips\Evening Pieces - 03.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Copy CRC 58E2A9C1
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report
+
+==== Log checksum EEC9DD22D12EDE333CA8C419A23FDB1A220E92B60EB0BAC8AE07442C8ABA058E ====$log$, 80, 'valid', ARRAY['C2 pointers were used (-10 points)', 'Test and copy was not used (-10 points)']::TEXT[]),
+    (2, $log$Exact Audio Copy V1.0 beta 1 from 23. October 2020
+
+EAC extraction logfile from 14. November 2011, 10:15
+
+Matthias Grell / Harpsichord Studies
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+        2  |  3:30.00 |  4:12.40 |     15750    |    34689
+        3  |  7:42.40 |  2:58.15 |     34690    |    48054
+
+
+Track  1
+
+     Filename C:\Rips\Harpsichord Studies - 01.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 6D3B1F0A
+     Copy CRC 6D3B1F0A
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename C:\Rips\Harpsichord Studies - 02.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 9E04C2B7
+     Copy CRC 9E04C2B7
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  3
+
+     Filename C:\Rips\Harpsichord Studies - 03.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 1F7A55D3
+     Copy CRC 1F7A55D3
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report$log$, 100, 'missing', ARRAY[]::TEXT[]),
+    (3, $log$Exact Audio Copy V1.6 from 23. October 2020
+
+EAC extraction logfile from 22. August 2022, 16:30
+
+Lindenhall Consort / Live at the Hall
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+        2  |  3:30.00 |  4:12.40 |     15750    |    34689
+        3  |  7:42.40 |  2:58.15 |     34690    |    48054
+
+
+Track  1
+
+     Filename C:\Rips\Live at the Hall - 01.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 4410AB7E
+     Copy CRC 4410AB7E
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename C:\Rips\Live at the Hall - 02.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC E1C93F20
+     Copy CRC E1C93F20
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  3
+
+     Filename C:\Rips\Live at the Hall - 03.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 7B6D0C95
+     Copy CRC 7B6D0C95
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report
+
+==== Log checksum 4BECF6D7630E4CC8AEB3BFB5C910A920929F3C4306A7DF3B78EAE20E641592A7 ====$log$, 100, 'invalid', ARRAY[]::TEXT[]),
+    (4, $log$Exact Audio Copy V1.6 from 23. October 2020
+
+EAC extraction logfile from 5. May 2025, 11:02
+
+Aurelio Bassani / Complete Sonatas (Disc 1)
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+        2  |  3:30.00 |  4:12.40 |     15750    |    34689
+        3  |  7:42.40 |  2:58.15 |     34690    |    48054
+
+
+Track  1
+
+     Filename C:\Rips\Complete Sonatas CD1 - 01.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 6D3B1F0A
+     Copy CRC 6D3B1F0A
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename C:\Rips\Complete Sonatas CD1 - 02.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 9E04C2B7
+     Copy CRC 9E04C2B7
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  3
+
+     Filename C:\Rips\Complete Sonatas CD1 - 03.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 1F7A55D3
+     Copy CRC 1F7A55D3
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report
+
+==== Log checksum 2CEE1FC5A2C6E33390819EB34A94D2977BFF3942285E107519B7EF87F71BEE71 ====
+
+------------------------------------------------------------
+
+Exact Audio Copy V1.6 from 23. October 2020
+
+EAC extraction logfile from 5. May 2025, 11:48
+
+Aurelio Bassani / Complete Sonatas (Disc 2)
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+        2  |  3:30.00 |  4:12.40 |     15750    |    34689
+        3  |  7:42.40 |  2:58.15 |     34690    |    48054
+
+
+Track  1
+
+     Filename C:\Rips\Complete Sonatas CD2 - 01.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 6D3B1F0A
+     Copy CRC 6D3B1F0A
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename C:\Rips\Complete Sonatas CD2 - 02.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 9E04C2B7
+     Copy CRC 9E04C2B7
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+Track  3
+
+     Filename C:\Rips\Complete Sonatas CD2 - 03.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 1F7A55D3
+     Copy CRC 1F7A55D3
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report
+
+==== Log checksum 07C589C25AB07BBF3783673FE6844F4F9845DDD6E1907D25176E5EEC930D55EC ====$log$, 100, 'valid', ARRAY[]::TEXT[])
+) AS rip_log (variant, log, score, checksum, deductions)
+WHERE eg.id = t.edition_group_id
+    AND eg.source = 'CD'
+    AND t.audio_codec IS NOT NULL
+    AND t.id % 5 = rip_log.variant;
+
 -- Torrents for the Love Me Do editions above: a 24/96 needle drop of the 7 inch,
 -- a CD rip with log and cue, the download, and an MP3 320 and V0 of each, plus a
 -- 16 bit FLAC of the needle drop.

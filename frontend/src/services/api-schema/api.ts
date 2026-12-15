@@ -1288,6 +1288,7 @@ export interface EditedTorrent {
     'extras': Array<Extras>;
     'features': Array<Features>;
     'id': number;
+    'log'?: string | null;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -2511,6 +2512,16 @@ export interface ListUserEarnedBadges200Response {
     'data': UserEarnedBadges;
     'side_effects': Array<SideEffect>;
 }
+
+export const LogChecksum = {
+    Valid: 'valid',
+    Invalid: 'invalid',
+    Missing: 'missing'
+} as const;
+
+export type LogChecksum = typeof LogChecksum[keyof typeof LogChecksum];
+
+
 export interface Login {
     'password': string;
     'remember_me': boolean;
@@ -3257,6 +3268,8 @@ export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
     'id': number;
     'leechers': number;
     'media': TorrentMedia;
+    'log_checksum'?: LogChecksum | null;
+    'log_score'?: number | null;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -4714,6 +4727,10 @@ export interface Torrent {
     'info_hash': Array<number>;
     'leechers': number;
     'media': TorrentMedia;
+    'log'?: string | null;
+    'log_checksum'?: LogChecksum | null;
+    'log_deductions'?: Array<string> | null;
+    'log_score'?: number | null;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -4861,6 +4878,10 @@ export interface TorrentHierarchy {
     'last_seeded_at'?: string | null;
     'leechers': number;
     'media': TorrentMedia;
+    'log'?: string | null;
+    'log_checksum'?: LogChecksum | null;
+    'log_deductions'?: Array<string> | null;
+    'log_score'?: number | null;
     'mediainfo'?: string | null;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
@@ -4896,6 +4917,8 @@ export interface TorrentHierarchyLite {
     'id': number;
     'leechers': number;
     'media': TorrentMedia;
+    'log_checksum'?: LogChecksum | null;
+    'log_score'?: number | null;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -5481,6 +5504,7 @@ export interface UploadedTorrent {
     'extras': string;
     'features': string;
     'languages': string;
+    'log'?: string | null;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name': string;
@@ -9416,6 +9440,7 @@ export interface CreateTorrentRequest {
     'description'?: string | null;
     'duration'?: number | null;
     'extra_text'?: string | null;
+    'log'?: string | null;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'trumpable'?: string | null;

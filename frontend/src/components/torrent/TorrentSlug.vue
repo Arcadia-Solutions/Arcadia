@@ -117,12 +117,19 @@ const computedSlug = computed(() => {
     props.torrent.features.forEach((feature) => features.push(feature))
   }
 
+  if (props.torrent.log_score != null) {
+    features.push(t('torrent.rip_log_score', [props.torrent.log_score]))
+  }
+
   if (props.torrent.release_group) {
     releaseGroup.push(props.torrent.release_group)
   }
 
   if (props.torrent.reports.length > 0) {
     warnings.push(t('general.reported'))
+  }
+  if (props.torrent.log_checksum === 'invalid' || props.torrent.log_checksum === 'missing') {
+    warnings.push(t(`torrent.rip_log_checksum_${props.torrent.log_checksum}`))
   }
   if ('trumpable' in props.torrent && props.torrent.trumpable) {
     warnings.push(t('torrent.trumpable'))

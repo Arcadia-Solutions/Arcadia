@@ -43,7 +43,7 @@
         @click="emit('delete', torrent.id)"
       />
       <i
-        v-if="showActionBtns && (userStore.id === torrent.created_by?.id || userStore.permissions.includes('edit_torrent'))"
+        v-if="showActionBtns && 'log' in torrent && (userStore.id === torrent.created_by?.id || userStore.permissions.includes('edit_torrent'))"
         v-tooltip.top="t('general.edit')"
         @click="emit('edit', torrent)"
         class="action pi pi-pen-to-square"
@@ -116,7 +116,7 @@ defineProps<Props>()
 const emit = defineEmits<{
   report: [torrentId: number]
   delete: [torrentId: number]
-  edit: [torrent: TorrentHierarchyLite]
+  edit: [torrent: TorrentHierarchy]
   toggleStaffChecked: [payload: { torrent_id: number; staff_checked: boolean }]
   editFactors: [torrent: TorrentHierarchyLite]
   moveToEditionGroup: [torrent: TorrentHierarchyLite]

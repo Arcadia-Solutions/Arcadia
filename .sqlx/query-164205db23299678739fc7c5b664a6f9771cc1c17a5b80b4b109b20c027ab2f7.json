@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id, info_hash as \"info_hash: InfoHash\", upload_factor, download_factor, seeders, leechers,\n                times_completed, grabbed, edition_group_id, created_at, updated_at,\n                created_by_id,\n                deleted_at AS \"deleted_at!: _\",\n                deleted_by_id AS \"deleted_by_id!: _\",\n                extras AS \"extras!: _\",\n                release_name, release_group, description, file_amount_per_type,\n                uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,\n                container, size,\n                features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)\n                    AS \"media!: TorrentMedia\",\n                extra_text,\n                bonus_points_snatch_cost\n            FROM torrents\n            WHERE id = $1 AND deleted_at is NULL\n            ",
+  "query": "\n            SELECT\n                id, info_hash as \"info_hash: InfoHash\", upload_factor, download_factor, seeders, leechers,\n                times_completed, grabbed, edition_group_id, created_at, updated_at,\n                created_by_id,\n                deleted_at AS \"deleted_at!: _\",\n                deleted_by_id AS \"deleted_by_id!: _\",\n                extras AS \"extras!: _\",\n                release_name, release_group, description, file_amount_per_type,\n                uploaded_as_anonymous, upload_method, file_list, mediainfo, log, log_score, log_checksum AS \"log_checksum: _\", log_deductions,\n                trumpable, staff_checked, container, size,\n                features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)\n                    AS \"media!: TorrentMedia\",\n                extra_text,\n                bonus_points_snatch_cost\n            FROM torrents\n            WHERE id = $1 AND deleted_at is NULL\n            ",
   "describe": {
     "columns": [
       {
@@ -280,6 +280,61 @@
       },
       {
         "ordinal": 23,
+        "name": "log",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "log"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "log_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "log_score"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "log_checksum: _",
+        "type_info": {
+          "Custom": {
+            "name": "log_checksum_enum",
+            "kind": {
+              "Enum": [
+                "valid",
+                "invalid",
+                "missing"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "log_checksum"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "log_deductions",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "log_deductions"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
         "name": "trumpable",
         "type_info": "Text",
         "origin": {
@@ -290,7 +345,7 @@
         }
       },
       {
-        "ordinal": 24,
+        "ordinal": 28,
         "name": "staff_checked",
         "type_info": "Bool",
         "origin": {
@@ -301,7 +356,7 @@
         }
       },
       {
-        "ordinal": 25,
+        "ordinal": 29,
         "name": "container",
         "type_info": "Varchar",
         "origin": {
@@ -312,7 +367,7 @@
         }
       },
       {
-        "ordinal": 26,
+        "ordinal": 30,
         "name": "size",
         "type_info": "Int8",
         "origin": {
@@ -323,7 +378,7 @@
         }
       },
       {
-        "ordinal": 27,
+        "ordinal": 31,
         "name": "features!: _",
         "type_info": {
           "Custom": {
@@ -358,13 +413,13 @@
         }
       },
       {
-        "ordinal": 28,
+        "ordinal": 32,
         "name": "media!: TorrentMedia",
         "type_info": "Jsonb",
         "origin": "Expression"
       },
       {
-        "ordinal": 29,
+        "ordinal": 33,
         "name": "extra_text",
         "type_info": "Varchar",
         "origin": {
@@ -375,7 +430,7 @@
         }
       },
       {
-        "ordinal": 30,
+        "ordinal": 34,
         "name": "bonus_points_snatch_cost",
         "type_info": "Int8",
         "origin": {
@@ -416,6 +471,10 @@
       false,
       true,
       true,
+      true,
+      true,
+      true,
+      true,
       false,
       false,
       false,
@@ -425,5 +484,5 @@
       false
     ]
   },
-  "hash": "7f73535d33cf8341a3e05b8bf933d154a3a49a0aa9c8f885838c20e3d3930261"
+  "hash": "164205db23299678739fc7c5b664a6f9771cc1c17a5b80b4b109b20c027ab2f7"
 }

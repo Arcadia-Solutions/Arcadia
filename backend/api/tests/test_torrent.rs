@@ -24,6 +24,7 @@ use arcadia_storage::{
         torrent_activity::{TorrentActivityAndTitleGroup, TorrentActivityAndUser},
         user::PublicProfile,
     },
+    utils::MAX_TORRENT_TEXT_LENGTH,
 };
 use mocks::mock_redis::MockRedisPool;
 use serde::{Deserialize, de::DeserializeOwned};
@@ -35,13 +36,14 @@ async fn build_test_torrent_upload_request(token: &str, release_group: &str) -> 
     let torrent_data = bytes::Bytes::from_static(include_bytes!(
         "data/debian-12.10.0-i386-netinst.iso.torrent"
     ));
-    build_torrent_upload_request(token, release_group, torrent_data).await
+    build_torrent_upload_request(token, release_group, torrent_data, "").await
 }
 
 async fn build_torrent_upload_request(
     token: &str,
     release_group: &str,
     torrent_data: bytes::Bytes,
+    log: &str,
 ) -> Request {
     use actix_multipart_rfc7578::client::multipart;
 
@@ -52,6 +54,7 @@ async fn build_torrent_upload_request(
     form.add_text("description", "This is a test description");
     form.add_text("uploaded_as_anonymous", "true");
     form.add_text("mediainfo", "test mediainfo");
+    form.add_text("log", log.to_owned());
     form.add_text("languages", "English");
     form.add_text("container", "MKV");
     form.add_text("edition_group_id", "1");
@@ -160,7 +163,7 @@ async fn test_upload_torrent_with_negative_file_length_is_rejected(pool: PgPool)
     let torrent_data = bytes::Bytes::from_static(
         b"d4:infod5:filesld6:lengthi-1e4:pathl1:aeed6:lengthi-1e4:pathl1:beee4:name1:x12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaaee",
     );
-    let req = build_torrent_upload_request(&user.token, "TESTGROUP", torrent_data).await;
+    let req = build_torrent_upload_request(&user.token, "TESTGROUP", torrent_data, "").await;
     let resp = test::call_service(&service, req).await;
     assert!(resp.status().is_client_error());
 }
@@ -2431,4 +2434,44 @@ async fn test_search_torrents_by_edition_group_name(pool: PgPool) {
         .map(|edition_group| edition_group.id)
         .collect();
     assert_eq!(edition_group_ids, vec![21]);
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
+async fn test_upload_torrent_scores_rip_log(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let torrent_data = bytes::Bytes::from_static(include_bytes!(
+        "data/debian-12.10.0-i386-netinst.iso.torrent"
+    ));
+
+    let request =
+        build_torrent_upload_request(&user.token, "TESTGROUP", torrent_data.clone(), "not a log")
+            .await;
+    let response = test::call_service(&service, request).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let too_long_log = "a".repeat(MAX_TORRENT_TEXT_LENGTH + 1);
+    let request = build_torrent_upload_request(
+        &user.token,
+        "TESTGROUP",
+        torrent_data.clone(),
+        &too_long_log,
+    )
+    .await;
+    let response = test::call_service(&service, request).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let request = build_torrent_upload_request(
+        &user.token,
+        "TESTGROUP",
+        torrent_data,
+        include_str!("data/eac_rip.log"),
+    )
+    .await;
+    let torrent: Value =
+        common::call_and_read_body_json_with_status(&service, request, StatusCode::CREATED).await;
+    assert_eq!(torrent["log_score"], 100);
+    // the checksum of the test log is made up
+    assert_eq!(torrent["log_checksum"], "invalid");
 }

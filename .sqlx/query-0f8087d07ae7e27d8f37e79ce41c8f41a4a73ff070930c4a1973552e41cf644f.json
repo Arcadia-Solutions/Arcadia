@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            INSERT INTO torrents (\n                edition_group_id, created_by_id, release_name, release_group, description,\n                file_amount_per_type, uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable,\n                staff_checked, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling,\n                audio_channels, video_codec, features, subtitle_languages, video_resolution,\n                video_resolution_other_x, video_resolution_other_y, container, languages, info_hash, info_dict, extras,\n                extra_text, bonus_points_snatch_cost, version\n            ) VALUES (\n                $1, $2, $3, $4, $5, $6, $7, $8,\n                $9, $10, $11, $12, $13, $14,\n                $15::audio_codec_enum, $16, $17::audio_bitrate_sampling_enum,\n                $18::audio_channels_enum, $19::video_codec_enum, $20::features_enum[],\n                $21::language_enum[], $22::video_resolution_enum, $23, $24, $25,\n                $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],\n                $30, $31, $32\n            )\n            RETURNING id\n            ",
+  "query": "\n            UPDATE torrents\n            SET\n                release_name = $2,\n                release_group = $3,\n                description = $4,\n                uploaded_as_anonymous = $5,\n                mediainfo = $6,\n                container = $7,\n                duration = $8,\n                audio_codec = $9,\n                audio_bitrate = $10,\n                audio_bitrate_sampling = $11,\n                audio_channels = $12,\n                video_codec = $13,\n                features = $14,\n                subtitle_languages = $15,\n                video_resolution = $16,\n                video_resolution_other_x = $17,\n                video_resolution_other_y = $18,\n                languages = $19,\n                extras = $20,\n                trumpable = $21,\n                extra_text = $22,\n                bonus_points_snatch_cost = $23,\n                version = $24,\n                log = $25,\n                log_score = $26,\n                log_checksum = $27::log_checksum_enum,\n                log_deductions = $28,\n                updated_at = NOW()\n            WHERE id = $1 AND deleted_at IS NULL\n            RETURNING created_by_id\n            ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id",
+        "name": "created_by_id",
         "type_info": "Int4",
         "origin": {
           "Table": {
             "table": "torrents",
-            "name": "id"
+            "name": "created_by_id"
           }
         }
       }
@@ -18,18 +18,12 @@
     "parameters": {
       "Left": [
         "Int4",
-        "Int4",
         "Text",
         "Varchar",
         "Text",
-        "Jsonb",
         "Bool",
+        "Text",
         "Varchar",
-        "Jsonb",
-        "Text",
-        "Text",
-        "Bool",
-        "Int8",
         "Int4",
         {
           "Custom": {
@@ -243,7 +237,6 @@
         },
         "Int4",
         "Int4",
-        "Varchar",
         {
           "Custom": {
             "name": "language_enum[]",
@@ -317,8 +310,6 @@
             }
           }
         },
-        "Bytea",
-        "Bytea",
         {
           "Custom": {
             "name": "extras_enum[]",
@@ -342,14 +333,30 @@
             }
           }
         },
+        "Text",
         "Varchar",
         "Int8",
-        "Text"
+        "Text",
+        "Text",
+        "Int4",
+        {
+          "Custom": {
+            "name": "log_checksum_enum",
+            "kind": {
+              "Enum": [
+                "valid",
+                "invalid",
+                "missing"
+              ]
+            }
+          }
+        },
+        "TextArray"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "2fa7f563912f9c6c87f2321401a251d704ad2dfae6bde9155ade6e41073c4e57"
+  "hash": "0f8087d07ae7e27d8f37e79ce41c8f41a4a73ff070930c4a1973552e41cf644f"
 }

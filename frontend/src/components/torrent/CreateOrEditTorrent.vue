@@ -14,12 +14,25 @@
     <div id="create-torrent">
       <div v-if="isAttributeUsed('mediainfo', mediaKind)" class="mediainfo">
         <FloatLabel>
-          <Textarea v-model="torrentForm.mediainfo" name="mediainfo" class="textarea pre-style" rows="5" @update:model-value="mediainfoUpdated" />
+          <Textarea
+            v-model="torrentForm.mediainfo"
+            id="mediainfo"
+            name="mediainfo"
+            class="textarea pre-style"
+            rows="5"
+            @update:model-value="mediainfoUpdated"
+          />
           <label for="mediainfo">{{ t('torrent.mediainfo_autofill') }}</label>
         </FloatLabel>
         <Message v-if="$form.mediainfo?.invalid" severity="error" size="small" variant="simple">
           {{ $form.mediainfo.error?.message }}
         </Message>
+      </div>
+      <div v-if="titleGroupStore.content_type === 'music' && editionGroupStore.source === 'CD'" class="mt-5">
+        <FloatLabel>
+          <Textarea v-model="torrentForm.log" id="log" name="log" class="textarea pre-style" rows="5" />
+          <label for="log">{{ t('torrent.rip_log_hint') }}</label>
+        </FloatLabel>
       </div>
       <div>
         <div class="line togglable-input">
@@ -344,7 +357,7 @@ import {
   type EditedTorrent,
   type Extras,
   type Torrent,
-  type TorrentHierarchyLite,
+  type TorrentHierarchy,
   type UploadedTorrent,
   type UploadInformation,
 } from '@/services/api-schema'
@@ -362,6 +375,7 @@ type TorrentForm = Required<
   release_name: string
   release_group: string
   mediainfo: string
+  log: string
   description: string
   languages: string[]
   video_codec: string | null
@@ -386,6 +400,7 @@ const torrentForm = ref<TorrentForm>({
   release_group: '',
   extra_text: null,
   mediainfo: '',
+  log: '',
   description: '',
   languages: ['English'],
   container: '',
@@ -424,7 +439,7 @@ const displayBonusPointsSnatchCost = computed({
 })
 
 const props = defineProps<{
-  initialTorrent?: EditedTorrent | TorrentHierarchyLite
+  initialTorrent?: EditedTorrent | TorrentHierarchy
   uploadInfo?: UploadInformation
 }>()
 const emit = defineEmits<{

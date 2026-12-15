@@ -1,0 +1,57 @@
+Exact Audio Copy V1.6 from 23. October 2020
+
+EAC extraction logfile from 12. December 2026, 14:02
+
+Test Artist / Test Album
+
+Used drive  : PLEXTOR DVDR   PX-716A   Adapter: 0  ID: 1
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 30
+Overread into Lead-In and Lead-Out          : No
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 1024 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" %source% -o %dest%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector
+    ---------------------------------------------------------
+        1  |  0:00.00 |  3:30.00 |         0    |    15749
+
+
+Track  1
+
+     Filename C:\Rips\Test Artist - Test Album\01 - Test Track.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 98.0 %
+     Extraction speed 4.1 X
+     Track quality 100.0 %
+     Test CRC 6D3B1F0A
+     Copy CRC 6D3B1F0A
+     Accurately ripped (confidence 5)  [1A2B3C4D]  (AR v2)
+     Copy OK
+
+No errors occurred
+
+All tracks accurately ripped
+
+End of status report
+
+==== Log checksum 0000000000000000000000000000000000000000000000000000000000000000 ====

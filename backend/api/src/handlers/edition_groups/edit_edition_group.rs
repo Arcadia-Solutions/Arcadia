@@ -56,6 +56,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             .await?;
     }
 
-    let updated_edition_group = arc.pool.update_edition_group(&form).await?;
+    let updated_edition_group = arc
+        .pool
+        .update_edition_group(&form, edition_group.title_group_id)
+        .await?;
     Ok(HttpResponse::Ok().json(updated_edition_group))
 }

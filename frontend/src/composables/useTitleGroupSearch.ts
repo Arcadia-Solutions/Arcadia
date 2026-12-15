@@ -62,6 +62,8 @@ export const torrentSearchFromQuery = (query: LocationQuery, defaults: Pick<Torr
   // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
   edition_group_source: parseArrayParam(query.edition_group_source),
   // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
+  edition_group_book_format: parseArrayParam(query.edition_group_book_format),
+  // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
   torrent_language: parseArrayParam(query.torrent_language),
   // @ts-expect-error what is placed in this query always comes from the form, so there shouldn't be a wrong value
   torrent_video_resolution: parseArrayParam(query.torrent_video_resolution),

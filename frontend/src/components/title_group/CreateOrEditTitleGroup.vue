@@ -645,6 +645,10 @@ watch(
   (newValue) => {
     if (newValue !== null) {
       // Set default category for book content type, since this is the most commonly chosen
+      // the database only accepts the categories of the content type
+      if (titleGroupForm.value.category && !selectableCategories[newValue].includes(titleGroupForm.value.category)) {
+        titleGroupForm.value.category = null
+      }
       if (newValue === 'book' && !titleGroupForm.value.category) {
         titleGroupForm.value.category = 'Book'
       }

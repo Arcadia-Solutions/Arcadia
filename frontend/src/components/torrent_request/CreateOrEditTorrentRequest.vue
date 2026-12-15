@@ -40,6 +40,22 @@
               {{ $form.source.error?.message }}
             </Message>
           </div>
+          <div v-if="titleGroupStore.content_type === ContentType.Book">
+            <FloatLabel>
+              <Select
+                v-model="torrentRequestForm.book_format"
+                inputId="book_format"
+                :options="['ebook', 'audiobook']"
+                size="small"
+                name="book_format"
+                class="select"
+              />
+              <label for="book_format">{{ t('edition_group.format') }}</label>
+            </FloatLabel>
+            <Message v-if="$form.book_format?.invalid" severity="error" size="small" variant="simple">
+              {{ $form.book_format.error?.message }}
+            </Message>
+          </div>
         </div>
         <div class="line">
           <div>
@@ -61,7 +77,7 @@
             </Message>
           </div>
           <div>
-            <FloatLabel v-if="isAttributeUsed('video_codec', titleGroupStore.content_type)">
+            <FloatLabel v-if="isAttributeUsed('video_codec', mediaKind)">
               <MultiSelect
                 v-model="torrentRequestForm.video_codec"
                 inputId="video_codec"
@@ -79,7 +95,7 @@
             </Message>
           </div>
           <div>
-            <FloatLabel v-if="isAttributeUsed('video_resolution', titleGroupStore.content_type)">
+            <FloatLabel v-if="isAttributeUsed('video_resolution', mediaKind)">
               <MultiSelect
                 v-model="torrentRequestForm.video_resolution"
                 inputId="video_resolution"
@@ -96,7 +112,7 @@
               {{ $form.video_resolution.error?.message }}
             </Message>
           </div>
-          <template v-if="torrentRequestForm.video_resolution.includes('Other')">
+          <template v-if="torrentRequestForm.video_resolution?.includes('Other')">
             <div>
               <FloatLabel>
                 <InputNumber
@@ -123,7 +139,7 @@
             </div>
           </template>
           <div>
-            <FloatLabel v-if="isAttributeUsed('audio_codec', titleGroupStore.content_type) || editionGroupStore.additional_information.format === 'audiobook'">
+            <FloatLabel v-if="isAttributeUsed('audio_codec', mediaKind)">
               <MultiSelect
                 v-model="torrentRequestForm.audio_codec"
                 inputId="audio_codec"
@@ -141,9 +157,7 @@
             </Message>
           </div>
           <div>
-            <FloatLabel
-              v-if="isAttributeUsed('audio_bitrate_sampling', titleGroupStore.content_type) || editionGroupStore.additional_information.format === 'audiobook'"
-            >
+            <FloatLabel v-if="isAttributeUsed('audio_bitrate_sampling', mediaKind)">
               <MultiSelect
                 v-model="torrentRequestForm.audio_bitrate_sampling"
                 inputId="audio_bitrate_sampling"
@@ -161,7 +175,7 @@
             </Message>
           </div>
           <div>
-            <FloatLabel v-if="isAttributeUsed('audio_channels', titleGroupStore.content_type)">
+            <FloatLabel v-if="isAttributeUsed('audio_channels', mediaKind)">
               <MultiSelect
                 v-model="torrentRequestForm.audio_channels"
                 inputId="audio_channels"
@@ -178,7 +192,7 @@
               {{ $form.audio_channels.error?.message }}
             </Message>
           </div>
-          <FloatLabel v-if="titleGroupStore.content_type !== 'music'">
+          <FloatLabel v-if="isAttributeUsed('languages', mediaKind)">
             <MultiSelect
               v-model="torrentRequestForm.languages"
               inputId="languages"
@@ -194,7 +208,7 @@
           <Message v-if="$form.languages?.invalid" severity="error" size="small" variant="simple">
             {{ $form.languages.error?.message }}
           </Message>
-          <FloatLabel v-if="isAttributeUsed('subtitle_languages', titleGroupStore.content_type)">
+          <FloatLabel v-if="isAttributeUsed('subtitle_languages', mediaKind)">
             <MultiSelect
               v-model="torrentRequestForm.subtitle_languages"
               inputId="subtitle_languages"
@@ -213,14 +227,7 @@
         </div>
         <div class="line">
           <FloatLabel>
-            <MultiSelect
-              v-model="torrentRequestForm.features"
-              display="chip"
-              :options="getFeatures(titleGroupStore.content_type, '', editionGroupStore.source)"
-              filter
-              size="small"
-              name="features"
-            />
+            <MultiSelect v-model="torrentRequestForm.features" display="chip" :options="getFeatures(mediaKind)" filter size="small" name="features" />
             <label for="features">{{ t('torrent.features') }}</label>
           </FloatLabel>
           <FloatLabel>
@@ -268,8 +275,9 @@ import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Button from 'primevue/button'
 import MultiSelect from 'primevue/multiselect'
+import Select from 'primevue/select'
 import Message from 'primevue/message'
-import { type FormSubmitEvent } from '@primevue/forms'
+import { type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import { Form } from '@primevue/forms'
 import {
   getFeatures,
@@ -282,8 +290,8 @@ import {
   getSelectableAudioChannels,
   getSelectableContainers,
   isAttributeUsed,
+  getMediaKind,
 } from '@/services/helpers'
-import { useEditionGroupStore } from '@/stores/editionGroup'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import { useI18n } from 'vue-i18n'
 import { nextTick } from 'vue'
@@ -292,12 +300,13 @@ import { pick } from 'lodash-es'
 import { showToast } from '@/main'
 import TorrentRequestVoteInputs from './TorrentRequestVoteInputs.vue'
 import { useUserStore } from '@/stores/user'
-import { createTorrentRequest, type TorrentRequest, type UserCreatedTorrentRequest } from '@/services/api-schema'
+import { ContentType, createTorrentRequest, type TorrentRequest, type UserCreatedTorrentRequest } from '@/services/api-schema'
 
 const formRef = ref<VNodeRef | null>(null)
 const torrentRequestForm = ref<UserCreatedTorrentRequest>({
   title_group_id: 0,
   edition_name: '',
+  book_format: null,
   release_group: '',
   description: '',
   languages: [],
@@ -315,13 +324,13 @@ const torrentRequestForm = ref<UserCreatedTorrentRequest>({
   features: [],
   subtitle_languages: [],
   video_resolution: [],
-  video_resolution_other_x: null,
-  video_resolution_other_y: null,
+  video_resolution_other_x: undefined,
+  video_resolution_other_y: undefined,
 })
 
 const creatingTorrentRequest = ref(false)
 const titleGroupStore = ref(useTitleGroupStore())
-const editionGroupStore = ref(useEditionGroupStore())
+const mediaKind = computed(() => getMediaKind(titleGroupStore.value.content_type, torrentRequestForm.value.book_format))
 
 const { t } = useI18n()
 const torrentRequestVoteInputsRef = ref<InstanceType<typeof TorrentRequestVoteInputs>>()
@@ -334,9 +343,12 @@ const emit = defineEmits<{
   done: [torrentRequest: TorrentRequest]
 }>()
 
-const resolver = (/*{ values }: FormResolverOptions*/) => {
+const resolver = ({ values }: FormResolverOptions) => {
   const errors: Partial<Record<keyof UserCreatedTorrentRequest, { message: string }[]>> = {}
 
+  if (titleGroupStore.value.content_type === ContentType.Book && !values.book_format) {
+    errors.book_format = [{ message: t('error.select_book_format') }]
+  }
   // if (values.container.length === 0) {
   //   errors.container = [{ message: t('error.select_container') }]
   // }

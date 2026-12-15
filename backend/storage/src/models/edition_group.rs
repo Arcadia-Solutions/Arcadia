@@ -1,10 +1,86 @@
+use arcadia_common::error::{Error, Result};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use sqlx::{prelude::FromRow, types::Json};
 use utoipa::ToSchema;
 
-use super::torrent::{TorrentHierarchy, TorrentHierarchyLite};
+use super::{
+    title_group::ContentType,
+    torrent::{TorrentHierarchy, TorrentHierarchyLite},
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[sqlx(type_name = "book_format_enum", rename_all = "lowercase")]
+#[serde(rename_all = "lowercase")]
+pub enum BookFormat {
+    Ebook,
+    Audiobook,
+}
+
+/// The columns of the attributes that only exist for some content types, as sent by the client,
+/// the database clears the ones that don't exist for the edition's content type
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
+pub struct EditionGroupAttributes {
+    pub record_label: Option<String>,
+    pub catalogue_number: Option<String>,
+    pub location: Option<String>,
+    pub isbn_13: Option<String>,
+    pub book_format: Option<BookFormat>,
+}
+
+/// Books are always ebooks or audiobooks, the format is cleared for the other content types
+pub fn require_book_format(
+    content_type: &ContentType,
+    book_format: Option<BookFormat>,
+) -> Result<()> {
+    if *content_type == ContentType::Book && book_format.is_none() {
+        return Err(Error::BookFormatRequired);
+    }
+    Ok(())
+}
+
+impl EditionGroupAttributes {
+    /// Requires the format of books and removes the hyphens and spaces of the isbn-13
+    pub fn validated(mut self, content_type: &ContentType) -> Result<Self> {
+        require_book_format(content_type, self.book_format)?;
+        if let Some(isbn_13) = &self.isbn_13 {
+            let isbn_13: String = isbn_13
+                .chars()
+                .filter(|character| *character != '-' && !character.is_whitespace())
+                .collect();
+            if isbn_13.len() != 13 || !isbn_13.chars().all(|character| character.is_ascii_digit()) {
+                return Err(Error::InvalidIsbn);
+            }
+            self.isbn_13 = Some(isbn_13);
+        }
+        Ok(self)
+    }
+}
+
+/// The attributes of an edition group that depend on the content type of its title group, read
+/// from `edition_group_details()`
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(tag = "content_type", rename_all = "snake_case")]
+pub enum EditionGroupDetails {
+    Movie,
+    Video,
+    #[serde(rename = "tv_show")]
+    TVShow,
+    Music {
+        record_label: Option<String>,
+        catalogue_number: Option<String>,
+    },
+    Podcast,
+    Software,
+    Book {
+        book_format: BookFormat,
+        isbn_13: Option<String>,
+    },
+    LivePerformance {
+        location: Option<String>,
+    },
+    Collection,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::Type)]
 #[sqlx(type_name = "source_enum")]
@@ -73,15 +149,11 @@ pub struct EditionGroup {
     pub covers: Vec<String>,
     pub external_links: Vec<String>, // (public DBs, other trackers)
     pub source: Option<Source>,
-    // this information will appea in the "title bar" of the edition
-    // for collections : (date_from: first item date, first_item: numer/name of the first item, last_item: number/name of the last item)
-    // for music: (label, catalogue_number)
-    // for books: (format: ebook/audiobook, isbn)
-    #[schema(value_type = HashMap<String, String>)]
-    pub additional_information: Option<Value>,
+    #[schema(value_type = EditionGroupDetails)]
+    pub details: Json<EditionGroupDetails>,
 }
 
-#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct UserCreatedEditionGroup {
     pub name: Option<String>,
     #[schema(value_type = String, format = Date, nullable = true)]
@@ -92,8 +164,8 @@ pub struct UserCreatedEditionGroup {
     pub covers: Vec<String>,
     pub external_links: Vec<String>,
     pub source: Option<Source>,
-    #[schema(value_type = HashMap<String, String>)]
-    pub additional_information: Option<Value>,
+    #[serde(flatten)]
+    pub attributes: EditionGroupAttributes,
     pub title_group_id: i32,
 }
 
@@ -108,8 +180,8 @@ pub struct EditionGroupHierarchyLite {
     pub distributor: Option<String>,
     pub covers: Vec<String>,
     pub source: Option<Source>,
-    #[schema(value_type = HashMap<String, String>)]
-    pub additional_information: Option<Json<Value>>,
+    #[schema(value_type = EditionGroupDetails)]
+    pub details: Json<EditionGroupDetails>,
     #[schema(value_type = Vec<TorrentHierarchyLite>)]
     pub torrents: Json<Vec<TorrentHierarchyLite>>,
 }
@@ -132,8 +204,8 @@ pub struct EditionGroupHierarchy {
     pub covers: Vec<String>,
     pub external_links: Vec<String>,
     pub source: Option<Source>,
-    #[schema(value_type = HashMap<String, String>)]
-    pub additional_information: Option<Json<Value>>,
+    #[schema(value_type = EditionGroupDetails)]
+    pub details: Json<EditionGroupDetails>,
     pub torrents: Vec<TorrentHierarchy>,
 }
 
@@ -146,8 +218,8 @@ pub struct EditionGroupInfoLite {
     pub release_date_only_year_known: bool,
     pub distributor: Option<String>,
     pub source: Option<Source>,
-    #[schema(value_type = HashMap<String, String>)]
-    pub additional_information: Option<Json<Value>>,
+    #[schema(value_type = EditionGroupDetails)]
+    pub details: Json<EditionGroupDetails>,
 }
 
 pub fn create_default_edition_group() -> UserCreatedEditionGroup {
@@ -160,12 +232,12 @@ pub fn create_default_edition_group() -> UserCreatedEditionGroup {
         covers: vec![],
         external_links: vec![],
         source: None,
-        additional_information: None,
+        attributes: EditionGroupAttributes::default(),
         title_group_id: 0,
     }
 }
 
-#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct EditedEditionGroup {
     pub id: i32,
     pub name: Option<String>,
@@ -177,6 +249,6 @@ pub struct EditedEditionGroup {
     pub covers: Vec<String>,
     pub external_links: Vec<String>,
     pub source: Option<Source>,
-    #[schema(value_type = HashMap<String, String>)]
-    pub additional_information: Option<Value>,
+    #[serde(flatten)]
+    pub attributes: EditionGroupAttributes,
 }

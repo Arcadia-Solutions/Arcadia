@@ -1,13 +1,13 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::prelude::FromRow;
+use sqlx::{prelude::FromRow, types::Json};
 use utoipa::ToSchema;
 
 use crate::models::common::OrderByDirection;
 
 use crate::models::{
     artist::{AffiliatedArtistHierarchy, AffiliatedArtistLite},
-    edition_group::Source,
+    edition_group::{BookFormat, Source},
     series::SeriesLite,
     title_group::{TitleGroup, TitleGroupLite},
     torrent::AudioChannels,
@@ -19,6 +19,54 @@ use crate::models::{
 use super::torrent::{
     AudioBitrateSampling, AudioCodec, Features, Language, VideoCodec, VideoResolution,
 };
+
+/// The columns of the media attributes, as sent by the client, the database clears the ones that
+/// don't exist for the request's media kind
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+pub struct TorrentRequestMediaAttributes {
+    pub languages: Vec<Language>,
+    pub subtitle_languages: Vec<Language>,
+    pub video_codec: Vec<VideoCodec>,
+    pub video_resolution: Vec<VideoResolution>,
+    pub video_resolution_other_x: Option<i32>,
+    pub video_resolution_other_y: Option<i32>,
+    pub audio_codec: Vec<AudioCodec>,
+    pub audio_channels: Vec<AudioChannels>,
+    pub audio_bitrate_sampling: Vec<AudioBitrateSampling>,
+}
+
+/// The media attributes requested, depending on the media kind of the request, read from
+/// `torrent_request_media()`
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(tag = "media_kind", rename_all = "snake_case")]
+pub enum TorrentRequestMedia {
+    Video {
+        languages: Vec<Language>,
+        subtitle_languages: Vec<Language>,
+        video_codec: Vec<VideoCodec>,
+        video_resolution: Vec<VideoResolution>,
+        video_resolution_other_x: Option<i32>,
+        video_resolution_other_y: Option<i32>,
+        audio_codec: Vec<AudioCodec>,
+        audio_channels: Vec<AudioChannels>,
+        audio_bitrate_sampling: Vec<AudioBitrateSampling>,
+    },
+    Music {
+        audio_codec: Vec<AudioCodec>,
+        audio_bitrate_sampling: Vec<AudioBitrateSampling>,
+    },
+    SpokenAudio {
+        languages: Vec<Language>,
+        audio_codec: Vec<AudioCodec>,
+        audio_bitrate_sampling: Vec<AudioBitrateSampling>,
+    },
+    Ebook {
+        languages: Vec<Language>,
+    },
+    Software {
+        languages: Vec<Language>,
+    },
+}
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
 pub struct TorrentRequest {
@@ -34,63 +82,49 @@ pub struct TorrentRequest {
     #[schema(value_type = Option<String>, format = DateTime)]
     pub filled_at: Option<DateTime<Utc>>,
     pub edition_name: Option<String>,
+    /// only set for books
+    pub book_format: Option<BookFormat>,
     pub source: Vec<Source>,
     pub release_group: Option<String>,
     pub description: Option<String>,
-    pub languages: Vec<Language>,
     pub container: Vec<String>,
-    // ---- audio
-    pub audio_codec: Vec<AudioCodec>,
-    pub audio_channels: Vec<AudioChannels>,
-    pub audio_bitrate_sampling: Vec<AudioBitrateSampling>,
-    // ---- audio
-    // ---- video
-    pub video_codec: Vec<VideoCodec>,
     pub features: Vec<Features>,
-    pub subtitle_languages: Vec<Language>,
-    pub video_resolution: Vec<VideoResolution>, // ---- video
-    pub video_resolution_other_x: Option<i32>,
-    pub video_resolution_other_y: Option<i32>,
+    #[schema(value_type = TorrentRequestMedia)]
+    pub media: Json<TorrentRequestMedia>,
 }
 
-#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct UserCreatedTorrentRequest {
     pub title_group_id: i32,
     pub edition_name: Option<String>,
+    /// required for books and cleared for the other content types, it decides if the request is for an
+    /// ebook or an audiobook
+    pub book_format: Option<BookFormat>,
     pub release_group: Option<String>,
     pub description: Option<String>,
-    pub languages: Vec<Language>,
     pub container: Vec<String>,
     pub source: Vec<Source>,
     pub initial_vote: UserCreatedTorrentRequestVote,
-    pub audio_codec: Vec<AudioCodec>,
-    pub audio_channels: Vec<AudioChannels>,
-    pub audio_bitrate_sampling: Vec<AudioBitrateSampling>,
-    pub video_codec: Vec<VideoCodec>,
     pub features: Vec<Features>,
-    pub subtitle_languages: Vec<Language>,
-    pub video_resolution: Vec<VideoResolution>,
-    pub video_resolution_other_x: Option<i32>,
-    pub video_resolution_other_y: Option<i32>,
+    #[serde(flatten)]
+    pub media: TorrentRequestMediaAttributes,
 }
-#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct EditedTorrentRequest {
     pub id: i64,
     pub title_group_id: i32,
     pub edition_name: Option<String>,
+    /// required for books and cleared for the other content types, it decides if the request is for an
+    /// ebook or an audiobook
+    pub book_format: Option<BookFormat>,
     pub release_group: Option<String>,
     pub description: Option<String>,
-    pub languages: Vec<Language>,
     pub container: Vec<String>,
     pub source: Vec<Source>,
     pub initial_vote: UserCreatedTorrentRequestVote,
-    pub audio_codec: Vec<AudioCodec>,
-    pub audio_channels: Vec<AudioChannels>,
-    pub audio_bitrate_sampling: Vec<AudioBitrateSampling>,
-    pub video_codec: Vec<VideoCodec>,
     pub features: Vec<Features>,
-    pub subtitle_languages: Vec<Language>,
-    pub video_resolution: Vec<VideoResolution>,
+    #[serde(flatten)]
+    pub media: TorrentRequestMediaAttributes,
 }
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct TorrentRequestToDelete {

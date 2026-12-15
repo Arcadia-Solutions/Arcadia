@@ -78,6 +78,7 @@
           :sortBy
           :preview="false"
           :seriesName="titleGroupAndAssociatedData.series?.name"
+          @mediaAttributesChanged="refreshAndCompleteMissingAttributes"
           :artistNames="titleGroupAndAssociatedData.affiliated_artists.map((a) => a.artist.name)"
           @editionGroupDeleted="editionGroupDeleted"
         />
@@ -97,11 +98,7 @@
         <AccordionPanel value="0">
           <AccordionHeader> {{ t('torrent.requests') }} ({{ titleGroupAndAssociatedData.torrent_requests.length }}) </AccordionHeader>
           <AccordionContent>
-            <TorrentRequestsTable
-              :torrentRequests="titleGroupAndAssociatedData.torrent_requests"
-              :contentType="titleGroupAndAssociatedData.title_group.content_type"
-              displayFilled
-            />
+            <TorrentRequestsTable :torrentRequests="titleGroupAndAssociatedData.torrent_requests" displayFilled />
           </AccordionContent>
         </AccordionPanel>
       </Accordion>
@@ -211,6 +208,14 @@
         @done="titleGroupEdited"
       />
     </Dialog>
+    <Dialog
+      modal
+      :header="t('title_group.complete_missing_attributes')"
+      v-model:visible="missingAttributesDialogVisible"
+      @hide="checkMissingAttributes = false"
+    >
+      <CompleteMissingAttributesDialog :editionGroups="titleGroupAndAssociatedData.edition_groups" @completed="fetchTitleGroup" />
+    </Dialog>
     <Dialog modal :header="t('collage.add_collage_to_entry', 2)" v-model:visible="addCollagesDialogVisible">
       <AddCollagesToEntryDialog :titleGroupId="titleGroupAndAssociatedData.title_group.id" @addedEntries="onCollagesAdded" />
     </Dialog>
@@ -265,7 +270,7 @@ import FloatLabel from 'primevue/floatlabel'
 import Select from 'primevue/select'
 const CustomGalleria = defineAsyncComponent(() => import('@/components/CustomGalleria.vue'))
 import { useRoute, useRouter } from 'vue-router'
-import { getEditionGroupSlug, isAttributeUsed } from '@/services/helpers'
+import { getEditionGroupSlug, isTorrentMissingAttributes } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import { showToast } from '@/main'
@@ -280,6 +285,7 @@ const CollagesTable = defineAsyncComponent(() => import('@/components/collage/Co
 const LinkSimilarTitleGroupDialog = defineAsyncComponent(() => import('@/components/title_group/LinkSimilarTitleGroupDialog.vue'))
 const DeleteDialog = defineAsyncComponent(() => import('@/components/DeleteDialog.vue'))
 const MergeTitleGroupDialog = defineAsyncComponent(() => import('@/components/title_group/MergeTitleGroupDialog.vue'))
+const CompleteMissingAttributesDialog = defineAsyncComponent(() => import('@/components/title_group/CompleteMissingAttributesDialog.vue'))
 const BookmarkTitleGroupDialog = defineAsyncComponent(() => import('@/components/title_group/BookmarkTitleGroupDialog.vue'))
 import {
   createTitleGroupCommentsSubscription,
@@ -341,22 +347,35 @@ const onCollagesAdded = (addedTo: TitleGroupCollage[]) => {
   titleGroupAndAssociatedData.value!.collages.push(...addedTo)
 }
 
+// after a change of content type or media kind, the user is asked for the attributes it made required
+const checkMissingAttributes = ref(false)
+const missingAttributesDialogVisible = ref(false)
+const refreshAndCompleteMissingAttributes = () => {
+  checkMissingAttributes.value = true
+  fetchTitleGroup()
+}
+
 const fetchTitleGroup = () => {
   getTitleGroup(parseInt(route.params.id.toString())).then((data) => {
     titleGroupAndAssociatedData.value = data
+    missingAttributesDialogVisible.value =
+      checkMissingAttributes.value && data.edition_groups.some((editionGroup) => editionGroup.torrents.some(isTorrentMissingAttributes))
+
+    // the torrents can be sorted by the media attributes they have
+    const torrents = data.edition_groups.flatMap((editionGroup) => editionGroup.torrents)
+    const torrentsHaveAttribute = (attribute: string) => torrents.some((torrent) => attribute in torrent.media)
 
     // add audio_codec to sorting options
     const audioCodecInSortingOptions = selectableSortingOptions.includes('audio_codec')
-    const contentTypeShouldHaveAudioCodec = isAttributeUsed('audio_codec', titleGroupAndAssociatedData.value.title_group.content_type)
-    if (contentTypeShouldHaveAudioCodec && !audioCodecInSortingOptions) selectableSortingOptions.unshift('audio_codec')
-    else if (!contentTypeShouldHaveAudioCodec && audioCodecInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('audio_codec'), 1)
+    const torrentsHaveAudioCodec = torrentsHaveAttribute('audio_codec')
+    if (torrentsHaveAudioCodec && !audioCodecInSortingOptions) selectableSortingOptions.unshift('audio_codec')
+    else if (!torrentsHaveAudioCodec && audioCodecInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('audio_codec'), 1)
 
     // add video_resolution to sorting options
     const resolutionInSortingOptions = selectableSortingOptions.includes('video_resolution')
-    const contentTypeShouldHaveResolution = isAttributeUsed('video_resolution', titleGroupAndAssociatedData.value.title_group.content_type)
-    if (contentTypeShouldHaveResolution && !resolutionInSortingOptions) selectableSortingOptions.unshift('video_resolution')
-    else if (!contentTypeShouldHaveResolution && resolutionInSortingOptions)
-      selectableSortingOptions.splice(selectableSortingOptions.indexOf('video_resolution'), 1)
+    const torrentsHaveResolution = torrentsHaveAttribute('video_resolution')
+    if (torrentsHaveResolution && !resolutionInSortingOptions) selectableSortingOptions.unshift('video_resolution')
+    else if (!torrentsHaveResolution && resolutionInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('video_resolution'), 1)
     /*
       For series, the title group name just holds the season name (i.e. 'Season 1')
       so we want to show the series name itself in the document title as well.
@@ -484,10 +503,14 @@ const affiliatedArtistsEdited = (newAffiliatedArtists: AffiliatedArtistHierarchy
 }
 
 const titleGroupEdited = (updatedTitleGroup: TitleGroup) => {
+  const contentTypeChanged = titleGroupAndAssociatedData.value?.title_group.content_type !== updatedTitleGroup.content_type
   if (titleGroupAndAssociatedData.value) {
     titleGroupAndAssociatedData.value.title_group = { ...titleGroupAndAssociatedData.value.title_group, ...updatedTitleGroup }
   }
   editTitleGroupDialogVisible.value = false
+  if (contentTypeChanged) {
+    refreshAndCompleteMissingAttributes()
+  }
 }
 
 const editionGroupDeleted = (editionGroupId: number) => {
@@ -550,6 +573,8 @@ const unlinkSimilarTitle = (similarId: number) => {
 
 const titleGroupMerged = (targetId: number) => {
   mergeTitleGroupDialogVisible.value = false
+  // the target title group is fetched when the route changes
+  checkMissingAttributes.value = true
   router.push({ path: `/title-group/${targetId}` })
 }
 

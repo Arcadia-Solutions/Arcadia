@@ -10,10 +10,10 @@
     <div class="cell cell-slug">
       <div class="cursor-pointer">
         <RouterLink v-if="preview" :to="`/title-group/${titleGroup.id}?torrentId=${torrent.id}`">
-          <TorrentSlug :contentType="titleGroup.content_type" :torrent="torrent" :editionGroup="editionGroup" :sortedBy="sortBy" />
+          <TorrentSlug :torrent="torrent" :editionGroup="editionGroup" :sortedBy="sortBy" />
         </RouterLink>
         <a v-else @click="emit('toggleRow', torrent)">
-          <TorrentSlug :contentType="titleGroup.content_type" :torrent="torrent" :editionGroup="editionGroup" :sortedBy="sortBy" />
+          <TorrentSlug :torrent="torrent" :editionGroup="editionGroup" :sortedBy="sortBy" />
         </a>
       </div>
     </div>

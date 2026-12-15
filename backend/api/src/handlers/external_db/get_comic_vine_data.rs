@@ -132,9 +132,6 @@ async fn get_comic_vine_issue_data(
         external_links: comic_vine_issue
             .site_detail_url
             .map_or_else(Vec::new, |url| vec![url]),
-        // additional_information: Some(json!({
-        //     "issue_number": comic_vine_issue.issue_number,
-        // })),
         ..create_default_title_group()
     };
 

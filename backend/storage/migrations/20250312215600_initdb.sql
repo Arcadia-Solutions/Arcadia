@@ -707,6 +707,14 @@ CREATE TABLE title_groups (
     -- mean of the ratings in title_group_ratings, NULL when there is none
     user_rating_average REAL,
     user_rating_count INT NOT NULL DEFAULT 0,
+    CHECK (category IS NULL OR CASE content_type
+        WHEN 'book' THEN category IN ('Illustrated', 'Periodical', 'Book', 'Article', 'Manual')
+        WHEN 'music' THEN category IN ('Single', 'Album', 'Ep', 'Soundtrack', 'Anthology', 'Compilation', 'Remix', 'Bootleg', 'Mixtape', 'ConcertRecording', 'DjMix')
+        WHEN 'movie' THEN category IN ('FeatureFilm', 'ShortFilm')
+        WHEN 'software' THEN category IN ('Program', 'Game')
+        WHEN 'collection' THEN category = 'Other'
+        ELSE FALSE
+    END),
     FOREIGN KEY (master_group_id) REFERENCES master_groups(id) ON DELETE
     SET NULL,
         FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE
@@ -849,6 +857,7 @@ CREATE TYPE source_enum AS ENUM (
     'Physical Book',
     'Unknown'
 );
+CREATE TYPE book_format_enum AS ENUM ('ebook', 'audiobook');
 CREATE TABLE edition_groups (
     id SERIAL PRIMARY KEY,
     title_group_id INT NOT NULL,
@@ -863,7 +872,15 @@ CREATE TABLE edition_groups (
     covers TEXT [] NOT NULL,
     external_links TEXT [] NOT NULL,
     source source_enum,
-    additional_information JSONB,
+    -- the following ones are only kept for the content type they belong to, see clear_edition_group_attributes_of_other_content_types()
+    -- music
+    record_label TEXT,
+    catalogue_number TEXT,
+    -- live_performance
+    location TEXT,
+    -- book
+    isbn_13 CHAR(13),
+    book_format book_format_enum,
     FOREIGN KEY (title_group_id) REFERENCES title_groups(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE
     SET NULL
@@ -1003,6 +1020,9 @@ CREATE TABLE torrents (
     extras extras_enum[] DEFAULT ARRAY[]::extras_enum[],
     extra_text VARCHAR(50),
 
+    -- software
+    version TEXT,
+
     bonus_points_snatch_cost BIGINT NOT NULL DEFAULT 0,
 
     FOREIGN KEY (edition_group_id) REFERENCES edition_groups(id) ON DELETE CASCADE,
@@ -1067,6 +1087,8 @@ CREATE TABLE torrent_requests (
     filled_by_torrent_id INT,
     filled_at TIMESTAMP WITH TIME ZONE,
     edition_name TEXT,
+    -- required for books and cleared for the other content types, decides the media kind of the request
+    book_format book_format_enum,
     source source_enum[] NOT NULL DEFAULT ARRAY[]::source_enum[],
     release_group VARCHAR(20),
     description TEXT,
@@ -1089,6 +1111,198 @@ CREATE TABLE torrent_requests (
     FOREIGN KEY (filled_by_torrent_id) REFERENCES torrents(id) ON DELETE CASCADE
 );
 CREATE INDEX torrent_requests_title_group_id_index ON torrent_requests (title_group_id);
+-- Decides which media attributes a torrent or a torrent request has, same as getMediaKind in the frontend
+CREATE FUNCTION media_kind(content_type content_type_enum, book_format book_format_enum) RETURNS TEXT
+LANGUAGE SQL IMMUTABLE AS $$
+    SELECT CASE
+        WHEN content_type = 'music' THEN 'music'
+        WHEN content_type = 'podcast' OR (content_type = 'book' AND book_format = 'audiobook') THEN 'spoken_audio'
+        WHEN content_type = 'book' THEN 'ebook'
+        WHEN content_type = 'software' THEN 'software'
+        ELSE 'video'
+    END
+$$;
+-- same as getFeatures in the frontend
+CREATE FUNCTION features_of_media_kind(features features_enum[], media_kind TEXT) RETURNS features_enum[]
+LANGUAGE SQL IMMUTABLE AS $$
+    SELECT ARRAY(
+        SELECT feature FROM UNNEST(features) feature
+        WHERE CASE feature
+            WHEN 'Cue' THEN media_kind IN ('music', 'spoken_audio')
+            WHEN 'OCR' THEN media_kind = 'ebook'
+            ELSE media_kind = 'video'
+        END
+    )
+$$;
+-- The attributes deciding which other attributes exist, with these other attributes, read by
+-- EditionGroupDetails, TorrentMedia and TorrentRequestMedia
+CREATE FUNCTION edition_group_details(eg edition_groups) RETURNS JSONB
+LANGUAGE SQL STABLE AS $$
+    SELECT jsonb_build_object(
+        'content_type', tg.content_type,
+        'record_label', eg.record_label, 'catalogue_number', eg.catalogue_number,
+        'location', eg.location, 'isbn_13', eg.isbn_13, 'book_format', eg.book_format
+    )
+    FROM title_groups tg
+    WHERE tg.id = eg.title_group_id
+$$;
+CREATE FUNCTION torrent_media(t torrents) RETURNS JSONB
+LANGUAGE SQL STABLE AS $$
+    SELECT jsonb_build_object(
+        'media_kind', media_kind(tg.content_type, eg.book_format),
+        'languages', t.languages, 'subtitle_languages', t.subtitle_languages,
+        'video_codec', t.video_codec, 'video_resolution', t.video_resolution,
+        'video_resolution_other_x', t.video_resolution_other_x, 'video_resolution_other_y', t.video_resolution_other_y,
+        'audio_codec', t.audio_codec, 'audio_channels', t.audio_channels, 'audio_bitrate_sampling', t.audio_bitrate_sampling,
+        'audio_bitrate', t.audio_bitrate, 'duration', t.duration, 'version', t.version
+    )
+    FROM edition_groups eg
+    JOIN title_groups tg ON tg.id = eg.title_group_id
+    WHERE eg.id = t.edition_group_id
+$$;
+CREATE FUNCTION torrent_request_media(tr torrent_requests) RETURNS JSONB
+LANGUAGE SQL STABLE AS $$
+    SELECT jsonb_build_object(
+        'media_kind', media_kind(tg.content_type, tr.book_format),
+        'languages', tr.languages, 'subtitle_languages', tr.subtitle_languages,
+        'video_codec', tr.video_codec, 'video_resolution', tr.video_resolution,
+        'video_resolution_other_x', tr.video_resolution_other_x, 'video_resolution_other_y', tr.video_resolution_other_y,
+        'audio_codec', tr.audio_codec, 'audio_channels', tr.audio_channels, 'audio_bitrate_sampling', tr.audio_bitrate_sampling
+    )
+    FROM title_groups tg
+    WHERE tg.id = tr.title_group_id
+$$;
+-- The following triggers clear the attributes that don't exist for the content type or media kind of a row,
+-- whenever it is written or the title group or edition group deciding them changes
+CREATE FUNCTION clear_edition_group_attributes_of_other_content_types() RETURNS TRIGGER AS $$
+DECLARE
+    edition_content_type content_type_enum := (SELECT content_type FROM title_groups WHERE id = NEW.title_group_id);
+BEGIN
+    IF edition_content_type <> 'music' THEN
+        NEW.record_label := NULL;
+        NEW.catalogue_number := NULL;
+    END IF;
+    IF edition_content_type <> 'live_performance' THEN
+        NEW.location := NULL;
+    END IF;
+    IF edition_content_type <> 'book' THEN
+        NEW.isbn_13 := NULL;
+        NEW.book_format := NULL;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_clear_edition_group_attributes_of_other_content_types
+BEFORE INSERT OR UPDATE OF record_label, catalogue_number, location, isbn_13, book_format ON edition_groups
+FOR EACH ROW
+EXECUTE FUNCTION clear_edition_group_attributes_of_other_content_types();
+
+CREATE FUNCTION clear_torrent_attributes_of_other_media_kinds() RETURNS TRIGGER AS $$
+DECLARE
+    torrent_media_kind TEXT := (
+        SELECT media_kind(tg.content_type, eg.book_format)
+        FROM edition_groups eg
+        JOIN title_groups tg ON tg.id = eg.title_group_id
+        WHERE eg.id = NEW.edition_group_id
+    );
+BEGIN
+    IF torrent_media_kind = 'music' THEN
+        NEW.languages := '{}';
+    END IF;
+    IF torrent_media_kind <> 'video' THEN
+        NEW.subtitle_languages := '{}';
+        NEW.video_codec := NULL;
+        NEW.video_resolution := NULL;
+        NEW.video_resolution_other_x := NULL;
+        NEW.video_resolution_other_y := NULL;
+        NEW.audio_channels := NULL;
+    END IF;
+    IF torrent_media_kind NOT IN ('video', 'music', 'spoken_audio') THEN
+        NEW.audio_codec := NULL;
+        NEW.audio_bitrate_sampling := NULL;
+        NEW.audio_bitrate := NULL;
+        NEW.duration := NULL;
+    END IF;
+    IF torrent_media_kind = 'software' THEN
+        NEW.mediainfo := NULL;
+    ELSE
+        NEW.version := NULL;
+    END IF;
+    NEW.features := features_of_media_kind(NEW.features, torrent_media_kind);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_clear_torrent_attributes_of_other_media_kinds
+BEFORE INSERT OR UPDATE OF edition_group_id, languages, subtitle_languages, video_codec, video_resolution,
+    video_resolution_other_x, video_resolution_other_y, audio_codec, audio_channels, audio_bitrate_sampling,
+    audio_bitrate, duration, mediainfo, version, features ON torrents
+FOR EACH ROW
+EXECUTE FUNCTION clear_torrent_attributes_of_other_media_kinds();
+
+CREATE FUNCTION clear_torrent_request_attributes_of_other_media_kinds() RETURNS TRIGGER AS $$
+DECLARE
+    request_content_type content_type_enum := (SELECT content_type FROM title_groups WHERE id = NEW.title_group_id);
+    request_media_kind TEXT;
+BEGIN
+    IF request_content_type <> 'book' THEN
+        NEW.book_format := NULL;
+    END IF;
+    request_media_kind := media_kind(request_content_type, NEW.book_format);
+    IF request_media_kind = 'music' THEN
+        NEW.languages := '{}';
+    END IF;
+    IF request_media_kind <> 'video' THEN
+        NEW.subtitle_languages := '{}';
+        NEW.video_codec := '{}';
+        NEW.video_resolution := '{}';
+        NEW.video_resolution_other_x := NULL;
+        NEW.video_resolution_other_y := NULL;
+        NEW.audio_channels := '{}';
+    END IF;
+    IF request_media_kind NOT IN ('video', 'music', 'spoken_audio') THEN
+        NEW.audio_codec := '{}';
+        NEW.audio_bitrate_sampling := '{}';
+    END IF;
+    NEW.features := features_of_media_kind(NEW.features, request_media_kind);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_clear_torrent_request_attributes_of_other_media_kinds
+BEFORE INSERT OR UPDATE OF title_group_id, book_format, languages, subtitle_languages, video_codec, video_resolution,
+    video_resolution_other_x, video_resolution_other_y, audio_codec, audio_channels, audio_bitrate_sampling, features ON torrent_requests
+FOR EACH ROW
+EXECUTE FUNCTION clear_torrent_request_attributes_of_other_media_kinds();
+
+-- rewriting the columns deciding the attributes of the rows makes the triggers above clear them,
+-- the editions and requests of a title group becoming a book are ebooks until edited
+CREATE FUNCTION clear_attributes_after_content_type_change() RETURNS TRIGGER AS $$
+DECLARE
+    new_book_format book_format_enum := CASE WHEN NEW.content_type = 'book' THEN 'ebook' END;
+BEGIN
+    UPDATE edition_groups SET book_format = new_book_format WHERE title_group_id = NEW.id;
+    UPDATE torrents SET edition_group_id = edition_group_id
+    WHERE edition_group_id IN (SELECT id FROM edition_groups WHERE title_group_id = NEW.id);
+    UPDATE torrent_requests SET book_format = new_book_format WHERE title_group_id = NEW.id;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_clear_attributes_after_content_type_change
+AFTER UPDATE OF content_type ON title_groups
+FOR EACH ROW
+WHEN (OLD.content_type IS DISTINCT FROM NEW.content_type)
+EXECUTE FUNCTION clear_attributes_after_content_type_change();
+
+CREATE FUNCTION clear_torrent_attributes_after_edition_group_change() RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE torrents SET edition_group_id = edition_group_id WHERE edition_group_id = NEW.id;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER trg_clear_torrent_attributes_after_edition_group_change
+AFTER UPDATE OF book_format ON edition_groups
+FOR EACH ROW
+WHEN (OLD.book_format IS DISTINCT FROM NEW.book_format)
+EXECUTE FUNCTION clear_torrent_attributes_after_edition_group_change();
 CREATE TABLE torrent_request_votes(
     id BIGSERIAL PRIMARY KEY,
     torrent_request_id BIGINT NOT NULL,
@@ -2088,17 +2302,10 @@ SELECT
     t.staff_checked,
     t.container,
     t.size,
-    t.duration,
-    t.audio_codec,
-    t.audio_bitrate,
-    t.audio_bitrate_sampling,
-    t.audio_channels,
-    t.video_codec,
     t.features,
-    t.subtitle_languages,
+    -- kept for the search filters, the API objects take them from media
     t.video_resolution,
-    t.video_resolution_other_x,
-    t.video_resolution_other_y,
+    torrent_media(t) AS media,
     t.extra_text,
     t.bonus_points_snatch_cost,
     t.upload_method,

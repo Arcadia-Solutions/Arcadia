@@ -1,8 +1,11 @@
 use crate::{
     connection_pool::ConnectionPool,
-    models::edition_group::{EditedEditionGroup, EditionGroup, UserCreatedEditionGroup},
+    models::edition_group::{
+        EditedEditionGroup, EditionGroup, EditionGroupDetails, UserCreatedEditionGroup,
+    },
 };
 use arcadia_common::error::{Error, Result};
+use sqlx::types::Json;
 
 impl ConnectionPool {
     pub async fn create_edition_group(
@@ -10,16 +13,28 @@ impl ConnectionPool {
         edition_group_form: &UserCreatedEditionGroup,
         current_user_id: i32,
     ) -> Result<EditionGroup> {
+        let content_type =
+            Self::find_title_group_content_type(&self.pool, edition_group_form.title_group_id)
+                .await?;
+        let attributes = edition_group_form
+            .attributes
+            .clone()
+            .validated(&content_type)?;
+
         let created_edition_group = sqlx::query_as!(
             EditionGroup,
             r#"
-            INSERT INTO edition_groups (title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source, additional_information)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11)
+            INSERT INTO edition_groups (
+                title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source,
+                record_label, catalogue_number, location, isbn_13, book_format
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11, $12, $13, $14, $15)
             RETURNING
                 id, title_group_id, name, release_date, release_date_only_year_known,
                 created_at, updated_at, created_by_id, description,
                 distributor, covers AS "covers!: _", external_links AS "external_links!: _",
-                source AS "source: _", additional_information;
+                source AS "source: _",
+                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>";
             "#,
             edition_group_form.title_group_id,
             edition_group_form.name,
@@ -31,7 +46,11 @@ impl ConnectionPool {
             edition_group_form.covers.as_slice(),
             edition_group_form.external_links.as_slice(),
             edition_group_form.source as _,
-            edition_group_form.additional_information
+            attributes.record_label,
+            attributes.catalogue_number,
+            attributes.location,
+            attributes.isbn_13,
+            attributes.book_format as _
         )
             .fetch_one(&self.pool)
             .await
@@ -76,7 +95,8 @@ impl ConnectionPool {
                 id, title_group_id, name, release_date, release_date_only_year_known,
                 created_at, updated_at, created_by_id, description,
                 distributor, covers AS "covers!: _", external_links AS "external_links!: _",
-                source AS "source: _", additional_information
+                source AS "source: _",
+                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>"
             FROM edition_groups
             WHERE id = $1
             "#,
@@ -154,7 +174,14 @@ impl ConnectionPool {
     pub async fn update_edition_group(
         &self,
         edited_edition_group: &EditedEditionGroup,
+        title_group_id: i32,
     ) -> Result<EditionGroup> {
+        let content_type = Self::find_title_group_content_type(&self.pool, title_group_id).await?;
+        let attributes = edited_edition_group
+            .attributes
+            .clone()
+            .validated(&content_type)?;
+
         let updated_edition_group = sqlx::query_as!(
             EditionGroup,
             r#"
@@ -168,14 +195,19 @@ impl ConnectionPool {
                 covers = $7,
                 external_links = $8,
                 source = $9::source_enum,
-                additional_information = $10,
+                record_label = $10,
+                catalogue_number = $11,
+                location = $12,
+                isbn_13 = $13,
+                book_format = $14,
                 updated_at = NOW()
             WHERE id = $1
             RETURNING
                 id, title_group_id, name, release_date, release_date_only_year_known,
                 created_at, updated_at, created_by_id, description,
                 distributor, covers AS "covers!: _", external_links AS "external_links!: _",
-                source AS "source: _", additional_information
+                source AS "source: _",
+                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>"
             "#,
             edited_edition_group.id,
             edited_edition_group.name,
@@ -186,7 +218,11 @@ impl ConnectionPool {
             edited_edition_group.covers.as_slice(),
             edited_edition_group.external_links.as_slice(),
             edited_edition_group.source as _,
-            edited_edition_group.additional_information
+            attributes.record_label,
+            attributes.catalogue_number,
+            attributes.location,
+            attributes.isbn_13,
+            attributes.book_format as _
         )
         .fetch_one(&self.pool)
         .await

@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use crate::{
     connection_pool::ConnectionPool,
     models::{
-        edition_group::Source,
+        edition_group::{BookFormat, Source},
         title_group::{ContentType, TitleGroupCategory},
         torrent::{Language, TorrentSearch, VideoResolution},
         user_badge::{
@@ -499,6 +499,7 @@ impl ConnectionPool {
               AND (CARDINALITY($9::content_type_enum[]) = 0 OR tg.content_type = ANY($9))
               AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tg.category = ANY($10))
               AND (CARDINALITY($11::source_enum[]) = 0 OR eg.source = ANY($11))
+              AND (CARDINALITY($20::book_format_enum[]) = 0 OR eg.book_format = ANY($20))
               AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($12))
               AND (CARDINALITY($13::language_enum[]) = 0 OR t.languages && $13)
               AND (
@@ -561,6 +562,7 @@ impl ConnectionPool {
             form.torrent_trumpable,
             rating_range.map(|(minimum_rating, _)| minimum_rating),
             rating_range.map(|(_, maximum_rating)| maximum_rating),
+            form.edition_group_book_format.as_slice() as &[BookFormat],
         )
         .fetch_all(&self.pool)
         .await

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE edition_groups\n            SET\n                name = $2,\n                release_date = $3,\n                release_date_only_year_known = $4,\n                description = $5,\n                distributor = $6,\n                covers = $7,\n                external_links = $8,\n                source = $9::source_enum,\n                additional_information = $10,\n                updated_at = NOW()\n            WHERE id = $1\n            RETURNING\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\", additional_information\n            ",
+  "query": "\n            UPDATE edition_groups\n            SET\n                name = $2,\n                release_date = $3,\n                release_date_only_year_known = $4,\n                description = $5,\n                distributor = $6,\n                covers = $7,\n                external_links = $8,\n                source = $9::source_enum,\n                record_label = $10,\n                catalogue_number = $11,\n                location = $12,\n                isbn_13 = $13,\n                book_format = $14,\n                updated_at = NOW()\n            WHERE id = $1\n            RETURNING\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\",\n                edition_group_details(edition_groups) AS \"details!: Json<EditionGroupDetails>\"\n            ",
   "describe": {
     "columns": [
       {
@@ -174,14 +174,9 @@
       },
       {
         "ordinal": 13,
-        "name": "additional_information",
+        "name": "details!: Json<EditionGroupDetails>",
         "type_info": "Jsonb",
-        "origin": {
-          "Table": {
-            "table": "edition_groups",
-            "name": "additional_information"
-          }
-        }
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -221,7 +216,21 @@
             }
           }
         },
-        "Jsonb"
+        "Text",
+        "Text",
+        "Text",
+        "Bpchar",
+        {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        }
       ]
     },
     "nullable": [
@@ -238,8 +247,8 @@
       false,
       false,
       true,
-      true
+      null
     ]
   },
-  "hash": "0b84fca26297cbedbcef036ce9f1793512ff512077901daa29f4a71ecee380ae"
+  "hash": "4e9d6d7375f7f9a501d5c1f4b41fb454f76d23a1a4b2cd4dd4e85dba398e69d8"
 }

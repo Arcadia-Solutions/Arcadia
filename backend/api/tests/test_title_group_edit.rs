@@ -5,6 +5,11 @@ use crate::mocks::mock_redis::MockRedisPool;
 use actix_web::http::{Method, StatusCode};
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
+use arcadia_storage::models::{
+    edition_group::{BookFormat, EditionGroupDetails},
+    title_group::{ContentType, EditedTitleGroup},
+    torrent::TorrentMedia,
+};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -87,4 +92,52 @@ async fn test_title_group_can_be_edited_by_its_creator(pool: PgPool) {
         pool.find_title_group(1).await.unwrap().name,
         "edited by creator"
     );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_merge_title_groups"))]
+async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_media_kind(
+    pool: PgPool,
+) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let mut edited_title_group: EditedTitleGroup =
+        serde_json::from_value(edited_title_group("Target Title Group").unwrap()).unwrap();
+    edited_title_group.id = 11;
+
+    edited_title_group.content_type = ContentType::Software;
+    pool.update_title_group(&edited_title_group, 11)
+        .await
+        .unwrap();
+    assert!(matches!(
+        pool.find_torrent(11).await.unwrap().media.0,
+        TorrentMedia::Software { .. }
+    ));
+
+    // the flac audio codec of the music torrent was cleared when it became software
+    edited_title_group.content_type = ContentType::Music;
+    pool.update_title_group(&edited_title_group, 11)
+        .await
+        .unwrap();
+    assert!(matches!(
+        pool.find_torrent(11).await.unwrap().media.0,
+        TorrentMedia::Music {
+            audio_codec: None,
+            ..
+        }
+    ));
+    // the editions of a title group becoming a book are ebooks until edited
+    edited_title_group.content_type = ContentType::Book;
+    pool.update_title_group(&edited_title_group, 11)
+        .await
+        .unwrap();
+    assert!(matches!(
+        pool.find_edition_group(11).await.unwrap().details.0,
+        EditionGroupDetails::Book {
+            book_format: BookFormat::Ebook,
+            ..
+        }
+    ));
+    assert!(matches!(
+        pool.find_torrent(11).await.unwrap().media.0,
+        TorrentMedia::Ebook { .. }
+    ));
 }

@@ -14,18 +14,11 @@
               :affiliatedArtists="slotProps.data.affiliated_artists"
             />
           </RouterLink>
-          <TorrentRequestSlug
-            class="light-slug"
-            :torrentRequest="getTorrentRequest(slotProps.data).torrent_request"
-            :contentType="contentType ?? slotProps.data.title_group.content_type"
-          />
+          <TorrentRequestSlug class="light-slug" :torrentRequest="getTorrentRequest(slotProps.data).torrent_request" />
         </template>
         <template v-else>
           <RouterLink class="request-link" :to="`/torrent-request/${getTorrentRequest(slotProps.data).torrent_request.id}`">
-            <TorrentRequestSlug
-              :torrentRequest="getTorrentRequest(slotProps.data).torrent_request"
-              :contentType="contentType ?? slotProps.data.title_group.content_type"
-            />
+            <TorrentRequestSlug :torrentRequest="getTorrentRequest(slotProps.data).torrent_request" />
           </RouterLink>
         </template>
       </template>
@@ -84,14 +77,13 @@ import SkeletonList from '../SkeletonList.vue'
 import { RouterLink } from 'vue-router'
 import { bytesToReadable, formatBp, formatNumber } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
-import type { ContentType, TorrentRequestHierarchyLite, TorrentRequestWithTitleGroupLite, TorrentRequestSearchOrderBy } from '@/services/api-schema'
+import type { TorrentRequestHierarchyLite, TorrentRequestWithTitleGroupLite, TorrentRequestSearchOrderBy } from '@/services/api-schema'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { TorrentRequestVoteCurrency } from '@/services/api-schema'
 import type { DataTableSortEvent } from 'primevue/datatable'
 
 defineProps<{
   torrentRequests: TorrentRequestHierarchyLite[] | TorrentRequestWithTitleGroupLite[]
-  contentType?: ContentType
   displayTitleGroup?: boolean
   displayFilled?: boolean
   sortable?: boolean

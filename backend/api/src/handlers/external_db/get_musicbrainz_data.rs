@@ -10,7 +10,9 @@ use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
-        edition_group::{UserCreatedEditionGroup, create_default_edition_group},
+        edition_group::{
+            EditionGroupAttributes, UserCreatedEditionGroup, create_default_edition_group,
+        },
         title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
     },
     redis::RedisPoolInterface,
@@ -29,7 +31,6 @@ use musicbrainz_rs::{
         release_group::{ReleaseGroup, ReleaseGroupPrimaryType},
     },
 };
-use serde_json::json;
 
 async fn get_musicbrainz_release_group_data(
     id: &str,
@@ -100,12 +101,20 @@ async fn get_musicbrainz_release_data(
         .execute_with_client_async(client)
         .await
         .map_err(|e| Error::ErrorGettingMusicbrainzData(Box::new(e)))?;
+    let label_info = musicbrainz_edition_group
+        .label_info
+        .as_ref()
+        .and_then(|label_info| label_info.first());
     Ok((
         UserCreatedEditionGroup {
-            additional_information: Some(json!({
-                "catalogue_number":  musicbrainz_edition_group.label_info.as_ref().and_then(|li| li.first()).and_then(|li_item| li_item.catalog_number.clone()).unwrap_or_default(), //musicbrainz_edition_group.barcode.clone().unwrap_or("".to_string()),
-                "label": musicbrainz_edition_group.label_info.as_ref().and_then(|li| li.first()).and_then(|li_item| li_item.label.as_ref()).map(|label| label.name.clone()).unwrap_or_default()
-            })),
+            attributes: EditionGroupAttributes {
+                catalogue_number: label_info
+                    .and_then(|label_info| label_info.catalog_number.clone()),
+                record_label: label_info
+                    .and_then(|label_info| label_info.label.as_ref())
+                    .map(|label| label.name.clone()),
+                ..EditionGroupAttributes::default()
+            },
             release_date: musicbrainz_edition_group
                 .date
                 .and_then(|date_string| date_string.into_naive_date(1, 1, 1).ok()),

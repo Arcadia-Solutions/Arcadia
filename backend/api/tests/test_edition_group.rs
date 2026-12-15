@@ -3,8 +3,12 @@ use crate::{common, mocks};
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
 use actix_web::test;
+use arcadia_common::error::Error;
 use arcadia_storage::connection_pool::ConnectionPool;
-use arcadia_storage::models::edition_group::{EditedEditionGroup, EditionGroup};
+use arcadia_storage::models::edition_group::{
+    BookFormat, EditedEditionGroup, EditionGroup, EditionGroupAttributes,
+};
+use arcadia_storage::models::title_group::ContentType;
 use common::auth_header;
 use common::create_test_app_and_login;
 use mocks::mock_redis::MockRedisPool;
@@ -28,7 +32,7 @@ async fn test_user_with_permission_can_edit_edition_group(pool: PgPool) {
         covers: vec!["https://example.com/new-cover.jpg".into()],
         external_links: vec!["https://discogs.com/release/updated".into()],
         source: Some(arcadia_storage::models::edition_group::Source::Vinyl),
-        additional_information: None,
+        attributes: EditionGroupAttributes::default(),
     };
 
     let req = test::TestRequest::put()
@@ -66,7 +70,7 @@ async fn test_user_without_permission_cannot_edit_edition_group(pool: PgPool) {
         covers: vec![],
         external_links: vec![],
         source: None,
-        additional_information: None,
+        attributes: EditionGroupAttributes::default(),
     };
 
     let req = test::TestRequest::put()
@@ -370,4 +374,30 @@ async fn test_cannot_move_torrent_to_edition_group_in_different_title_group(pool
     // Verify torrent was NOT moved
     let torrent = pool.find_torrent(3).await.unwrap();
     assert_eq!(torrent.edition_group_id, 1);
+}
+
+#[::core::prelude::v1::test]
+fn test_book_edition_attributes_require_a_format_and_a_valid_isbn() {
+    let attributes = |isbn_13: &str, book_format| EditionGroupAttributes {
+        isbn_13: Some(isbn_13.into()),
+        book_format,
+        ..EditionGroupAttributes::default()
+    };
+
+    assert!(matches!(
+        attributes("9780142437230", None).validated(&ContentType::Book),
+        Err(Error::BookFormatRequired)
+    ));
+    assert!(matches!(
+        attributes("978-0-14", Some(BookFormat::Ebook)).validated(&ContentType::Book),
+        Err(Error::InvalidIsbn)
+    ));
+    assert_eq!(
+        attributes("978-0-14 243723-0", Some(BookFormat::Ebook))
+            .validated(&ContentType::Book)
+            .unwrap()
+            .isbn_13
+            .as_deref(),
+        Some("9780142437230")
+    );
 }

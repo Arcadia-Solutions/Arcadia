@@ -260,20 +260,20 @@
       ]
     },
     "nullable": [
+      false,
+      false,
+      false,
       true,
-      true,
-      true,
-      true,
-      true,
+      false,
       null,
       true,
-      true,
+      false,
       true,
       null,
       null,
       null,
       true,
-      true,
+      false,
       null
     ]
   },

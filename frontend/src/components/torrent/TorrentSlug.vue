@@ -64,14 +64,13 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
-import type { ContentType, EditionGroupInfoLite, TorrentHierarchyLite } from '@/services/api-schema'
+import type { EditionGroupInfoLite, TorrentHierarchyLite } from '@/services/api-schema'
 
 const { t } = useI18n()
 
 const props = defineProps<{
   torrent: TorrentHierarchyLite
   editionGroup: EditionGroupInfoLite
-  contentType: ContentType
   sortedBy: string
   hidePeerStatus?: boolean
 }>()
@@ -82,39 +81,37 @@ const computedSlug = computed(() => {
   const releaseGroup: string[] = []
   const warnings: string[] = []
 
-  if (props.torrent.video_resolution && props.sortedBy !== 'video_resolution') {
-    if (props.torrent.video_resolution === 'Other' && 'video_resolution_other_x' in props.torrent && 'video_resolution_other_y' in props.torrent) {
-      firstPart.push(`${props.torrent.video_resolution_other_x}x${props.torrent.video_resolution_other_y}`)
-    } else {
-      firstPart.push(props.torrent.video_resolution)
-    }
+  const media = props.torrent.media
+  if ('video_resolution' in media && media.video_resolution && props.sortedBy !== 'video_resolution') {
+    firstPart.push(media.video_resolution === 'Other' ? `${media.video_resolution_other_x}x${media.video_resolution_other_y}` : media.video_resolution)
   }
-  // if (props.editionGroup?.source && props.sortedBy !== 'edition') {
-  //   firstPart.push(props.editionGroup.source)
-  // }
-  if (props.torrent.video_codec) {
-    firstPart.push(props.torrent.video_codec)
+  if ('video_codec' in media && media.video_codec) {
+    firstPart.push(media.video_codec)
   }
-  // if (props.editionGroup?.name && props.sortedBy !== 'edition') {
-  //   firstPart.push(props.editionGroup.name)
-  // }
-  if (props.torrent.container && props.torrent.audio_codec?.toLowerCase() !== props.torrent.container.toLowerCase()) {
+  const audioCodec = 'audio_codec' in media ? media.audio_codec : null
+  // the container of audio torrents is often the same as their codec (flac), it is only shown once
+  if (props.torrent.container && audioCodec?.toLowerCase() !== props.torrent.container.toLowerCase()) {
     firstPart.push(props.torrent.container)
   }
-  if (props.torrent.audio_codec && props.sortedBy !== 'audio_codec') {
-    firstPart.push(props.torrent.audio_codec)
+  if (audioCodec && props.sortedBy !== 'audio_codec') {
+    firstPart.push(audioCodec)
   }
-  if (props.torrent.audio_channels) {
-    firstPart.push(props.torrent.audio_channels)
+  if ('audio_channels' in media && media.audio_channels) {
+    firstPart.push(media.audio_channels)
   }
-  if (props.torrent.audio_bitrate_sampling) {
-    firstPart.push(props.torrent.audio_bitrate_sampling)
+  if ('audio_bitrate_sampling' in media && media.audio_bitrate_sampling) {
+    firstPart.push(media.audio_bitrate_sampling)
   }
-  if (props.torrent.languages.length === 1 && props.torrent.languages[0] !== 'English') {
-    firstPart.push(props.torrent.languages[0])
+  if ('version' in media && media.version) {
+    firstPart.push(media.version)
   }
-  if (props.torrent.languages.length > 1) {
-    firstPart.push(t('torrent.multi_language'))
+  if ('languages' in media) {
+    if (media.languages.length === 1 && media.languages[0] !== 'English') {
+      firstPart.push(media.languages[0])
+    }
+    if (media.languages.length > 1) {
+      firstPart.push(t('torrent.multi_language'))
+    }
   }
 
   if (props.torrent.features) {

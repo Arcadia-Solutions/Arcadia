@@ -62,9 +62,10 @@ const sendEditionGroup = (editionGroupForm?: UserCreatedEditionGroup) => {
   // otherwise there is a json parse error, last char is "Z"
   // formattededitionGroupForm.release_date = formattededitionGroupForm.release_date.slice(0, -1)
 
-  formattededitionGroupForm.additional_information = formattededitionGroupForm.additional_information
-    ? Object.fromEntries(Object.entries(formattededitionGroupForm.additional_information).filter(([, value]) => value !== null && value !== ''))
-    : {}
+  formattededitionGroupForm.record_label ||= undefined
+  formattededitionGroupForm.catalogue_number ||= undefined
+  formattededitionGroupForm.location ||= undefined
+  formattededitionGroupForm.isbn_13 ||= undefined
   formattededitionGroupForm.covers = formattededitionGroupForm.covers.filter((cover) => cover.trim() !== '')
   formattededitionGroupForm.external_links = formattededitionGroupForm.external_links.filter((link) => link.trim() !== '')
   formattededitionGroupForm.distributor = formattededitionGroupForm.distributor == '' ? null : formattededitionGroupForm.distributor

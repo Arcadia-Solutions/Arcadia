@@ -32,49 +32,42 @@
       </div>
       <div v-if="titleGroup.content_type == 'music'">
         <FloatLabel>
-          <InputText size="small" v-model="editionGroupForm.additional_information.label" name="label" />
-          <label for="label">{{ t('edition_group.label') }}</label>
+          <InputText size="small" v-model="editionGroupForm.record_label" name="record_label" />
+          <label for="record_label">{{ t('edition_group.label') }}</label>
         </FloatLabel>
-        <Message v-if="$form.label?.invalid" severity="error" size="small" variant="simple">
-          {{ $form.label.error?.message }}
-        </Message>
       </div>
       <div v-if="titleGroup.content_type == 'music'">
         <FloatLabel>
-          <InputText size="small" v-model="editionGroupForm.additional_information.catalogue_number" name="catalogue_number" />
+          <InputText size="small" v-model="editionGroupForm.catalogue_number" name="catalogue_number" />
           <label for="catalogue_number">{{ t('edition_group.catalogue_number') }}</label>
         </FloatLabel>
-        <Message v-if="$form.label?.invalid" severity="error" size="small" variant="simple">
-          {{ $form.label.error?.message }}
-        </Message>
       </div>
       <div v-if="titleGroup.content_type == 'live_performance'">
         <FloatLabel>
-          <InputText size="small" v-model="editionGroupForm.additional_information.location" name="location" />
+          <InputText size="small" v-model="editionGroupForm.location" name="location" />
           <label for="location">{{ t('edition_group.location') }}</label>
         </FloatLabel>
       </div>
       <div v-if="titleGroup.content_type == 'book'">
         <FloatLabel>
-          <InputText size="small" v-model="editionGroupForm.additional_information.isbn_13" name="isbn_13" />
+          <InputText size="small" v-model="editionGroupForm.isbn_13" name="isbn_13" />
           <label for="isbn_13">isbn-13</label>
         </FloatLabel>
       </div>
       <div v-if="titleGroup.content_type == 'book'">
         <FloatLabel>
           <Select
-            v-model="editionGroupForm.additional_information.format"
-            inputId="format"
+            v-model="editionGroupForm.book_format"
+            inputId="book_format"
             :options="['ebook', 'audiobook']"
             size="small"
-            name="format"
+            name="book_format"
             class="select"
-            @value-change="editionGroupStore.additional_information = editionGroupForm.additional_information"
           />
-          <label for="format">{{ t('edition_group.format') }}</label>
+          <label for="book_format">{{ t('edition_group.format') }}</label>
         </FloatLabel>
-        <Message v-if="$form.label?.invalid" severity="error" size="small" variant="simple">
-          {{ $form.label.error?.message }}
+        <Message v-if="$form.book_format?.invalid" severity="error" size="small" variant="simple">
+          {{ $form.book_format.error?.message }}
         </Message>
       </div>
       <div>
@@ -162,8 +155,7 @@ import { Checkbox, InputNumber } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import { getSources, isReleaseDateRequired, formatDateToLocalString, parseDateStringToLocal, onFormKeydown } from '@/services/helpers'
 import type { VNodeRef } from 'vue'
-import { useEditionGroupStore } from '@/stores/editionGroup'
-import type { ContentType, UserCreatedEditionGroup } from '@/services/api-schema'
+import { ContentType, type UserCreatedEditionGroup } from '@/services/api-schema'
 
 interface Props {
   titleGroup: { content_type: ContentType; id: number; original_release_date?: string | null; original_release_date_only_year_known: boolean }
@@ -175,7 +167,6 @@ const { titleGroup, sendingEditionGroup = false, initialEditionGroupForm = null 
 const { t } = useI18n()
 
 const formRef = ref<VNodeRef | null>(null)
-const editionGroupStore = useEditionGroupStore()
 
 const emit = defineEmits<{
   validated: [editionGroup: UserCreatedEditionGroup]
@@ -191,7 +182,6 @@ const editionGroupForm = ref<UserCreatedEditionGroup>({
   title_group_id: 0,
   source: null,
   distributor: '',
-  additional_information: {},
 })
 
 const release_date = computed({
@@ -230,6 +220,9 @@ const resolver = ({ values }: FormResolverOptions) => {
   // }
   if (values.source === null) {
     errors.source = [{ message: 'Select a source' }]
+  }
+  if (titleGroup.content_type === ContentType.Book && !values.book_format) {
+    errors.book_format = [{ message: t('error.select_book_format') }]
   }
   if ((values.release_date === '' || values.release_date === null) && isReleaseDateRequired(titleGroup.content_type)) {
     errors.release_date = [{ message: t('error.select_date') }]

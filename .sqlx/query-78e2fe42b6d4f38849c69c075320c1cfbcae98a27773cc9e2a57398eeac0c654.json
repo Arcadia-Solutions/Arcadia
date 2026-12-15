@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\", additional_information\n            FROM edition_groups\n            WHERE id = $1\n            ",
+  "query": "\n            SELECT\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\",\n                edition_group_details(edition_groups) AS \"details!: Json<EditionGroupDetails>\"\n            FROM edition_groups\n            WHERE id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -174,14 +174,9 @@
       },
       {
         "ordinal": 13,
-        "name": "additional_information",
+        "name": "details!: Json<EditionGroupDetails>",
         "type_info": "Jsonb",
-        "origin": {
-          "Table": {
-            "table": "edition_groups",
-            "name": "additional_information"
-          }
-        }
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -203,8 +198,8 @@
       false,
       false,
       true,
-      true
+      null
     ]
   },
-  "hash": "42365641fa2382e201efb7ed9941c2d2fbdafdba144eaa252d668ecd3dadf6f2"
+  "hash": "78e2fe42b6d4f38849c69c075320c1cfbcae98a27773cc9e2a57398eeac0c654"
 }

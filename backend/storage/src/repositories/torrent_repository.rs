@@ -3,13 +3,13 @@ use crate::{
     models::{
         bonus_points_log::BonusPointsLogAction,
         common::{OrderByDirection, PaginatedResults},
-        edition_group::{EditionGroupHierarchyLite, Source},
+        edition_group::{BookFormat, EditionGroupDetails, EditionGroupHierarchyLite, Source},
         peer::PublicPeer,
         title_group::{ContentType, TitleGroupCategory, TitleGroupHierarchyLite},
         torrent::{
-            EditedTorrent, Features, Language, Torrent, TorrentHierarchyLite, TorrentSearch,
-            TorrentSearchOrderByColumn, TorrentToDelete, TrumpableNotification, UploadedTorrent,
-            VideoResolution,
+            EditedTorrent, Features, Language, Torrent, TorrentHierarchyLite, TorrentMedia,
+            TorrentMediaAttributes, TorrentSearch, TorrentSearchOrderByColumn, TorrentToDelete,
+            TrumpableNotification, UploadedTorrent, VideoResolution,
         },
         torrent_activity::{
             GetTorrentActivitiesQuery, TorrentActivity, TorrentActivityAndTitleGroup,
@@ -26,6 +26,7 @@ use arcadia_common::{
 };
 use arcadia_shared::{tracker::models::torrent::InfoHash, utils::format_title_group_name};
 use bip_metainfo::{Info, Metainfo, MetainfoBuilder};
+use serde::{Deserialize, de::IntoDeserializer};
 use serde_json::{Value, json};
 use sqlx::types::Json;
 use std::{collections::HashMap, str::FromStr};
@@ -154,9 +155,10 @@ impl ConnectionPool {
             .features
             .split(',')
             .filter(|f| !f.is_empty())
-            .map(Features::from_str)
-            .collect::<std::result::Result<Vec<Features>, _>>()
-            .map_err(|_| Error::TorrentFileInvalid)?;
+            .map(|feature| {
+                Features::from_str(feature).map_err(|_| Error::InvalidFeature(feature.to_owned()))
+            })
+            .collect::<Result<Vec<Features>>>()?;
 
         let split_list = |list: &str| -> Vec<String> {
             list.split(',')
@@ -164,8 +166,15 @@ impl ConnectionPool {
                 .map(|f| f.trim().to_owned())
                 .collect()
         };
-        let subtitle_languages = split_list(&torrent_form.subtitle_languages.0);
-        let languages = split_list(&torrent_form.languages.0);
+        let parse_languages = |list: &str| -> Result<Vec<Language>> {
+            split_list(list)
+                .into_iter()
+                .map(|language| {
+                    Language::deserialize(language.as_str().into_deserializer())
+                        .map_err(|_: serde::de::value::Error| Error::InvalidLanguage(language))
+                })
+                .collect()
+        };
         let extras = split_list(&torrent_form.extras);
         let trimmed_non_empty = |text: Option<&String>| {
             text.map(|s| s.trim())
@@ -174,6 +183,20 @@ impl ConnectionPool {
         };
         let mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
         let extra_text = trimmed_non_empty(torrent_form.extra_text.as_deref());
+        let media = TorrentMediaAttributes {
+            languages: parse_languages(&torrent_form.languages)?,
+            subtitle_languages: parse_languages(&torrent_form.subtitle_languages)?,
+            video_codec: torrent_form.video_codec.as_deref().cloned(),
+            video_resolution: torrent_form.video_resolution.as_deref().cloned(),
+            video_resolution_other_x: torrent_form.video_resolution_other_x.as_deref().copied(),
+            video_resolution_other_y: torrent_form.video_resolution_other_y.as_deref().copied(),
+            audio_codec: torrent_form.audio_codec.as_deref().cloned(),
+            audio_channels: torrent_form.audio_channels.as_deref().cloned(),
+            audio_bitrate_sampling: torrent_form.audio_bitrate_sampling.as_deref().cloned(),
+            audio_bitrate: torrent_form.audio_bitrate.as_deref().copied(),
+            duration: torrent_form.duration.as_deref().copied(),
+            version: trimmed_non_empty(torrent_form.version.as_deref()),
+        };
 
         let uploaded_torrent = sqlx::query_as!(
             Torrent,
@@ -184,7 +207,7 @@ impl ConnectionPool {
                 staff_checked, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling,
                 audio_channels, video_codec, features, subtitle_languages, video_resolution,
                 video_resolution_other_x, video_resolution_other_y, container, languages, info_hash, info_dict, extras,
-                extra_text, bonus_points_snatch_cost
+                extra_text, bonus_points_snatch_cost, version
             ) VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8,
                 $9, $10, $11, $12, $13, $14,
@@ -192,7 +215,7 @@ impl ConnectionPool {
                 $18::audio_channels_enum, $19::video_codec_enum, $20::features_enum[],
                 $21::language_enum[], $22::video_resolution_enum, $23, $24, $25,
                 $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],
-                $30, $31
+                $30, $31, $32
             )
             RETURNING
                 id, info_hash as "info_hash: InfoHash", upload_factor, download_factor, seeders, leechers,
@@ -201,20 +224,11 @@ impl ConnectionPool {
                 deleted_at AS "deleted_at!: _",
                 deleted_by_id AS "deleted_by_id!: _",
                 extras AS "extras!: _",
-                languages AS "languages!: _",
                 release_name, release_group, description, file_amount_per_type,
                 uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
-                container, size, duration,
-                audio_codec AS "audio_codec: _",
-                audio_bitrate,
-                audio_bitrate_sampling AS "audio_bitrate_sampling: _",
-                audio_channels AS "audio_channels: _",
-                video_codec AS "video_codec: _",
+                container, size,
                 features AS "features!: _",
-                subtitle_languages AS "subtitle_languages!: _",
-                video_resolution AS "video_resolution!: _",
-                video_resolution_other_x,
-                video_resolution_other_y,
+                torrent_media(torrents) AS "media!: Json<TorrentMedia>",
                 extra_text,
                 bonus_points_snatch_cost
             "#,
@@ -232,24 +246,25 @@ impl ConnectionPool {
             torrent_form.trumpable.as_deref(),
             false,
             size,
-            torrent_form.duration.as_deref(),
-            torrent_form.audio_codec.as_deref() as _,
-            torrent_form.audio_bitrate.as_deref(),
-            torrent_form.audio_bitrate_sampling.as_deref() as _,
-            torrent_form.audio_channels.as_deref() as _,
-            torrent_form.video_codec.as_deref() as _,
+            media.duration,
+            media.audio_codec as _,
+            media.audio_bitrate,
+            media.audio_bitrate_sampling as _,
+            media.audio_channels as _,
+            media.video_codec as _,
             features as _,
-            subtitle_languages as _,
-            torrent_form.video_resolution.as_deref() as _,
-            torrent_form.video_resolution_other_x.as_deref(),
-            torrent_form.video_resolution_other_y.as_deref(),
+            media.subtitle_languages as _,
+            media.video_resolution as _,
+            media.video_resolution_other_x,
+            media.video_resolution_other_y,
             &*torrent_form.container.to_lowercase(),
-            languages as _,
+            media.languages as _,
             info_hash.as_ref(),
             info.to_bytes(),
             extras as _,
             extra_text,
-            bonus_points_snatch_cost
+            bonus_points_snatch_cost,
+            media.version
         )
             .fetch_one(&mut *tx)
             .await
@@ -343,20 +358,11 @@ impl ConnectionPool {
                 deleted_at AS "deleted_at!: _",
                 deleted_by_id AS "deleted_by_id!: _",
                 extras AS "extras!: _",
-                languages AS "languages!: _",
                 release_name, release_group, description, file_amount_per_type,
                 uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
-                container, size, duration,
-                audio_codec AS "audio_codec: _",
-                audio_bitrate,
-                audio_bitrate_sampling AS "audio_bitrate_sampling: _",
-                audio_channels AS "audio_channels: _",
-                video_codec AS "video_codec: _",
+                container, size,
                 features AS "features!: _",
-                subtitle_languages AS "subtitle_languages!: _",
-                video_resolution AS "video_resolution!: _",
-                video_resolution_other_x,
-                video_resolution_other_y,
+                torrent_media(torrents) AS "media!: Json<TorrentMedia>",
                 extra_text,
                 bonus_points_snatch_cost
             FROM torrents
@@ -379,6 +385,8 @@ impl ConnectionPool {
         torrent_id: i32,
         trumpable_notification: Option<&TrumpableNotification>,
     ) -> Result<Torrent> {
+        let media = &edited_torrent.media;
+
         let mut transaction = self.pool.begin().await?;
 
         let updated_torrent = sqlx::query_as!(
@@ -408,6 +416,7 @@ impl ConnectionPool {
                 trumpable = $21,
                 extra_text = $22,
                 bonus_points_snatch_cost = $23,
+                version = $24,
                 updated_at = NOW()
             WHERE id = $1 AND deleted_at IS NULL
             RETURNING
@@ -417,20 +426,11 @@ impl ConnectionPool {
                 deleted_at AS "deleted_at!: _",
                 deleted_by_id AS "deleted_by_id!: _",
                 extras AS "extras!: _",
-                languages AS "languages!: _",
                 release_name, release_group, description, file_amount_per_type,
                 uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
-                container, size, duration,
-                audio_codec AS "audio_codec: _",
-                audio_bitrate,
-                audio_bitrate_sampling AS "audio_bitrate_sampling: _",
-                audio_channels AS "audio_channels: _",
-                video_codec AS "video_codec: _",
+                container, size,
                 features AS "features!: _",
-                subtitle_languages AS "subtitle_languages!: _",
-                video_resolution AS "video_resolution!: _",
-                video_resolution_other_x,
-                video_resolution_other_y,
+                torrent_media(torrents) AS "media!: Json<TorrentMedia>",
                 extra_text,
                 bonus_points_snatch_cost
             "#,
@@ -441,22 +441,23 @@ impl ConnectionPool {
             edited_torrent.uploaded_as_anonymous,
             edited_torrent.mediainfo,
             edited_torrent.container,
-            edited_torrent.duration,
-            edited_torrent.audio_codec as _,
-            edited_torrent.audio_bitrate,
-            edited_torrent.audio_bitrate_sampling as _,
-            edited_torrent.audio_channels as _,
-            edited_torrent.video_codec as _,
+            media.duration,
+            media.audio_codec as _,
+            media.audio_bitrate,
+            media.audio_bitrate_sampling as _,
+            media.audio_channels as _,
+            media.video_codec as _,
             edited_torrent.features as _,
-            edited_torrent.subtitle_languages as _,
-            edited_torrent.video_resolution as _,
-            edited_torrent.video_resolution_other_x,
-            edited_torrent.video_resolution_other_y,
-            edited_torrent.languages as _,
+            media.subtitle_languages as _,
+            media.video_resolution as _,
+            media.video_resolution_other_x,
+            media.video_resolution_other_y,
+            media.languages as _,
             edited_torrent.extras as _,
             edited_torrent.trumpable as _,
             edited_torrent.extra_text,
-            edited_torrent.bonus_points_snatch_cost
+            edited_torrent.bonus_points_snatch_cost,
+            media.version
         )
         .fetch_one(&mut *transaction)
         .await
@@ -798,6 +799,7 @@ impl ConnectionPool {
                 AND (CARDINALITY($15::content_type_enum[]) = 0 OR tg.content_type = ANY($15))
                 AND (CARDINALITY($16::title_group_category_enum[]) = 0 OR tg.category = ANY($16))
                 AND (CARDINALITY($17::source_enum[]) = 0 OR eg.source = ANY($17))
+                AND (CARDINALITY($26::book_format_enum[]) = 0 OR eg.book_format = ANY($26))
                 AND (CARDINALITY($18::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($18))
                 AND (CARDINALITY($19::language_enum[]) = 0 OR t.languages && $19)
                 AND ($20::INT IS NULL OR EXISTS (
@@ -849,7 +851,8 @@ impl ConnectionPool {
             form.user_id_bookmarks,
             can_see_anonymous_uploads,
             form.torrent_trumpable,
-            form.order_by_public_rating_domain
+            form.order_by_public_rating_domain,
+            form.edition_group_book_format.as_slice() as &[BookFormat]
         )
         .fetch_one(&self.pool)
         .await
@@ -1002,6 +1005,7 @@ impl ConnectionPool {
             title_group_content_type: Vec::new(),
             title_group_category: Vec::new(),
             edition_group_source: Vec::new(),
+            edition_group_book_format: Vec::new(),
             torrent_video_resolution: Vec::new(),
             torrent_language: Vec::new(),
             torrent_reported: None,
@@ -1051,14 +1055,16 @@ impl ConnectionPool {
                 distributor,
                 covers,
                 source AS "source: _",
-                additional_information AS "additional_information: _",
+                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>",
                 '[]'::jsonb AS "torrents!: _"
             FROM edition_groups
             WHERE title_group_id = ANY($1)
             AND (CARDINALITY($2::source_enum[]) = 0 OR source = ANY($2))
+            AND (CARDINALITY($3::book_format_enum[]) = 0 OR book_format = ANY($3))
             "#,
             &title_group_ids,
-            form.edition_group_source.as_slice() as &[Source]
+            form.edition_group_source.as_slice() as &[Source],
+            form.edition_group_book_format.as_slice() as &[BookFormat]
         )
         .fetch_all(&self.pool)
         .await?;
@@ -1117,20 +1123,10 @@ impl ConnectionPool {
                 tar.release_group,
                 tar.trumpable,
                 tar.staff_checked AS "staff_checked!",
-                COALESCE(tar.languages, '{}') AS "languages!: _",
                 tar.container AS "container!",
                 tar.size AS "size!",
-                tar.duration,
-                tar.audio_codec AS "audio_codec: _",
-                tar.audio_bitrate,
-                tar.audio_bitrate_sampling AS "audio_bitrate_sampling: _",
-                tar.audio_channels AS "audio_channels: _",
-                tar.video_codec AS "video_codec: _",
                 tar.features AS "features!: _",
-                COALESCE(tar.subtitle_languages, '{}') AS "subtitle_languages!: _",
-                tar.video_resolution AS "video_resolution: _",
-                tar.video_resolution_other_x,
-                tar.video_resolution_other_y,
+                tar.media AS "media!: Json<TorrentMedia>",
                 tar.extra_text,
                 tar.reports AS "reports!: _",
                 COALESCE(tar.extras, '{}') AS "extras!: _",
@@ -1688,7 +1684,7 @@ impl ConnectionPool {
                 distributor,
                 covers,
                 source AS "source: _",
-                additional_information AS "additional_information: _",
+                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>",
                 '[]'::jsonb AS "torrents!: _"
             FROM edition_groups
             WHERE id = ANY($1)
@@ -1728,20 +1724,10 @@ impl ConnectionPool {
                 tar.release_group,
                 tar.trumpable,
                 tar.staff_checked AS "staff_checked!",
-                COALESCE(tar.languages, '{}') AS "languages!: _",
                 tar.container AS "container!",
                 tar.size AS "size!",
-                tar.duration,
-                tar.audio_codec AS "audio_codec: _",
-                tar.audio_bitrate,
-                tar.audio_bitrate_sampling AS "audio_bitrate_sampling: _",
-                tar.audio_channels AS "audio_channels: _",
-                tar.video_codec AS "video_codec: _",
                 tar.features AS "features!: _",
-                COALESCE(tar.subtitle_languages, '{}') AS "subtitle_languages!: _",
-                tar.video_resolution AS "video_resolution: _",
-                tar.video_resolution_other_x,
-                tar.video_resolution_other_y,
+                tar.media AS "media!: Json<TorrentMedia>",
                 tar.extra_text,
                 tar.reports AS "reports!: _",
                 COALESCE(tar.extras, '{}') AS "extras!: _",

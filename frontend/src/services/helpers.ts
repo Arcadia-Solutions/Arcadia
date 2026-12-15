@@ -5,6 +5,10 @@ import {
   AudioChannels,
   AudioCodec,
   CollageCategory,
+  type EditionGroupDetails,
+  type EditionGroupHierarchy,
+  type TorrentHierarchy,
+  type UserCreatedEditionGroup,
   type EditionGroupInfoLite,
   type RatingIcon,
   Extras,
@@ -13,8 +17,9 @@ import {
   Platform,
   SiteHighlightItemType,
   Source,
-  type Torrent,
-  type TorrentRequest,
+  BookFormat,
+  type TorrentMedia,
+  type TorrentMediaAttributes,
   VideoCodec,
   VideoResolution,
   StatsInterval,
@@ -25,8 +30,83 @@ import type { LocationQueryValue } from 'vue-router'
 import { config } from '@/config'
 import { referrerPolicyFor } from './referrerPolicy'
 
-const videoContentTypes: ContentType[] = [ContentType.Movie, ContentType.TvShow, ContentType.Video, ContentType.LivePerformance, ContentType.Collection]
-const audioContentTypes: ContentType[] = [...videoContentTypes, ContentType.Music, ContentType.Podcast]
+export type MediaKind = TorrentMedia['media_kind']
+// same as media_kind() in the database, the upload and request forms need it before the torrent or request exists
+export const getMediaKind = (contentType: ContentType, bookFormat: BookFormat | null | undefined): MediaKind => {
+  switch (contentType) {
+    case ContentType.Music:
+      return 'music'
+    case ContentType.Podcast:
+      return 'spoken_audio'
+    case ContentType.Book:
+      return bookFormat === BookFormat.Audiobook ? 'spoken_audio' : 'ebook'
+    case ContentType.Software:
+      return 'software'
+    default:
+      return 'video'
+  }
+}
+// the flat attributes of an edition group's details, as sent when creating or editing it
+export const getEditionGroupAttributes = (
+  details: EditionGroupDetails,
+): Pick<UserCreatedEditionGroup, 'record_label' | 'catalogue_number' | 'location' | 'isbn_13' | 'book_format'> => ({
+  record_label: ('record_label' in details && details.record_label) || undefined,
+  catalogue_number: ('catalogue_number' in details && details.catalogue_number) || undefined,
+  location: ('location' in details && details.location) || undefined,
+  isbn_13: ('isbn_13' in details && details.isbn_13) || undefined,
+  book_format: ('book_format' in details && details.book_format) || undefined,
+})
+export const getEditionGroupForm = (editionGroup: EditionGroupHierarchy): UserCreatedEditionGroup => ({
+  name: editionGroup.name,
+  description: editionGroup.description,
+  external_links: editionGroup.external_links,
+  covers: editionGroup.covers,
+  release_date: editionGroup.release_date,
+  release_date_only_year_known: editionGroup.release_date_only_year_known,
+  title_group_id: editionGroup.title_group_id,
+  source: editionGroup.source,
+  distributor: editionGroup.distributor,
+  ...getEditionGroupAttributes(editionGroup.details),
+})
+// a torrent moved to another media kind can miss the attributes it requires, same requirements as the torrent form, extras have none
+export const isTorrentMissingAttributes = (torrent: TorrentHierarchy): boolean => {
+  if (torrent.extras.length > 0) return false
+  const { media } = torrent
+  return (
+    ('languages' in media && media.languages.length === 0) ||
+    ('audio_codec' in media && !media.audio_codec) ||
+    (media.media_kind === 'video' && (!media.video_codec || !media.video_resolution || !torrent.mediainfo))
+  )
+}
+type MediaAttribute<Kind extends MediaKind> = Exclude<keyof Extract<TorrentMedia, { media_kind: Kind }>, 'media_kind'>
+// the attributes of each media kind, checked against TorrentMedia (the attributes of TorrentRequestMedia are a subset of them)
+const mediaKindAttributes = {
+  video: [
+    'languages',
+    'subtitle_languages',
+    'video_codec',
+    'video_resolution',
+    'video_resolution_other_x',
+    'video_resolution_other_y',
+    'audio_codec',
+    'audio_channels',
+    'audio_bitrate_sampling',
+    'audio_bitrate',
+    'duration',
+  ],
+  music: ['audio_codec', 'audio_bitrate_sampling', 'audio_bitrate', 'duration'],
+  spoken_audio: ['languages', 'audio_codec', 'audio_bitrate_sampling', 'audio_bitrate', 'duration'],
+  ebook: ['languages'],
+  software: ['languages', 'version'],
+} as const satisfies { [Kind in MediaKind]: readonly MediaAttribute<Kind>[] }
+type MissingMediaKindAttribute = { [Kind in MediaKind]: Exclude<MediaAttribute<Kind>, (typeof mediaKindAttributes)[Kind][number]> }[MediaKind]
+// fails the type check with the name of the TorrentMedia attribute missing from mediaKindAttributes
+type NoMissingMediaKindAttribute<Missing extends never> = Missing
+// oxlint-disable-next-line no-unused-vars -- only declared for the type check above
+type AllMediaKindAttributesListed = NoMissingMediaKindAttribute<MissingMediaKindAttribute>
+export const isAttributeUsed = (attribute: keyof TorrentMediaAttributes | 'mediainfo', mediaKind: MediaKind): boolean =>
+  // only software has no mediainfo, same as the clearing trigger of the torrents
+  attribute === 'mediainfo' ? mediaKind !== 'software' : mediaKindAttributes[mediaKind].some((listedAttribute) => listedAttribute === attribute)
 
 export const siteHighlightLink = (itemType: SiteHighlightItemType, id: number): string => {
   switch (itemType) {
@@ -87,43 +167,15 @@ export const getEditionGroupSlug = (editionGroup: EditionGroupInfoLite): string 
     return date
   }
 
-  if (editionGroup.release_date) {
-    let dateRange = ''
-    if (editionGroup.additional_information?.date_from) {
-      dateRange += formatReleaseDate(editionGroup.additional_information.date_from, editionGroup.release_date_only_year_known) + ' to '
-    }
-    dateRange += formatReleaseDate(editionGroup.release_date, editionGroup.release_date_only_year_known)
-
-    let itemRange = ''
-    if (editionGroup.additional_information?.first_item) {
-      itemRange = ` (${editionGroup.additional_information.first_item} to ${editionGroup.additional_information.last_item})`
-    }
-
-    attributes.push(`${dateRange}${itemRange}`)
-  } else {
-    attributes.push(null)
-  }
+  attributes.push(editionGroup.release_date ? formatReleaseDate(editionGroup.release_date, editionGroup.release_date_only_year_known) : null)
   if (editionGroup.name) {
     attributes.push(editionGroup.name)
   }
-  if (editionGroup.additional_information?.format) {
-    attributes.push(editionGroup.additional_information.format)
-  }
-
-  if (editionGroup.additional_information?.label) {
-    attributes.push(editionGroup.additional_information.label)
-  }
-  if (editionGroup.additional_information?.catalogue_number) {
-    attributes.push(editionGroup.additional_information.catalogue_number)
-  }
-  if (editionGroup.additional_information?.isbn_13) {
-    attributes.push(editionGroup.additional_information.isbn_13)
-  }
-  if (editionGroup.source) {
-    attributes.push(editionGroup.source)
-  }
-  if (editionGroup.additional_information?.location) {
-    attributes.push(editionGroup.additional_information.location)
+  const { book_format, record_label, catalogue_number, isbn_13, location } = getEditionGroupAttributes(editionGroup.details)
+  for (const attribute of [book_format, record_label, catalogue_number, isbn_13, editionGroup.source, location]) {
+    if (attribute) {
+      attributes.push(attribute)
+    }
   }
   if (editionGroup.distributor) {
     attributes.push(editionGroup.distributor)
@@ -134,17 +186,19 @@ export const getEditionGroupSlug = (editionGroup: EditionGroupInfoLite): string 
   // release_date isn't always mandatory
   return `${first ? first + ' - ' : ''}${rest}`
 }
-export const getFeatures = (contentType: ContentType, format: string = '', source: Source | null = null): Features[] => {
-  let features: Features[] = []
-  if (source === Source.PhysicalBook) {
-    features = features.concat([Features.Ocr])
+// same as features_of_media_kind() in the database
+export const getFeatures = (mediaKind: MediaKind): Features[] => {
+  switch (mediaKind) {
+    case 'video':
+      return [Features.Hdr, Features.Hdr10, Features.Hdr102, Features.Dv, Features.Commentary, Features.Remux, Features._3D]
+    case 'music':
+    case 'spoken_audio':
+      return [Features.Cue]
+    case 'ebook':
+      return [Features.Ocr]
+    case 'software':
+      return []
   }
-  if ((contentType == ContentType.Book && format === 'audiobook') || contentType == ContentType.Music) {
-    features = features.concat([Features.Cue])
-  } else if (videoContentTypes.includes(contentType)) {
-    features = features.concat([Features.Hdr, Features.Hdr10, Features.Hdr102, Features.Dv, Features.Commentary, Features.Remux, Features._3D])
-  }
-  return features
 }
 export const getLanguages = (): Language[] => {
   return Object.values(Language)
@@ -402,23 +456,6 @@ export const getSelectableContainers = () => {
   ]
 }
 
-export const isAttributeUsed = (attribute: keyof Torrent | keyof TorrentRequest, contentType: ContentType): boolean => {
-  switch (attribute) {
-    case 'mediainfo':
-    case 'video_codec':
-    case 'video_resolution':
-    case 'video_resolution_other_x':
-    case 'video_resolution_other_y':
-    case 'audio_channels':
-    case 'subtitle_languages':
-      return videoContentTypes.includes(contentType)
-    case 'audio_bitrate_sampling':
-    case 'audio_codec':
-      return audioContentTypes.includes(contentType)
-    default:
-      return true
-  }
-}
 export const scrollToHash = () => {
   ;(function h() {
     const e = document.querySelector(location.hash)

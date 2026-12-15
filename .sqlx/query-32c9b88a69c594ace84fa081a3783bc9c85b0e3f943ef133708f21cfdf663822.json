@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            INSERT INTO edition_groups (title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source, additional_information)\n            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11)\n            RETURNING\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\", additional_information;\n            ",
+  "query": "\n            INSERT INTO edition_groups (\n                title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source,\n                record_label, catalogue_number, location, isbn_13, book_format\n            )\n            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11, $12, $13, $14, $15)\n            RETURNING\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\",\n                edition_group_details(edition_groups) AS \"details!: Json<EditionGroupDetails>\";\n            ",
   "describe": {
     "columns": [
       {
@@ -174,14 +174,9 @@
       },
       {
         "ordinal": 13,
-        "name": "additional_information",
+        "name": "details!: Json<EditionGroupDetails>",
         "type_info": "Jsonb",
-        "origin": {
-          "Table": {
-            "table": "edition_groups",
-            "name": "additional_information"
-          }
-        }
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -222,7 +217,21 @@
             }
           }
         },
-        "Jsonb"
+        "Text",
+        "Text",
+        "Text",
+        "Bpchar",
+        {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        }
       ]
     },
     "nullable": [
@@ -239,8 +248,8 @@
       false,
       false,
       true,
-      true
+      null
     ]
   },
-  "hash": "9ef77ddb37cb7df28f4e4e8b9d6ee38b88d54e87a1668cb81537ff10a830c629"
+  "hash": "32c9b88a69c594ace84fa081a3783bc9c85b0e3f943ef133708f21cfdf663822"
 }

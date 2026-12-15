@@ -15,7 +15,6 @@ sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "i
 thiserror.workspace = true
 chrono = { workspace = true, features = ["serde"] }
 ringmap = { workspace = true, features = ["serde"] }
-actix-web.workspace = true
 log.workspace = true
 tracing.workspace = true
 opentelemetry.workspace = true

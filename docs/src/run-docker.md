@@ -32,9 +32,9 @@ Also don't forget to use `sudo` if you aren't in the `docker` group!
     ```
     
     This starts the core services:
-    - PostgreSQL database (`db`) and automatic schema migrations (`init_db`)
+    - PostgreSQL database (`db`)
     - Redis cache (`redis`)
-    - Backend API and periodic task runner (`backend`)
+    - Backend API and periodic task runner (`backend`), which applies the database migrations on startup
     - BitTorrent tracker (`tracker`, listening on host port `8081`)
     - Frontend UI and reverse proxy (`frontend`, powered by Caddy on host port `5173`)
 
@@ -80,7 +80,6 @@ By default, Docker Compose uses development credentials (`arcadia` / `password`)
 
 Docker Compose automatically propagates credentials from `.env` across the stack:
 - **`db`**: Configures PostgreSQL user, password, database, and healthcheck.
-- **`init_db`**: Injects `DATABASE_URL` for running schema migrations.
 - **`redis`**: Configures Redis server password authentication (`--requirepass`).
 - **`backend` & `tracker`**: Injects database and Redis credentials via environment variables, overriding values from `config.yml`. Leave the `database:` and `redis:` sections commented out in `config.yml` (any values placed there are overridden and ignored).
 
@@ -104,18 +103,7 @@ Edit `Caddyfile` with your domain names, and set `api.reverse_proxy_client_ip_he
 
 ## Upgrading
 
-For routine updates:
-
-```bash
-git fetch && git pull
-docker compose up -d --build
-```
-
-The `init_db` container automatically runs pending incremental database migrations before the backend starts.
-
-> [!WARNING]
-> Because Arcadia is under rapid development, database schema changes are often committed directly to the baseline migration (`backend/storage/migrations/20250312215600_initdb.sql`) rather than distributed as incremental migrations. When this happens, `init_db` will fail with an SQLx checksum mismatch error.
-> When pulling updates with baseline schema changes, follow the [Schema Migration Upgrade Guide](upgrade.md#2-upgrading-across-schema-changes) to dump, recreate, and restore your database.
+See the [Upgrading guide](upgrade.md).
 
 ## Troubleshooting
 

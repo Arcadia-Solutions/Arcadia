@@ -191,7 +191,10 @@ async fn main() -> std::io::Result<()> {
         log::info!("Rate limiting not configured - no request is rate limited");
     }
 
-    log::info!("Server running at http://{server_url}");
+    log::info!(
+        "{OTEL_SERVICE_NAME} {} running at http://{server_url}",
+        env!("CARGO_PKG_VERSION")
+    );
 
     let server = HttpServer::new(move || {
         let cors = Cors::permissive();

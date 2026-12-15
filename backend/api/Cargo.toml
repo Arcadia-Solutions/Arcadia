@@ -1,6 +1,6 @@
 [package]
 name = "arcadia-api"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 license = "AGPL-3.0"
 # every file in tests/ is a module of the single `it` binary, so the app is linked once

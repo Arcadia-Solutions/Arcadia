@@ -176,7 +176,7 @@ EOF
 
 seed_docker() {
     dc up -d --wait db redis ergo_database elysia_database
-    dc run --rm init_db
+    cat backend/storage/migrations/*.sql | pg
     pg < backend/storage/migrations/fixtures/fixtures.sql
     # redis_data is backed up raw, so it needs content: the fingerprint compares the bytes of every
     # file and a restore has to bring them back. The periodic saves are switched off, so that redis

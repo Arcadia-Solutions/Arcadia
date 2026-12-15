@@ -49,7 +49,16 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .update_torrent_request(&form, torrent_request.id)
         .await?;
 
-    if let Some(edits) = compute_diff(&torrent_request, &updated_torrent_request, &["updated_at"]) {
+    if let Some(edits) = compute_diff(
+        &torrent_request,
+        &updated_torrent_request,
+        &[
+            "updated_at",
+            "filled_by_user_id",
+            "filled_by_torrent_id",
+            "filled_at",
+        ],
+    ) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "torrent_request".to_string(),

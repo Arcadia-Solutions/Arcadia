@@ -1160,16 +1160,23 @@ LANGUAGE SQL STABLE AS $$
     JOIN title_groups tg ON tg.id = eg.title_group_id
     WHERE eg.id = t.edition_group_id
 $$;
+-- only the keys of the request's media kind are returned, as some callers serialize it without TorrentRequestMedia
 CREATE FUNCTION torrent_request_media(tr torrent_requests) RETURNS JSONB
 LANGUAGE SQL STABLE AS $$
-    SELECT jsonb_build_object(
-        'media_kind', media_kind(tg.content_type, tr.book_format),
-        'languages', tr.languages, 'subtitle_languages', tr.subtitle_languages,
-        'video_codec', tr.video_codec, 'video_resolution', tr.video_resolution,
-        'video_resolution_other_x', tr.video_resolution_other_x, 'video_resolution_other_y', tr.video_resolution_other_y,
-        'audio_codec', tr.audio_codec, 'audio_channels', tr.audio_channels, 'audio_bitrate_sampling', tr.audio_bitrate_sampling
-    )
-    FROM title_groups tg
+    SELECT jsonb_build_object('media_kind', kind) || CASE kind
+        WHEN 'video' THEN jsonb_build_object(
+            'languages', tr.languages, 'subtitle_languages', tr.subtitle_languages,
+            'video_codec', tr.video_codec, 'video_resolution', tr.video_resolution,
+            'video_resolution_other_x', tr.video_resolution_other_x, 'video_resolution_other_y', tr.video_resolution_other_y,
+            'audio_codec', tr.audio_codec, 'audio_channels', tr.audio_channels, 'audio_bitrate_sampling', tr.audio_bitrate_sampling
+        )
+        WHEN 'music' THEN jsonb_build_object('audio_codec', tr.audio_codec, 'audio_bitrate_sampling', tr.audio_bitrate_sampling)
+        WHEN 'spoken_audio' THEN jsonb_build_object(
+            'languages', tr.languages, 'audio_codec', tr.audio_codec, 'audio_bitrate_sampling', tr.audio_bitrate_sampling
+        )
+        ELSE jsonb_build_object('languages', tr.languages)
+    END
+    FROM title_groups tg, media_kind(tg.content_type, tr.book_format) kind
     WHERE tg.id = tr.title_group_id
 $$;
 -- The following triggers clear the attributes that don't exist for the content type or media kind of a row,

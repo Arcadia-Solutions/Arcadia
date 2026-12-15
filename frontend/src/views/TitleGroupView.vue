@@ -377,6 +377,7 @@ const fetchTitleGroup = () => {
     const torrentsHaveResolution = torrentsHaveAttribute('video_resolution')
     if (torrentsHaveResolution && !resolutionInSortingOptions) selectableSortingOptions.unshift('video_resolution')
     else if (!torrentsHaveResolution && resolutionInSortingOptions) selectableSortingOptions.splice(selectableSortingOptions.indexOf('video_resolution'), 1)
+    if (!selectableSortingOptions.includes(sortBy.value)) sortBy.value = 'edition'
     /*
       For series, the title group name just holds the season name (i.e. 'Season 1')
       so we want to show the series name itself in the document title as well.

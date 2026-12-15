@@ -1,4 +1,7 @@
-use crate::models::user_badge::{UserBadgeCriteria, UserBadgeType};
+use crate::{
+    models::user_badge::{UserBadgeCriteria, UserBadgeType},
+    utils::tag_expression::parse_tag_expression,
+};
 use arcadia_common::error::{Error, Result};
 
 /// Returns the parsed criteria, None for manual badges
@@ -34,11 +37,17 @@ pub fn validate_badge_criteria_shape(
                     UserBadgeCriteria::TitleGroupRatings { .. }
                 )
             );
-            if shapes_match {
-                Ok(Some(parsed))
-            } else {
-                Err(Error::UserBadgeCriteriaMismatch)
+            if !shapes_match {
+                return Err(Error::UserBadgeCriteriaMismatch);
             }
+            // an invalid tag expression would make the badge evaluation skip the badge
+            if let UserBadgeCriteria::TorrentsUploaded { search, .. }
+            | UserBadgeCriteria::TitleGroupRatings { search, .. } = &parsed
+                && let Some(tags) = &search.title_group_tags
+            {
+                parse_tag_expression(tags).map_err(Error::InvalidTagExpression)?;
+            }
+            Ok(Some(parsed))
         }
     }
 }
@@ -143,6 +152,16 @@ mod tests {
         assert!(
             validate_badge_criteria_shape(&UserBadgeType::AccountAge, Some(&account_age)).is_ok()
         );
+    }
+
+    #[test]
+    fn invalid_tag_expression_is_rejected() {
+        let mut torrents = torrents_uploaded_criteria();
+        torrents["search"]["title_group_tags"] = json!("(action");
+        assert!(matches!(
+            validate_badge_criteria_shape(&UserBadgeType::TorrentsUploaded, Some(&torrents)),
+            Err(Error::InvalidTagExpression(_))
+        ));
     }
 
     #[test]

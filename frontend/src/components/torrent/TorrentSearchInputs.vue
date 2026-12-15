@@ -273,9 +273,10 @@ const bookFormatFilterAvailable = computed(() => {
   const contentTypes = searchForm.value.title_group_content_type ?? []
   return contentTypes.length === 1 && contentTypes[0] === ContentType.Book
 })
-// a hidden format filter would still exclude every non-book result
-watch(bookFormatFilterAvailable, (available) => {
-  if (!available) searchForm.value.edition_group_book_format = []
+// a hidden format filter would still exclude every non-book result. a form loaded from the url keeps its
+// format filter, it is only cleared when the content types of the current form change
+watch([bookFormatFilterAvailable, searchForm], ([available, form], [, previousForm]) => {
+  if (!available && form === previousForm) form.edition_group_book_format = []
 })
 
 // the tag query supports boolean operators, so the autocompletion only completes the tag under the cursor

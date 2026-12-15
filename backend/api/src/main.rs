@@ -34,7 +34,7 @@ async fn main() -> std::io::Result<()> {
         writeln!(std::io::stdout(), "{}", ApiDoc::openapi().to_pretty_json()?)?;
         return Ok(());
     }
-    let config = arcadia_shared::config::load::<Config>();
+    let config = Config::load();
 
     arcadia_shared::telemetry::init_telemetry(
         &config.telemetry,

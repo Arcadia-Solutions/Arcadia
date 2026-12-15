@@ -13,6 +13,8 @@
 #     `database` and `redis` sections below are only needed for bare-metal installations.
 #
 # Nothing is reloaded at runtime: changing a value means restarting the affected service.
+# A key no service knows (misspelled, or renamed by an upgrade) is reported with a warning at
+# startup, a missing or invalid one makes the service refuse to start.
 #
 # Environment Variable Overrides:
 #   Any setting in this file can be overridden (or provided without this file) via

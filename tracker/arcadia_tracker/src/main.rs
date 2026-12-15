@@ -15,7 +15,7 @@ const OTEL_SERVICE_NAME: &str = "arcadia-tracker";
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
-    let config = arcadia_shared::config::load::<Config>();
+    let config = Config::load();
 
     arcadia_shared::telemetry::init_telemetry(
         &config.telemetry,

@@ -30,3 +30,9 @@ You can also search for `TODO`s in the code and pick one of those tasks. If you 
 - Never modify an existing migration of `backend/storage/migrations`: every deployed database has it applied already, so a schema change goes in a new migration (see [Developer Setup](dev-setup.md#database-migrations)).
 
 - For better code quality, we use [clippy](https://github.com/rust-lang/rust-clippy) in our CI pipeline. You can set your editor to run `cargo clippy` instead of `cargo check` (on file save, etc.).
+
+## Releasing
+
+1. Bump the version in `[workspace.package]` of the root `Cargo.toml` and in `frontend/package.json` (then run `npm install` in `frontend/` to update its lockfile)
+2. Rename the `Unreleased` section of `CHANGELOG.md` to the new version and its release date
+3. Commit, then tag the commit `vX.Y.Z` and publish a GitHub release with the changelog section as its notes

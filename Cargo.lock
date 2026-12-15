@@ -346,7 +346,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-api"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-cors",
  "actix-http",
@@ -402,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-common"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-web",
  "jsonwebtoken",
@@ -418,7 +418,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-periodic-tasks"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "arcadia-common",
  "arcadia-shared",
@@ -432,7 +432,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-shared"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "chrono 0.4.45",
@@ -458,7 +458,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-storage"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-multipart",
  "actix-web",
@@ -491,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia_tracker"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-http",
  "actix-web",

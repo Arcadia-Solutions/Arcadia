@@ -30,7 +30,10 @@ async fn main() -> std::io::Result<()> {
 
     let telemetry_enabled = config.telemetry.otlp_endpoint.is_some();
     let server_url = format!("{}:{}", config.tracker.host, config.tracker.port);
-    log::info!("Server running at http://{server_url}");
+    log::info!(
+        "{OTEL_SERVICE_NAME} {} running at http://{server_url}",
+        env!("CARGO_PKG_VERSION")
+    );
 
     let arc = Data::new(Tracker::new(config).await);
 

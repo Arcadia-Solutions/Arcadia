@@ -27,4 +27,6 @@ You can also search for `TODO`s in the code and pick one of those tasks. If you 
 
 - If you make changes to/add sql queries with `sqlx`, you need to run `cargo sqlx prepare --workspace` at the repository root before committing your changes. It reads the database from the `DATABASE_URL` environment variable (see [Developer Setup](dev-setup.md)), not from `config.yml`. This command will generate some files that allow the queries to be tested without a database running. Our CI pipeline relies on that, and will fail if the command hasn't been ran. You can setup a [git pre-commit hook](https://www.slingacademy.com/article/git-pre-commit-hook-a-practical-guide-with-examples/) if you want.
 
+- Never modify an existing migration of `backend/storage/migrations`: every deployed database has it applied already, so a schema change goes in a new migration (see [Developer Setup](dev-setup.md#database-migrations)).
+
 - For better code quality, we use [clippy](https://github.com/rust-lang/rust-clippy) in our CI pipeline. You can set your editor to run `cargo clippy` instead of `cargo check` (on file save, etc.).

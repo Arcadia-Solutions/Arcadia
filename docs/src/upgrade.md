@@ -2,37 +2,35 @@
 
 This guide covers updating an existing Arcadia deployment for both **Docker Compose** and **Bare-Metal** installations.
 
----
+Before upgrading, read the [changelog](https://github.com/Arcadia-Solutions/arcadia/blob/main/CHANGELOG.md) entries of every version between yours and the new one: breaking changes are listed there, with what has to be done. Make a [backup](backup.md) first.
 
-## 1. Routine Updates (No Schema Changes)
+The backend applies the new database migrations on startup, so there is nothing to run by hand. The tracker has to be started after it. Bare-metal builds use `SQLX_OFFLINE=true` so that the queries are checked against the committed `.sqlx` cache, not against the database, which does not have the new schema yet.
 
-When pulling updates that do not alter database migrations in `backend/storage/migrations/`:
+## Docker
 
-### Docker:
 ```bash
-git fetch && git pull
+git fetch --tags && git checkout vX.Y.Z
 docker compose up -d --build
 ```
-The `init_db` container automatically applies any pending incremental migrations and starts the application stack.
 
-### Bare-Metal:
+The tracker waits for the backend to be healthy, after the migrations are applied.
+
+## Bare-Metal
+
 ```bash
-git fetch && git pull
-cargo build -p arcadia-api --release
-cargo build -p arcadia_tracker --release
+git fetch --tags && git checkout vX.Y.Z
+SQLX_OFFLINE=true cargo build -p arcadia-api --release
+SQLX_OFFLINE=true cargo build -p arcadia_tracker --release
 cd frontend && npm install && npm run build && cd ..
 ```
-Restart your backend (`arcadia-api`) and tracker (`arcadia_tracker`) processes or systemd services.
 
----
+Restart the backend (`arcadia-api`), then the tracker (`arcadia_tracker`).
 
-## 2. Upgrading Across Schema Changes
+## Installations Set Up Before 1.0.0
 
-Because Arcadia is currently under rapid development, database schema changes are often committed directly to the baseline migration (`backend/storage/migrations/20250312215600_initdb.sql`) rather than distributed as incremental migration scripts.
+Before the first release, schema changes were made by editing the initial migration (`backend/storage/migrations/20250312215600_initdb.sql`) in place. On a database created from an earlier version of it, the backend logs a warning on startup, keeps the current schema and only applies the migrations that came after it.
 
-When upstream commits alter `20250312215600_initdb.sql`, running `sqlx migrate run` (or letting the Docker `init_db` service run) directly against an existing database will fail with a checksum mismatch error.
-
-Use the following procedure to migrate your data into the updated schema.
+If that schema lags behind the one of 1.0.0, queries using the missing columns or tables fail. Bring the database to the 1.0.0 schema once with the procedure below, which recreates it and restores the data in it.
 
 > [!NOTE]
 > In the commands below, replace `arcadia` with your configured database username or database name if you modified defaults in `.env` (Docker) or `config.yml` (bare-metal).
@@ -71,41 +69,33 @@ pg_dump -U arcadia -d arcadia --data-only --column-inserts -T _sqlx_migrations >
 > [!IMPORTANT]
 > Verify that `arcadia-data.sql` exists, is non-empty, and is stored in a safe backup location before proceeding.
 
-### Step 2: Pull Latest Commits
+### Step 2: Check Out 1.0.0
 
 ```bash
-git fetch && git pull
+git fetch --tags && git checkout v1.0.0
 ```
 
-### Step 3: Recreate Database and Apply Schema
+### Step 3: Recreate the Database and Apply the Schema
 
-Drop and recreate the database, then run the updated schema migration:
+Drop and recreate the database, then start the backend once so that it applies the migrations, and stop it again before restoring the data:
 
 **Docker:**
 ```bash
-# Stop backend and tracker to release existing database connections
 docker compose stop backend tracker
-
-# Drop and recreate the database
 docker compose exec -T db dropdb -U arcadia arcadia
 docker compose exec -T db createdb -U arcadia arcadia
-
-# Rebuild init_db image with the new migrations and apply schema
-docker compose build init_db
-docker compose run --rm init_db
+docker compose up -d --build --wait backend
+docker compose stop backend
 ```
 
 **Bare-Metal:**
-Stop backend and tracker services and then:
+Stop the backend and tracker services, then:
 ```bash
-# drop and recreate the database
 dropdb -U arcadia arcadia
 createdb -U arcadia arcadia
-# run the new migrations
-cd backend/storage
-sqlx migrate run --database-url postgresql://arcadia:your_password@localhost:5432/arcadia
-cd ../..
+SQLX_OFFLINE=true cargo build -p arcadia-api --release
 ```
+Start the backend, wait for it to log that the server is running, and stop it.
 
 ### Step 4: Clear Pre-seeded Default Rows
 
@@ -141,9 +131,7 @@ Restore the dump while temporarily disabling foreign-key triggers (`session_repl
 (echo "SET session_replication_role = 'replica';"; cat arcadia-data.sql; echo "SET session_replication_role = 'default';") | psql -U arcadia -d arcadia -v ON_ERROR_STOP=1
 ```
 
-### Step 6: Recompile and Restart
-
-Start the stack with updated code and dependencies:
+### Step 6: Start Arcadia
 
 **Docker:**
 ```bash
@@ -152,8 +140,7 @@ docker compose up -d --build
 
 **Bare-Metal:**
 ```bash
-cargo build -p arcadia-api --release
-cargo build -p arcadia_tracker --release
+SQLX_OFFLINE=true cargo build -p arcadia_tracker --release
 cd frontend && npm install && npm run build && cd ..
 ```
-Restart your backend (`arcadia-api`) and tracker (`arcadia_tracker`) processes or systemd services.
+Start the backend, then the tracker.

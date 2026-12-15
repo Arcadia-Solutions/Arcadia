@@ -1,7 +1,7 @@
 //! Tests of the `config.yml` parsing. Behaviour built on top of a configuration section
 //! belongs to the test file of that feature; this file only covers how the file itself is read.
 
-use arcadia_api::config::RateLimitsConfig;
+use arcadia_api::config::{Config, RateLimitsConfig};
 use arcadia_storage::models::arcadia_settings::HttpMethod;
 
 #[test]
@@ -47,4 +47,12 @@ rules: []
         parsed.is_err(),
         "a quota of zero request must be rejected when the configuration is loaded"
     );
+}
+
+#[test]
+fn test_example_configuration_has_no_unknown_key() {
+    let unknown_keys = arcadia_shared::test_helpers::example_configuration_unknown_keys::<Config>(
+        Config::OTHER_SERVICES_KEYS,
+    );
+    assert!(unknown_keys.is_empty(), "unknown keys: {unknown_keys:?}");
 }

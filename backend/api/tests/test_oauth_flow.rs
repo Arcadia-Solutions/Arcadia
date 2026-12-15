@@ -44,7 +44,7 @@ async fn create_test_app_with_client_and_login(
     impl Service<Request, Response = ServiceResponse, Error = Error>,
     LoginResponse,
 ) {
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.oidc = Some(OidcConfig {
         issuer: TEST_ISSUER.parse().unwrap(),
         client_id: TEST_CLIENT_ID.to_string(),

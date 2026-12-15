@@ -15,6 +15,22 @@ pub struct Config {
     pub api: ApiConfig,
 }
 
+impl Config {
+    /// The backend reads the rest of the `api` section. Its `tracker` keys are listed one by one
+    /// so that a misspelled tracker key is still reported, the backend ignoring this section.
+    pub const OTHER_SERVICES_KEYS: &[&str] = &[
+        "api",
+        "tracker.name",
+        "tracker.url",
+        "tracker.url_internal",
+        "tracker.torrent_source_tag",
+    ];
+
+    pub fn load() -> Self {
+        arcadia_shared::config::load(Self::OTHER_SERVICES_KEYS)
+    }
+}
+
 /// The only part of the api section the tracker needs.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct ApiConfig {
@@ -133,5 +149,18 @@ impl<'de> Deserialize<'de> for AllowedTorrentClientSet {
             .collect::<HashSet<Vec<u8>>>();
 
         Ok(Self { clients })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn example_configuration_has_no_unknown_key() {
+        let unknown_keys = arcadia_shared::test_helpers::example_configuration_unknown_keys::<Config>(
+            Config::OTHER_SERVICES_KEYS,
+        );
+        assert!(unknown_keys.is_empty(), "unknown keys: {unknown_keys:?}");
     }
 }

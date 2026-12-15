@@ -38,7 +38,7 @@ async fn test_reset_database_to_fixtures(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_demo_mode_refuses_password_change(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.api.demo_mode = true;
     let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
     let user = login_as(&service, TestUser::Standard).await;

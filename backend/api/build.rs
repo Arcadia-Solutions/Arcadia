@@ -32,7 +32,8 @@ fn main() {
         println!("cargo::rerun-if-changed={}", path.display());
     }
 
-    if config::load::<Configuration>().api.demo_mode {
+    // the rest of the `api` section is read by the backend itself, it is not unknown
+    if config::load::<Configuration>(&["api"]).api.demo_mode {
         println!("cargo::rustc-cfg=demo_mode");
     }
 }

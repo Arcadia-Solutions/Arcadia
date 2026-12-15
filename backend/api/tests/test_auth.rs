@@ -114,7 +114,7 @@ async fn test_registration_ip_only_trusts_the_configured_proxy_header(pool: PgPo
     );
 
     // behind a reverse proxy, the address it appended last is used
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.api.reverse_proxy_client_ip_header_name = Some("X-Forwarded-For".to_string());
     let service = create_test_app_with_config(pool.clone(), MockRedisPool::default(), config).await;
     let resp = call_service(&service, register("proxied_user", "proxied@testdomain.com")).await;
@@ -831,7 +831,7 @@ async fn test_expired_token_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let service = create_test_app(pool, MockRedisPool::default()).await;
 
-    let config = arcadia_shared::config::load::<Config>();
+    let config = Config::load();
     let issued_at = Utc::now() - TimeDelta::hours(2);
     let claims = Claims {
         sub: 100,

@@ -29,5 +29,6 @@ chrono = { workspace = true, features = ["serde"] }
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork"] }
 
 [dev-dependencies]
+arcadia-shared = { workspace = true, features = ["test-helpers"] }
 actix-http.workspace = true
 yaml_serde.workspace = true

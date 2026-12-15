@@ -22,7 +22,7 @@ async fn irc_login(
     account_name: &str,
     passphrase: &str,
 ) -> Value {
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.ergo.auth_callback_token = Some(CALLBACK_TOKEN.to_string());
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
@@ -119,7 +119,7 @@ async fn test_irc_auth_rejects_an_account_without_irc_password(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_irc_password"))]
 async fn test_irc_auth_fails_when_irc_is_disabled(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.ergo.auth_callback_token = None;
     let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
 

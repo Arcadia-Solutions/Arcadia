@@ -1,0 +1,429 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                id, info_hash as \"info_hash: InfoHash\", upload_factor, download_factor, seeders, leechers,\n                times_completed, grabbed, edition_group_id, created_at, updated_at,\n                created_by_id,\n                deleted_at AS \"deleted_at!: _\",\n                deleted_by_id AS \"deleted_by_id!: _\",\n                extras AS \"extras!: _\",\n                release_name, release_group, description, file_amount_per_type,\n                uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,\n                container, size,\n                features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)\n                    AS \"media!: TorrentMedia\",\n                extra_text,\n                bonus_points_snatch_cost\n            FROM torrents\n            WHERE id = $1 AND deleted_at is NULL\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "info_hash: InfoHash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "info_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "upload_factor",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "upload_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "download_factor",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "download_factor"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "seeders",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "seeders"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "leechers",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "leechers"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "times_completed",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "times_completed"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "grabbed",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "grabbed"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "edition_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "edition_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "created_by_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "created_by_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "deleted_at!: _",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "deleted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "deleted_by_id!: _",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "deleted_by_id"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "extras!: _",
+        "type_info": {
+          "Custom": {
+            "name": "extras_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "extras_enum",
+                  "kind": {
+                    "Enum": [
+                      "booklet",
+                      "manual",
+                      "behind_the_scenes",
+                      "deleted_scenes",
+                      "featurette",
+                      "trailer",
+                      "other"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "extras"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "release_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "release_name"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "release_group",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "release_group"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "file_amount_per_type",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "file_amount_per_type"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "uploaded_as_anonymous",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "uploaded_as_anonymous"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "upload_method",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "upload_method"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "file_list",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "file_list"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "mediainfo",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "mediainfo"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "trumpable",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "trumpable"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "staff_checked",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "staff_checked"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "container",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "size",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "size"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "features!: _",
+        "type_info": {
+          "Custom": {
+            "name": "features_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "features_enum",
+                  "kind": {
+                    "Enum": [
+                      "HDR",
+                      "HDR 10",
+                      "HDR 10+",
+                      "DV",
+                      "Commentary",
+                      "Remux",
+                      "3D",
+                      "Cue",
+                      "OCR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "features"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "media!: TorrentMedia",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 29,
+        "name": "extra_text",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "extra_text"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "bonus_points_snatch_cost",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "bonus_points_snatch_cost"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      false
+    ]
+  },
+  "hash": "7f73535d33cf8341a3e05b8bf933d154a3a49a0aa9c8f885838c20e3d3930261"
+}

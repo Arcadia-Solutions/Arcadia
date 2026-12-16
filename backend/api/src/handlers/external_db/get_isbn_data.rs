@@ -11,14 +11,15 @@ use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
         artist::{AffiliatedArtistHierarchy, UserCreatedAffiliatedArtist, UserCreatedArtist},
-        edition_group::{UserCreatedEditionGroup, create_default_edition_group},
+        edition_group::{
+            EditionGroupAttributes, UserCreatedEditionGroup, create_default_edition_group,
+        },
         title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
     },
     redis::RedisPoolInterface,
 };
 use chrono::{DateTime, NaiveDate};
 use serde::Deserialize;
-use serde_json::json;
 
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
@@ -207,9 +208,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     };
 
     let edition_group = UserCreatedEditionGroup {
-        additional_information: Some(
-            json!({"isbn_13": book.isbn_13.unwrap_or(vec![]).first().unwrap_or(&"".to_string())}),
-        ),
+        attributes: EditionGroupAttributes {
+            isbn_13: book.isbn_13.and_then(|isbn_13| isbn_13.into_iter().next()),
+            ..EditionGroupAttributes::default()
+        },
         ..create_default_edition_group()
     };
 

@@ -1,0 +1,270 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                id, title_group_id, edition_name, book_format AS \"book_format: _\", release_group,\n                created_at, updated_at, created_by_id, description,\n                container, features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = torrent_requests.id)\n                    AS \"media!: TorrentRequestMedia\",\n                source AS \"source!: _\",\n                filled_by_user_id, filled_by_torrent_id, filled_at\n            FROM torrent_requests\n            WHERE id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "title_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "title_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "edition_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "edition_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "book_format: _",
+        "type_info": {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "book_format"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "release_group",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "release_group"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_by_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "created_by_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "container",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "features!: _",
+        "type_info": {
+          "Custom": {
+            "name": "features_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "features_enum",
+                  "kind": {
+                    "Enum": [
+                      "HDR",
+                      "HDR 10",
+                      "HDR 10+",
+                      "DV",
+                      "Commentary",
+                      "Remux",
+                      "3D",
+                      "Cue",
+                      "OCR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "features"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "media!: TorrentRequestMedia",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "source!: _",
+        "type_info": {
+          "Custom": {
+            "name": "source_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "source_enum",
+                  "kind": {
+                    "Enum": [
+                      "CD",
+                      "Vinyl",
+                      "Web",
+                      "Soundboard",
+                      "SACD",
+                      "DAT",
+                      "Cassette",
+                      "Blu-Ray",
+                      "LaserDisc",
+                      "DVD",
+                      "HD-DVD",
+                      "HDTV",
+                      "PDTV",
+                      "TV",
+                      "VHS",
+                      "Mixed",
+                      "Physical Book",
+                      "Unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "filled_by_user_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "filled_by_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "filled_by_torrent_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "filled_by_torrent_id"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "filled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "filled_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "bf6420daee9c7ef1be1fc22b38c8c959131a9eb4ca89d0e35cb6940b8b69e0f4"
+}

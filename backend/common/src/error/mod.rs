@@ -284,6 +284,12 @@ pub enum Error {
     #[error("torrent file invalid")]
     TorrentFileInvalid,
 
+    #[error("invalid language: {0}")]
+    InvalidLanguage(String),
+
+    #[error("invalid feature: {0}")]
+    InvalidFeature(String),
+
     #[error("torrent is too large, the maximum size is {0} bytes")]
     TorrentTooLarge(u64),
 
@@ -652,6 +658,9 @@ pub enum Error {
     #[error("invalid isbn")]
     InvalidIsbn,
 
+    #[error("the format of a book is required")]
+    BookFormatRequired,
+
     #[error("comic vine data fetching not available")]
     ComicVineDataFetchingNotAvailable,
 
@@ -934,6 +943,8 @@ impl actix_web::ResponseError for Error {
             | Error::WrongUsernameOrPassword
             | Error::InvalidOrExpiredPasswordResetToken
             | Error::TorrentFileInvalid
+            | Error::InvalidLanguage(_)
+            | Error::InvalidFeature(_)
             | Error::TorrentTooLarge(_)
             | Error::InvalidUserIdOrTorrentId
             | Error::ForumThreadNameEmpty
@@ -992,6 +1003,7 @@ impl actix_web::ResponseError for Error {
             | Error::TitleGroupRatingRangeInverted
             | Error::IpNotPublic
             | Error::InvalidIsbn
+            | Error::BookFormatRequired
             | Error::NoPublicRatingProvider(_) => StatusCode::BAD_REQUEST,
 
             // 401 Unauthorized

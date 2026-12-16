@@ -1,0 +1,594 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                tr.id AS tr_id,\n                tr.title_group_id AS tr_title_group_id,\n                tr.created_at AS tr_created_at,\n                tr.updated_at AS tr_updated_at,\n                tr.created_by_id AS tr_created_by_id,\n                tr.filled_by_user_id AS tr_filled_by_user_id,\n                tr.filled_by_torrent_id AS tr_filled_by_torrent_id,\n                tr.filled_at AS tr_filled_at,\n                tr.edition_name AS tr_edition_name,\n                tr.book_format AS \"tr_book_format: _\",\n                tr.source AS \"tr_source!: _\",\n                tr.release_group AS tr_release_group,\n                tr.description AS tr_description,\n                tr.container AS \"tr_container!\",\n                tr.features AS \"tr_features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = tr.id) AS \"tr_media!: TorrentRequestMedia\",\n                u.id AS \"created_by_id!\",\n                u.username AS \"created_by_username!\",\n                u.warned AS \"created_by_warned!\",\n                u.banned AS \"created_by_banned!\",\n                filled_by_user.id AS \"filled_by_id?\",\n                filled_by_user.username AS \"filled_by_username?\",\n                filled_by_user.warned AS \"filled_by_warned?\",\n                filled_by_user.banned AS \"filled_by_banned?\",\n                tg.id AS tg_id,\n                tg.name AS tg_name,\n                tg.content_type AS \"tg_content_type!: _\",\n                tg.original_release_date AS tg_original_release_date,\n                tg.original_release_date_only_year_known AS tg_original_release_date_only_year_known,\n                tg.covers AS \"tg_covers!\",\n                tg.platform AS \"tg_platform: _\",\n                COALESCE(\n                    (SELECT SUM(trv.bounty_upload)::BIGINT\n                     FROM torrent_request_votes trv\n                     WHERE trv.torrent_request_id = tr.id),\n                    0::BIGINT\n                ) AS \"bounty_upload!\",\n                COALESCE(\n                    (SELECT SUM(trv.bounty_bonus_points)::BIGINT\n                     FROM torrent_request_votes trv\n                     WHERE trv.torrent_request_id = tr.id),\n                    0::BIGINT\n                ) AS \"bounty_bonus_points!\",\n                COALESCE(\n                    (SELECT COUNT(DISTINCT trv2.created_by_id)::BIGINT\n                     FROM torrent_request_votes trv2\n                     WHERE trv2.torrent_request_id = tr.id),\n                    0::BIGINT\n                ) AS \"user_votes_amount!\",\n                s.id AS \"series_id?\",\n                s.name AS \"series_name?\",\n                strc.created_at AS \"subscribed_at?\"\n            FROM torrent_requests tr\n            JOIN title_groups tg ON tr.title_group_id = tg.id\n            JOIN users u ON u.id = tr.created_by_id\n            LEFT JOIN users filled_by_user ON filled_by_user.id = tr.filled_by_user_id\n            LEFT JOIN series s ON s.id = tg.series_id\n            LEFT JOIN subscriptions_torrent_request_comments strc ON strc.torrent_request_id = tr.id AND strc.user_id = $7\n            WHERE ($1::TEXT IS NULL OR tg.name ILIKE '%' || $1 || '%' OR EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $1 || '%'))\n              AND ($4 OR tr.filled_at IS NULL)\n              AND ($7::INT IS NULL OR strc.id IS NOT NULL)\n            ORDER BY\n                CASE WHEN $5 = 'name' AND $6 = 'asc' THEN tg.name END ASC,\n                CASE WHEN $5 = 'name' AND $6 = 'desc' THEN tg.name END DESC,\n                CASE WHEN $5 = 'subscribed_at' AND $6 = 'asc' THEN strc.created_at END ASC,\n                CASE WHEN $5 = 'subscribed_at' AND $6 = 'desc' THEN strc.created_at END DESC,\n                CASE WHEN $5 = 'upload' AND $6 = 'asc' THEN (SELECT COALESCE(SUM(trv.bounty_upload), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END ASC,\n                CASE WHEN $5 = 'upload' AND $6 = 'desc' THEN (SELECT COALESCE(SUM(trv.bounty_upload), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END DESC,\n                CASE WHEN $5 = 'bonus_points' AND $6 = 'asc' THEN (SELECT COALESCE(SUM(trv.bounty_bonus_points), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END ASC,\n                CASE WHEN $5 = 'bonus_points' AND $6 = 'desc' THEN (SELECT COALESCE(SUM(trv.bounty_bonus_points), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END DESC,\n                CASE WHEN $5 = 'voters' AND $6 = 'asc' THEN (SELECT COALESCE(COUNT(DISTINCT trv.created_by_id), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END ASC,\n                CASE WHEN $5 = 'voters' AND $6 = 'desc' THEN (SELECT COALESCE(COUNT(DISTINCT trv.created_by_id), 0) FROM torrent_request_votes trv WHERE trv.torrent_request_id = tr.id) END DESC,\n                CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN tr.created_at END ASC,\n                CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN tr.created_at END DESC,\n                CASE WHEN $5 = 'requested_by' AND $6 = 'asc' THEN u.username END ASC,\n                CASE WHEN $5 = 'requested_by' AND $6 = 'desc' THEN u.username END DESC,\n                CASE WHEN $5 = 'filled_at' AND $6 = 'asc' THEN tr.filled_at END ASC NULLS LAST,\n                CASE WHEN $5 = 'filled_at' AND $6 = 'desc' THEN tr.filled_at END DESC NULLS LAST,\n                CASE WHEN $5 = 'filled_by' AND $6 = 'asc' THEN filled_by_user.username END ASC NULLS LAST,\n                CASE WHEN $5 = 'filled_by' AND $6 = 'desc' THEN filled_by_user.username END DESC NULLS LAST,\n                tr.id DESC\n            LIMIT $2 OFFSET $3\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "tr_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "tr_title_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "title_group_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "tr_created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "tr_updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "tr_created_by_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "created_by_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tr_filled_by_user_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "filled_by_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "tr_filled_by_torrent_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "filled_by_torrent_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "tr_filled_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "filled_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "tr_edition_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "edition_name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "tr_book_format: _",
+        "type_info": {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "book_format"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "tr_source!: _",
+        "type_info": {
+          "Custom": {
+            "name": "source_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "source_enum",
+                  "kind": {
+                    "Enum": [
+                      "CD",
+                      "Vinyl",
+                      "Web",
+                      "Soundboard",
+                      "SACD",
+                      "DAT",
+                      "Cassette",
+                      "Blu-Ray",
+                      "LaserDisc",
+                      "DVD",
+                      "HD-DVD",
+                      "HDTV",
+                      "PDTV",
+                      "TV",
+                      "VHS",
+                      "Mixed",
+                      "Physical Book",
+                      "Unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "source"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "tr_release_group",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "release_group"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "tr_description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "tr_container!",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "container"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "tr_features!: _",
+        "type_info": {
+          "Custom": {
+            "name": "features_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "features_enum",
+                  "kind": {
+                    "Enum": [
+                      "HDR",
+                      "HDR 10",
+                      "HDR 10+",
+                      "DV",
+                      "Commentary",
+                      "Remux",
+                      "3D",
+                      "Cue",
+                      "OCR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "features"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "tr_media!: TorrentRequestMedia",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "created_by_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "created_by_username!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "created_by_warned!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "warned"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "created_by_banned!",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "banned"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "filled_by_id?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "filled_by_username?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "filled_by_warned?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "warned"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "filled_by_banned?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "banned"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "tg_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "tg_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "tg_content_type!: _",
+        "type_info": {
+          "Custom": {
+            "name": "content_type_enum",
+            "kind": {
+              "Enum": [
+                "movie",
+                "video",
+                "tv_show",
+                "music",
+                "podcast",
+                "software",
+                "book",
+                "live_performance",
+                "collection"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "content_type"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "tg_original_release_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "original_release_date"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "tg_original_release_date_only_year_known",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "original_release_date_only_year_known"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "tg_covers!",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "covers"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "tg_platform: _",
+        "type_info": {
+          "Custom": {
+            "name": "platform_enum",
+            "kind": {
+              "Enum": [
+                "Linux",
+                "MacOS",
+                "IOS",
+                "AppleBandaiPippin",
+                "AppleII",
+                "Android",
+                "Windows",
+                "DOS",
+                "Xbox",
+                "Xbox360",
+                "XboxOne",
+                "XboxSeriesXS",
+                "Playstation",
+                "Playstation2",
+                "Playstation3",
+                "Playstation4",
+                "Playstation5",
+                "PlaystationPortable",
+                "PlaystationVita",
+                "GameBoy",
+                "GameBoyAdvance",
+                "GameBoyColor",
+                "NES",
+                "SNES",
+                "N64",
+                "ThreeDS",
+                "New3DS",
+                "DS",
+                "VirtualBoy",
+                "GameCube",
+                "Wii",
+                "WiiU",
+                "Switch",
+                "Switch2",
+                "Dreamcast",
+                "GameGear",
+                "MasterSystem",
+                "MegaDrive",
+                "Pico",
+                "Saturn",
+                "SG1000",
+                "Atari2600",
+                "Atari5200",
+                "Atari7800",
+                "AtariJaguar",
+                "AtariLynx",
+                "AtariST",
+                "AmstradCPC",
+                "BandaiWonderSwan",
+                "BandaiWonderSwanColor",
+                "Commodore64",
+                "Commodore128",
+                "CommodoreAmiga",
+                "AmigaCD32",
+                "CommodorePlus4",
+                "CommodoreVIC20"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "platform"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "bounty_upload!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 32,
+        "name": "bounty_bonus_points!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 33,
+        "name": "user_votes_amount!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 34,
+        "name": "series_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "series",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "series_name?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "series",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "subscribed_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "subscriptions_torrent_request_comments",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Int8",
+        "Bool",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      null,
+      null,
+      null,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eab0c9f9fedb1c939d9e56ce34563f24704f14d9b5f038a0c3df1b9feb26fd36"
+}

@@ -21,14 +21,12 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
-import { isAttributeUsed } from '@/services/helpers'
-import type { ContentType, TorrentRequest } from '@/services/api-schema'
+import type { TorrentRequest } from '@/services/api-schema'
 
 const { t } = useI18n()
 
 const props = defineProps<{
   torrentRequest: TorrentRequest
-  contentType: ContentType
 }>()
 
 function addIfPresent(arr: string[], value: string | string[] | undefined | null, specify_any: boolean, name?: string, prefix?: string) {
@@ -44,39 +42,40 @@ const computedSlug = computed<string[][]>(() => {
   const features: string[] = []
   const releaseGroup: string[] = []
 
-  if (isAttributeUsed('video_resolution', props?.contentType)) {
-    if (
-      props.torrentRequest.video_resolution.includes('Other') &&
-      'video_resolution_other_x' in props.torrentRequest &&
-      'video_resolution_other_y' in props.torrentRequest
-    ) {
-      firstPart.push(`${props.torrentRequest.video_resolution_other_x}x${props.torrentRequest.video_resolution_other_y}`)
-    } else if (props.torrentRequest.video_resolution.length > 0) {
-      firstPart.push(props.torrentRequest.video_resolution.join(', '))
+  if (props.torrentRequest.book_format) {
+    firstPart.push(props.torrentRequest.book_format)
+  }
+  const media = props.torrentRequest.media
+  if ('video_resolution' in media) {
+    if (media.video_resolution.includes('Other') && media.video_resolution_other_x && media.video_resolution_other_y) {
+      firstPart.push(`${media.video_resolution_other_x}x${media.video_resolution_other_y}`)
+    } else if (media.video_resolution.length > 0) {
+      firstPart.push(media.video_resolution.join(', '))
     }
   }
-
-  if (isAttributeUsed('video_codec', props?.contentType)) {
-    addIfPresent(firstPart, props.torrentRequest.video_codec, false, 'video_codec', 'torrent')
+  if ('video_codec' in media) {
+    addIfPresent(firstPart, media.video_codec, false, 'video_codec', 'torrent')
   }
-
-  if (props.contentType !== 'music') {
+  // the container of music is usually the same as its codec (flac), only the codec is shown
+  if (media.media_kind !== 'music') {
     addIfPresent(firstPart, props.torrentRequest.container, false, 'container', 'torrent')
   }
-
-  if (isAttributeUsed('audio_codec', props?.contentType)) {
-    addIfPresent(firstPart, props.torrentRequest.audio_codec, false, 'audio_codec', 'torrent')
+  if ('audio_codec' in media) {
+    addIfPresent(firstPart, media.audio_codec, false, 'audio_codec', 'torrent')
   }
-  addIfPresent(firstPart, props.torrentRequest.audio_channels, false, 'audio_channels', 'torrent')
-  if (isAttributeUsed('audio_bitrate_sampling', props?.contentType)) {
-    addIfPresent(firstPart, props.torrentRequest.audio_bitrate_sampling, false, 'audio_bitrate_sampling', 'torrent')
+  if ('audio_channels' in media) {
+    addIfPresent(firstPart, media.audio_channels, false, 'audio_channels', 'torrent')
   }
-
-  if (props.torrentRequest.languages.length === 1 && props.torrentRequest.languages[0] !== 'English') {
-    firstPart.push(props.torrentRequest.languages[0])
+  if ('audio_bitrate_sampling' in media) {
+    addIfPresent(firstPart, media.audio_bitrate_sampling, false, 'audio_bitrate_sampling', 'torrent')
   }
-  if (props.torrentRequest.languages.length > 1) {
-    firstPart.push(t('torrent.multi_language'))
+  if ('languages' in media) {
+    if (media.languages.length === 1 && media.languages[0] !== 'English') {
+      firstPart.push(media.languages[0])
+    }
+    if (media.languages.length > 1) {
+      firstPart.push(t('torrent.multi_language'))
+    }
   }
 
   if (props.torrentRequest.features) {

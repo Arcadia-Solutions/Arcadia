@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO edition_groups (\n                title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source,\n                record_label, catalogue_number, location, isbn_13, book_format\n            )\n            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11, $12, $13, $14, $15)\n            RETURNING id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "edition_groups",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Date",
+        "Bool",
+        "Int4",
+        "Text",
+        "Varchar",
+        "TextArray",
+        "TextArray",
+        {
+          "Custom": {
+            "name": "source_enum",
+            "kind": {
+              "Enum": [
+                "CD",
+                "Vinyl",
+                "Web",
+                "Soundboard",
+                "SACD",
+                "DAT",
+                "Cassette",
+                "Blu-Ray",
+                "LaserDisc",
+                "DVD",
+                "HD-DVD",
+                "HDTV",
+                "PDTV",
+                "TV",
+                "VHS",
+                "Mixed",
+                "Physical Book",
+                "Unknown"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Text",
+        "Bpchar",
+        {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6fa3c8783991aad5a6442cd63ea7b73b329abece44248e5773c4a908de82f935"
+}

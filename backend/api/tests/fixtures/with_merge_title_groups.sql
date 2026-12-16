@@ -7,10 +7,10 @@ VALUES
   (12, 'Different Content Type Group', '{}', NOW(), NOW(), 1, 'Software description', '{}', '{}', '{}', 'software', '{}');
 
 -- Edition groups: one on source, one on target
-INSERT INTO edition_groups (id, title_group_id, name, release_date, release_date_only_year_known, created_at, updated_at, created_by_id, description, distributor, covers, external_links, source, additional_information)
+INSERT INTO edition_groups (id, title_group_id, name, release_date, release_date_only_year_known, created_at, updated_at, created_by_id, description, distributor, covers, external_links, source)
 VALUES
-  (10, 10, 'Source Edition', '2020-01-01', false, NOW(), NOW(), 1, 'Source edition desc', '', '{}', '{}', 'Web', '{}'),
-  (11, 11, 'Target Edition', '2020-01-01', false, NOW(), NOW(), 1, 'Target edition desc', '', '{}', '{}', 'Web', '{}');
+  (10, 10, 'Source Edition', '2020-01-01', false, NOW(), NOW(), 1, 'Source edition desc', '', '{}', '{}', 'Web'),
+  (11, 11, 'Target Edition', '2020-01-01', false, NOW(), NOW(), 1, 'Target edition desc', '', '{}', '{}', 'Web');
 
 -- Torrents: one per edition group
 INSERT INTO torrents (id, edition_group_id, created_at, updated_at, created_by_id, info_hash, info_dict, languages, release_name, release_group, description, file_amount_per_type, uploaded_as_anonymous, file_list, mediainfo, trumpable, staff_checked, container, size, audio_codec, audio_bitrate, audio_bitrate_sampling, features, subtitle_languages)

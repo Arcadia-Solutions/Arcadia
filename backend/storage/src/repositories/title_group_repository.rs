@@ -2,7 +2,11 @@ use crate::{
     connection_pool::ConnectionPool,
     models::{
         artist::{AffiliatedArtistHierarchy, Artist, ArtistRole},
-        edition_group::{EditionGroup, EditionGroupHierarchy, Source},
+        common::build_from_json_columns,
+        edition_group::{
+            BookFormat, EditionGroup, EditionGroupDetails, EditionGroupDetailsColumns,
+            EditionGroupHierarchy, Source,
+        },
         entity::{AffiliatedEntityHierarchy, Entity, EntityRole},
         series::SeriesLite,
         title_group::{
@@ -12,12 +16,11 @@ use crate::{
         },
         title_group_comment::TitleGroupCommentHierarchy,
         title_group_tag::UserCreatedTitleGroupTag,
-        torrent::{
-            AudioBitrateSampling, AudioChannels, AudioCodec, Extras, Features, Language,
-            PeerStatus, TorrentHierarchy, VideoCodec, VideoResolution,
-        },
+        torrent::{Extras, Features, Language, PeerStatus, TorrentHierarchy, TorrentMedia},
         torrent_report::TorrentReport,
-        torrent_request::{TorrentRequest, TorrentRequestBounty, TorrentRequestHierarchyLite},
+        torrent_request::{
+            TorrentRequest, TorrentRequestBounty, TorrentRequestHierarchyLite, TorrentRequestMedia,
+        },
         user::{UserLite, UserLiteAvatar, UserPermission},
     },
 };
@@ -148,7 +151,8 @@ impl ConnectionPool {
                     id, title_group_id, name, release_date, release_date_only_year_known,
                     created_at, updated_at, created_by_id, description, distributor,
                     covers, external_links, source AS "source: Source",
-                    additional_information
+                    (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)
+                        AS "details!: EditionGroupDetails"
                 FROM edition_groups
                 WHERE title_group_id = $1
                 ORDER BY release_date
@@ -167,17 +171,9 @@ impl ConnectionPool {
                     t.release_name, t.release_group, t.description,
                     t.file_amount_per_type, t.uploaded_as_anonymous, t.file_list,
                     t.mediainfo, t.trumpable, t.staff_checked,
-                    t.languages AS "languages: Vec<Language>",
-                    t.container, t.size, t.duration,
-                    t.audio_codec AS "audio_codec: AudioCodec",
-                    t.audio_bitrate,
-                    t.audio_bitrate_sampling AS "audio_bitrate_sampling: AudioBitrateSampling",
-                    t.audio_channels AS "audio_channels: AudioChannels",
-                    t.video_codec AS "video_codec: VideoCodec",
+                    t.container, t.size,
                     t.features AS "features: Vec<Features>",
-                    t.subtitle_languages AS "subtitle_languages: Vec<Language>",
-                    t.video_resolution AS "video_resolution: VideoResolution",
-                    t.video_resolution_other_x, t.video_resolution_other_y,
+                    (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = t.id) AS "media!: TorrentMedia",
                     t.extra_text, t.bonus_points_snatch_cost, t.upload_method,
                     CASE WHEN t.seeders = 0
                          THEN (SELECT MAX(ta.last_seen_seeding_at)
@@ -284,18 +280,13 @@ impl ConnectionPool {
                     tr.id, tr.title_group_id, tr.created_at, tr.updated_at, tr.created_by_id,
                     tr.filled_by_user_id, tr.filled_by_torrent_id, tr.filled_at,
                     tr.edition_name,
+                    tr.book_format AS "book_format: BookFormat",
                     tr.source AS "source: Vec<Source>",
                     tr.release_group, tr.description,
-                    tr.languages AS "languages: Vec<Language>",
                     tr.container,
-                    tr.audio_codec AS "audio_codec: Vec<AudioCodec>",
-                    tr.audio_channels AS "audio_channels: Vec<AudioChannels>",
-                    tr.audio_bitrate_sampling AS "audio_bitrate_sampling: Vec<AudioBitrateSampling>",
-                    tr.video_codec AS "video_codec: Vec<VideoCodec>",
                     tr.features AS "features: Vec<Features>",
-                    tr.subtitle_languages AS "subtitle_languages: Vec<Language>",
-                    tr.video_resolution AS "video_resolution: Vec<VideoResolution>",
-                    tr.video_resolution_other_x, tr.video_resolution_other_y,
+                    (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = tr.id)
+                        AS "media!: TorrentRequestMedia",
                     u.id AS "u_id!", u.username AS "u_username!",
                     u.warned AS "u_warned!", u.banned AS "u_banned!",
                     fu.id AS "fu_id?", fu.username AS "fu_username?",
@@ -485,20 +476,10 @@ impl ConnectionPool {
                 mediainfo: row.mediainfo,
                 trumpable: row.trumpable,
                 staff_checked: row.staff_checked,
-                languages: row.languages,
                 container: row.container,
                 size: row.size,
-                duration: row.duration,
-                audio_codec: row.audio_codec,
-                audio_bitrate: row.audio_bitrate,
-                audio_bitrate_sampling: row.audio_bitrate_sampling,
-                audio_channels: row.audio_channels,
-                video_codec: row.video_codec,
                 features: row.features,
-                subtitle_languages: row.subtitle_languages,
-                video_resolution: row.video_resolution,
-                video_resolution_other_x: row.video_resolution_other_x,
-                video_resolution_other_y: row.video_resolution_other_y,
+                media: row.media,
                 extra_text: row.extra_text,
                 reports: reports_by_torrent.remove(&row.id).unwrap_or_default(),
                 peer_status: if let Some(&is_seeder) = active_peers_by_torrent.get(&row.id) {
@@ -545,7 +526,7 @@ impl ConnectionPool {
                 covers: eg.covers,
                 external_links: eg.external_links,
                 source: eg.source,
-                additional_information: eg.additional_information.map(Into::into),
+                details: eg.details,
                 torrents: torrents_by_edition_group.remove(&eg.id).unwrap_or_default(),
             })
             .collect();
@@ -642,20 +623,13 @@ impl ConnectionPool {
                     filled_by_torrent_id: row.filled_by_torrent_id,
                     filled_at: row.filled_at,
                     edition_name: row.edition_name,
+                    book_format: row.book_format,
                     source: row.source,
                     release_group: row.release_group,
                     description: row.description,
-                    languages: row.languages,
                     container: row.container,
-                    audio_codec: row.audio_codec,
-                    audio_channels: row.audio_channels,
-                    audio_bitrate_sampling: row.audio_bitrate_sampling,
-                    video_codec: row.video_codec,
                     features: row.features,
-                    subtitle_languages: row.subtitle_languages,
-                    video_resolution: row.video_resolution,
-                    video_resolution_other_x: row.video_resolution_other_x,
-                    video_resolution_other_y: row.video_resolution_other_y,
+                    media: row.media,
                 },
                 created_by: UserLite {
                     id: row.u_id,
@@ -823,7 +797,7 @@ impl ConnectionPool {
                                     'release_date_only_year_known', eg.release_date_only_year_known,
                                     'distributor', eg.distributor,
                                     'source', eg.source,
-                                    'additional_information', eg.additional_information
+                                    'details', (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = eg.id)
                                 )
                             ) FILTER (WHERE eg.id IS NOT NULL),
                             '[]'::jsonb
@@ -864,9 +838,19 @@ impl ConnectionPool {
         .fetch_one(&self.pool)
         .await?;
 
-        Ok(title_groups
+        let mut title_groups = title_groups
             .jsonb_agg
-            .unwrap_or_else(|| serde_json::Value::Array(vec![])))
+            .unwrap_or_else(|| serde_json::Value::Array(vec![]));
+        let edition_groups = title_groups
+            .as_array_mut()
+            .into_iter()
+            .flatten()
+            .filter_map(|title_group| title_group.get_mut("edition_groups")?.as_array_mut())
+            .flatten();
+        for details in edition_groups.filter_map(|edition_group| edition_group.get_mut("details")) {
+            build_from_json_columns::<EditionGroupDetailsColumns, EditionGroupDetails>(details)?;
+        }
+        Ok(title_groups)
     }
 
     /// The creator of a title group can edit it, other users need the `EditTitleGroup` permission
@@ -948,6 +932,11 @@ impl ConnectionPool {
         edited_title_group: &EditedTitleGroup,
         title_group_id: i32,
     ) -> Result<TitleGroup> {
+        let mut transaction = self.pool.begin().await?;
+
+        let previous_content_type =
+            Self::find_title_group_content_type(&mut *transaction, title_group_id).await?;
+
         sqlx::query!(
             r#"
             UPDATE title_groups
@@ -989,11 +978,51 @@ impl ConnectionPool {
             edited_title_group.content_type as _,
             edited_title_group.screenshots as _
         )
-        .execute(&self.pool)
+        .execute(&mut *transaction)
         .await
         .map_err(|e| Error::ErrorWhileUpdatingTitleGroup(e.to_string()))?;
 
+        if previous_content_type != edited_title_group.content_type {
+            Self::clear_edition_group_attributes_of_other_content_types(
+                &mut transaction,
+                title_group_id,
+            )
+            .await?;
+            let edition_group_ids = sqlx::query_scalar!(
+                "SELECT id FROM edition_groups WHERE title_group_id = $1",
+                title_group_id
+            )
+            .fetch_all(&mut *transaction)
+            .await?;
+            Self::clear_torrent_attributes_of_other_media_kinds(
+                &mut transaction,
+                &edition_group_ids,
+            )
+            .await?;
+            Self::clear_torrent_request_attributes_of_other_content_types(
+                &mut transaction,
+                title_group_id,
+            )
+            .await?;
+        }
+
+        transaction.commit().await?;
+
         self.find_title_group(title_group_id).await
+    }
+
+    /// Locks the title group row until the end of the caller's transaction, so that writes
+    /// depending on the content type can't interleave with a content type change
+    pub(crate) async fn find_title_group_content_type(
+        executor: impl PgExecutor<'_>,
+        title_group_id: i32,
+    ) -> Result<ContentType> {
+        Ok(sqlx::query_scalar!(
+            r#"SELECT content_type AS "content_type: ContentType" FROM title_groups WHERE id = $1 FOR NO KEY UPDATE"#,
+            title_group_id
+        )
+        .fetch_one(executor)
+        .await?)
     }
 
     pub async fn assign_title_group_to_series(

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            INSERT INTO edition_groups (title_group_id, name, release_date, release_date_only_year_known, created_by_id, description, distributor, covers, external_links, source, additional_information)\n            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::source_enum, $11)\n            RETURNING\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\", additional_information;\n            ",
+  "query": "\n            SELECT\n                id, title_group_id, name, release_date, release_date_only_year_known,\n                created_at, updated_at, created_by_id, description,\n                distributor, covers AS \"covers!: _\", external_links AS \"external_links!: _\",\n                source AS \"source: _\",\n                (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)\n                    AS \"details!: EditionGroupDetails\"\n            FROM edition_groups\n            WHERE id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -174,55 +174,14 @@
       },
       {
         "ordinal": 13,
-        "name": "additional_information",
+        "name": "details!: EditionGroupDetails",
         "type_info": "Jsonb",
-        "origin": {
-          "Table": {
-            "table": "edition_groups",
-            "name": "additional_information"
-          }
-        }
+        "origin": "Expression"
       }
     ],
     "parameters": {
       "Left": [
-        "Int4",
-        "Text",
-        "Date",
-        "Bool",
-        "Int4",
-        "Text",
-        "Varchar",
-        "TextArray",
-        "TextArray",
-        {
-          "Custom": {
-            "name": "source_enum",
-            "kind": {
-              "Enum": [
-                "CD",
-                "Vinyl",
-                "Web",
-                "Soundboard",
-                "SACD",
-                "DAT",
-                "Cassette",
-                "Blu-Ray",
-                "LaserDisc",
-                "DVD",
-                "HD-DVD",
-                "HDTV",
-                "PDTV",
-                "TV",
-                "VHS",
-                "Mixed",
-                "Physical Book",
-                "Unknown"
-              ]
-            }
-          }
-        },
-        "Jsonb"
+        "Int4"
       ]
     },
     "nullable": [
@@ -239,8 +198,8 @@
       false,
       false,
       true,
-      true
+      null
     ]
   },
-  "hash": "9ef77ddb37cb7df28f4e4e8b9d6ee38b88d54e87a1668cb81537ff10a830c629"
+  "hash": "cc6bb9e343c8d50aef7ea2e616a6f5e8724faec0cf68244a23a958564274e694"
 }

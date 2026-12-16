@@ -532,6 +532,15 @@ export const BonusPointsLogOrderByColumn = {
 export type BonusPointsLogOrderByColumn = typeof BonusPointsLogOrderByColumn[keyof typeof BonusPointsLogOrderByColumn];
 
 
+
+export const BookFormat = {
+    Ebook: 'ebook',
+    Audiobook: 'audiobook'
+} as const;
+
+export type BookFormat = typeof BookFormat[keyof typeof BookFormat];
+
+
 export interface BuyFreeleechTokensRequest {
     'quantity': number;
 }
@@ -1140,7 +1149,11 @@ export interface EditedDonation {
     'note'?: string | null;
 }
 export interface EditedEditionGroup {
-    'additional_information': { [key: string]: string; };
+    'book_format'?: BookFormat;
+    'catalogue_number'?: string;
+    'isbn_13'?: string;
+    'location'?: string;
+    'record_label'?: string;
     'covers': Array<string>;
     'description'?: string | null;
     'distributor'?: string | null;
@@ -1235,30 +1248,37 @@ export interface EditedTitleGroupTag {
     'synonyms': Array<string>;
 }
 export interface EditedTorrent {
-    'audio_bitrate'?: number | null;
-    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
-    'audio_channels'?: AudioChannels | null;
-    'audio_codec'?: AudioCodec | null;
+    /**
+     * in kb/s
+     */
+    'audio_bitrate'?: number;
+    'audio_bitrate_sampling'?: AudioBitrateSampling;
+    'audio_channels'?: AudioChannels;
+    'audio_codec'?: AudioCodec;
+    /**
+     * in seconds
+     */
+    'duration'?: number;
+    'languages': Array<Language>;
+    'subtitle_languages': Array<Language>;
+    'version'?: string;
+    'video_codec'?: VideoCodec;
+    'video_resolution'?: VideoResolution;
+    'video_resolution_other_x'?: number;
+    'video_resolution_other_y'?: number;
     'bonus_points_snatch_cost': number;
     'container': string;
     'description'?: string | null;
-    'duration'?: number | null;
     'edition_group_id': number;
     'extra_text'?: string | null;
     'extras': Array<Extras>;
     'features': Array<Features>;
     'id': number;
-    'languages': Array<Language>;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
-    'subtitle_languages': Array<Language>;
     'trumpable'?: string | null;
     'uploaded_as_anonymous': boolean;
-    'video_codec'?: VideoCodec | null;
-    'video_resolution'?: VideoResolution | null;
-    'video_resolution_other_x'?: number | null;
-    'video_resolution_other_y'?: number | null;
 }
 
 
@@ -1318,11 +1338,11 @@ export interface EditedWikiArticle {
     'title': string;
 }
 export interface EditionGroup {
-    'additional_information': { [key: string]: string; };
     'covers': Array<string>;
     'created_at': string;
     'created_by_id': number;
     'description'?: string | null;
+    'details': EditionGroupDetails;
     'distributor'?: string | null;
     'external_links': Array<string>;
     'id': number;
@@ -1335,12 +1355,125 @@ export interface EditionGroup {
 }
 
 
+/**
+ * The columns of the attributes that only exist for some content types, as sent by the client
+ */
+export interface EditionGroupAttributes {
+    'book_format'?: BookFormat | null;
+    'catalogue_number'?: string | null;
+    'isbn_13'?: string | null;
+    'location'?: string | null;
+    'record_label'?: string | null;
+}
+
+
+/**
+ * @type EditionGroupDetails
+ * The attributes of an edition group that depend on the content type of its title group
+ */
+export type EditionGroupDetails = EditionGroupDetailsOneOf | EditionGroupDetailsOneOf1 | EditionGroupDetailsOneOf2 | EditionGroupDetailsOneOf3 | EditionGroupDetailsOneOf4 | EditionGroupDetailsOneOf5 | EditionGroupDetailsOneOf6 | EditionGroupDetailsOneOf7 | EditionGroupDetailsOneOf8;
+
+export interface EditionGroupDetailsOneOf {
+    'content_type': EditionGroupDetailsOneOfContentTypeEnum;
+}
+
+export const EditionGroupDetailsOneOfContentTypeEnum = {
+    Movie: 'movie'
+} as const;
+
+export type EditionGroupDetailsOneOfContentTypeEnum = typeof EditionGroupDetailsOneOfContentTypeEnum[keyof typeof EditionGroupDetailsOneOfContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf1 {
+    'content_type': EditionGroupDetailsOneOf1ContentTypeEnum;
+}
+
+export const EditionGroupDetailsOneOf1ContentTypeEnum = {
+    Video: 'video'
+} as const;
+
+export type EditionGroupDetailsOneOf1ContentTypeEnum = typeof EditionGroupDetailsOneOf1ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf1ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf2 {
+    'content_type': EditionGroupDetailsOneOf2ContentTypeEnum;
+}
+
+export const EditionGroupDetailsOneOf2ContentTypeEnum = {
+    TvShow: 'tv_show'
+} as const;
+
+export type EditionGroupDetailsOneOf2ContentTypeEnum = typeof EditionGroupDetailsOneOf2ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf2ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf3 {
+    'catalogue_number'?: string | null;
+    'content_type': EditionGroupDetailsOneOf3ContentTypeEnum;
+    'record_label'?: string | null;
+}
+
+export const EditionGroupDetailsOneOf3ContentTypeEnum = {
+    Music: 'music'
+} as const;
+
+export type EditionGroupDetailsOneOf3ContentTypeEnum = typeof EditionGroupDetailsOneOf3ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf3ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf4 {
+    'content_type': EditionGroupDetailsOneOf4ContentTypeEnum;
+}
+
+export const EditionGroupDetailsOneOf4ContentTypeEnum = {
+    Podcast: 'podcast'
+} as const;
+
+export type EditionGroupDetailsOneOf4ContentTypeEnum = typeof EditionGroupDetailsOneOf4ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf4ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf5 {
+    'content_type': EditionGroupDetailsOneOf5ContentTypeEnum;
+}
+
+export const EditionGroupDetailsOneOf5ContentTypeEnum = {
+    Software: 'software'
+} as const;
+
+export type EditionGroupDetailsOneOf5ContentTypeEnum = typeof EditionGroupDetailsOneOf5ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf5ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf6 {
+    'book_format': BookFormat;
+    'content_type': EditionGroupDetailsOneOf6ContentTypeEnum;
+    'isbn_13'?: string | null;
+}
+
+export const EditionGroupDetailsOneOf6ContentTypeEnum = {
+    Book: 'book'
+} as const;
+
+export type EditionGroupDetailsOneOf6ContentTypeEnum = typeof EditionGroupDetailsOneOf6ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf6ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf7 {
+    'content_type': EditionGroupDetailsOneOf7ContentTypeEnum;
+    'location'?: string | null;
+}
+
+export const EditionGroupDetailsOneOf7ContentTypeEnum = {
+    LivePerformance: 'live_performance'
+} as const;
+
+export type EditionGroupDetailsOneOf7ContentTypeEnum = typeof EditionGroupDetailsOneOf7ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf7ContentTypeEnum];
+
+export interface EditionGroupDetailsOneOf8 {
+    'content_type': EditionGroupDetailsOneOf8ContentTypeEnum;
+}
+
+export const EditionGroupDetailsOneOf8ContentTypeEnum = {
+    Collection: 'collection'
+} as const;
+
+export type EditionGroupDetailsOneOf8ContentTypeEnum = typeof EditionGroupDetailsOneOf8ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf8ContentTypeEnum];
+
 export interface EditionGroupHierarchy {
-    'additional_information': { [key: string]: string; };
     'covers': Array<string>;
     'created_at': string;
     'created_by_id': number;
     'description'?: string | null;
+    'details': EditionGroupDetails;
     'distributor'?: string | null;
     'external_links': Array<string>;
     'id': number;
@@ -1355,8 +1488,8 @@ export interface EditionGroupHierarchy {
 
 
 export interface EditionGroupHierarchyLite {
-    'additional_information': { [key: string]: string; };
     'covers': Array<string>;
+    'details': EditionGroupDetails;
     'distributor'?: string | null;
     'id': number;
     'name'?: string | null;
@@ -1369,7 +1502,7 @@ export interface EditionGroupHierarchyLite {
 
 
 export interface EditionGroupInfoLite {
-    'additional_information': { [key: string]: string; };
+    'details': EditionGroupDetails;
     'distributor'?: string | null;
     'id': number;
     'name'?: string | null;
@@ -3062,24 +3195,19 @@ export interface PaginatedResultsTorrentHierarchyLite {
     'total_items': number;
 }
 export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
-    'audio_bitrate'?: number | null;
-    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
-    'audio_channels'?: AudioChannels | null;
-    'audio_codec'?: AudioCodec | null;
     'bonus_points_snatch_cost': number;
     'container': string;
     'created_at': string;
     'created_by'?: UserLite | null;
     'download_factor': number;
-    'duration'?: number | null;
     'edition_group_id': number;
     'extra_text'?: string | null;
     'extras': Array<Extras>;
     'features': Array<Features>;
     'grabbed': number;
     'id': number;
-    'languages': Array<Language>;
     'leechers': number;
+    'media': TorrentMedia;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -3087,7 +3215,6 @@ export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
     'seeders': number;
     'size': number;
     'staff_checked': boolean;
-    'subtitle_languages': Array<Language>;
     'times_completed': number;
     'trumpable'?: string | null;
     'upload_factor': number;
@@ -3096,10 +3223,6 @@ export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
      * `created_by` is only filled for the uploader themselves and for the users allowed to see the information hidden by the paranoia settings, this tells them the upload is anonymous.
      */
     'uploaded_as_anonymous': boolean;
-    'video_codec'?: VideoCodec | null;
-    'video_resolution'?: VideoResolution | null;
-    'video_resolution_other_x'?: number | null;
-    'video_resolution_other_y'?: number | null;
 }
 
 
@@ -4518,10 +4641,6 @@ export interface TitleGroupsPerReleaseYearDataPoint {
     'year'?: number | null;
 }
 export interface Torrent {
-    'audio_bitrate'?: number | null;
-    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
-    'audio_channels'?: AudioChannels | null;
-    'audio_codec'?: AudioCodec | null;
     'bonus_points_snatch_cost': number;
     'container': string;
     'created_at': string;
@@ -4530,7 +4649,6 @@ export interface Torrent {
     'deleted_by_id'?: number | null;
     'description'?: string | null;
     'download_factor': number;
-    'duration'?: number | null;
     'edition_group_id': number;
     'extra_text'?: string | null;
     'extras': Array<Extras>;
@@ -4540,28 +4658,21 @@ export interface Torrent {
     'grabbed': number;
     'id': number;
     'info_hash': Array<number>;
-    'languages': Array<Language>;
     'leechers': number;
+    'media': TorrentMedia;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
     'seeders': number;
     'size': number;
     'staff_checked': boolean;
-    'subtitle_languages': Array<Language>;
     'times_completed': number;
     'trumpable'?: string | null;
     'updated_at': string;
     'upload_factor': number;
     'upload_method': string;
     'uploaded_as_anonymous': boolean;
-    'video_codec'?: VideoCodec | null;
-    'video_resolution'?: VideoResolution | null;
-    'video_resolution_other_x'?: number | null;
-    'video_resolution_other_y'?: number | null;
 }
-
-
 export interface TorrentActivitiesOverview {
     'bonus_points_formula': string;
     'bonus_points_per_day': number;
@@ -4675,10 +4786,6 @@ export interface TorrentFileList {
     'parent_folder': string;
 }
 export interface TorrentHierarchy {
-    'audio_bitrate'?: number | null;
-    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
-    'audio_channels'?: AudioChannels | null;
-    'audio_codec'?: AudioCodec | null;
     'bonus_points_snatch_cost': number;
     'container': string;
     'created_at': string;
@@ -4686,7 +4793,6 @@ export interface TorrentHierarchy {
     'created_by_id'?: number | null;
     'description'?: string | null;
     'download_factor': number;
-    'duration'?: number | null;
     'edition_group_id': number;
     'extra_text'?: string | null;
     'extras': Array<Extras>;
@@ -4695,12 +4801,12 @@ export interface TorrentHierarchy {
     'file_list': TorrentFileList;
     'grabbed': number;
     'id': number;
-    'languages': Array<Language>;
     /**
      * Last time a peer was seen seeding this torrent. Only set when it has no seeders left.
      */
     'last_seeded_at'?: string | null;
     'leechers': number;
+    'media': TorrentMedia;
     'mediainfo'?: string | null;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
@@ -4713,39 +4819,29 @@ export interface TorrentHierarchy {
     'seeders': number;
     'size': number;
     'staff_checked': boolean;
-    'subtitle_languages': Array<Language>;
     'times_completed': number;
     'trumpable'?: string | null;
     'updated_at': string;
     'upload_factor': number;
     'upload_method': string;
     'uploaded_as_anonymous': boolean;
-    'video_codec'?: VideoCodec | null;
-    'video_resolution'?: VideoResolution | null;
-    'video_resolution_other_x'?: number | null;
-    'video_resolution_other_y'?: number | null;
 }
 
 
 export interface TorrentHierarchyLite {
-    'audio_bitrate'?: number | null;
-    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
-    'audio_channels'?: AudioChannels | null;
-    'audio_codec'?: AudioCodec | null;
     'bonus_points_snatch_cost': number;
     'container': string;
     'created_at': string;
     'created_by'?: UserLite | null;
     'download_factor': number;
-    'duration'?: number | null;
     'edition_group_id': number;
     'extra_text'?: string | null;
     'extras': Array<Extras>;
     'features': Array<Features>;
     'grabbed': number;
     'id': number;
-    'languages': Array<Language>;
     'leechers': number;
+    'media': TorrentMedia;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -4753,7 +4849,6 @@ export interface TorrentHierarchyLite {
     'seeders': number;
     'size': number;
     'staff_checked': boolean;
-    'subtitle_languages': Array<Language>;
     'times_completed': number;
     'trumpable'?: string | null;
     'upload_factor': number;
@@ -4762,12 +4857,115 @@ export interface TorrentHierarchyLite {
      * `created_by` is only filled for the uploader themselves and for the users allowed to see the information hidden by the paranoia settings, this tells them the upload is anonymous.
      */
     'uploaded_as_anonymous': boolean;
+}
+
+
+/**
+ * @type TorrentMedia
+ * The media attributes of a torrent, depending on its media kind
+ */
+export type TorrentMedia = TorrentMediaOneOf | TorrentMediaOneOf1 | TorrentMediaOneOf2 | TorrentMediaOneOf3 | TorrentMediaOneOf4;
+
+/**
+ * The columns of the media attributes, as sent by the client
+ */
+export interface TorrentMediaAttributes {
+    /**
+     * in kb/s
+     */
+    'audio_bitrate'?: number | null;
+    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
+    'audio_channels'?: AudioChannels | null;
+    'audio_codec'?: AudioCodec | null;
+    /**
+     * in seconds
+     */
+    'duration'?: number | null;
+    'languages': Array<Language>;
+    'subtitle_languages': Array<Language>;
+    'version'?: string | null;
     'video_codec'?: VideoCodec | null;
     'video_resolution'?: VideoResolution | null;
     'video_resolution_other_x'?: number | null;
     'video_resolution_other_y'?: number | null;
 }
 
+
+export interface TorrentMediaOneOf {
+    'audio_bitrate'?: number | null;
+    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
+    'audio_channels'?: AudioChannels | null;
+    'audio_codec'?: AudioCodec | null;
+    'duration'?: number | null;
+    'languages': Array<Language>;
+    'media_kind': TorrentMediaOneOfMediaKindEnum;
+    'subtitle_languages': Array<Language>;
+    'video_codec'?: VideoCodec | null;
+    'video_resolution'?: VideoResolution | null;
+    'video_resolution_other_x'?: number | null;
+    'video_resolution_other_y'?: number | null;
+}
+
+export const TorrentMediaOneOfMediaKindEnum = {
+    Video: 'video'
+} as const;
+
+export type TorrentMediaOneOfMediaKindEnum = typeof TorrentMediaOneOfMediaKindEnum[keyof typeof TorrentMediaOneOfMediaKindEnum];
+
+export interface TorrentMediaOneOf1 {
+    'audio_bitrate'?: number | null;
+    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
+    'audio_codec'?: AudioCodec | null;
+    'duration'?: number | null;
+    'media_kind': TorrentMediaOneOf1MediaKindEnum;
+}
+
+export const TorrentMediaOneOf1MediaKindEnum = {
+    Music: 'music'
+} as const;
+
+export type TorrentMediaOneOf1MediaKindEnum = typeof TorrentMediaOneOf1MediaKindEnum[keyof typeof TorrentMediaOneOf1MediaKindEnum];
+
+/**
+ * podcasts and audiobooks
+ */
+export interface TorrentMediaOneOf2 {
+    'audio_bitrate'?: number | null;
+    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
+    'audio_codec'?: AudioCodec | null;
+    'duration'?: number | null;
+    'languages': Array<Language>;
+    'media_kind': TorrentMediaOneOf2MediaKindEnum;
+}
+
+export const TorrentMediaOneOf2MediaKindEnum = {
+    SpokenAudio: 'spoken_audio'
+} as const;
+
+export type TorrentMediaOneOf2MediaKindEnum = typeof TorrentMediaOneOf2MediaKindEnum[keyof typeof TorrentMediaOneOf2MediaKindEnum];
+
+export interface TorrentMediaOneOf3 {
+    'languages': Array<Language>;
+    'media_kind': TorrentMediaOneOf3MediaKindEnum;
+}
+
+export const TorrentMediaOneOf3MediaKindEnum = {
+    Ebook: 'ebook'
+} as const;
+
+export type TorrentMediaOneOf3MediaKindEnum = typeof TorrentMediaOneOf3MediaKindEnum[keyof typeof TorrentMediaOneOf3MediaKindEnum];
+
+export interface TorrentMediaOneOf4 {
+    'languages': Array<Language>;
+    'media_kind': TorrentMediaOneOf4MediaKindEnum;
+    'version'?: string | null;
+}
+
+export const TorrentMediaOneOf4MediaKindEnum = {
+    Software: 'software'
+} as const;
+
+export type TorrentMediaOneOf4MediaKindEnum = typeof TorrentMediaOneOf4MediaKindEnum[keyof typeof TorrentMediaOneOf4MediaKindEnum];
 
 export interface TorrentReport {
     'description': string;
@@ -4777,9 +4975,10 @@ export interface TorrentReport {
     'reported_torrent_id': number;
 }
 export interface TorrentRequest {
-    'audio_bitrate_sampling': Array<AudioBitrateSampling>;
-    'audio_channels': Array<AudioChannels>;
-    'audio_codec': Array<AudioCodec>;
+    /**
+     * only set for books
+     */
+    'book_format'?: BookFormat | null;
     'container': Array<string>;
     'created_at': string;
     'created_by_id': number;
@@ -4790,17 +4989,14 @@ export interface TorrentRequest {
     'filled_by_torrent_id'?: number | null;
     'filled_by_user_id'?: number | null;
     'id': number;
-    'languages': Array<Language>;
+    'media': TorrentRequestMedia;
     'release_group'?: string | null;
     'source': Array<Source>;
-    'subtitle_languages': Array<Language>;
     'title_group_id': number;
     'updated_at': string;
-    'video_codec': Array<VideoCodec>;
-    'video_resolution': Array<VideoResolution>;
-    'video_resolution_other_x'?: number | null;
-    'video_resolution_other_y'?: number | null;
 }
+
+
 export interface TorrentRequestAndAssociatedData {
     'affiliated_artists': Array<AffiliatedArtistHierarchy>;
     'comments': Array<TorrentRequestCommentHierarchy>;
@@ -4864,6 +5060,81 @@ export interface TorrentRequestHierarchyLite {
     'torrent_request': TorrentRequest;
     'user_votes_amount': number;
 }
+/**
+ * @type TorrentRequestMedia
+ * The media attributes requested, depending on the media kind of the request
+ */
+export type TorrentRequestMedia = TorrentMediaOneOf3 | TorrentRequestMediaOneOf | TorrentRequestMediaOneOf1 | TorrentRequestMediaOneOf2 | TorrentRequestMediaOneOf3;
+
+/**
+ * The columns of the media attributes, as sent by the client
+ */
+export interface TorrentRequestMediaAttributes {
+    'audio_bitrate_sampling': Array<AudioBitrateSampling>;
+    'audio_channels': Array<AudioChannels>;
+    'audio_codec': Array<AudioCodec>;
+    'languages': Array<Language>;
+    'subtitle_languages': Array<Language>;
+    'video_codec': Array<VideoCodec>;
+    'video_resolution': Array<VideoResolution>;
+    'video_resolution_other_x'?: number | null;
+    'video_resolution_other_y'?: number | null;
+}
+export interface TorrentRequestMediaOneOf {
+    'audio_bitrate_sampling': Array<AudioBitrateSampling>;
+    'audio_channels': Array<AudioChannels>;
+    'audio_codec': Array<AudioCodec>;
+    'languages': Array<Language>;
+    'media_kind': TorrentRequestMediaOneOfMediaKindEnum;
+    'subtitle_languages': Array<Language>;
+    'video_codec': Array<VideoCodec>;
+    'video_resolution': Array<VideoResolution>;
+    'video_resolution_other_x'?: number | null;
+    'video_resolution_other_y'?: number | null;
+}
+
+export const TorrentRequestMediaOneOfMediaKindEnum = {
+    Video: 'video'
+} as const;
+
+export type TorrentRequestMediaOneOfMediaKindEnum = typeof TorrentRequestMediaOneOfMediaKindEnum[keyof typeof TorrentRequestMediaOneOfMediaKindEnum];
+
+export interface TorrentRequestMediaOneOf1 {
+    'audio_bitrate_sampling': Array<AudioBitrateSampling>;
+    'audio_codec': Array<AudioCodec>;
+    'media_kind': TorrentRequestMediaOneOf1MediaKindEnum;
+}
+
+export const TorrentRequestMediaOneOf1MediaKindEnum = {
+    Music: 'music'
+} as const;
+
+export type TorrentRequestMediaOneOf1MediaKindEnum = typeof TorrentRequestMediaOneOf1MediaKindEnum[keyof typeof TorrentRequestMediaOneOf1MediaKindEnum];
+
+export interface TorrentRequestMediaOneOf2 {
+    'audio_bitrate_sampling': Array<AudioBitrateSampling>;
+    'audio_codec': Array<AudioCodec>;
+    'languages': Array<Language>;
+    'media_kind': TorrentRequestMediaOneOf2MediaKindEnum;
+}
+
+export const TorrentRequestMediaOneOf2MediaKindEnum = {
+    SpokenAudio: 'spoken_audio'
+} as const;
+
+export type TorrentRequestMediaOneOf2MediaKindEnum = typeof TorrentRequestMediaOneOf2MediaKindEnum[keyof typeof TorrentRequestMediaOneOf2MediaKindEnum];
+
+export interface TorrentRequestMediaOneOf3 {
+    'languages': Array<Language>;
+    'media_kind': TorrentRequestMediaOneOf3MediaKindEnum;
+}
+
+export const TorrentRequestMediaOneOf3MediaKindEnum = {
+    Software: 'software'
+} as const;
+
+export type TorrentRequestMediaOneOf3MediaKindEnum = typeof TorrentRequestMediaOneOf3MediaKindEnum[keyof typeof TorrentRequestMediaOneOf3MediaKindEnum];
+
 
 export const TorrentRequestSearchOrderBy = {
     Upload: 'upload',
@@ -4941,6 +5212,7 @@ export interface TorrentRequestWithTitleGroupLite {
 export interface TorrentSearch {
     'artist_id'?: number | null;
     'collage_id'?: number | null;
+    'edition_group_book_format'?: Array<BookFormat>;
     'edition_group_source'?: Array<Source>;
     'order_by_column': TorrentSearchOrderByColumn;
     'order_by_direction': OrderByDirection;
@@ -5140,6 +5412,7 @@ export interface UploadedTorrent {
     'torrent_file': File;
     'trumpable'?: string | null;
     'uploaded_as_anonymous': boolean;
+    'version'?: string | null;
     'video_codec'?: VideoCodec | null;
     'video_resolution'?: VideoResolution | null;
     'video_resolution_other_x'?: number | null;
@@ -5502,7 +5775,11 @@ export interface UserCreatedDonation {
     'note'?: string | null;
 }
 export interface UserCreatedEditionGroup {
-    'additional_information': { [key: string]: string; };
+    'book_format'?: BookFormat;
+    'catalogue_number'?: string;
+    'isbn_13'?: string;
+    'location'?: string;
+    'record_label'?: string;
     'covers': Array<string>;
     'description'?: string | null;
     'distributor'?: string | null;
@@ -5630,21 +5907,27 @@ export interface UserCreatedTorrentRequest {
     'audio_bitrate_sampling': Array<AudioBitrateSampling>;
     'audio_channels': Array<AudioChannels>;
     'audio_codec': Array<AudioCodec>;
+    'languages': Array<Language>;
+    'subtitle_languages': Array<Language>;
+    'video_codec': Array<VideoCodec>;
+    'video_resolution': Array<VideoResolution>;
+    'video_resolution_other_x'?: number;
+    'video_resolution_other_y'?: number;
+    /**
+     * required for books and cleared for the other content types, it decides if the request is for an ebook or an audiobook
+     */
+    'book_format'?: BookFormat | null;
     'container': Array<string>;
     'description'?: string | null;
     'edition_name'?: string | null;
     'features': Array<Features>;
     'initial_vote': UserCreatedTorrentRequestVote;
-    'languages': Array<Language>;
     'release_group'?: string | null;
     'source': Array<Source>;
-    'subtitle_languages': Array<Language>;
     'title_group_id': number;
-    'video_codec': Array<VideoCodec>;
-    'video_resolution': Array<VideoResolution>;
-    'video_resolution_other_x'?: number | null;
-    'video_resolution_other_y'?: number | null;
 }
+
+
 export interface UserCreatedTorrentRequestComment {
     'content': string;
     'torrent_request_id': number;
@@ -7947,6 +8230,7 @@ export interface SearchTorrentsRequest {
     'title_group_category'?: Array<TitleGroupCategory> | null;
     'title_group_tags'?: string | null;
     'edition_group_source'?: Array<Source> | null;
+    'edition_group_book_format'?: Array<BookFormat> | null;
     'torrent_video_resolution'?: Array<VideoResolution> | null;
     'torrent_language'?: Array<Language> | null;
     'torrent_reported'?: boolean | null;
@@ -7969,7 +8253,7 @@ export const searchTorrents = async (request: SearchTorrentsRequest, options?: R
     const response = await globalAxios.request<SearchTorrents200Response>({
         url: `/api/search/torrents/lite`,
         method: 'GET',
-        params: { 'title_group_name': request['title_group_name'], 'title_group_content_type': request['title_group_content_type'], 'title_group_category': request['title_group_category'], 'title_group_tags': request['title_group_tags'], 'title_group_include_empty_groups': request['title_group_include_empty_groups'], 'edition_group_source': request['edition_group_source'], 'torrent_video_resolution': request['torrent_video_resolution'], 'torrent_language': request['torrent_language'], 'torrent_reported': request['torrent_reported'], 'torrent_staff_checked': request['torrent_staff_checked'], 'torrent_trumpable': request['torrent_trumpable'], 'torrent_created_by_id': request['torrent_created_by_id'], 'torrent_snatched_by_id': request['torrent_snatched_by_id'], 'torrent_created_by_username': request['torrent_created_by_username'], 'torrent_snatched_by_username': request['torrent_snatched_by_username'], 'artist_id': request['artist_id'], 'collage_id': request['collage_id'], 'series_id': request['series_id'], 'user_id_bookmarks': request['user_id_bookmarks'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'order_by_public_rating_domain': request['order_by_public_rating_domain'] },
+        params: { 'title_group_name': request['title_group_name'], 'title_group_content_type': request['title_group_content_type'], 'title_group_category': request['title_group_category'], 'title_group_tags': request['title_group_tags'], 'title_group_include_empty_groups': request['title_group_include_empty_groups'], 'edition_group_source': request['edition_group_source'], 'edition_group_book_format': request['edition_group_book_format'], 'torrent_video_resolution': request['torrent_video_resolution'], 'torrent_language': request['torrent_language'], 'torrent_reported': request['torrent_reported'], 'torrent_staff_checked': request['torrent_staff_checked'], 'torrent_trumpable': request['torrent_trumpable'], 'torrent_created_by_id': request['torrent_created_by_id'], 'torrent_snatched_by_id': request['torrent_snatched_by_id'], 'torrent_created_by_username': request['torrent_created_by_username'], 'torrent_snatched_by_username': request['torrent_snatched_by_username'], 'artist_id': request['artist_id'], 'collage_id': request['collage_id'], 'series_id': request['series_id'], 'user_id_bookmarks': request['user_id_bookmarks'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'order_by_public_rating_domain': request['order_by_public_rating_domain'] },
         ...options
     });
     return response.data.data;
@@ -9053,6 +9337,7 @@ export interface CreateTorrentRequest {
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'trumpable'?: string | null;
+    'version'?: string | null;
     'video_codec'?: VideoCodec | null;
     'video_resolution'?: VideoResolution | null;
     'video_resolution_other_x'?: number | null;

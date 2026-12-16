@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT book_format AS \"book_format: BookFormat\" FROM edition_groups WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "book_format: BookFormat",
+        "type_info": {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "edition_groups",
+            "name": "book_format"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "b76d3cba0544fef096a87680cda13e0e329ccef0ffb64e95a93b7238d3521eed"
+}

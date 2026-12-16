@@ -707,6 +707,14 @@ CREATE TABLE title_groups (
     -- mean of the ratings in title_group_ratings, NULL when there is none
     user_rating_average REAL,
     user_rating_count INT NOT NULL DEFAULT 0,
+    CHECK (category IS NULL OR CASE content_type
+        WHEN 'book' THEN category IN ('Illustrated', 'Periodical', 'Book', 'Article', 'Manual')
+        WHEN 'music' THEN category IN ('Single', 'Album', 'Ep', 'Soundtrack', 'Anthology', 'Compilation', 'Remix', 'Bootleg', 'Mixtape', 'ConcertRecording', 'DjMix')
+        WHEN 'movie' THEN category IN ('FeatureFilm', 'ShortFilm')
+        WHEN 'software' THEN category IN ('Program', 'Game')
+        WHEN 'collection' THEN category = 'Other'
+        ELSE FALSE
+    END),
     FOREIGN KEY (master_group_id) REFERENCES master_groups(id) ON DELETE
     SET NULL,
         FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE
@@ -849,6 +857,7 @@ CREATE TYPE source_enum AS ENUM (
     'Physical Book',
     'Unknown'
 );
+CREATE TYPE book_format_enum AS ENUM ('ebook', 'audiobook');
 CREATE TABLE edition_groups (
     id SERIAL PRIMARY KEY,
     title_group_id INT NOT NULL,
@@ -863,7 +872,15 @@ CREATE TABLE edition_groups (
     covers TEXT [] NOT NULL,
     external_links TEXT [] NOT NULL,
     source source_enum,
-    additional_information JSONB,
+    -- the following ones are only kept for the content type they belong to, see EditionGroupAttributes::of_content_type()
+    -- music
+    record_label TEXT,
+    catalogue_number TEXT,
+    -- live_performance
+    location TEXT,
+    -- book
+    isbn_13 CHAR(13),
+    book_format book_format_enum,
     FOREIGN KEY (title_group_id) REFERENCES title_groups(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id) ON DELETE
     SET NULL
@@ -1003,6 +1020,9 @@ CREATE TABLE torrents (
     extras extras_enum[] DEFAULT ARRAY[]::extras_enum[],
     extra_text VARCHAR(50),
 
+    -- software
+    version TEXT,
+
     bonus_points_snatch_cost BIGINT NOT NULL DEFAULT 0,
 
     FOREIGN KEY (edition_group_id) REFERENCES edition_groups(id) ON DELETE CASCADE,
@@ -1067,6 +1087,8 @@ CREATE TABLE torrent_requests (
     filled_by_torrent_id INT,
     filled_at TIMESTAMP WITH TIME ZONE,
     edition_name TEXT,
+    -- required for books and cleared for the other content types, decides the media kind of the request
+    book_format book_format_enum,
     source source_enum[] NOT NULL DEFAULT ARRAY[]::source_enum[],
     release_group VARCHAR(20),
     description TEXT,
@@ -2051,6 +2073,30 @@ CREATE TABLE artist_related_threads (
 
 -- Views
 
+-- The columns read by EditionGroupDetails, TorrentMedia and TorrentRequestMedia, with the content type and
+-- book format deciding which of them exist
+CREATE VIEW edition_group_details_columns AS
+SELECT eg.id, tg.content_type, eg.book_format, eg.record_label, eg.catalogue_number, eg.location, eg.isbn_13
+FROM edition_groups eg
+JOIN title_groups tg ON tg.id = eg.title_group_id;
+
+CREATE VIEW torrent_media_columns AS
+SELECT
+    t.id, tg.content_type, eg.book_format, t.languages, t.subtitle_languages, t.video_codec, t.video_resolution,
+    t.video_resolution_other_x, t.video_resolution_other_y, t.audio_codec, t.audio_channels,
+    t.audio_bitrate_sampling, t.audio_bitrate, t.duration, t.version
+FROM torrents t
+JOIN edition_groups eg ON eg.id = t.edition_group_id
+JOIN title_groups tg ON tg.id = eg.title_group_id;
+
+CREATE VIEW torrent_request_media_columns AS
+SELECT
+    tr.id, tg.content_type, tr.book_format, tr.languages, tr.subtitle_languages, tr.video_codec, tr.video_resolution,
+    tr.video_resolution_other_x, tr.video_resolution_other_y, tr.audio_codec, tr.audio_channels,
+    tr.audio_bitrate_sampling
+FROM torrent_requests tr
+JOIN title_groups tg ON tg.id = tr.title_group_id;
+
 CREATE VIEW torrents_and_reports AS
 SELECT
     t.id,
@@ -2088,17 +2134,10 @@ SELECT
     t.staff_checked,
     t.container,
     t.size,
-    t.duration,
-    t.audio_codec,
-    t.audio_bitrate,
-    t.audio_bitrate_sampling,
-    t.audio_channels,
-    t.video_codec,
     t.features,
-    t.subtitle_languages,
+    -- kept for the search filters, the API objects take them from media
     t.video_resolution,
-    t.video_resolution_other_x,
-    t.video_resolution_other_y,
+    (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = t.id) AS media,
     t.extra_text,
     t.bonus_points_snatch_cost,
     t.upload_method,

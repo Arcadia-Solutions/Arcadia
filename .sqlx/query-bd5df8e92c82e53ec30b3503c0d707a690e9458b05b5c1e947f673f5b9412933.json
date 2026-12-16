@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT c.id AS \"id!\", to_jsonb(c) AS \"columns!: Json<EditionGroupDetailsColumns>\"\n            FROM edition_group_details_columns c\n            JOIN edition_groups eg ON eg.id = c.id\n            WHERE eg.title_group_id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "edition_group_details_columns",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "columns!: Json<EditionGroupDetailsColumns>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "bd5df8e92c82e53ec30b3503c0d707a690e9458b05b5c1e947f673f5b9412933"
+}

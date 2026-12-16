@@ -57,8 +57,8 @@
             style="color: var(--p-text-color); font-size: 0.8em"
           />
         </template>
-        <template v-else-if="groupBy === 'video_resolution'">{{ slotProps.data.video_resolution }}</template>
-        <template v-else-if="groupBy === 'audio_codec'">{{ slotProps.data.audio_codec }}</template>
+        <template v-else-if="groupBy === 'media.video_resolution'">{{ slotProps.data.media.video_resolution }}</template>
+        <template v-else-if="groupBy === 'media.audio_codec'">{{ slotProps.data.media.audio_codec }}</template>
       </div>
     </template>
     <template #expansion="slotProps" v-if="!preview">
@@ -194,7 +194,7 @@ import DeleteTorrentDialog from '../torrent/DeleteTorrentDialog.vue'
 import Dialog from 'primevue/dialog'
 import { downloadTorrent } from '@/services/api/torrentService'
 import { useRoute } from 'vue-router'
-import { bytesToReadable, getEditionGroupSlug, isAttributeUsed } from '@/services/helpers'
+import { bytesToReadable, getEditionGroupForm, getEditionGroupSlug } from '@/services/helpers'
 import { useI18n } from 'vue-i18n'
 import CreateOrEditTorrent from '../torrent/CreateOrEditTorrent.vue'
 import CreateOrEditEditionGroup from '../edition_group/CreateOrEditEditionGroup.vue'
@@ -327,8 +327,7 @@ const reportTorrent = (id: number) => {
 }
 const editTorrent = (torrent: TorrentHierarchyLite) => {
   torrentBeingEdited.value = torrent
-  useEditionGroupStore().additional_information = getEditionGroupById(torrent.edition_group_id).additional_information
-  useEditionGroupStore().source = getEditionGroupById(torrent.edition_group_id).source
+  useEditionGroupStore().details = getEditionGroupById(torrent.edition_group_id).details
   editTorrentDialogVisible.value = true
 }
 const isEditionGroupHierarchy = (eg: EditionGroupHierarchyLite | EditionGroupHierarchy): eg is EditionGroupHierarchy => 'created_by_id' in eg
@@ -336,18 +335,7 @@ const editEditionGroup = (editionGroupId: number) => {
   const eg = editionGroups.find((g) => g.id === editionGroupId)
   if (!eg || !isEditionGroupHierarchy(eg)) return
   editionGroupIdBeingEdited.value = editionGroupId
-  editionGroupBeingEdited.value = {
-    name: eg.name,
-    description: eg.description,
-    external_links: eg.external_links,
-    covers: eg.covers,
-    release_date: eg.release_date,
-    release_date_only_year_known: eg.release_date_only_year_known,
-    title_group_id: eg.title_group_id,
-    source: eg.source,
-    distributor: eg.distributor,
-    additional_information: eg.additional_information,
-  }
+  editionGroupBeingEdited.value = getEditionGroupForm(eg)
   editEditionGroupDialogVisible.value = true
 }
 const editionGroupEdited = async (updatedEditionGroup: UserCreatedEditionGroup) => {
@@ -362,6 +350,7 @@ const editionGroupEdited = async (updatedEditionGroup: UserCreatedEditionGroup) 
     .then((result) => {
       Object.assign(eg, result)
       editEditionGroupDialogVisible.value = false
+      emit('mediaAttributesChanged')
     })
     .finally(() => (sendingEditionGroup.value = false))
 }
@@ -371,6 +360,8 @@ const openDeleteEditionGroupDialog = (editionGroupId: number) => {
 }
 const emit = defineEmits<{
   editionGroupDeleted: [editionGroupId: number]
+  // the media kind of the torrents can have changed, clearing some of their attributes
+  mediaAttributesChanged: []
 }>()
 const editionGroupDeleted = () => {
   emit('editionGroupDeleted', editionGroupIdBeingDeleted.value)
@@ -404,6 +395,7 @@ const torrentMoved = (targetEditionGroupId: number) => {
     targetEditionGroup.torrents.push(torrentBeingMoved.value)
   }
   moveTorrentDialogVisible.value = false
+  emit('mediaAttributesChanged')
 }
 const torrentFactorsEdited = (uploadFactor: number, downloadFactor: number) => {
   if (torrentBeingEditedFactors.value === null) return
@@ -455,7 +447,8 @@ onMounted(() => {
 const videoResolutionOrder: string[] = Object.values(VideoResolution)
 
 const getVideoCategory = (torrent: TorrentHierarchyLite): number => {
-  if (torrent.video_codec === VideoCodec.Bd50 || torrent.video_codec === VideoCodec.Uhd100) return 3
+  const videoCodec = 'video_codec' in torrent.media ? torrent.media.video_codec : null
+  if (videoCodec === VideoCodec.Bd50 || videoCodec === VideoCodec.Uhd100) return 3
   if (torrent.extras.length > 0) return 2
   if (torrent.features.includes(Features.Remux)) return 1
   return 0
@@ -467,8 +460,8 @@ const getVideoCategory = (torrent: TorrentHierarchyLite): number => {
 const compareTorrentsByVideo = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number => {
   const categoryDiff = getVideoCategory(a) - getVideoCategory(b)
   if (categoryDiff !== 0) return categoryDiff
-  const aIndex = videoResolutionOrder.indexOf(a.video_resolution ?? '')
-  const bIndex = videoResolutionOrder.indexOf(b.video_resolution ?? '')
+  const aIndex = videoResolutionOrder.indexOf(('video_resolution' in a.media && a.media.video_resolution) || '')
+  const bIndex = videoResolutionOrder.indexOf(('video_resolution' in b.media && b.media.video_resolution) || '')
   if (aIndex !== bIndex) return aIndex - bIndex
   return a.size - b.size
 }
@@ -477,14 +470,16 @@ const compareTorrentsByVideo = (a: TorrentHierarchyLite, b: TorrentHierarchyLite
 const isExtra = (torrent: TorrentHierarchyLite): boolean => torrent.extras.length > 0
 
 // Music, audiobooks, podcasts and software have no video attributes, their torrents are ranked by audio quality instead
-const hasVideoAttributes = computed(() => isAttributeUsed('video_codec', title_group.content_type))
+const hasVideoAttributes = computed(() => editionGroups.some((editionGroup) => editionGroup.torrents.some((torrent) => torrent.media.media_kind === 'video')))
 
 // 24bit lossless, then lossless, then mp3 320 and mp3 V0
 const getAudioQualityRank = (torrent: TorrentHierarchyLite): number => {
-  if (torrent.audio_bitrate_sampling === AudioBitrateSampling._24bitLossless) return 0
-  if (torrent.audio_bitrate_sampling === AudioBitrateSampling.Lossless) return 1
-  if (torrent.audio_codec === AudioCodec.Mp3 && torrent.audio_bitrate_sampling === AudioBitrateSampling._320) return 2
-  if (torrent.audio_codec === AudioCodec.Mp3 && torrent.audio_bitrate_sampling === AudioBitrateSampling.V0Vbr) return 3
+  if (!('audio_bitrate_sampling' in torrent.media)) return 4
+  const { audio_codec, audio_bitrate_sampling } = torrent.media
+  if (audio_bitrate_sampling === AudioBitrateSampling._24bitLossless) return 0
+  if (audio_bitrate_sampling === AudioBitrateSampling.Lossless) return 1
+  if (audio_codec === AudioCodec.Mp3 && audio_bitrate_sampling === AudioBitrateSampling._320) return 2
+  if (audio_codec === AudioCodec.Mp3 && audio_bitrate_sampling === AudioBitrateSampling.V0Vbr) return 3
   return 4
 }
 
@@ -510,16 +505,19 @@ const groupBy = computed(() => {
     case 'edition':
       return 'edition_group_id'
     case 'video_resolution':
-      return 'video_resolution'
+      return 'media.video_resolution'
     case 'audio_codec':
-      return 'audio_codec'
+      return 'media.audio_codec'
     default:
       return undefined
   }
 })
+// sortBy is a free-form string naming a field of the torrent or of its media, the placeholder rows of empty edition groups have no media
+const getSortValue = (torrent: TorrentHierarchyLite, field: string): string | number | boolean | null | undefined =>
+  torrent.media && field in torrent.media ? Reflect.get(torrent.media, field) : Reflect.get(torrent, field)
 const sortedTorrents = computed(() => {
-  // `sortBy` is a user facing option, `groupBy` is the field it actually maps to
-  const sortField = groupBy.value ?? sortBy
+  // `sortBy` is a user facing option, the field of the torrent or of its media it sorts by
+  const sortField = sortBy === 'edition' ? 'edition_group_id' : sortBy
   const flatTorrents = editionGroups.flatMap((edition_group: EditionGroupHierarchyLite) => edition_group.torrents)
 
   // Add placeholder rows for empty edition groups so their group header still appears
@@ -539,10 +537,8 @@ const sortedTorrents = computed(() => {
   const enumOrder = orderedEnums[sortField]
   const direction = descendingSortFields.has(sortField) ? -1 : 1
   const compareBySortField = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- sortBy is a free-form string prop naming a torrent field
-    const field = sortField as keyof TorrentHierarchyLite
-    const aVal = a[field]
-    const bVal = b[field]
+    const aVal = getSortValue(a, sortField)
+    const bVal = getSortValue(b, sortField)
     if (enumOrder) return enumOrder.indexOf(String(aVal)) - enumOrder.indexOf(String(bVal))
     if (aVal == null && bVal == null) return 0
     if (aVal == null) return 1

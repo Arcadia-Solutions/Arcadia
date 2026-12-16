@@ -17,6 +17,7 @@ use arcadia_storage::{
     models::{
         common::{OrderByDirection, PaginatedResults},
         conversation::{ConversationHierarchy, ConversationSearchResult},
+        edition_group::BookFormat,
         peer::PublicPeer,
         title_group::TitleGroupHierarchyLite,
         torrent::{TorrentSearch, TorrentSearchOrderByColumn},
@@ -455,6 +456,7 @@ async fn test_find_torrents_by_external_link(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -513,6 +515,7 @@ async fn test_find_torrents_by_external_link_with_trailing_slash(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -571,6 +574,7 @@ async fn test_find_torrents_by_name(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -629,6 +633,7 @@ async fn test_find_torrents_no_link_or_name_provided(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -697,6 +702,7 @@ async fn test_sort_torrents_by_the_public_rating_of_a_website(pool: PgPool) {
             title_group_tags: None,
             title_group_include_empty_groups: true,
             edition_group_source: vec![],
+            edition_group_book_format: vec![],
             torrent_video_resolution: vec![],
             torrent_language: vec![],
             torrent_reported: None,
@@ -1253,6 +1259,7 @@ async fn test_search_torrents_by_own_bookmarks(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1314,6 +1321,7 @@ async fn test_create_bookmark_then_search(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1406,6 +1414,7 @@ async fn test_search_torrents_by_other_user_bookmarks_forbidden(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1461,6 +1470,7 @@ async fn test_search_torrents_ordered_by_bonus_points_snatch_cost(pool: PgPool) 
         title_group_tags: None,
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1545,6 +1555,7 @@ async fn test_search_torrents_by_trumpable(pool: PgPool) {
         title_group_tags: None,
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
+        edition_group_book_format: vec![],
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -2079,7 +2090,11 @@ async fn test_cannot_create_title_group_edition_group_or_torrent_when_uploads_di
             "covers": [],
             "external_links": [],
             "source": null,
-            "additional_information": null,
+            "record_label": null,
+            "catalogue_number": null,
+            "location": null,
+            "isbn_13": null,
+            "book_format": null,
             "title_group_id": 1
         }))
         .to_request();
@@ -2282,4 +2297,57 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
     assert_eq!(listed_torrent.id as i64, torrent["id"].as_i64().unwrap());
     // the test torrent is uploaded as anonymous, and the cache is shared by every user
     assert!(listed_torrent.created_by.is_none());
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group_stats"))]
+async fn test_search_torrents_by_book_format(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+
+    // title group 23 only has an audiobook edition
+    for (book_format, expected_title_group_ids) in [
+        (BookFormat::Audiobook, vec![23]),
+        (BookFormat::Ebook, vec![]),
+    ] {
+        let query = TorrentSearch {
+            title_group_name: None,
+            title_group_content_type: vec![],
+            title_group_category: vec![],
+            title_group_tags: None,
+            title_group_include_empty_groups: true,
+            edition_group_source: vec![],
+            edition_group_book_format: vec![book_format],
+            torrent_video_resolution: vec![],
+            torrent_language: vec![],
+            torrent_reported: None,
+            torrent_staff_checked: None,
+            torrent_trumpable: None,
+            torrent_created_by_id: None,
+            torrent_snatched_by_id: None,
+            torrent_created_by_username: None,
+            torrent_snatched_by_username: None,
+            artist_id: None,
+            collage_id: None,
+            page: 1,
+            page_size: 50,
+            order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,
+            order_by_public_rating_domain: None,
+            order_by_direction: OrderByDirection::Desc,
+            series_id: None,
+            user_id_bookmarks: None,
+        };
+        let req = test::TestRequest::get()
+            .uri(&format!(
+                "/api/search/torrents/lite?{}",
+                serde_qs::to_string(&query).unwrap()
+            ))
+            .insert_header(auth_header(&user.token))
+            .to_request();
+        let results: PaginatedResults<TitleGroupHierarchyLite> =
+            common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
+
+        let title_group_ids: Vec<i32> = results.results.iter().map(|group| group.id).collect();
+        assert_eq!(title_group_ids, expected_title_group_ids);
+    }
 }

@@ -398,6 +398,8 @@
     "in_same_master_group": "In same master group"
   },
   "title_group": {
+    "complete_missing_attributes": "Complete the missing information",
+    "complete_missing_attributes_explanation": "The type of these torrents changed, the information it requires has to be filled in",
     "list_view": "List view",
     "cover_view": "Cover view",
     "supported_sources": "Supported sources:",
@@ -600,6 +602,7 @@
     "release_group": "Release group",
     "upload_method": "Upload method: {uploadMethod}",
     "extra_text": "Extra info",
+    "version": "Version",
     "extra_text_hint": "Optional extra information, shown in the torrent slug (e.g. for an audiobook: dramatic reading)",
     "container": "Container",
     "container_hint": "File extension (e.g. mp4, mkv)",
@@ -685,6 +688,7 @@
     "description": "Request description",
     "edition_name": "Edition name",
     "created_success": "Torrent request successfully created",
+    "acceptable_book_format": "Format",
     "acceptable_audio_bitrate_sampling": "Acceptable Audio Bitrate Sampling",
     "acceptable_audio_channels": "Acceptable Audio Channels",
     "acceptable_audio_codec": "Acceptable Audio Codec",
@@ -1369,6 +1373,7 @@
     "select_language": "Select a language",
     "select_country": "Select a country",
     "select_codec": "Select a codec",
+    "select_book_format": "Select a format",
     "select_container": "Select a container",
     "select_resolution": "Select a resolution",
     "select_bitrate": "Select a bitrate",

@@ -58,7 +58,6 @@
         <TorrentRequestDetails
           :torrentRequest="torrentRequestAndAssociatedData.torrent_request"
           :votes="torrentRequestAndAssociatedData.votes"
-          :contentType="torrentRequestAndAssociatedData.title_group.content_type"
           :filledByUser="torrentRequestAndAssociatedData.filled_by_user"
           @voted="voted"
           @filled="filled"
@@ -75,7 +74,6 @@
           <AccordionContent>
             <TorrentRequestsTable
               :torrentRequests="titleGroupAndAssociatedData.torrent_requests"
-              :contentType="titleGroupAndAssociatedData.title_group.content_type"
             />
           </AccordionContent>
         </AccordionPanel>

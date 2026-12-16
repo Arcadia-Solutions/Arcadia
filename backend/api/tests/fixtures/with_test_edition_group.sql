@@ -12,8 +12,7 @@ INSERT INTO
     distributor,
     covers,
     external_links,
-    source,
-    additional_information
+    source
   )
 VALUES
   (
@@ -32,8 +31,7 @@ Matrix numbers: Side A: 7XCE 17144-1N, Side B: 7XCE 17145-1N.',
     'Parlophone',
     '{""}',
     '{https://www.discogs.com/release/1789539-The-Beatles-Love-Me-Do}',
-    'Vinyl',
-    '{}'
+    'Vinyl'
   ),
   (
     2,
@@ -48,6 +46,5 @@ Matrix numbers: Side A: 7XCE 17144-1N, Side B: 7XCE 17145-1N.',
     'Hasbro Interactive',
     '{https://example.com/rollercoaster-edition.jpg}',
     '{}',
-    'Web',
-    '{}'
+    'Web'
   );

@@ -12,7 +12,7 @@
     validateOnMount
   >
     <div id="create-torrent">
-      <div class="mediainfo">
+      <div v-if="isAttributeUsed('mediainfo', mediaKind)" class="mediainfo">
         <FloatLabel>
           <Textarea v-model="torrentForm.mediainfo" name="mediainfo" class="textarea pre-style" rows="5" @update:model-value="mediainfoUpdated" />
           <label for="mediainfo">{{ t('torrent.mediainfo_autofill') }}</label>
@@ -94,7 +94,7 @@
               {{ $form.container.error?.message }}
             </Message>
           </div>
-          <div v-if="isAttributeUsed('video_codec', titleGroupStore.content_type)">
+          <div v-if="isAttributeUsed('video_codec', mediaKind)">
             <FloatLabel>
               <Select
                 v-model="torrentForm.video_codec"
@@ -110,7 +110,7 @@
               {{ $form.video_codec.error?.message }}
             </Message>
           </div>
-          <div v-if="isAttributeUsed('video_resolution', titleGroupStore.content_type)">
+          <div v-if="isAttributeUsed('video_resolution', mediaKind)">
             <FloatLabel>
               <Select
                 v-model="torrentForm.video_resolution"
@@ -154,7 +154,7 @@
               </FloatLabel>
             </div>
           </template>
-          <div v-if="isAttributeUsed('audio_codec', titleGroupStore.content_type) || editionGroupStore.additional_information.format === 'audiobook'">
+          <div v-if="isAttributeUsed('audio_codec', mediaKind)">
             <FloatLabel>
               <Select
                 v-model="torrentForm.audio_codec"
@@ -170,9 +170,7 @@
               {{ $form.audio_codec.error?.message }}
             </Message>
           </div>
-          <div
-            v-if="isAttributeUsed('audio_bitrate_sampling', titleGroupStore.content_type) || editionGroupStore.additional_information.format === 'audiobook'"
-          >
+          <div v-if="isAttributeUsed('audio_bitrate_sampling', mediaKind)">
             <FloatLabel>
               <Select
                 v-model="torrentForm.audio_bitrate_sampling"
@@ -188,7 +186,7 @@
               {{ $form.audio_bitrate_sampling.error?.message }}
             </Message>
           </div>
-          <div v-if="isAttributeUsed('audio_channels', titleGroupStore.content_type)">
+          <div v-if="isAttributeUsed('audio_channels', mediaKind)">
             <FloatLabel>
               <Select
                 v-model="torrentForm.audio_channels"
@@ -206,7 +204,7 @@
           </div>
         </div>
         <div>
-          <FloatLabel v-if="titleGroupStore.content_type !== 'music'">
+          <FloatLabel v-if="isAttributeUsed('languages', mediaKind)">
             <MultiSelect
               v-model="torrentForm.languages"
               inputId="languages"
@@ -224,15 +222,12 @@
           </Message>
         </div>
         <FloatLabel>
-          <MultiSelect
-            v-model="torrentForm.features"
-            display="chip"
-            :options="getFeatures(titleGroupStore.content_type, editionGroupStore.additional_information.format, editionGroupStore.source)"
-            filter
-            size="small"
-            name="features"
-          />
+          <MultiSelect v-model="torrentForm.features" display="chip" :options="getFeatures(mediaKind)" filter size="small" name="features" />
           <label for="features">{{ t('torrent.features') }}</label>
+        </FloatLabel>
+        <FloatLabel v-if="isAttributeUsed('version', mediaKind)">
+          <InputText v-model="torrentForm.version" size="small" name="version" />
+          <label for="version">{{ t('torrent.version') }}</label>
         </FloatLabel>
         <FloatLabel>
           <InputText v-tooltip.top="t('torrent.extra_text_hint')" v-model="torrentForm.extra_text" size="small" name="extra_text" maxlength="50" />
@@ -327,6 +322,8 @@ import {
   getSelectableAudioBitrateSamplings,
   getSelectableAudioChannels,
   isAttributeUsed,
+  getMediaKind,
+  getEditionGroupAttributes,
   rawToDisplayBp,
   displayToRawBp,
   onFormKeydown,
@@ -360,19 +357,7 @@ const formRef = ref<VNodeRef | null>(null)
 const torrentFile = ref<{ files: File[] }>({ files: [] })
 // the mediainfo extraction and the selects fill the enum fields with plain strings
 type TorrentForm = Required<
-  Pick<
-    EditedTorrent,
-    | 'id'
-    | 'extras'
-    | 'edition_group_id'
-    | 'extra_text'
-    | 'container'
-    | 'video_resolution_other_x'
-    | 'video_resolution_other_y'
-    | 'uploaded_as_anonymous'
-    | 'trumpable'
-    | 'bonus_points_snatch_cost'
-  >
+  Pick<EditedTorrent, 'id' | 'extras' | 'edition_group_id' | 'extra_text' | 'container' | 'uploaded_as_anonymous' | 'trumpable' | 'bonus_points_snatch_cost'>
 > & {
   release_name: string
   release_group: string
@@ -381,9 +366,12 @@ type TorrentForm = Required<
   languages: string[]
   video_codec: string | null
   video_resolution: string | null
-  duration: null
+  video_resolution_other_x: number | null
+  video_resolution_other_y: number | null
+  version: string | null
+  duration: number | null
   audio_codec: string | null
-  audio_bitrate: string | null
+  audio_bitrate: number | null
   subtitle_languages: string[]
   features: string[]
   audio_channels: string | null
@@ -405,6 +393,7 @@ const torrentForm = ref<TorrentForm>({
   video_resolution: null,
   video_resolution_other_x: null,
   video_resolution_other_y: null,
+  version: null,
   duration: null,
   audio_codec: null,
   audio_bitrate: null,
@@ -442,6 +431,8 @@ const emit = defineEmits<{
   done: [torrent: Torrent]
 }>()
 
+const mediaKind = computed(() => getMediaKind(titleGroupStore.value.content_type, getEditionGroupAttributes(editionGroupStore.value.details).book_format))
+
 const effectiveUploadInfo = computed(() => props.uploadInfo ?? fetchedUploadInfo.value)
 
 watch(
@@ -472,7 +463,8 @@ watch(
 
 const resolver = ({ values }: FormResolverOptions) => {
   const errors: Partial<Record<keyof UploadedTorrent, { message: string }[]>> = {}
-  if (!isExtras.value && isAttributeUsed('mediainfo', titleGroupStore.value.content_type) && !values.mediainfo?.trim()) {
+  // only the video torrents require a mediainfo
+  if (!isExtras.value && mediaKind.value === 'video' && !values.mediainfo?.trim()) {
     errors.mediainfo = [{ message: t('error.enter_mediainfo') }]
   }
   if (isExtras.value && values.extras.length === 0) {
@@ -493,19 +485,19 @@ const resolver = ({ values }: FormResolverOptions) => {
   if (values.container == '') {
     errors.container = [{ message: t('error.select_container') }]
   }
-  if (!isExtras.value && isAttributeUsed('video_codec', titleGroupStore.value.content_type) && !values.video_codec) {
+  if (!isExtras.value && isAttributeUsed('video_codec', mediaKind.value) && !values.video_codec) {
     errors.video_codec = [{ message: t('error.select_codec') }]
   }
-  if (!isExtras.value && isAttributeUsed('video_resolution', titleGroupStore.value.content_type) && !values.video_resolution) {
+  if (!isExtras.value && isAttributeUsed('video_resolution', mediaKind.value) && !values.video_resolution) {
     errors.video_resolution = [{ message: t('error.select_resolution') }]
   }
-  if (!isExtras.value && isAttributeUsed('audio_codec', titleGroupStore.value.content_type) && !values.audio_codec) {
+  if (!isExtras.value && isAttributeUsed('audio_codec', mediaKind.value) && !values.audio_codec) {
     errors.audio_codec = [{ message: t('error.select_codec') }]
   }
   // if (!isExtras.value && isAttributeUsed('audio_bitrate_sampling', titleGroupStore.value.content_type) && !values.audio_bitrate_sampling) {
   //   errors.audio_bitrate_sampling = [{ message: t('error.select_bitrate') }]
   // }
-  if (titleGroupStore.value.content_type !== 'music' && values.languages && values.languages.length === 0) {
+  if (isAttributeUsed('languages', mediaKind.value) && values.languages && values.languages.length === 0) {
     errors.languages = [{ message: t('error.select_at_least_x_language', [1]) }]
   }
   if (!torrentForm.value.torrent_file) {
@@ -621,7 +613,8 @@ const removeExtrasValue = (item: Extras) => {
 }
 onMounted(() => {
   if (props.initialTorrent) {
-    Object.assign(torrentForm.value, pick(props.initialTorrent, Object.keys(torrentForm.value)))
+    const initialValues = 'media' in props.initialTorrent ? { ...props.initialTorrent, ...props.initialTorrent.media } : props.initialTorrent
+    Object.assign(torrentForm.value, pick(initialValues, Object.keys(torrentForm.value)))
     if (props.initialTorrent.extras.length > 0) {
       isExtras.value = true
     }

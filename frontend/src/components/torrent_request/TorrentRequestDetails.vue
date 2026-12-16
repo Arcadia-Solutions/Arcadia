@@ -2,14 +2,10 @@
   <ContentContainer id="torrent-request-details">
     <table>
       <tbody>
-        <tr v-for="requirement in filteredRequirements" :key="requirement">
+        <tr v-for="[requirement, value] in requirements" :key="requirement">
           <td class="name">{{ t(`torrent_request.acceptable_${requirement}`) }}</td>
           <td class="value">
-            {{
-              torrentRequest[requirement] && typeof torrentRequest[requirement] === 'object' && (torrentRequest[requirement] as string[] | string).length > 0
-                ? (torrentRequest[requirement] as string[]).join(', ')
-                : t('general.any')
-            }}
+            {{ (Array.isArray(value) ? value.join(', ') : value) || t('general.any') }}
           </td>
         </tr>
       </tbody>
@@ -57,7 +53,7 @@
 import ContentContainer from '../ContentContainer.vue'
 import { useI18n } from 'vue-i18n'
 import { ref, computed } from 'vue'
-import { bytesToReadable, isAttributeUsed, formatBp } from '@/services/helpers'
+import { bytesToReadable, formatBp } from '@/services/helpers'
 import { useUserStore } from '@/stores/user'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { showToast } from '@/main'
@@ -68,7 +64,6 @@ import {
   createTorrentRequestVote,
   fillTorrentRequest,
   TorrentRequestVoteCurrency,
-  type ContentType,
   type TorrentRequest,
   type TorrentRequestVote,
   type TorrentRequestVoteHierarchy,
@@ -80,26 +75,29 @@ import TimeAgo from '../TimeAgo.vue'
 
 const { t } = useI18n()
 
-const requirements = ref<(keyof TorrentRequest)[]>([
-  'audio_bitrate_sampling',
-  'audio_channels',
-  'audio_codec',
-  'container',
-  'edition_name',
-  'features',
-  'source',
-  'video_codec',
-  'video_resolution',
-])
-const filteredRequirements = computed(() => {
-  return requirements.value.filter((requirement) => isAttributeUsed(requirement, props.contentType))
+// the media attributes are only listed when the request's media kind has them, the book format only for books
+const requirements = computed(() => {
+  const values: Record<string, unknown> = { ...props.torrentRequest, ...props.torrentRequest.media }
+  return [
+    'book_format',
+    'audio_bitrate_sampling',
+    'audio_channels',
+    'audio_codec',
+    'container',
+    'edition_name',
+    'features',
+    'source',
+    'video_codec',
+    'video_resolution',
+  ]
+    .filter((requirement) => (requirement === 'book_format' ? values.book_format : requirement in values))
+    .map((requirement) => [requirement, values[requirement]] as const)
 })
 
 const props = defineProps<{
   torrentRequest: TorrentRequest
   filledByUser?: UserLite | null
   votes: TorrentRequestVote[]
-  contentType: ContentType
 }>()
 
 const emit = defineEmits<{

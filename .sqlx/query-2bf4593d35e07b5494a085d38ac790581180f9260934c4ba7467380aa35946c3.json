@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT tg.id AS \"id!\", tg.name AS \"name!\", tg.covers AS \"covers!\",\n            tg.category AS \"category: _\", tg.content_type AS \"content_type!: _\",\n            ARRAY(\n                SELECT tag.name\n                FROM title_group_applied_tags applied_tag\n                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id\n                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL\n            )::TEXT[] AS \"tags!\",\n            tg.original_release_date,\n            tg.original_release_date_only_year_known AS \"original_release_date_only_year_known!\",\n            tg.platform AS \"platform: _\",\n            '[]'::jsonb AS \"edition_groups!: _\",\n            '[]'::jsonb AS \"affiliated_artists!: _\",\n            CASE\n                WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name)\n                ELSE NULL\n            END AS \"series: _\",\n            tg.user_rating_average,\n            tg.user_rating_count AS \"user_rating_count!\",\n            COALESCE((\n                SELECT jsonb_agg(jsonb_build_object(\n                    'external_link', r.external_link, 'rating', r.rating,\n                    'votes', r.votes, 'collected_at', r.collected_at\n                ) ORDER BY r.external_link)\n                FROM public_ratings r\n                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL\n            ), '[]') AS \"public_ratings!: _\"\n            FROM title_groups tg\n            LEFT JOIN series s ON s.id = tg.series_id\n            WHERE tg.id = ANY($1)\n            ",
+  "query": "\n            SELECT tg.id AS \"id!\", tg.name AS \"name!\", tg.covers AS \"covers!\",\n            tg.category AS \"category: _\", tg.content_type AS \"content_type!: _\",\n            ARRAY(\n                SELECT tag.name\n                FROM title_group_applied_tags applied_tag\n                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id\n                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL\n            )::TEXT[] AS \"tags!\",\n            tg.original_release_date,\n            tg.original_release_date_only_year_known AS \"original_release_date_only_year_known!\",\n            tg.platform AS \"platform: _\",\n            '[]'::jsonb AS \"edition_groups!: _\",\n            '[]'::jsonb AS \"affiliated_artists!: _\",\n            (\n                SELECT jsonb_build_object('id', s.id, 'name', s.name)\n                FROM series s WHERE s.id = tg.series_id\n            ) AS \"series: _\",\n            tg.user_rating_average,\n            tg.user_rating_count AS \"user_rating_count!\",\n            COALESCE((\n                SELECT jsonb_agg(jsonb_build_object(\n                    'external_link', r.external_link, 'rating', r.rating,\n                    'votes', r.votes, 'collected_at', r.collected_at\n                ) ORDER BY r.external_link)\n                FROM public_ratings r\n                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL\n            ), '[]') AS \"public_ratings!: _\"\n            FROM title_groups tg\n            WHERE tg.id = ANY($1)\n            ",
   "describe": {
     "columns": [
       {
@@ -260,22 +260,22 @@
       ]
     },
     "nullable": [
+      false,
+      false,
+      false,
       true,
-      true,
-      true,
-      true,
-      true,
+      false,
       null,
       true,
-      true,
+      false,
       true,
       null,
       null,
       null,
       true,
-      true,
+      false,
       null
     ]
   },
-  "hash": "b31e4826223bfc8a12ed7ade1ad2dd1163c78b200515c07c90201d0efd36726f"
+  "hash": "2bf4593d35e07b5494a085d38ac790581180f9260934c4ba7467380aa35946c3"
 }

@@ -37,17 +37,17 @@ INSERT INTO title_groups (
 INSERT INTO edition_groups (
     id, title_group_id, name, release_date, release_date_only_year_known,
     created_at, updated_at, created_by_id, description, distributor,
-    covers, external_links, source, additional_information
+    covers, external_links, source
 ) VALUES
 (
     10, 10, 'Stats Edition A', '2025-01-01', FALSE,
     '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '',
-    '{}', '{}', 'Blu-Ray', '{}'
+    '{}', '{}', 'Blu-Ray'
 ),
 (
     11, 11, 'Stats Edition B', '2025-01-01', FALSE,
     '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '',
-    '{}', '{}', 'Web', '{}'
+    '{}', '{}', 'Web'
 );
 
 -- January 2025: 2 torrents (1080p, 720p) by two different users

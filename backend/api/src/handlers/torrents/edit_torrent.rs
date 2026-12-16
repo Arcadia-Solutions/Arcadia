@@ -103,7 +103,22 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         None
     };
 
-    if let Some(edits) = compute_diff(&torrent, &form, &["id"]) {
+    let updated_torrent = arc
+        .pool
+        .update_torrent(&form, torrent.id, trumpable_notification.as_ref())
+        .await?;
+
+    if let Some(edits) = compute_diff(
+        &torrent,
+        &updated_torrent,
+        &[
+            "updated_at",
+            "seeders",
+            "leechers",
+            "times_completed",
+            "grabbed",
+        ],
+    ) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "torrent".to_string(),
@@ -113,11 +128,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             })
             .await?;
     }
-
-    let updated_torrent = arc
-        .pool
-        .update_torrent(&form, torrent.id, trumpable_notification.as_ref())
-        .await?;
     invalidate_home_cache(&arc, &[HomeCacheSection::LatestUploads]).await;
 
     Ok(HttpResponse::Ok().json(updated_torrent))

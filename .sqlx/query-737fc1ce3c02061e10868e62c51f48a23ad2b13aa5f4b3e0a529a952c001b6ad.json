@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT tg.content_type AS \"content_type: ContentType\", eg.book_format AS \"book_format: BookFormat\"\n            FROM title_groups tg\n            JOIN edition_groups eg ON eg.title_group_id = tg.id\n            WHERE eg.id = $1\n            -- keeps the media kind until the torrent write commits, title group locked first\n            -- like a title group edit does, to avoid deadlocks\n            FOR SHARE\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "content_type: ContentType",
+        "type_info": {
+          "Custom": {
+            "name": "content_type_enum",
+            "kind": {
+              "Enum": [
+                "movie",
+                "video",
+                "tv_show",
+                "music",
+                "podcast",
+                "software",
+                "book",
+                "live_performance",
+                "collection"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "content_type"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "book_format: BookFormat",
+        "type_info": {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "edition_groups",
+            "name": "book_format"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "737fc1ce3c02061e10868e62c51f48a23ad2b13aa5f4b3e0a529a952c001b6ad"
+}

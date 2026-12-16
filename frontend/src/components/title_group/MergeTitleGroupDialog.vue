@@ -76,7 +76,7 @@ const toHierarchyLite = (data: TitleGroupAndAssociatedData): TitleGroupHierarchy
     covers: eg.covers,
     release_date: eg.release_date,
     release_date_only_year_known: eg.release_date_only_year_known,
-    additional_information: eg.additional_information,
+    details: eg.details,
     source: eg.source,
     distributor: eg.distributor,
     torrents: eg.torrents,

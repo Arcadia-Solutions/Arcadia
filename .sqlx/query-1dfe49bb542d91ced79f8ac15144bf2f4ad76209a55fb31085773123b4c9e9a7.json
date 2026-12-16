@@ -1,0 +1,397 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO torrent_requests\n            (title_group_id, created_by_id, edition_name,\n            release_group, description, languages, container, audio_codec,\n            audio_channels, video_codec, features, subtitle_languages, video_resolution,\n            audio_bitrate_sampling, source, book_format, video_resolution_other_x, video_resolution_other_y)\n            VALUES ($1, $2, $3, $4, $5, $6::language_enum[], $7, $8::audio_codec_enum[], $9::audio_channels_enum[],\n            $10::video_codec_enum[], $11::features_enum[], $12::language_enum[], $13::video_resolution_enum[],\n            $14::audio_bitrate_sampling_enum[], $15::source_enum[], $16, $17, $18)\n            RETURNING id\n                ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrent_requests",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Text",
+        "Varchar",
+        "Text",
+        {
+          "Custom": {
+            "name": "language_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "language_enum",
+                  "kind": {
+                    "Enum": [
+                      "Albanian",
+                      "Arabic",
+                      "Belarusian",
+                      "Bengali",
+                      "Bosnian",
+                      "Bulgarian",
+                      "Cantonese",
+                      "Catalan",
+                      "Chinese",
+                      "Chinese Simplified",
+                      "Chinese Traditional",
+                      "Croatian",
+                      "Czech",
+                      "Danish",
+                      "Dutch",
+                      "English",
+                      "Estonian",
+                      "Finnish",
+                      "French",
+                      "German",
+                      "Greek",
+                      "Hebrew",
+                      "Hindi",
+                      "Hungarian",
+                      "Icelandic",
+                      "Indonesian",
+                      "Italian",
+                      "Japanese",
+                      "Kannada",
+                      "Korean",
+                      "Latvian",
+                      "Lithuanian",
+                      "Macedonian",
+                      "Malay",
+                      "Malayalam",
+                      "Mandarin",
+                      "Nepali",
+                      "Norwegian",
+                      "Persian",
+                      "Polish",
+                      "Portuguese",
+                      "Romanian",
+                      "Russian",
+                      "Serbian",
+                      "Slovak",
+                      "Slovenian",
+                      "Spanish",
+                      "Swedish",
+                      "Tamil",
+                      "Tagalog",
+                      "Telugu",
+                      "Thai",
+                      "Turkish",
+                      "Ukrainian",
+                      "Vietnamese",
+                      "Wolof",
+                      "Other"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "VarcharArray",
+        {
+          "Custom": {
+            "name": "audio_codec_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "audio_codec_enum",
+                  "kind": {
+                    "Enum": [
+                      "mp2",
+                      "mp3",
+                      "aac",
+                      "ac3",
+                      "dts",
+                      "flac",
+                      "pcm",
+                      "true-hd",
+                      "opus",
+                      "dsd",
+                      "cook",
+                      "wma"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "audio_channels_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "audio_channels_enum",
+                  "kind": {
+                    "Enum": [
+                      "1.0",
+                      "2.0",
+                      "2.1",
+                      "5.0",
+                      "5.1",
+                      "7.1"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "video_codec_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "video_codec_enum",
+                  "kind": {
+                    "Enum": [
+                      "mpeg1",
+                      "mpeg2",
+                      "XviD",
+                      "DivX",
+                      "h264",
+                      "h265",
+                      "vc-1",
+                      "vp9",
+                      "av1",
+                      "BD50",
+                      "UHD100",
+                      "DVD5",
+                      "DVD9",
+                      "VP6",
+                      "RV40",
+                      "WMV2",
+                      "WMV1"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "features_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "features_enum",
+                  "kind": {
+                    "Enum": [
+                      "HDR",
+                      "HDR 10",
+                      "HDR 10+",
+                      "DV",
+                      "Commentary",
+                      "Remux",
+                      "3D",
+                      "Cue",
+                      "OCR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "language_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "language_enum",
+                  "kind": {
+                    "Enum": [
+                      "Albanian",
+                      "Arabic",
+                      "Belarusian",
+                      "Bengali",
+                      "Bosnian",
+                      "Bulgarian",
+                      "Cantonese",
+                      "Catalan",
+                      "Chinese",
+                      "Chinese Simplified",
+                      "Chinese Traditional",
+                      "Croatian",
+                      "Czech",
+                      "Danish",
+                      "Dutch",
+                      "English",
+                      "Estonian",
+                      "Finnish",
+                      "French",
+                      "German",
+                      "Greek",
+                      "Hebrew",
+                      "Hindi",
+                      "Hungarian",
+                      "Icelandic",
+                      "Indonesian",
+                      "Italian",
+                      "Japanese",
+                      "Kannada",
+                      "Korean",
+                      "Latvian",
+                      "Lithuanian",
+                      "Macedonian",
+                      "Malay",
+                      "Malayalam",
+                      "Mandarin",
+                      "Nepali",
+                      "Norwegian",
+                      "Persian",
+                      "Polish",
+                      "Portuguese",
+                      "Romanian",
+                      "Russian",
+                      "Serbian",
+                      "Slovak",
+                      "Slovenian",
+                      "Spanish",
+                      "Swedish",
+                      "Tamil",
+                      "Tagalog",
+                      "Telugu",
+                      "Thai",
+                      "Turkish",
+                      "Ukrainian",
+                      "Vietnamese",
+                      "Wolof",
+                      "Other"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "video_resolution_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "video_resolution_enum",
+                  "kind": {
+                    "Enum": [
+                      "Other",
+                      "NTSC",
+                      "PAL",
+                      "360p",
+                      "480p",
+                      "480i",
+                      "576p",
+                      "576i",
+                      "720p",
+                      "1080p",
+                      "1080i",
+                      "1440p",
+                      "2160p",
+                      "4320p"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "audio_bitrate_sampling_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "audio_bitrate_sampling_enum",
+                  "kind": {
+                    "Enum": [
+                      "64",
+                      "128",
+                      "192",
+                      "256",
+                      "320",
+                      "APS (VBR)",
+                      "V2 (VBR)",
+                      "V1 (VBR)",
+                      "APX (VBR)",
+                      "V0 (VBR)",
+                      "Lossless",
+                      "24bit Lossless",
+                      "DSD64",
+                      "DSD128",
+                      "DSD256",
+                      "DSD512",
+                      "other"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "source_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "source_enum",
+                  "kind": {
+                    "Enum": [
+                      "CD",
+                      "Vinyl",
+                      "Web",
+                      "Soundboard",
+                      "SACD",
+                      "DAT",
+                      "Cassette",
+                      "Blu-Ray",
+                      "LaserDisc",
+                      "DVD",
+                      "HD-DVD",
+                      "HDTV",
+                      "PDTV",
+                      "TV",
+                      "VHS",
+                      "Mixed",
+                      "Physical Book",
+                      "Unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        },
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1dfe49bb542d91ced79f8ac15144bf2f4ad76209a55fb31085773123b4c9e9a7"
+}

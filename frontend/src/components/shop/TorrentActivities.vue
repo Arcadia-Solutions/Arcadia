@@ -75,7 +75,6 @@
               <TorrentSlug
                 :torrent="slotProps.data.title_group.edition_groups[0].torrents[0]"
                 :editionGroup="slotProps.data.title_group.edition_groups[0]"
-                :contentType="slotProps.data.title_group.content_type"
                 sortedBy=""
                 hidePeerStatus
               />

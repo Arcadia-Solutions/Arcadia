@@ -53,15 +53,15 @@ INSERT INTO title_groups (
 INSERT INTO edition_groups (
     id, title_group_id, name, release_date, release_date_only_year_known,
     created_at, updated_at, created_by_id, description, distributor,
-    covers, external_links, source, additional_information
+    covers, external_links, source, book_format
 ) VALUES
-(20, 20, 'Stats Series Movie Blu-Ray', '2020-01-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Blu-Ray', '{}'),
-(21, 20, 'Stats Series Movie Blu-Ray Collector', '2020-01-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Blu-Ray', '{}'),
-(22, 20, 'Stats Series Movie Vinyl', '2020-01-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Vinyl', '{}'),
-(23, 21, 'Stats Series Album CD', '2021-06-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'CD', '{}'),
-(24, 22, 'Stats Collage Movie Web', NULL, FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Web', '{}'),
+(20, 20, 'Stats Series Movie Blu-Ray', '2020-01-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Blu-Ray', NULL),
+(21, 20, 'Stats Series Movie Blu-Ray Collector', '2020-01-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Blu-Ray', NULL),
+(22, 20, 'Stats Series Movie Vinyl', '2020-01-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Vinyl', NULL),
+(23, 21, 'Stats Series Album CD', '2021-06-01', FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'CD', NULL),
+(24, 22, 'Stats Collage Movie Web', NULL, FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', 'Web', NULL),
 -- A source of NULL is never counted
-(25, 23, 'Stats Collage Book Unknown Source', NULL, FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', NULL, '{}');
+(25, 23, 'Stats Collage Book Unknown Source', NULL, FALSE, '2025-01-01 00:00:00', '2025-01-01 00:00:00', 100, '', '', '{}', '{}', NULL, 'audiobook');
 
 INSERT INTO affiliated_artists (title_group_id, artist_id, roles, created_by_id)
 VALUES (20, 20, '{main}', 100),

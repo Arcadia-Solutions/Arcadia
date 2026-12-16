@@ -103,6 +103,7 @@
               size="small"
               input-id="contentTypeSelect"
               class="multiselect"
+              @change="clearUnavailableBookFormatFilter"
             />
             <label for="contentTypeSelect">{{ t('title_group.content_type.content_type') }}</label>
           </FloatLabel>
@@ -119,6 +120,16 @@
           <FloatLabel>
             <MultiSelect v-model="searchForm.edition_group_source" :options="getSelectableSources()" size="small" input-id="sourceSelect" class="multiselect" />
             <label for="sourceSelect">{{ t('edition_group.source') }}</label>
+          </FloatLabel>
+          <FloatLabel v-if="bookFormatFilterAvailable || searchForm.edition_group_book_format?.length">
+            <MultiSelect
+              v-model="searchForm.edition_group_book_format"
+              :options="Object.values(BookFormat)"
+              size="small"
+              input-id="bookFormatSelect"
+              class="multiselect"
+            />
+            <label for="bookFormatSelect">{{ t('edition_group.format') }}</label>
           </FloatLabel>
           <FloatLabel>
             <MultiSelect
@@ -208,7 +219,7 @@ import { useRouter } from 'vue-router'
 import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch, type UserLite } from '@/services/api-schema'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
 import { getOrderByDirectionOptions, getSelectableContentTypes, getSelectableVideoResolutions, getLanguages, selectableCategories } from '@/services/helpers'
-import { Source, TitleGroupCategory } from '@/services/api-schema'
+import { BookFormat, ContentType, Source, TitleGroupCategory } from '@/services/api-schema'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { publicRatingWebsites } from '@/config'
 
@@ -244,6 +255,7 @@ const searchForm = ref<TorrentSearch>({
   title_group_content_type: [],
   title_group_category: [],
   edition_group_source: [],
+  edition_group_book_format: [],
   torrent_created_by_username: null,
   torrent_snatched_by_username: null,
   torrent_staff_checked: false,
@@ -257,6 +269,17 @@ const searchForm = ref<TorrentSearch>({
   order_by_direction: 'desc',
   order_by_public_rating_domain: null,
 })
+// only books have a format, so it is only offered when searching for books alone
+const bookFormatFilterAvailable = computed(() => {
+  const contentTypes = searchForm.value.title_group_content_type ?? []
+  return contentTypes.length === 1 && contentTypes[0] === ContentType.Book
+})
+// a hidden format filter would still exclude every non-book result, so it is cleared when the user changes the
+// content types. a form loaded from the url keeps its format filter
+const clearUnavailableBookFormatFilter = () => {
+  if (!bookFormatFilterAvailable.value) searchForm.value.edition_group_book_format = []
+}
+
 // the tag query supports boolean operators, so the autocompletion only completes the tag under the cursor
 const tagSeparators = '&|!() \t\n'
 const tagQueryTextarea = ref<HTMLTextAreaElement | null>(null)
@@ -386,6 +409,7 @@ const advancedFields: (keyof TorrentSearch)[] = [
   'title_group_content_type',
   'title_group_category',
   'edition_group_source',
+  'edition_group_book_format',
   'torrent_video_resolution',
   'torrent_language',
   'torrent_staff_checked',

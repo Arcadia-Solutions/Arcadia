@@ -159,8 +159,7 @@ const editionGroupDone = (eg: EditionGroupInfoLite) => {
   editionGroup.value = eg
   // editionGroupStore.value = { ...eg, ...editionGroupStore.value }
   editionGroupStore.value.id = eg.id
-  editionGroupStore.value.source = eg.source
-  editionGroupStore.value.additional_information = eg.additional_information
+  editionGroupStore.value.details = eg.details
   editionGroupAccordionValue.value = ''
   editionGroupDisabled.value = true
   torrentAccordionValue.value = '0'

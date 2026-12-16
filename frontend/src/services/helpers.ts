@@ -336,7 +336,7 @@ export const getArtistRoles = (contentType: ContentType): ArtistRole[] => {
     case ContentType.Podcast:
       return [...commonRoles, ArtistRole.Producer, ArtistRole.Writer, ArtistRole.Host]
     case ContentType.Book:
-      return [...commonRoles, ArtistRole.Author, ArtistRole.Writer, ArtistRole.Illustrator, ArtistRole.Editor]
+      return [...commonRoles, ArtistRole.Author, ArtistRole.Writer, ArtistRole.Illustrator, ArtistRole.Editor, ArtistRole.Narrator, ArtistRole.Translator]
     case ContentType.Software:
       return [...commonRoles, ArtistRole.Developer, ArtistRole.Designer, ArtistRole.Producer, ArtistRole.Writer]
     case ContentType.Collection:

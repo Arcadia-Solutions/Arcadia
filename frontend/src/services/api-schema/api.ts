@@ -379,7 +379,9 @@ export const ArtistRole = {
     Creator: 'creator',
     Performer: 'performer',
     Presenter: 'presenter',
-    Contributor: 'contributor'
+    Contributor: 'contributor',
+    Narrator: 'narrator',
+    Translator: 'translator'
 } as const;
 
 export type ArtistRole = typeof ArtistRole[keyof typeof ArtistRole];

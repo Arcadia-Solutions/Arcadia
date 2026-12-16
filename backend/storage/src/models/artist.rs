@@ -114,6 +114,8 @@ pub enum ArtistRole {
     Performer,
     Presenter,
     Contributor,
+    Narrator,
+    Translator,
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]

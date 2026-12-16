@@ -139,7 +139,9 @@
       "creator": "Creator",
       "performer": "Performer",
       "presenter": "Presenter",
-      "contributor": "Contributor"
+      "contributor": "Contributor",
+      "narrator": "Narrator",
+      "translator": "Translator"
     },
     "bookmarked_artists": "Bookmarked artists",
     "title_groups": "Title groups",

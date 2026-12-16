@@ -818,7 +818,9 @@ CREATE TYPE artist_role_enum AS ENUM (
     'creator',
     'performer',
     'presenter',
-    'contributor'
+    'contributor',
+    'narrator',
+    'translator'
 );
 CREATE TABLE affiliated_artists (
     id BIGSERIAL PRIMARY KEY,

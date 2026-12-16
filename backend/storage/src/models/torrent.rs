@@ -12,7 +12,7 @@ use sqlx::{prelude::FromRow, types::Json};
 use strum::{Display, EnumString};
 use utoipa::{IntoParams, ToSchema};
 
-use crate::models::common::OrderByDirection;
+use crate::models::common::{OrderByDirection, decode_from_json_columns};
 
 use super::{torrent_report::TorrentReport, user::UserLite};
 
@@ -315,9 +315,59 @@ pub enum Extras {
     Other,
 }
 
-/// The columns of the media attributes, as sent by the client, the database clears the ones that
-/// don't exist for the torrent's media kind
-#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+/// Decides which media attributes a torrent or a torrent request has, same as getMediaKind in the
+/// frontend
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MediaKind {
+    Video,
+    Music,
+    /// podcasts and audiobooks
+    SpokenAudio,
+    Ebook,
+    Software,
+}
+
+impl MediaKind {
+    /// Books without a format are ebooks
+    pub fn new(content_type: &ContentType, book_format: Option<BookFormat>) -> Self {
+        match (content_type, book_format) {
+            (ContentType::Music, _) => Self::Music,
+            (ContentType::Podcast, _) | (ContentType::Book, Some(BookFormat::Audiobook)) => {
+                Self::SpokenAudio
+            }
+            (ContentType::Book, _) => Self::Ebook,
+            (ContentType::Software, _) => Self::Software,
+            _ => Self::Video,
+        }
+    }
+
+    /// Clears the features that don't exist for the media kind, same as getFeatures in the frontend
+    pub fn retain_features(self, features: &mut Vec<Features>) {
+        features.retain(|feature| match feature {
+            Features::Cue => matches!(self, Self::Music | Self::SpokenAudio),
+            Features::Ocr => self == Self::Ebook,
+            _ => self == Self::Video,
+        });
+    }
+
+    /// Clears the media attributes, features and mediainfo of a torrent that don't exist for the
+    /// media kind
+    pub fn clear_torrent_attributes(
+        self,
+        media: &mut TorrentMediaAttributes,
+        features: &mut Vec<Features>,
+        mediainfo: &mut Option<String>,
+    ) {
+        *media = TorrentMedia::new(self, std::mem::take(media)).into();
+        self.retain_features(features);
+        if self == Self::Software {
+            *mediainfo = None;
+        }
+    }
+}
+
+/// The columns of the media attributes, as sent by the client
+#[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
 pub struct TorrentMediaAttributes {
     pub languages: Vec<Language>,
     pub subtitle_languages: Vec<Language>,
@@ -335,7 +385,7 @@ pub struct TorrentMediaAttributes {
     pub version: Option<String>,
 }
 
-/// The media attributes of a torrent, depending on its media kind, read from `torrent_media()`
+/// The media attributes of a torrent, depending on its media kind
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(tag = "media_kind", rename_all = "snake_case")]
 pub enum TorrentMedia {
@@ -374,6 +424,143 @@ pub enum TorrentMedia {
         version: Option<String>,
     },
 }
+
+impl TorrentMedia {
+    pub fn new(media_kind: MediaKind, attributes: TorrentMediaAttributes) -> Self {
+        let TorrentMediaAttributes {
+            languages,
+            subtitle_languages,
+            video_codec,
+            video_resolution,
+            video_resolution_other_x,
+            video_resolution_other_y,
+            audio_codec,
+            audio_channels,
+            audio_bitrate_sampling,
+            audio_bitrate,
+            duration,
+            version,
+        } = attributes;
+        match media_kind {
+            MediaKind::Video => Self::Video {
+                languages,
+                subtitle_languages,
+                video_codec,
+                video_resolution,
+                video_resolution_other_x,
+                video_resolution_other_y,
+                audio_codec,
+                audio_channels,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+            },
+            MediaKind::Music => Self::Music {
+                audio_codec,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+            },
+            MediaKind::SpokenAudio => Self::SpokenAudio {
+                languages,
+                audio_codec,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+            },
+            MediaKind::Ebook => Self::Ebook { languages },
+            MediaKind::Software => Self::Software { languages, version },
+        }
+    }
+}
+
+impl From<TorrentMedia> for TorrentMediaAttributes {
+    fn from(media: TorrentMedia) -> Self {
+        match media {
+            TorrentMedia::Video {
+                languages,
+                subtitle_languages,
+                video_codec,
+                video_resolution,
+                video_resolution_other_x,
+                video_resolution_other_y,
+                audio_codec,
+                audio_channels,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+            } => Self {
+                languages,
+                subtitle_languages,
+                video_codec,
+                video_resolution,
+                video_resolution_other_x,
+                video_resolution_other_y,
+                audio_codec,
+                audio_channels,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+                ..Self::default()
+            },
+            TorrentMedia::Music {
+                audio_codec,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+            } => Self {
+                audio_codec,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+                ..Self::default()
+            },
+            TorrentMedia::SpokenAudio {
+                languages,
+                audio_codec,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+            } => Self {
+                languages,
+                audio_codec,
+                audio_bitrate_sampling,
+                audio_bitrate,
+                duration,
+                ..Self::default()
+            },
+            TorrentMedia::Ebook { languages } => Self {
+                languages,
+                ..Self::default()
+            },
+            TorrentMedia::Software { languages, version } => Self {
+                languages,
+                version,
+                ..Self::default()
+            },
+        }
+    }
+}
+
+/// A row of the `torrent_media_columns` view
+#[derive(Debug, Deserialize)]
+pub struct TorrentMediaColumns {
+    pub content_type: ContentType,
+    pub book_format: Option<BookFormat>,
+    #[serde(flatten)]
+    pub attributes: TorrentMediaAttributes,
+}
+
+impl From<TorrentMediaColumns> for TorrentMedia {
+    fn from(columns: TorrentMediaColumns) -> Self {
+        Self::new(
+            MediaKind::new(&columns.content_type, columns.book_format),
+            columns.attributes,
+        )
+    }
+}
+
+decode_from_json_columns!(TorrentMedia, TorrentMediaColumns);
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct TorrentFileEntry {
@@ -422,8 +609,7 @@ pub struct Torrent {
     pub container: String, // container of the main file (ex: if mkv movie and srt subs, mkv is the main)
     pub size: i64,         // in bytes
     pub features: Vec<Features>,
-    #[schema(value_type = TorrentMedia)]
-    pub media: Json<TorrentMedia>,
+    pub media: TorrentMedia,
     pub extra_text: Option<String>,
     pub bonus_points_snatch_cost: i64,
 }
@@ -618,8 +804,7 @@ pub struct TorrentHierarchyLite {
     pub container: String,
     pub size: i64,
     pub features: Vec<Features>,
-    #[schema(value_type = TorrentMedia)]
-    pub media: Json<TorrentMedia>,
+    pub media: TorrentMedia,
     pub extra_text: Option<String>,
     #[schema(value_type = Vec<TorrentReport>)]
     pub reports: Json<Vec<TorrentReport>>,
@@ -676,8 +861,7 @@ pub struct TorrentHierarchy {
     pub container: String,
     pub size: i64,
     pub features: Vec<Features>,
-    #[schema(value_type = TorrentMedia)]
-    pub media: Json<TorrentMedia>,
+    pub media: TorrentMedia,
     pub extra_text: Option<String>,
     pub reports: Vec<TorrentReport>,
     pub peer_status: Option<PeerStatus>,

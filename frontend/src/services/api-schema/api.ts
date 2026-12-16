@@ -1356,7 +1356,7 @@ export interface EditionGroup {
 
 
 /**
- * The columns of the attributes that only exist for some content types, as sent by the client, the database clears the ones that don\'t exist for the edition\'s content type
+ * The columns of the attributes that only exist for some content types, as sent by the client
  */
 export interface EditionGroupAttributes {
     'book_format'?: BookFormat | null;
@@ -1369,7 +1369,7 @@ export interface EditionGroupAttributes {
 
 /**
  * @type EditionGroupDetails
- * The attributes of an edition group that depend on the content type of its title group, read from `edition_group_details()`
+ * The attributes of an edition group that depend on the content type of its title group
  */
 export type EditionGroupDetails = EditionGroupDetailsOneOf | EditionGroupDetailsOneOf1 | EditionGroupDetailsOneOf2 | EditionGroupDetailsOneOf3 | EditionGroupDetailsOneOf4 | EditionGroupDetailsOneOf5 | EditionGroupDetailsOneOf6 | EditionGroupDetailsOneOf7 | EditionGroupDetailsOneOf8;
 
@@ -4862,12 +4862,12 @@ export interface TorrentHierarchyLite {
 
 /**
  * @type TorrentMedia
- * The media attributes of a torrent, depending on its media kind, read from `torrent_media()`
+ * The media attributes of a torrent, depending on its media kind
  */
 export type TorrentMedia = TorrentMediaOneOf | TorrentMediaOneOf1 | TorrentMediaOneOf2 | TorrentMediaOneOf3 | TorrentMediaOneOf4;
 
 /**
- * The columns of the media attributes, as sent by the client, the database clears the ones that don\'t exist for the torrent\'s media kind
+ * The columns of the media attributes, as sent by the client
  */
 export interface TorrentMediaAttributes {
     /**
@@ -5062,12 +5062,12 @@ export interface TorrentRequestHierarchyLite {
 }
 /**
  * @type TorrentRequestMedia
- * The media attributes requested, depending on the media kind of the request, read from `torrent_request_media()`
+ * The media attributes requested, depending on the media kind of the request
  */
 export type TorrentRequestMedia = TorrentMediaOneOf3 | TorrentRequestMediaOneOf | TorrentRequestMediaOneOf1 | TorrentRequestMediaOneOf2 | TorrentRequestMediaOneOf3;
 
 /**
- * The columns of the media attributes, as sent by the client, the database clears the ones that don\'t exist for the request\'s media kind
+ * The columns of the media attributes, as sent by the client
  */
 export interface TorrentRequestMediaAttributes {
     'audio_bitrate_sampling': Array<AudioBitrateSampling>;

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id,\n                title_group_id,\n                name,\n                release_date,\n                release_date_only_year_known,\n                distributor,\n                covers,\n                source AS \"source: _\",\n                edition_group_details(edition_groups) AS \"details!: Json<EditionGroupDetails>\",\n                '[]'::jsonb AS \"torrents!: _\"\n            FROM edition_groups\n            WHERE id = ANY($1)\n            ",
+  "query": "\n            SELECT\n                id,\n                title_group_id,\n                name,\n                release_date,\n                release_date_only_year_known,\n                distributor,\n                covers,\n                source AS \"source: _\",\n                (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)\n                    AS \"details!: EditionGroupDetails\",\n                '[]'::jsonb AS \"torrents!: _\"\n            FROM edition_groups\n            WHERE id = ANY($1)\n            ",
   "describe": {
     "columns": [
       {
@@ -119,7 +119,7 @@
       },
       {
         "ordinal": 8,
-        "name": "details!: Json<EditionGroupDetails>",
+        "name": "details!: EditionGroupDetails",
         "type_info": "Jsonb",
         "origin": "Expression"
       },
@@ -148,5 +148,5 @@
       null
     ]
   },
-  "hash": "85abdfcb432b55f9e88c34cd2fe0a987ad120cb6eb66b8cecaf00ee1bd98fd0a"
+  "hash": "5e3417bad555970e63fcede11556eb564d68d5a19f15a19c0e43ce58ea672b4c"
 }

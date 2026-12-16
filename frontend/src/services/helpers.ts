@@ -31,7 +31,7 @@ import { config } from '@/config'
 import { referrerPolicyFor } from './referrerPolicy'
 
 export type MediaKind = TorrentMedia['media_kind']
-// same as media_kind() in the database, the upload and request forms need it before the torrent or request exists
+// same as MediaKind::new in the backend, the upload and request forms need it before the torrent or request exists
 export const getMediaKind = (contentType: ContentType, bookFormat: BookFormat | null | undefined): MediaKind => {
   switch (contentType) {
     case ContentType.Music:
@@ -182,7 +182,7 @@ export const getEditionGroupSlug = (editionGroup: EditionGroupInfoLite): string 
   // release_date isn't always mandatory
   return `${first ? first + ' - ' : ''}${rest}`
 }
-// same as features_of_media_kind() in the database
+// same as MediaKind::retain_features in the backend
 export const getFeatures = (mediaKind: MediaKind): Features[] => {
   switch (mediaKind) {
     case 'video':

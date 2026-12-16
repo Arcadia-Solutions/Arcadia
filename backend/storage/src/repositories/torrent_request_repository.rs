@@ -4,13 +4,14 @@ use crate::{
         arcadia_settings::TorrentRequestVoteCurrency,
         artist::AffiliatedArtistLite,
         bonus_points_log::BonusPointsLogAction,
-        common::PaginatedResults,
+        common::{PaginatedResults, build_from_json_columns},
         edition_group::{BookFormat, require_book_format},
         subscription::SearchSubscriptionsQuery,
         torrent::Features,
         torrent_request::{
             EditedTorrentRequest, TorrentRequest, TorrentRequestDeletionKind, TorrentRequestMedia,
-            TorrentRequestWithTitleGroupLite, UserCreatedTorrentRequest,
+            TorrentRequestMediaColumns, TorrentRequestWithTitleGroupLite,
+            UserCreatedTorrentRequest, clear_torrent_request_attributes_of_other_media_kinds,
         },
     },
 };
@@ -53,17 +54,22 @@ impl ConnectionPool {
         user_id: i32,
         vote_currencies: &[TorrentRequestVoteCurrency],
     ) -> Result<TorrentRequest> {
-        require_book_format(
-            &Self::find_title_group_content_type(&self.pool, torrent_request.title_group_id)
-                .await?,
-            torrent_request.book_format,
-        )?;
-        let media = &torrent_request.media;
+        let content_type =
+            Self::find_title_group_content_type(&self.pool, torrent_request.title_group_id).await?;
+        require_book_format(&content_type, torrent_request.book_format)?;
+        let mut book_format = torrent_request.book_format;
+        let mut media = torrent_request.media.clone();
+        let mut features = torrent_request.features.clone();
+        clear_torrent_request_attributes_of_other_media_kinds(
+            &content_type,
+            &mut book_format,
+            &mut media,
+            &mut features,
+        );
 
         //TODO: make those requests transactional
-        let created_torrent_request =
-            sqlx::query_as!(
-                TorrentRequest,
+        let created_torrent_request_id =
+            sqlx::query_scalar!(
                 r#"
             INSERT INTO torrent_requests
             (title_group_id, created_by_id, edition_name,
@@ -73,13 +79,7 @@ impl ConnectionPool {
             VALUES ($1, $2, $3, $4, $5, $6::language_enum[], $7, $8::audio_codec_enum[], $9::audio_channels_enum[],
             $10::video_codec_enum[], $11::features_enum[], $12::language_enum[], $13::video_resolution_enum[],
             $14::audio_bitrate_sampling_enum[], $15::source_enum[], $16, $17, $18)
-            RETURNING
-                id, title_group_id, edition_name, book_format AS "book_format: _", release_group,
-                created_at, updated_at, created_by_id, description,
-                container, features AS "features!: _",
-                torrent_request_media(torrent_requests) AS "media!: Json<TorrentRequestMedia>",
-                source AS "source!: _",
-                filled_by_user_id, filled_by_torrent_id, filled_at;
+            RETURNING id
                 "#,
                 torrent_request.title_group_id,
                 user_id,
@@ -91,12 +91,12 @@ impl ConnectionPool {
                 media.audio_codec as _,
                 media.audio_channels as _,
                 media.video_codec as _,
-                torrent_request.features as _,
+                features as _,
                 media.subtitle_languages as _,
                 media.video_resolution as _,
                 media.audio_bitrate_sampling as _,
                 torrent_request.source as _,
-                torrent_request.book_format as _,
+                book_format as _,
                 media.video_resolution_other_x,
                 media.video_resolution_other_y
             )
@@ -104,16 +104,16 @@ impl ConnectionPool {
                 .await
                 .map_err(Error::CouldNotCreateTorrentRequest)?;
 
-        torrent_request.initial_vote.torrent_request_id = created_torrent_request.id;
+        torrent_request.initial_vote.torrent_request_id = created_torrent_request_id;
 
         let _ = self
             .create_torrent_request_vote(&torrent_request.initial_vote, user_id, vote_currencies)
             .await?;
 
-        self.create_subscription_torrent_request_comments(created_torrent_request.id, user_id)
+        self.create_subscription_torrent_request_comments(created_torrent_request_id, user_id)
             .await?;
 
-        Ok(created_torrent_request)
+        self.find_torrent_request(created_torrent_request_id).await
     }
 
     /// returns true if the filler is the uploader of the torrent (which then receives the full bounty)
@@ -647,7 +647,8 @@ impl ConnectionPool {
                 id, title_group_id, edition_name, book_format AS "book_format: _", release_group,
                 created_at, updated_at, created_by_id, description,
                 container, features AS "features!: _",
-                torrent_request_media(torrent_requests) AS "media!: Json<TorrentRequestMedia>",
+                (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = torrent_requests.id)
+                    AS "media!: TorrentRequestMedia",
                 source AS "source!: _",
                 filled_by_user_id, filled_by_torrent_id, filled_at
             FROM torrent_requests
@@ -725,7 +726,7 @@ impl ConnectionPool {
             tr_description: Option<String>,
             tr_container: Vec<String>,
             tr_features: Vec<Features>,
-            tr_media: Json<TorrentRequestMedia>,
+            tr_media: TorrentRequestMedia,
             // created_by user fields
             created_by_id: i32,
             created_by_username: String,
@@ -774,7 +775,7 @@ impl ConnectionPool {
                 tr.description AS tr_description,
                 tr.container AS "tr_container!",
                 tr.features AS "tr_features!: _",
-                torrent_request_media(tr) AS "tr_media!: Json<TorrentRequestMedia>",
+                (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = tr.id) AS "tr_media!: TorrentRequestMedia",
                 u.id AS "created_by_id!",
                 u.username AS "created_by_username!",
                 u.warned AS "created_by_warned!",
@@ -978,7 +979,7 @@ impl ConnectionPool {
                     'torrent_request', (to_jsonb(tr) - ARRAY[
                         'languages', 'subtitle_languages', 'video_codec', 'video_resolution', 'video_resolution_other_x',
                         'video_resolution_other_y', 'audio_codec', 'audio_channels', 'audio_bitrate_sampling'
-                    ]) || jsonb_build_object('media', torrent_request_media(tr)),
+                    ]) || jsonb_build_object('media', (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = tr.id)),
                     'title_group', tg,
                     'affiliated_artists', COALESCE((
                         SELECT json_agg(
@@ -1120,7 +1121,11 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindTheTorrentRequest)?;
 
-        Ok(result.data)
+        let mut data = result.data;
+        if let Some(media) = data.pointer_mut("/torrent_request/media") {
+            build_from_json_columns::<TorrentRequestMediaColumns, TorrentRequestMedia>(media)?;
+        }
+        Ok(data)
     }
 
     pub async fn update_torrent_request(
@@ -1128,15 +1133,21 @@ impl ConnectionPool {
         edited_torrent_request: &EditedTorrentRequest,
         torrent_request_id: i64,
     ) -> Result<TorrentRequest> {
-        require_book_format(
-            &Self::find_title_group_content_type(&self.pool, edited_torrent_request.title_group_id)
-                .await?,
-            edited_torrent_request.book_format,
-        )?;
-        let media = &edited_torrent_request.media;
+        let content_type =
+            Self::find_title_group_content_type(&self.pool, edited_torrent_request.title_group_id)
+                .await?;
+        require_book_format(&content_type, edited_torrent_request.book_format)?;
+        let mut book_format = edited_torrent_request.book_format;
+        let mut media = edited_torrent_request.media.clone();
+        let mut features = edited_torrent_request.features.clone();
+        clear_torrent_request_attributes_of_other_media_kinds(
+            &content_type,
+            &mut book_format,
+            &mut media,
+            &mut features,
+        );
 
-        let updated_torrent_request = sqlx::query_as!(
-            TorrentRequest,
+        sqlx::query!(
             r#"
             UPDATE torrent_requests
             SET
@@ -1170,13 +1181,7 @@ impl ConnectionPool {
                     )
                 )
             )
-            RETURNING
-                id, title_group_id, edition_name, book_format AS "book_format: _", release_group,
-                created_at, updated_at, created_by_id, description,
-                container, features AS "features!: _",
-                torrent_request_media(torrent_requests) AS "media!: Json<TorrentRequestMedia>",
-                source AS "source!: _",
-                filled_by_user_id, filled_by_torrent_id, filled_at
+            RETURNING id
             "#,
             torrent_request_id,
             edited_torrent_request.title_group_id,
@@ -1188,12 +1193,12 @@ impl ConnectionPool {
             media.audio_codec as _,
             media.audio_channels as _,
             media.video_codec as _,
-            edited_torrent_request.features as _,
+            features as _,
             media.subtitle_languages as _,
             media.video_resolution as _,
             media.audio_bitrate_sampling as _,
             edited_torrent_request.source as _,
-            edited_torrent_request.book_format as _,
+            book_format as _,
             media.video_resolution_other_x,
             media.video_resolution_other_y,
         )
@@ -1202,6 +1207,77 @@ impl ConnectionPool {
         .map_err(|e| Error::ErrorWhileUpdatingTorrentRequest(e.to_string()))?
         .ok_or(Error::TorrentRequestTitleGroupLocked)?;
 
-        Ok(updated_torrent_request)
+        self.find_torrent_request(torrent_request_id).await
+    }
+
+    /// Clears the attributes of the torrent requests of a title group that don't exist for its
+    /// content type anymore
+    pub(crate) async fn clear_torrent_request_attributes_of_other_content_types(
+        connection: &mut PgConnection,
+        title_group_id: i32,
+    ) -> Result<()> {
+        let torrent_requests = sqlx::query!(
+            r#"
+            SELECT
+                tr.id,
+                to_jsonb(m) AS "media_columns!: Json<TorrentRequestMediaColumns>",
+                tr.features AS "features: Vec<Features>"
+            FROM torrent_requests tr
+            JOIN torrent_request_media_columns m ON m.id = tr.id
+            WHERE tr.title_group_id = $1
+            "#,
+            title_group_id
+        )
+        .fetch_all(&mut *connection)
+        .await?;
+
+        for torrent_request in torrent_requests {
+            let TorrentRequestMediaColumns {
+                content_type,
+                mut book_format,
+                attributes: mut media,
+            } = torrent_request.media_columns.0;
+            let mut features = torrent_request.features;
+            clear_torrent_request_attributes_of_other_media_kinds(
+                &content_type,
+                &mut book_format,
+                &mut media,
+                &mut features,
+            );
+            sqlx::query!(
+                r#"
+                UPDATE torrent_requests
+                SET
+                    book_format = $2,
+                    languages = $3,
+                    subtitle_languages = $4,
+                    video_codec = $5,
+                    video_resolution = $6,
+                    video_resolution_other_x = $7,
+                    video_resolution_other_y = $8,
+                    audio_codec = $9,
+                    audio_channels = $10,
+                    audio_bitrate_sampling = $11,
+                    features = $12
+                WHERE id = $1
+                "#,
+                torrent_request.id,
+                book_format as _,
+                media.languages as _,
+                media.subtitle_languages as _,
+                media.video_codec as _,
+                media.video_resolution as _,
+                media.video_resolution_other_x,
+                media.video_resolution_other_y,
+                media.audio_codec as _,
+                media.audio_channels as _,
+                media.audio_bitrate_sampling as _,
+                features as _
+            )
+            .execute(&mut *connection)
+            .await?;
+        }
+
+        Ok(())
     }
 }

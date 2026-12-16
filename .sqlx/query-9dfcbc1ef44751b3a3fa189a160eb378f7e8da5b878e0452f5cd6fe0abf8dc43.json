@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                t.id,\n                to_jsonb(m) AS \"media_columns!: Json<TorrentMediaColumns>\",\n                t.features AS \"features: Vec<Features>\",\n                t.mediainfo\n            FROM torrents t\n            JOIN torrent_media_columns m ON m.id = t.id\n            WHERE t.edition_group_id = ANY($1)\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "media_columns!: Json<TorrentMediaColumns>",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "features: Vec<Features>",
+        "type_info": {
+          "Custom": {
+            "name": "features_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "features_enum",
+                  "kind": {
+                    "Enum": [
+                      "HDR",
+                      "HDR 10",
+                      "HDR 10+",
+                      "DV",
+                      "Commentary",
+                      "Remux",
+                      "3D",
+                      "Cue",
+                      "OCR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "features"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "mediainfo",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "mediainfo"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      true
+    ]
+  },
+  "hash": "9dfcbc1ef44751b3a3fa189a160eb378f7e8da5b878e0452f5cd6fe0abf8dc43"
+}

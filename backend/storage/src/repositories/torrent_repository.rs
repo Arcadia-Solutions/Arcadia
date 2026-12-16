@@ -7,9 +7,10 @@ use crate::{
         peer::PublicPeer,
         title_group::{ContentType, TitleGroupCategory, TitleGroupHierarchyLite},
         torrent::{
-            EditedTorrent, Features, Language, Torrent, TorrentHierarchyLite, TorrentMedia,
-            TorrentMediaAttributes, TorrentSearch, TorrentSearchOrderByColumn, TorrentToDelete,
-            TrumpableNotification, UploadedTorrent, VideoResolution,
+            EditedTorrent, Features, Language, MediaKind, Torrent, TorrentHierarchyLite,
+            TorrentMedia, TorrentMediaAttributes, TorrentMediaColumns, TorrentSearch,
+            TorrentSearchOrderByColumn, TorrentToDelete, TrumpableNotification, UploadedTorrent,
+            VideoResolution,
         },
         torrent_activity::{
             GetTorrentActivitiesQuery, TorrentActivity, TorrentActivityAndTitleGroup,
@@ -28,7 +29,7 @@ use arcadia_shared::{tracker::models::torrent::InfoHash, utils::format_title_gro
 use bip_metainfo::{Info, Metainfo, MetainfoBuilder};
 use serde::{Deserialize, de::IntoDeserializer};
 use serde_json::{Value, json};
-use sqlx::types::Json;
+use sqlx::{PgConnection, PgExecutor, types::Json};
 use std::{collections::HashMap, str::FromStr};
 
 use chrono::NaiveDate;
@@ -151,7 +152,7 @@ impl ConnectionPool {
                 })
         );
 
-        let features = torrent_form
+        let mut features = torrent_form
             .features
             .split(',')
             .filter(|f| !f.is_empty())
@@ -181,9 +182,9 @@ impl ConnectionPool {
                 .filter(|s| !s.is_empty())
                 .map(str::to_owned)
         };
-        let mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
+        let mut mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
         let extra_text = trimmed_non_empty(torrent_form.extra_text.as_deref());
-        let media = TorrentMediaAttributes {
+        let mut media = TorrentMediaAttributes {
             languages: parse_languages(&torrent_form.languages)?,
             subtitle_languages: parse_languages(&torrent_form.subtitle_languages)?,
             video_codec: torrent_form.video_codec.as_deref().cloned(),
@@ -197,9 +198,11 @@ impl ConnectionPool {
             duration: torrent_form.duration.as_deref().copied(),
             version: trimmed_non_empty(torrent_form.version.as_deref()),
         };
+        Self::find_media_kind_of_edition_group(&mut *tx, torrent_form.edition_group_id.0)
+            .await?
+            .clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
 
-        let uploaded_torrent = sqlx::query_as!(
-            Torrent,
+        let uploaded_torrent_id = sqlx::query_scalar!(
             r#"
             INSERT INTO torrents (
                 edition_group_id, created_by_id, release_name, release_group, description,
@@ -217,20 +220,7 @@ impl ConnectionPool {
                 $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],
                 $30, $31, $32
             )
-            RETURNING
-                id, info_hash as "info_hash: InfoHash", upload_factor, download_factor, seeders, leechers,
-                times_completed, grabbed, edition_group_id, created_at, updated_at,
-                created_by_id,
-                deleted_at AS "deleted_at!: _",
-                deleted_by_id AS "deleted_by_id!: _",
-                extras AS "extras!: _",
-                release_name, release_group, description, file_amount_per_type,
-                uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
-                container, size,
-                features AS "features!: _",
-                torrent_media(torrents) AS "media!: Json<TorrentMedia>",
-                extra_text,
-                bonus_points_snatch_cost
+            RETURNING id
             "#,
             torrent_form.edition_group_id.0,
             user_id,
@@ -290,7 +280,7 @@ impl ConnectionPool {
         Self::notify_users_title_group_torrents(
             &mut tx,
             title_group_info.id,
-            uploaded_torrent.id,
+            uploaded_torrent_id,
             user_id,
         )
         .await
@@ -337,14 +327,14 @@ impl ConnectionPool {
                 BonusPointsLogAction::TorrentUploadReward,
                 bonus_points_given_on_upload,
                 Some(&details),
-                Some(uploaded_torrent.id as i64),
+                Some(uploaded_torrent_id as i64),
             )
             .await?;
         }
 
         tx.commit().await?;
 
-        Ok(uploaded_torrent)
+        self.find_torrent(uploaded_torrent_id).await
     }
 
     pub async fn find_torrent(&self, torrent_id: i32) -> Result<Torrent> {
@@ -362,7 +352,8 @@ impl ConnectionPool {
                 uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
                 container, size,
                 features AS "features!: _",
-                torrent_media(torrents) AS "media!: Json<TorrentMedia>",
+                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)
+                    AS "media!: TorrentMedia",
                 extra_text,
                 bonus_points_snatch_cost
             FROM torrents
@@ -385,12 +376,24 @@ impl ConnectionPool {
         torrent_id: i32,
         trumpable_notification: Option<&TrumpableNotification>,
     ) -> Result<Torrent> {
-        let media = &edited_torrent.media;
+        let mut media = edited_torrent.media.clone();
+        let mut features = edited_torrent.features.clone();
+        let mut mediainfo = edited_torrent.mediainfo.clone();
 
         let mut transaction = self.pool.begin().await?;
 
-        let updated_torrent = sqlx::query_as!(
-            Torrent,
+        let edition_group_id = sqlx::query_scalar!(
+            "SELECT edition_group_id FROM torrents WHERE id = $1 AND deleted_at IS NULL",
+            torrent_id
+        )
+        .fetch_optional(&mut *transaction)
+        .await?
+        .ok_or(Error::TorrentNotFound)?;
+        Self::find_media_kind_of_edition_group(&mut *transaction, edition_group_id)
+            .await?
+            .clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
+
+        let uploader_id = sqlx::query_scalar!(
             r#"
             UPDATE torrents
             SET
@@ -419,27 +422,14 @@ impl ConnectionPool {
                 version = $24,
                 updated_at = NOW()
             WHERE id = $1 AND deleted_at IS NULL
-            RETURNING
-                id, info_hash as "info_hash: InfoHash", upload_factor, download_factor, seeders, leechers,
-                times_completed, grabbed, edition_group_id, created_at, updated_at,
-                created_by_id,
-                deleted_at AS "deleted_at!: _",
-                deleted_by_id AS "deleted_by_id!: _",
-                extras AS "extras!: _",
-                release_name, release_group, description, file_amount_per_type,
-                uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
-                container, size,
-                features AS "features!: _",
-                torrent_media(torrents) AS "media!: Json<TorrentMedia>",
-                extra_text,
-                bonus_points_snatch_cost
+            RETURNING created_by_id
             "#,
             torrent_id,
             edited_torrent.release_name,
             edited_torrent.release_group,
             edited_torrent.description,
             edited_torrent.uploaded_as_anonymous,
-            edited_torrent.mediainfo,
+            mediainfo,
             edited_torrent.container,
             media.duration,
             media.audio_codec as _,
@@ -447,7 +437,7 @@ impl ConnectionPool {
             media.audio_bitrate_sampling as _,
             media.audio_channels as _,
             media.video_codec as _,
-            edited_torrent.features as _,
+            features as _,
             media.subtitle_languages as _,
             media.video_resolution as _,
             media.video_resolution_other_x,
@@ -467,7 +457,7 @@ impl ConnectionPool {
             Self::send_batch_messages_tx(
                 &mut transaction,
                 notification.sender_id,
-                &[updated_torrent.created_by_id],
+                &[uploader_id],
                 TORRENT_MARKED_TRUMPABLE_SUBJECT,
                 &notification.content,
                 true,
@@ -477,7 +467,7 @@ impl ConnectionPool {
 
         transaction.commit().await?;
 
-        Ok(updated_torrent)
+        self.find_torrent(torrent_id).await
     }
 
     pub async fn move_torrent_to_edition_group(
@@ -485,6 +475,8 @@ impl ConnectionPool {
         torrent_id: i32,
         target_edition_group_id: i32,
     ) -> Result<()> {
+        let mut transaction = self.pool.begin().await?;
+
         sqlx::query!(
             r#"
             UPDATE torrents
@@ -494,9 +486,118 @@ impl ConnectionPool {
             torrent_id,
             target_edition_group_id,
         )
-        .execute(&self.pool)
+        .execute(&mut *transaction)
         .await
         .map_err(|e| Error::ErrorWhileUpdatingTorrent(e.to_string()))?;
+
+        // ponytail: rewrites every torrent of the target edition group, not only the moved one
+        Self::clear_torrent_attributes_of_other_media_kinds(
+            &mut transaction,
+            &[target_edition_group_id],
+        )
+        .await?;
+
+        transaction.commit().await?;
+
+        Ok(())
+    }
+
+    async fn find_media_kind_of_edition_group(
+        executor: impl PgExecutor<'_>,
+        edition_group_id: i32,
+    ) -> Result<MediaKind> {
+        let edition_group = sqlx::query!(
+            r#"
+            SELECT content_type AS "content_type!: ContentType", book_format AS "book_format: BookFormat"
+            FROM edition_group_details_columns
+            WHERE id = $1
+            "#,
+            edition_group_id
+        )
+        .fetch_optional(executor)
+        .await?
+        .ok_or(Error::EditionGroupNotFound)?;
+
+        Ok(MediaKind::new(
+            &edition_group.content_type,
+            edition_group.book_format,
+        ))
+    }
+
+    /// Clears the attributes of the torrents of the edition groups that don't exist for their
+    /// media kind anymore, after the content type or book format deciding it changed
+    pub(crate) async fn clear_torrent_attributes_of_other_media_kinds(
+        connection: &mut PgConnection,
+        edition_group_ids: &[i32],
+    ) -> Result<()> {
+        let torrents = sqlx::query!(
+            r#"
+            SELECT
+                t.id,
+                to_jsonb(m) AS "media_columns!: Json<TorrentMediaColumns>",
+                t.features AS "features: Vec<Features>",
+                t.mediainfo
+            FROM torrents t
+            JOIN torrent_media_columns m ON m.id = t.id
+            WHERE t.edition_group_id = ANY($1)
+            "#,
+            edition_group_ids
+        )
+        .fetch_all(&mut *connection)
+        .await?;
+
+        for torrent in torrents {
+            let TorrentMediaColumns {
+                content_type,
+                book_format,
+                attributes: mut media,
+            } = torrent.media_columns.0;
+            let mut features = torrent.features;
+            let mut mediainfo = torrent.mediainfo;
+            MediaKind::new(&content_type, book_format).clear_torrent_attributes(
+                &mut media,
+                &mut features,
+                &mut mediainfo,
+            );
+            sqlx::query!(
+                r#"
+                UPDATE torrents
+                SET
+                    languages = $2,
+                    subtitle_languages = $3,
+                    video_codec = $4,
+                    video_resolution = $5,
+                    video_resolution_other_x = $6,
+                    video_resolution_other_y = $7,
+                    audio_codec = $8,
+                    audio_channels = $9,
+                    audio_bitrate_sampling = $10,
+                    audio_bitrate = $11,
+                    duration = $12,
+                    version = $13,
+                    features = $14,
+                    mediainfo = $15
+                WHERE id = $1
+                "#,
+                torrent.id,
+                media.languages as _,
+                media.subtitle_languages as _,
+                media.video_codec as _,
+                media.video_resolution as _,
+                media.video_resolution_other_x,
+                media.video_resolution_other_y,
+                media.audio_codec as _,
+                media.audio_channels as _,
+                media.audio_bitrate_sampling as _,
+                media.audio_bitrate,
+                media.duration,
+                media.version,
+                features as _,
+                mediainfo
+            )
+            .execute(&mut *connection)
+            .await?;
+        }
 
         Ok(())
     }
@@ -903,10 +1004,10 @@ impl ConnectionPool {
             tg.platform AS "platform: _",
             '[]'::jsonb AS "edition_groups!: _",
             '[]'::jsonb AS "affiliated_artists!: _",
-            CASE
-                WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name)
-                ELSE NULL
-            END AS "series: _",
+            (
+                SELECT jsonb_build_object('id', s.id, 'name', s.name)
+                FROM series s WHERE s.id = tg.series_id
+            ) AS "series: _",
             tg.user_rating_average,
             tg.user_rating_count AS "user_rating_count!",
             COALESCE((
@@ -918,7 +1019,6 @@ impl ConnectionPool {
                 WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
             ), '[]') AS "public_ratings!: _"
             FROM title_groups tg
-            LEFT JOIN series s ON s.id = tg.series_id
             WHERE tg.id = ANY($1)
             "#,
             title_group_ids
@@ -1055,7 +1155,8 @@ impl ConnectionPool {
                 distributor,
                 covers,
                 source AS "source: _",
-                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>",
+                (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)
+                    AS "details!: EditionGroupDetails",
                 '[]'::jsonb AS "torrents!: _"
             FROM edition_groups
             WHERE title_group_id = ANY($1)
@@ -1126,7 +1227,7 @@ impl ConnectionPool {
                 tar.container AS "container!",
                 tar.size AS "size!",
                 tar.features AS "features!: _",
-                tar.media AS "media!: Json<TorrentMedia>",
+                tar.media AS "media!: TorrentMedia",
                 tar.extra_text,
                 tar.reports AS "reports!: _",
                 COALESCE(tar.extras, '{}') AS "extras!: _",
@@ -1684,7 +1785,8 @@ impl ConnectionPool {
                 distributor,
                 covers,
                 source AS "source: _",
-                edition_group_details(edition_groups) AS "details!: Json<EditionGroupDetails>",
+                (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)
+                    AS "details!: EditionGroupDetails",
                 '[]'::jsonb AS "torrents!: _"
             FROM edition_groups
             WHERE id = ANY($1)
@@ -1727,7 +1829,7 @@ impl ConnectionPool {
                 tar.container AS "container!",
                 tar.size AS "size!",
                 tar.features AS "features!: _",
-                tar.media AS "media!: Json<TorrentMedia>",
+                tar.media AS "media!: TorrentMedia",
                 tar.extra_text,
                 tar.reports AS "reports!: _",
                 COALESCE(tar.extras, '{}') AS "extras!: _",

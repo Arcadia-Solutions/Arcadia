@@ -108,7 +108,7 @@ async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_me
         .await
         .unwrap();
     assert!(matches!(
-        pool.find_torrent(11).await.unwrap().media.0,
+        pool.find_torrent(11).await.unwrap().media,
         TorrentMedia::Software { .. }
     ));
 
@@ -118,7 +118,7 @@ async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_me
         .await
         .unwrap();
     assert!(matches!(
-        pool.find_torrent(11).await.unwrap().media.0,
+        pool.find_torrent(11).await.unwrap().media,
         TorrentMedia::Music {
             audio_codec: None,
             ..
@@ -130,14 +130,14 @@ async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_me
         .await
         .unwrap();
     assert!(matches!(
-        pool.find_edition_group(11).await.unwrap().details.0,
+        pool.find_edition_group(11).await.unwrap().details,
         EditionGroupDetails::Book {
             book_format: BookFormat::Ebook,
             ..
         }
     ));
     assert!(matches!(
-        pool.find_torrent(11).await.unwrap().media.0,
+        pool.find_torrent(11).await.unwrap().media,
         TorrentMedia::Ebook { .. }
     ));
 }

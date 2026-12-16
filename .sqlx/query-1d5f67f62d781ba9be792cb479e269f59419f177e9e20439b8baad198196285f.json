@@ -1,0 +1,63 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE edition_groups\n            SET\n                name = $2,\n                release_date = $3,\n                release_date_only_year_known = $4,\n                description = $5,\n                distributor = $6,\n                covers = $7,\n                external_links = $8,\n                source = $9::source_enum,\n                record_label = $10,\n                catalogue_number = $11,\n                location = $12,\n                isbn_13 = $13,\n                book_format = $14,\n                updated_at = NOW()\n            WHERE id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Date",
+        "Bool",
+        "Text",
+        "Varchar",
+        "TextArray",
+        "TextArray",
+        {
+          "Custom": {
+            "name": "source_enum",
+            "kind": {
+              "Enum": [
+                "CD",
+                "Vinyl",
+                "Web",
+                "Soundboard",
+                "SACD",
+                "DAT",
+                "Cassette",
+                "Blu-Ray",
+                "LaserDisc",
+                "DVD",
+                "HD-DVD",
+                "HDTV",
+                "PDTV",
+                "TV",
+                "VHS",
+                "Mixed",
+                "Physical Book",
+                "Unknown"
+              ]
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Text",
+        "Bpchar",
+        {
+          "Custom": {
+            "name": "book_format_enum",
+            "kind": {
+              "Enum": [
+                "ebook",
+                "audiobook"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1d5f67f62d781ba9be792cb479e269f59419f177e9e20439b8baad198196285f"
+}

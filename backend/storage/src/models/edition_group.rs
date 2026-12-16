@@ -5,6 +5,7 @@ use sqlx::{prelude::FromRow, types::Json};
 use utoipa::ToSchema;
 
 use super::{
+    common::decode_from_json_columns,
     title_group::ContentType,
     torrent::{TorrentHierarchy, TorrentHierarchyLite},
 };
@@ -17,8 +18,7 @@ pub enum BookFormat {
     Audiobook,
 }
 
-/// The columns of the attributes that only exist for some content types, as sent by the client,
-/// the database clears the ones that don't exist for the edition's content type
+/// The columns of the attributes that only exist for some content types, as sent by the client
 #[derive(Debug, Clone, Default, Serialize, Deserialize, ToSchema)]
 pub struct EditionGroupAttributes {
     pub record_label: Option<String>,
@@ -40,15 +40,12 @@ pub fn require_book_format(
 }
 
 impl EditionGroupAttributes {
-    /// Requires the format of books and removes the hyphens and spaces of the isbn-13, an empty
-    /// isbn-13 clears it. The isbn-13 of the other content types is dropped without validation, the
-    /// database would clear it anyway
-    pub fn validated(mut self, content_type: &ContentType) -> Result<Self> {
+    /// Requires the format of books, clears the attributes that don't exist for the content type
+    /// and removes the hyphens and spaces of the isbn-13, an empty isbn-13 clears it
+    pub fn validated(self, content_type: &ContentType) -> Result<Self> {
         require_book_format(content_type, self.book_format)?;
-        if *content_type != ContentType::Book {
-            self.isbn_13 = None;
-        }
-        self.isbn_13 = match self.isbn_13.as_deref().map(|isbn_13| {
+        let mut attributes = self.of_content_type(content_type);
+        attributes.isbn_13 = match attributes.isbn_13.as_deref().map(|isbn_13| {
             isbn_13
                 .chars()
                 .filter(|character| *character != '-' && !character.is_whitespace())
@@ -63,12 +60,17 @@ impl EditionGroupAttributes {
             }
             isbn_13 => isbn_13,
         };
-        Ok(self)
+        Ok(attributes)
+    }
+
+    /// Clears the attributes that don't exist for the content type, books without a format are
+    /// ebooks
+    pub fn of_content_type(self, content_type: &ContentType) -> Self {
+        EditionGroupDetails::new(content_type, self).into()
     }
 }
 
-/// The attributes of an edition group that depend on the content type of its title group, read
-/// from `edition_group_details()`
+/// The attributes of an edition group that depend on the content type of its title group
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(tag = "content_type", rename_all = "snake_case")]
 pub enum EditionGroupDetails {
@@ -91,6 +93,79 @@ pub enum EditionGroupDetails {
     },
     Collection,
 }
+
+impl EditionGroupDetails {
+    pub fn new(content_type: &ContentType, attributes: EditionGroupAttributes) -> Self {
+        let EditionGroupAttributes {
+            record_label,
+            catalogue_number,
+            location,
+            isbn_13,
+            book_format,
+        } = attributes;
+        match content_type {
+            ContentType::Movie => Self::Movie,
+            ContentType::Video => Self::Video,
+            ContentType::TVShow => Self::TVShow,
+            ContentType::Music => Self::Music {
+                record_label,
+                catalogue_number,
+            },
+            ContentType::Podcast => Self::Podcast,
+            ContentType::Software => Self::Software,
+            ContentType::Book => Self::Book {
+                book_format: book_format.unwrap_or(BookFormat::Ebook),
+                isbn_13,
+            },
+            ContentType::LivePerformance => Self::LivePerformance { location },
+            ContentType::Collection => Self::Collection,
+        }
+    }
+}
+
+impl From<EditionGroupDetails> for EditionGroupAttributes {
+    fn from(details: EditionGroupDetails) -> Self {
+        match details {
+            EditionGroupDetails::Music {
+                record_label,
+                catalogue_number,
+            } => Self {
+                record_label,
+                catalogue_number,
+                ..Self::default()
+            },
+            EditionGroupDetails::Book {
+                book_format,
+                isbn_13,
+            } => Self {
+                book_format: Some(book_format),
+                isbn_13,
+                ..Self::default()
+            },
+            EditionGroupDetails::LivePerformance { location } => Self {
+                location,
+                ..Self::default()
+            },
+            _ => Self::default(),
+        }
+    }
+}
+
+/// A row of the `edition_group_details_columns` view
+#[derive(Debug, Deserialize)]
+pub struct EditionGroupDetailsColumns {
+    pub content_type: ContentType,
+    #[serde(flatten)]
+    pub attributes: EditionGroupAttributes,
+}
+
+impl From<EditionGroupDetailsColumns> for EditionGroupDetails {
+    fn from(columns: EditionGroupDetailsColumns) -> Self {
+        Self::new(&columns.content_type, columns.attributes)
+    }
+}
+
+decode_from_json_columns!(EditionGroupDetails, EditionGroupDetailsColumns);
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::Type)]
 #[sqlx(type_name = "source_enum")]
@@ -159,8 +234,7 @@ pub struct EditionGroup {
     pub covers: Vec<String>,
     pub external_links: Vec<String>, // (public DBs, other trackers)
     pub source: Option<Source>,
-    #[schema(value_type = EditionGroupDetails)]
-    pub details: Json<EditionGroupDetails>,
+    pub details: EditionGroupDetails,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -190,8 +264,7 @@ pub struct EditionGroupHierarchyLite {
     pub distributor: Option<String>,
     pub covers: Vec<String>,
     pub source: Option<Source>,
-    #[schema(value_type = EditionGroupDetails)]
-    pub details: Json<EditionGroupDetails>,
+    pub details: EditionGroupDetails,
     #[schema(value_type = Vec<TorrentHierarchyLite>)]
     pub torrents: Json<Vec<TorrentHierarchyLite>>,
 }
@@ -214,8 +287,7 @@ pub struct EditionGroupHierarchy {
     pub covers: Vec<String>,
     pub external_links: Vec<String>,
     pub source: Option<Source>,
-    #[schema(value_type = EditionGroupDetails)]
-    pub details: Json<EditionGroupDetails>,
+    pub details: EditionGroupDetails,
     pub torrents: Vec<TorrentHierarchy>,
 }
 
@@ -228,8 +300,7 @@ pub struct EditionGroupInfoLite {
     pub release_date_only_year_known: bool,
     pub distributor: Option<String>,
     pub source: Option<Source>,
-    #[schema(value_type = EditionGroupDetails)]
-    pub details: Json<EditionGroupDetails>,
+    pub details: EditionGroupDetails,
 }
 
 pub fn create_default_edition_group() -> UserCreatedEditionGroup {

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                SELECT\n                    tr.id, tr.title_group_id, tr.created_at, tr.updated_at, tr.created_by_id,\n                    tr.filled_by_user_id, tr.filled_by_torrent_id, tr.filled_at,\n                    tr.edition_name,\n                    tr.book_format AS \"book_format: BookFormat\",\n                    tr.source AS \"source: Vec<Source>\",\n                    tr.release_group, tr.description,\n                    tr.container,\n                    tr.features AS \"features: Vec<Features>\",\n                    torrent_request_media(tr) AS \"media!: Json<TorrentRequestMedia>\",\n                    u.id AS \"u_id!\", u.username AS \"u_username!\",\n                    u.warned AS \"u_warned!\", u.banned AS \"u_banned!\",\n                    fu.id AS \"fu_id?\", fu.username AS \"fu_username?\",\n                    fu.warned AS \"fu_warned?\", fu.banned AS \"fu_banned?\",\n                    COALESCE(SUM(trv.bounty_upload), 0)::BIGINT AS \"total_upload_bounty!: i64\",\n                    COALESCE(SUM(trv.bounty_bonus_points), 0)::BIGINT AS \"total_bonus_bounty!: i64\",\n                    COUNT(DISTINCT trv.created_by_id) AS \"user_votes_amount!\"\n                FROM torrent_requests tr\n                LEFT JOIN torrent_request_votes trv ON tr.id = trv.torrent_request_id\n                JOIN users u ON u.id = tr.created_by_id\n                LEFT JOIN users fu ON fu.id = tr.filled_by_user_id\n                WHERE tr.title_group_id = $1\n                GROUP BY tr.id, u.id, u.username, u.warned, u.banned,\n                         fu.id, fu.username, fu.warned, fu.banned\n                ORDER BY tr.id\n                ",
+  "query": "\n                SELECT\n                    tr.id, tr.title_group_id, tr.created_at, tr.updated_at, tr.created_by_id,\n                    tr.filled_by_user_id, tr.filled_by_torrent_id, tr.filled_at,\n                    tr.edition_name,\n                    tr.book_format AS \"book_format: BookFormat\",\n                    tr.source AS \"source: Vec<Source>\",\n                    tr.release_group, tr.description,\n                    tr.container,\n                    tr.features AS \"features: Vec<Features>\",\n                    (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = tr.id)\n                        AS \"media!: TorrentRequestMedia\",\n                    u.id AS \"u_id!\", u.username AS \"u_username!\",\n                    u.warned AS \"u_warned!\", u.banned AS \"u_banned!\",\n                    fu.id AS \"fu_id?\", fu.username AS \"fu_username?\",\n                    fu.warned AS \"fu_warned?\", fu.banned AS \"fu_banned?\",\n                    COALESCE(SUM(trv.bounty_upload), 0)::BIGINT AS \"total_upload_bounty!: i64\",\n                    COALESCE(SUM(trv.bounty_bonus_points), 0)::BIGINT AS \"total_bonus_bounty!: i64\",\n                    COUNT(DISTINCT trv.created_by_id) AS \"user_votes_amount!\"\n                FROM torrent_requests tr\n                LEFT JOIN torrent_request_votes trv ON tr.id = trv.torrent_request_id\n                JOIN users u ON u.id = tr.created_by_id\n                LEFT JOIN users fu ON fu.id = tr.filled_by_user_id\n                WHERE tr.title_group_id = $1\n                GROUP BY tr.id, u.id, u.username, u.warned, u.banned,\n                         fu.id, fu.username, fu.warned, fu.banned\n                ORDER BY tr.id\n                ",
   "describe": {
     "columns": [
       {
@@ -237,7 +237,7 @@
       },
       {
         "ordinal": 15,
-        "name": "media!: Json<TorrentRequestMedia>",
+        "name": "media!: TorrentRequestMedia",
         "type_info": "Jsonb",
         "origin": "Expression"
       },
@@ -383,5 +383,5 @@
       null
     ]
   },
-  "hash": "c57d875d1c784d981e692325caab7ff9b75571ba9b39f170990ffc257b998592"
+  "hash": "1486b62654d76963b4403d779eb1466a8796b8b28338a9f1c0042e32f3513669"
 }

@@ -58,10 +58,6 @@ impl ConnectionPool {
         forum_post: &UserCreatedForumPost,
         current_user_id: i32,
     ) -> Result<ForumPost> {
-        if forum_post.content.trim().is_empty() {
-            return Err(Error::ForumPostEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         let thread = sqlx::query!(
@@ -217,14 +213,6 @@ impl ConnectionPool {
         forum_thread: &mut UserCreatedForumThread,
         current_user_id: i32,
     ) -> Result<ForumThread> {
-        if forum_thread.name.trim().is_empty() {
-            return Err(Error::ForumThreadNameEmpty);
-        }
-
-        if forum_thread.first_post.content.trim().is_empty() {
-            return Err(Error::ForumPostEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         ensure_user_can_create_threads_in_sub_category(
@@ -312,10 +300,6 @@ impl ConnectionPool {
         user_id: i32,
         change_log: Option<&NewUserEditChangeLog>,
     ) -> Result<ForumThreadEnriched> {
-        if edited_thread.name.trim().is_empty() {
-            return Err(Error::ForumThreadNameEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         // Get current sub-category id
@@ -875,10 +859,6 @@ impl ConnectionPool {
         poll: &UserCreatedForumPoll,
         current_user_id: i32,
     ) -> Result<ForumPoll> {
-        if poll.question.trim().is_empty() {
-            return Err(Error::ForumPollQuestionEmpty);
-        }
-
         let options: Vec<String> = poll
             .options
             .iter()
@@ -1335,10 +1315,6 @@ impl ConnectionPool {
         forum_category: &UserCreatedForumCategory,
         current_user_id: i32,
     ) -> Result<ForumCategory> {
-        if forum_category.name.trim().is_empty() {
-            return Err(Error::ForumCategoryNameEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         let created_category = sqlx::query_as!(
@@ -1385,10 +1361,6 @@ impl ConnectionPool {
         editor_id: i32,
         change_log: Option<&NewUserEditChangeLog>,
     ) -> Result<ForumCategory> {
-        if edited_category.name.trim().is_empty() {
-            return Err(Error::ForumCategoryNameEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         let updated_category = sqlx::query_as!(
@@ -1435,10 +1407,6 @@ impl ConnectionPool {
         forum_sub_category: &UserCreatedForumSubCategory,
         current_user_id: i32,
     ) -> Result<ForumSubCategory> {
-        if forum_sub_category.name.trim().is_empty() {
-            return Err(Error::ForumSubCategoryNameEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         let created_sub_category = sqlx::query_as!(
@@ -1487,10 +1455,6 @@ impl ConnectionPool {
         editor_id: i32,
         change_log: Option<&NewUserEditChangeLog>,
     ) -> Result<ForumSubCategory> {
-        if edited_sub_category.name.trim().is_empty() {
-            return Err(Error::ForumSubCategoryNameEmpty);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         let updated_sub_category = sqlx::query_as!(

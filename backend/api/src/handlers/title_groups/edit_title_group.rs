@@ -11,15 +11,12 @@ use arcadia_storage::{
         user_edit_change_log::NewUserEditChangeLog,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 use crate::{
-    Arcadia,
-    middlewares::auth_middleware::Authdata,
-    services::{
-        image_service::validate_trailer_urls,
-        public_rating_service::fetch_title_group_public_ratings,
-    },
+    Arcadia, middlewares::auth_middleware::Authdata,
+    services::public_rating_service::fetch_title_group_public_ratings,
 };
 use arcadia_common::error::{Error, Result};
 
@@ -40,8 +37,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.validate_image_urls(form.covers.iter().chain(&form.screenshots))?;
-    validate_trailer_urls(&form.trailers)?;
 
     let title_group = arc.pool.find_title_group(form.id).await?;
 

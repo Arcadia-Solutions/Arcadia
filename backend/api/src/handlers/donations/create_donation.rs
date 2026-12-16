@@ -3,13 +3,14 @@ use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Json},
 };
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::{
     models::{
         donation::{Donation, UserCreatedDonation},
         user::UserPermission,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -31,15 +32,13 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    request.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::CreateDonation, req.path())
         .await?;
 
     arc.pool.find_user_with_id(request.donated_by_id).await?;
-
-    if request.amount <= 0.0 {
-        return Err(Error::DonationAmountMustBePositive);
-    }
 
     let donation = arc.pool.create_donation(&request, user.sub).await?;
 

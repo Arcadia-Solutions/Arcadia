@@ -1,7 +1,7 @@
 use crate::{
     Arcadia,
     middlewares::auth_middleware::Authdata,
-    services::auth_service::{validate_and_hash_password, verify_password},
+    services::auth_service::{hash_password, verify_password},
 };
 use actix_web::{
     HttpResponse,
@@ -11,6 +11,7 @@ use arcadia_common::error::Result;
 use arcadia_storage::{
     models::user::{LoginResponse, UserChangedPassword},
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 use chrono::{Duration, Utc};
 
@@ -30,6 +31,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     current_user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
+    form.validate()?;
     arc.ensure_not_demo_mode()?;
 
     // a user only ever changes their own password. staff members with the
@@ -40,7 +42,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     verify_password(&form.current_password, &target_user.password_hash)?;
 
-    let password_hash = validate_and_hash_password(&form.new_password, &form.new_password_verify)?;
+    let password_hash = hash_password(&form.new_password);
 
     arc.pool
         .update_user_password_hash(target_user_id, &password_hash)

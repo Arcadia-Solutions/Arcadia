@@ -1,4 +1,3 @@
-use arcadia_common::error::{Error, Result};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
@@ -101,12 +100,4 @@ pub struct TitleGroupRatingSearchQuery {
     pub order_by_direction: OrderByDirection,
     pub page: u32,
     pub page_size: u32,
-}
-
-pub fn validate_rating(rating: i16) -> Result<()> {
-    if (0..=100).contains(&rating) {
-        Ok(())
-    } else {
-        Err(Error::TitleGroupRatingOutOfRange)
-    }
 }

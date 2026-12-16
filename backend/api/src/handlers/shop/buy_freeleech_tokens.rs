@@ -9,6 +9,7 @@ use arcadia_storage::{
     models::shop::{BuyFreeleechTokensRequest, FreeleechTokenDiscountTier},
     redis::RedisPoolInterface,
     services::shop_service::calculate_freeleech_tokens_price,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -30,9 +31,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     current_user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
-    if request.quantity < 1 {
-        return Err(Error::InvalidShopPurchaseAmount);
-    }
+    request.validate()?;
 
     let price_calculation = {
         let settings = arc.settings.lock();

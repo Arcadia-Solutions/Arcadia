@@ -1,0 +1,24 @@
+use arcadia_common::error::{Error, Result};
+
+use super::Validate;
+use crate::models::user::{EditedUserClass, UserCreatedUserClass};
+
+/// 3-30 alphanumeric characters or underscores, as the name is used in urls
+fn validate_user_class_name(name: &str) -> Result<()> {
+    if name.len() < 3 || name.len() > 30 || !name.chars().all(|c| c.is_alphanumeric() || c == '_') {
+        return Err(Error::InvalidUserClassName);
+    }
+    Ok(())
+}
+
+impl Validate for UserCreatedUserClass {
+    fn validate(&self) -> Result<()> {
+        validate_user_class_name(&self.name)
+    }
+}
+
+impl Validate for EditedUserClass {
+    fn validate(&self) -> Result<()> {
+        validate_user_class_name(&self.name)
+    }
+}

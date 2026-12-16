@@ -8,15 +8,12 @@ use arcadia_storage::{
         user::UserPermission,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 use crate::{
-    Arcadia,
-    middlewares::auth_middleware::Authdata,
-    services::{
-        image_service::validate_trailer_urls,
-        public_rating_service::fetch_title_group_public_ratings,
-    },
+    Arcadia, middlewares::auth_middleware::Authdata,
+    services::public_rating_service::fetch_title_group_public_ratings,
 };
 use arcadia_common::error::{Error, Result};
 
@@ -38,6 +35,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::UploadTorrent, req.path())
         .await?;
@@ -46,7 +45,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Err(Error::UploadsDisabled);
     }
     arc.validate_image_urls(form.covers.iter().chain(&form.screenshots))?;
-    validate_trailer_urls(&form.trailers)?;
 
     let created_title_group = arc.pool.create_title_group(&form, user.sub).await?;
 

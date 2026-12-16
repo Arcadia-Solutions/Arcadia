@@ -4,9 +4,8 @@ use arcadia_storage::{
         AdventCalendarDoorSettings, AdventCalendarLateOpeningPolicy,
         AdventCalendarRewardDistribution, UserCreatedAdventCalendar, UserCreatedAdventCalendarDoor,
     },
-    services::advent_calendar_service::{
-        door_openable_until, door_windows, validate_advent_calendar,
-    },
+    services::advent_calendar_service::{door_openable_until, door_windows},
+    validation::Validate,
 };
 use chrono::{Duration, TimeZone, Utc};
 
@@ -118,7 +117,7 @@ fn test_validate_advent_calendar_rejects_bad_rewards() {
         no_doors,
     ] {
         assert!(matches!(
-            validate_advent_calendar(&invalid),
+            invalid.validate(),
             Err(Error::InvalidAdventCalendar(_))
         ));
     }
@@ -127,7 +126,7 @@ fn test_validate_advent_calendar_rejects_bad_rewards() {
     valid.doors[0].settings.invitations_min = 1;
     valid.doors[0].settings.invitations_max = 3;
     valid.doors[0].settings.invitations_distribution = AdventCalendarRewardDistribution::Gaussian;
-    assert!(validate_advent_calendar(&valid).is_ok());
+    assert!(valid.validate().is_ok());
 }
 
 #[test]
@@ -135,14 +134,14 @@ fn test_validate_advent_calendar_caps_durations() {
     let mut too_long_door = calendar_with_one_door();
     too_long_door.doors[0].settings.duration_minutes = 525_601;
     assert!(matches!(
-        validate_advent_calendar(&too_long_door),
+        too_long_door.validate(),
         Err(Error::InvalidAdventCalendar(_))
     ));
 
     let mut too_long_grace_period = calendar_with_one_door();
     too_long_grace_period.late_opening_grace_hours = 8_761;
     assert!(matches!(
-        validate_advent_calendar(&too_long_grace_period),
+        too_long_grace_period.validate(),
         Err(Error::InvalidAdventCalendar(_))
     ));
 }

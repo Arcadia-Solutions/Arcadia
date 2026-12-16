@@ -3,7 +3,7 @@ use crate::models::shop::{
     UploadPriceCalculation,
 };
 
-const BYTES_PER_GB: i64 = 1_073_741_824;
+pub const BYTES_PER_GB: i64 = 1_073_741_824;
 
 pub fn calculate_upload_price(
     bytes: i64,

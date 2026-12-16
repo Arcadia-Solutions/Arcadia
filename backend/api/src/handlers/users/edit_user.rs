@@ -1,14 +1,12 @@
 use crate::{
-    Arcadia,
-    middlewares::auth_middleware::Authdata,
-    services::auth_service::{validate_email, verify_password},
+    Arcadia, middlewares::auth_middleware::Authdata, services::auth_service::verify_password,
 };
 use actix_web::{
     HttpResponse,
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{models::user::EditedUser, redis::RedisPoolInterface};
+use arcadia_storage::{models::user::EditedUser, redis::RedisPoolInterface, validation::Validate};
 use serde_json::json;
 
 #[utoipa::path(
@@ -29,12 +27,12 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
+    form.validate()?;
     arc.validate_image_urls(&form.avatar)?;
 
     let current_user = arc.pool.find_user_with_id(user.sub).await?;
     if form.email != current_user.email {
         arc.ensure_not_demo_mode()?;
-        validate_email(&form.email)?;
         verify_password(
             form.current_password
                 .as_deref()

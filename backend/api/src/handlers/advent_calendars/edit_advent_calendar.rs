@@ -10,7 +10,7 @@ use arcadia_storage::{
         user::UserPermission,
     },
     redis::RedisPoolInterface,
-    services::advent_calendar_service::validate_advent_calendar,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -34,11 +34,12 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    payload.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::ManageAdventCalendars, req.path())
         .await?;
 
-    validate_advent_calendar(&payload)?;
     let edited = arc
         .pool
         .update_advent_calendar(path.into_inner(), &payload)

@@ -8,6 +8,7 @@ use arcadia_storage::{
     models::gift::{Gift, UserCreatedGift},
     redis::RedisPoolInterface,
     services::bonus_points_service::format_bonus_points,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -27,6 +28,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    gift.validate()?;
+
     let current_user = arc.pool.find_user_with_id(user.sub).await?;
     let gift = arc.pool.create_gift(&gift, user.sub).await?;
 

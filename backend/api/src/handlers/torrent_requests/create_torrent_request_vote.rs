@@ -7,6 +7,7 @@ use arcadia_common::error::Result;
 use arcadia_storage::{
     models::torrent_request_vote::{TorrentRequestVote, UserCreatedTorrentRequestVote},
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -26,6 +27,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    torrent_request_vote.validate()?;
     let vote_currencies = arc.settings.lock().torrent_request_vote_currencies.clone();
 
     let vote = arc

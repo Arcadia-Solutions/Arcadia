@@ -10,6 +10,7 @@ use arcadia_storage::{
         user::UserPermission,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -30,6 +31,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    forum_post.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::CreateForumPost, req.path())
         .await?;

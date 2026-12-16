@@ -12,6 +12,7 @@ use arcadia_storage::{
         user_edit_change_log::NewUserEditChangeLog,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -32,6 +33,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    request.validate()?;
+
     let existing_donation = arc.pool.find_donation_by_id(request.id).await?;
 
     let can_create = arc
@@ -51,10 +54,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     arc.pool.find_user_with_id(request.donated_by_id).await?;
-
-    if request.amount <= 0.0 {
-        return Err(Error::DonationAmountMustBePositive);
-    }
 
     if let Some(edits) = compute_diff(&existing_donation, &request, &["id"]) {
         arc.pool

@@ -12,6 +12,7 @@ use arcadia_storage::{
         user_edit_change_log::NewUserEditChangeLog,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -32,6 +33,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    edited_category.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::EditForumCategory, req.path())
         .await?;

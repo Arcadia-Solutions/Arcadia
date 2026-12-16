@@ -1,7 +1,7 @@
-use arcadia_api::services::auth_service::{
+use arcadia_common::error::Error;
+use arcadia_storage::validation::auth::{
     validate_email, validate_password, validate_password_verification, validate_username,
 };
-use arcadia_common::error::Error;
 
 #[test]
 fn test_validate_email() {

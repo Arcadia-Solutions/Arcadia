@@ -10,6 +10,7 @@ use arcadia_storage::{
         user_badge::{UserBadgeCategory, UserCreatedUserBadgeCategory},
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -28,6 +29,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    category.validate()?;
+
     arc.pool
         .require_permission(
             user.sub,

@@ -26,10 +26,6 @@ impl ConnectionPool {
         category: &UserCreatedUserBadgeCategory,
         current_user_id: i32,
     ) -> Result<UserBadgeCategory> {
-        if category.name.trim().is_empty() {
-            return Err(Error::UserBadgeCategoryNameEmpty);
-        }
-
         let created = sqlx::query_as!(
             UserBadgeCategory,
             r#"
@@ -51,10 +47,6 @@ impl ConnectionPool {
         &self,
         edited: &EditedUserBadgeCategory,
     ) -> Result<UserBadgeCategory> {
-        if edited.name.trim().is_empty() {
-            return Err(Error::UserBadgeCategoryNameEmpty);
-        }
-
         let updated = sqlx::query_as!(
             UserBadgeCategory,
             r#"
@@ -125,9 +117,6 @@ impl ConnectionPool {
         badge: &UserCreatedUserBadge,
         current_user_id: i32,
     ) -> Result<UserBadge> {
-        if badge.name.trim().is_empty() {
-            return Err(Error::UserBadgeNameEmpty);
-        }
         if let Some(UserBadgeCriteria::AdventCalendarDoors { calendar_id, .. }) =
             validate_badge_criteria_shape(&badge.badge_type, badge.criteria.as_ref())?
         {
@@ -170,9 +159,6 @@ impl ConnectionPool {
     }
 
     pub async fn update_user_badge(&self, edited: &EditedUserBadge) -> Result<UserBadge> {
-        if edited.name.trim().is_empty() {
-            return Err(Error::UserBadgeNameEmpty);
-        }
         if let Some(UserBadgeCriteria::AdventCalendarDoors { calendar_id, .. }) =
             validate_badge_criteria_shape(&edited.badge_type, edited.criteria.as_ref())?
         {

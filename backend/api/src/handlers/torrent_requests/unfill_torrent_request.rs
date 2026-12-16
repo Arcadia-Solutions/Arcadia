@@ -4,10 +4,11 @@ use actix_web::{
 };
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::{
     models::{torrent_request::TorrentRequestUnfill, user::UserPermission},
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -28,10 +29,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
-    let reason = form.reason.trim();
-    if reason.is_empty() {
-        return Err(Error::TorrentRequestUnfillReasonEmpty);
-    }
+    form.validate()?;
 
     let has_permission = arc
         .pool
@@ -54,7 +52,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     arc.pool
-        .unfill_torrent_request(form.torrent_request_id, user.sub, reason)
+        .unfill_torrent_request(form.torrent_request_id, user.sub, form.reason.trim())
         .await?;
 
     Ok(HttpResponse::Ok().finish())

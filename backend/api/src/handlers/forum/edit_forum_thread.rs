@@ -12,6 +12,7 @@ use arcadia_storage::{
         user_edit_change_log::NewUserEditChangeLog,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -29,6 +30,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     edited_forum_thread: Json<EditedForumThread>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    edited_forum_thread.validate()?;
+
     let original_thread = arc
         .pool
         .find_forum_thread(edited_forum_thread.id, user.sub)

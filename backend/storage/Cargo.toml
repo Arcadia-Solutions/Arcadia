@@ -10,6 +10,7 @@ workspace = true
 actix-web.workspace = true
 actix-multipart.workspace = true
 arcadia-common.workspace = true
+lazy-regex.workspace = true
 argon2.workspace = true
 bip_metainfo.workspace = true
 chrono = { workspace = true, default-features = true, features = ["serde"] }

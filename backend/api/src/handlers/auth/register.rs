@@ -1,10 +1,6 @@
 use crate::{
     Arcadia,
-    services::{
-        auth_service::{validate_and_hash_password, validate_email, validate_username},
-        email_service::EmailService,
-        ip_check,
-    },
+    services::{auth_service::hash_password, email_service::EmailService, ip_check},
 };
 use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::{Error, Result};
@@ -12,6 +8,7 @@ use arcadia_shared::tracker::models::user::APIInsertUser;
 use arcadia_storage::{
     models::user::{Register, RegisteredUser},
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 use reqwest::Method;
 use serde::Deserialize;
@@ -37,6 +34,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     req: HttpRequest,
     query: web::Query<RegisterQuery>,
 ) -> Result<HttpResponse> {
+    new_user.validate()?;
+
     let open_signups = arc.settings.lock().open_signups;
     let invitation = if open_signups {
         None
@@ -58,9 +57,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         Some(invitation)
     };
 
-    validate_email(&new_user.email)?;
-    validate_username(&new_user.username)?;
-    let password_hash = validate_and_hash_password(&new_user.password, &new_user.password_verify)?;
+    let password_hash = hash_password(&new_user.password);
 
     let client_ip = super::client_ip(
         &req,

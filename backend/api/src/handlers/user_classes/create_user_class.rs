@@ -7,6 +7,7 @@ use arcadia_common::error::Result;
 use arcadia_storage::{
     models::user::{UserClass, UserCreatedUserClass, UserPermission},
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -28,11 +29,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::CreateUserClass, req.path())
         .await?;
-
-    super::validate_user_class_name(&form.name)?;
 
     let user_class = arc.pool.create_user_class(&form).await?;
 

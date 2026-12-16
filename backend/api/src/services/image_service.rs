@@ -111,16 +111,6 @@ pub fn css_referrer_policy(css: &str, referrer_allowed_domains: &[String]) -> &'
     }
 }
 
-// trailers end up in a <video>/<iframe> src, any other scheme (javascript:, data:...) must never be stored
-pub fn validate_trailer_urls(trailer_urls: &[String]) -> Result<()> {
-    for trailer_url in trailer_urls {
-        if !Url::parse(trailer_url).is_ok_and(|url| matches!(url.scheme(), "http" | "https")) {
-            return Err(Error::InvalidTrailerUrl(trailer_url.clone()));
-        }
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -7,10 +7,11 @@ use actix_web::{
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
-        title_group_rating::{TitleGroupRating, UserCreatedTitleGroupRating, validate_rating},
+        title_group_rating::{TitleGroupRating, UserCreatedTitleGroupRating},
         user::UserPermission,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -32,10 +33,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    rating.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::RateTitleGroups, req.path())
         .await?;
-    validate_rating(rating.rating)?;
 
     let requires_snatch_or_seeding = arc
         .settings

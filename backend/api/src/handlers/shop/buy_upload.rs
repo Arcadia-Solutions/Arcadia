@@ -9,9 +9,8 @@ use arcadia_storage::{
     models::shop::{BuyUploadRequest, UploadDiscountTier},
     redis::RedisPoolInterface,
     services::shop_service::calculate_upload_price,
+    validation::Validate,
 };
-
-const BYTES_PER_GB: i64 = 1_073_741_824;
 
 #[utoipa::path(
     post,
@@ -32,9 +31,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     current_user: Authdata,
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
-    if request.bytes < BYTES_PER_GB {
-        return Err(Error::InvalidShopPurchaseAmount);
-    }
+    request.validate()?;
 
     let price_calculation = {
         let settings = arc.settings.lock();

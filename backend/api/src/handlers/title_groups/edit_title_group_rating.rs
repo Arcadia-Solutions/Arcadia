@@ -7,10 +7,11 @@ use actix_web::{
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::{
-        title_group_rating::{EditedTitleGroupRating, TitleGroupRating, validate_rating},
+        title_group_rating::{EditedTitleGroupRating, TitleGroupRating},
         user::UserPermission,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -36,10 +37,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::RateTitleGroups, req.path())
         .await?;
-    validate_rating(form.rating)?;
 
     let rating_id = path.into_inner();
     if arc.pool.find_title_group_rating(rating_id).await?.user_id != user.sub {

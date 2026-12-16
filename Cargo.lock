@@ -461,6 +461,7 @@ dependencies = [
  "deadpool",
  "deadpool-redis",
  "ipnetwork",
+ "lazy-regex",
  "log",
  "musicbrainz_rs",
  "rand 0.10.4",

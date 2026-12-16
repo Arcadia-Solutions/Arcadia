@@ -40,6 +40,8 @@ pub struct ScrapedExternalData {
     /// The rating found on the scraped page, saved before the title group is created so it does
     /// not have to be asked for again.
     pub public_rating: Option<ScrapedPublicRating>,
+    /// The isbn-10 of a book, converted into the edition group's isbn-13 when the plugin gave none.
+    pub isbn_10: Option<String>,
 }
 
 /// A rating returned by an external source plugin along with the title.

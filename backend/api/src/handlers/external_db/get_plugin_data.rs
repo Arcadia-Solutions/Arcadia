@@ -11,8 +11,14 @@ use crate::{
     services::public_rating_service::save_scraped_public_rating,
 };
 use actix_web::{HttpResponse, web::Data};
-use arcadia_common::error::{Error, Result};
-use arcadia_storage::{models::title_group::ContentType, redis::RedisPoolInterface};
+use arcadia_common::{
+    error::{Error, Result},
+    isbn::isbn_10_to_13,
+};
+use arcadia_storage::{
+    models::{edition_group::create_default_edition_group, title_group::ContentType},
+    redis::RedisPoolInterface,
+};
 use serde::{Deserialize, Serialize};
 
 /// What a plugin is asked to scrape. The content type is the one the uploader picked, and is
@@ -84,11 +90,21 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         });
     }
 
-    let scraped_data = serde_json::from_slice::<ScrapedExternalData>(&body)
+    let mut scraped_data = serde_json::from_slice::<ScrapedExternalData>(&body)
         .map_err(|error| plugin_error(error.to_string()))?;
 
     if let Some(scraped_rating) = &scraped_data.public_rating {
         save_scraped_public_rating(arc, &plugin.id, scraped_rating).await;
+    }
+
+    if let Some(isbn_10) = &scraped_data.isbn_10 {
+        let attributes = &mut scraped_data
+            .edition_group
+            .get_or_insert_with(create_default_edition_group)
+            .attributes;
+        if attributes.isbn_13.is_none() {
+            attributes.isbn_13 = Some(isbn_10_to_13(isbn_10)?);
+        }
     }
 
     let external_db_data = ExternalDBData {

@@ -89,14 +89,17 @@ It must answer with JSON:
       "nickname": null
     }
   ],
-  "public_rating": { "external_link": "https://anidb.net/anime/1234", "rating": 8.2, "votes": 1234 }
+  "public_rating": { "external_link": "https://anidb.net/anime/1234", "rating": 8.2, "votes": 1234 },
+  "isbn_10": null
 }
 ```
 
 `title_group` follows the `UserCreatedTitleGroup` schema and `edition_group` the
-`UserCreatedEditionGroup` one; both are documented in the OpenAPI specification. All four fields are
+`UserCreatedEditionGroup` one; both are documented in the OpenAPI specification. All five fields are
 optional. `public_rating` is the rating found on the scraped page, see
-[Collecting ratings](#collecting-ratings).
+[Collecting ratings](#collecting-ratings). `isbn_10` is the isbn-10 of a book: when the edition group
+has no isbn-13, arcadia converts it into one (creating the edition group if there is none), and an
+invalid isbn-10 fails the request.
 
 Artists are given **by name**: arcadia creates them, merges the roles of an artist appearing several
 times, and returns real affiliated artists to

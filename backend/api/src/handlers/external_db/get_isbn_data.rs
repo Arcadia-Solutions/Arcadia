@@ -7,7 +7,10 @@ use crate::{
     },
 };
 use actix_web::{HttpResponse, web::Data};
-use arcadia_common::error::{Error, Result};
+use arcadia_common::{
+    error::{Error, Result},
+    isbn::isbn_10_to_13,
+};
 use arcadia_storage::{
     models::{
         artist::{AffiliatedArtistHierarchy, UserCreatedAffiliatedArtist, UserCreatedArtist},
@@ -84,6 +87,7 @@ struct Book {
     #[serde(rename = "covers")]
     cover_ids: Option<Vec<i64>>,
     isbn_13: Option<Vec<String>>,
+    isbn_10: Option<Vec<String>>,
 }
 
 fn parse_date(date: &str) -> Option<NaiveDate> {
@@ -207,9 +211,19 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         ..create_default_title_group()
     };
 
+    // the queried isbn is the fallback when the book lists no isbn-10, unless it is an isbn-13
+    let isbn_13 = match book.isbn_13.and_then(|isbn_13| isbn_13.into_iter().next()) {
+        Some(isbn_13) => Some(isbn_13),
+        None => book
+            .isbn_10
+            .and_then(|isbn_10| isbn_10.into_iter().next())
+            .or_else(|| (isbn.len() == 10).then_some(isbn))
+            .map(|isbn_10| isbn_10_to_13(&isbn_10))
+            .transpose()?,
+    };
     let edition_group = UserCreatedEditionGroup {
         attributes: EditionGroupAttributes {
-            isbn_13: book.isbn_13.and_then(|isbn_13| isbn_13.into_iter().next()),
+            isbn_13,
             ..EditionGroupAttributes::default()
         },
         ..create_default_edition_group()

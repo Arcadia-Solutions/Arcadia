@@ -2570,7 +2570,7 @@ INSERT INTO public.edition_groups (id, title_group_id, name, release_date, relea
     (968, 360, NULL, '2004-01-01', true, '2026-02-10 11:00:00.000000+00', '2026-02-10 11:00:00.000000+00', 1, 'EPUB and PDF renditions of the digitised text.', 'Lanternfish Books', '{https://covers.openlibrary.org/b/id/1966588-L.jpg,https://covers.openlibrary.org/b/id/8242951-L.jpg}', '{}', 'Web', NULL, NULL, NULL, NULL, 'ebook'),
     (969, 361, 'Paperback', '2007-01-01', true, '2026-02-10 14:00:00.000000+00', '2026-02-10 14:00:00.000000+00', 1, 'Page scan of the printed edition, with an OCR text layer.', 'Kestrel House Books', '{https://covers.openlibrary.org/b/id/1279159-L.jpg,https://covers.openlibrary.org/b/id/1758865-L.jpg}', '{}', 'Physical Book', NULL, NULL, NULL, '9798148373360', 'ebook'),
     (970, 361, NULL, '2003-01-01', true, '2026-02-10 14:00:00.000000+00', '2026-02-10 14:00:00.000000+00', 1, 'EPUB and PDF renditions of the digitised text.', 'Paperlight Digital', '{https://covers.openlibrary.org/b/id/1279159-L.jpg,https://covers.openlibrary.org/b/id/1758865-L.jpg}', '{}', 'Web', NULL, NULL, NULL, NULL, 'ebook'),
-    (971, 362, '4K UHD', '2024-12-21', FALSE, '2026-03-02 08:40:00.000000+00', '2026-03-02 08:40:00.000000+00', 1, 'New 4K digital restoration supervised by director George A. Romero, co-screenwriter John A. Russo, sound engineer Gary R. Streiner and producer Russell W. Streiner, with a new restoration of the monaural soundtrack. One 4K UHD disc of the theatrical cut and two Blu-rays.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (971, 362, '4K Remaster', '2024-12-21', FALSE, '2026-03-02 08:40:00.000000+00', '2026-03-02 08:40:00.000000+00', 1, 'New 4K digital restoration supervised by director George A. Romero, co-screenwriter John A. Russo, sound engineer Gary R. Streiner and producer Russell W. Streiner, with a new restoration of the monaural soundtrack. One 4K UHD disc of the theatrical cut and two Blu-rays.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (972, 362, NULL, '2011-01-04', FALSE, '2026-03-02 08:40:00.000000+00', '2026-03-02 08:40:00.000000+00', 1, 'The 4K restoration presented at 1080p, sourced from the original camera negative owned by the Museum of Modern Art and acquired by Janus Films. Includes the 1994 audio commentaries with Romero, Russo, Karl Hardman and Judith O''Dea.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (973, 362, '50th Anniversary Edition', '2016-11-25', FALSE, '2026-03-02 08:40:00.000000+00', '2026-03-02 08:40:00.000000+00', 1, 'Restored print released for the film''s fiftieth anniversary, sourced from the original camera negative held by the Museum of Modern Art. Presented at 1440x1080.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (975, 362, 'Colour 3D', '2013-12-02', FALSE, '2026-03-02 08:40:00.000000+00', '2026-03-02 08:40:00.000000+00', 1, 'Colorized 3D conversion produced by Legend Films together with PassmoreLab, the San Diego stereoscopic house that had already converted Plan 9 from Outer Space. Announced in December 2008, premiered in 3D at the Hollywood Forever Cemetery as part of the 5th Annual Johnny Ramone Memorial Tribute, and opened with National Amusements in the US and the UK. Barry Sandrew described it as the first entirely live action 2D film ever converted to 3D.', 'Two Reel Restorations', '{}', '{https://en.wikipedia.org/wiki/Legend_Films,https://en.wikipedia.org/wiki/PassmoreLab}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
@@ -2579,75 +2579,66 @@ INSERT INTO public.edition_groups (id, title_group_id, name, release_date, relea
     (978, 363, NULL, '2010-08-25', FALSE, '2026-03-05 08:30:00.000000+00', '2026-03-05 08:30:00.000000+00', 1, 'First Blu-ray edition of Metropolis, and the definitive one. Incorporates more than 25 minutes of footage missing from every release before it, discovered in 2008 in a 16mm reduction negative at the Museo del Cine in Buenos Aires. Restored by the Friedrich-Wilhelm-Murnau-Stiftung in Wiesbaden with ALPHA-OMEGA digital, presented at 1440x1080 from a 1.33:1 source, with a new 5.1 recording of Gottfried Huppertz''s 1927 score by the Rundfunk-Sinfonieorchester Berlin under Frank Strobel. Extras include the 50 minute documentary Voyage to Metropolis and an interview with Paula Felix-Didier, the curator who found the missing footage. One BD-50, region A.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (979, 363, NULL, '2024-12-13', FALSE, '2026-03-05 08:30:00.000000+00', '2026-03-05 08:30:00.000000+00', 1, 'Streaming master as served by ClassicStream, letterboxed to 1080p with burnt-in English intertitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (980, 363, 'The Complete Metropolis', '2010-11-16', FALSE, '2026-03-05 08:30:00.000000+00', '2026-03-05 08:30:00.000000+00', 1, 'Two disc DVD set of the same 2010 restoration as the Blu-ray, carrying the full 25 minutes of recovered footage and the same 5.1 Huppertz score. NTSC, 720x480, with English intertitles and a choice of English or French subtitles.', 'Gaslight Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (981, 364, '4K UHD', '2024-09-19', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (981, 364, '4K Remaster', '2024-09-19', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (982, 364, NULL, '2015-10-15', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (983, 364, NULL, '2015-10-15', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (984, 364, 'Limited Edition', '2016-12-27', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Two Reel Restorations, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (985, 364, NULL, '2025-02-28', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Picture Palace Online', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (986, 364, NULL, '2006-04-30', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Projector Lane DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Projector Lane', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
     (987, 365, NULL, '2014-10-18', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Silverscreen Archive blu-ray release, presented at 1080p from the best available restoration, with the original mono or score track in lossless surround.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (988, 365, NULL, '2020-10-02', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Picture Palace Online', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (989, 365, NULL, '2008-04-19', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Old Reel Video DVD release, presented at 480p NTSC with the same restoration as the blu-ray.', 'Old Reel Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (990, 366, '4K UHD', '2021-01-12', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (990, 366, '4K Remaster', '2021-01-12', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (991, 366, NULL, '2010-10-31', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (992, 366, NULL, '2010-10-31', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (993, 366, 'Limited Edition', '2017-04-10', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Nitrate House, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (994, 366, NULL, '2017-02-14', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Picture Palace Online', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (995, 366, NULL, '2006-11-12', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Projector Lane DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Projector Lane', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
     (996, 367, NULL, '2010-10-21', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Silverscreen Archive blu-ray release, presented at 1080p from the best available restoration, with the original mono or score track in lossless surround.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (997, 367, NULL, '2019-12-03', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (998, 367, NULL, '2004-02-10', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Old Reel Video DVD release, presented at 480p NTSC with the same restoration as the blu-ray.', 'Old Reel Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (999, 368, '4K UHD', '2021-04-12', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (999, 368, '4K Remaster', '2021-04-12', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1000, 368, NULL, '2011-12-24', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1001, 368, NULL, '2011-12-24', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1002, 368, 'Limited Edition', '2018-05-28', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Two Reel Restorations, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1003, 368, NULL, '2017-03-29', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Reelhouse', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1004, 368, NULL, '2002-11-14', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Gaslight Video DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Gaslight Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
     (1005, 369, NULL, '2014-04-26', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Marquee Classics blu-ray release, presented at 1080p from the best available restoration, with the original mono or score track in lossless surround.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1006, 369, NULL, '2020-04-04', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1007, 369, NULL, '2008-11-02', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Matinee Home Video DVD release, presented at 480p NTSC with the same restoration as the blu-ray.', 'Matinee Home Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (1008, 370, '4K UHD', '2019-04-17', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (1008, 370, '4K Remaster', '2019-04-17', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1009, 370, NULL, '2011-01-03', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1010, 370, NULL, '2011-01-03', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1011, 370, 'Limited Edition', '2019-05-26', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Two Reel Restorations, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1012, 370, NULL, '2019-09-20', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Reelhouse', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1013, 370, NULL, '2006-11-30', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Projector Lane DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Projector Lane', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (1026, 374, '4K UHD', '2023-10-14', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (1026, 374, '4K Remaster', '2023-10-14', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1027, 374, NULL, '2011-05-04', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Marquee Classics blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1028, 374, NULL, '2011-05-04', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Marquee Classics blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1029, 374, 'Limited Edition', '2018-01-14', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Nitrate House, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1030, 374, NULL, '2024-04-15', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1031, 374, NULL, '2005-08-20', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Matinee Home Video DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Matinee Home Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (1035, 376, '4K UHD', '2021-12-13', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (1035, 376, '4K Remaster', '2021-12-13', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1036, 376, NULL, '2015-06-26', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Marquee Classics blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1037, 376, NULL, '2015-06-26', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Marquee Classics blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1038, 376, 'Limited Edition', '2016-06-05', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Two Reel Restorations, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1039, 376, NULL, '2022-10-15', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1040, 376, NULL, '2005-04-28', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Matinee Home Video DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Matinee Home Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
     (1041, 377, NULL, '2012-05-14', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release, presented at 1080p from the best available restoration, with the original mono or score track in lossless surround.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1042, 377, NULL, '2020-12-02', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1043, 377, NULL, '2009-09-06', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Gaslight Video DVD release, presented at 480p NTSC with the same restoration as the blu-ray.', 'Gaslight Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (1044, 378, '4K UHD', '2023-02-24', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (1044, 378, '4K Remaster', '2023-02-24', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1045, 378, NULL, '2012-07-04', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Silverscreen Archive blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1046, 378, NULL, '2012-07-04', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Silverscreen Archive blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1047, 378, 'Limited Edition', '2016-11-03', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Nitrate House, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1048, 378, NULL, '2017-06-24', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'ClassicStream', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1049, 378, NULL, '2008-11-21', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Old Reel Video DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Old Reel Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
     (1050, 379, NULL, '2010-01-30', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Two Reel Restorations blu-ray release, presented at 1080p from the best available restoration, with the original mono or score track in lossless surround.', 'Two Reel Restorations', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1051, 379, NULL, '2016-05-06', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Picture Palace Online', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1052, 379, NULL, '2009-09-03', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Projector Lane DVD release, presented at 480p NTSC with the same restoration as the blu-ray.', 'Projector Lane', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (1053, 380, '4K UHD', '2020-03-09', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (1053, 380, '4K Remaster', '2020-03-09', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1054, 380, NULL, '2014-12-10', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1055, 380, NULL, '2014-12-10', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1056, 380, 'Limited Edition', '2017-01-13', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Marquee Classics, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1057, 380, NULL, '2019-09-27', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Picture Palace Online', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1058, 380, NULL, '2009-08-19', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Gaslight Video DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Gaslight Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
     (1059, 381, NULL, '2010-11-03', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Marquee Classics blu-ray release, presented at 1080p from the best available restoration, with the original mono or score track in lossless surround.', 'Marquee Classics', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1060, 381, NULL, '2023-02-28', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Picture Palace Online', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1061, 381, NULL, '2004-09-12', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Matinee Home Video DVD release, presented at 480p NTSC with the same restoration as the blu-ray.', 'Matinee Home Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
-    (1062, 382, '4K UHD', '2024-09-30', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K UHD release of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one upscaled 1080p blu-ray, plus the extras on the 4K disc.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
+    (1062, 382, '4K Remaster', '2024-09-30', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, '4K remaster of the film, graded and presented at 3840x2160 with an HDR10 transfer. One UHD blu-ray and one 1080p blu-ray of the same remaster, plus the extras on the 4K disc.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1063, 382, NULL, '2015-03-30', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release, presented at 1080p from the best available restoration with the original mono or score track in lossless surround.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
-    (1064, 382, NULL, '2015-03-30', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Nitrate House blu-ray release of the same restoration, presented at 1080p, with a different audio encode and its own supplements.', 'Nitrate House', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1065, 382, 'Limited Edition', '2019-11-23', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Limited edition from Silverscreen Archive, restricted pressing with a booklet and a card sleeve, presented at 1080p.', 'Silverscreen Archive', '{}', '{}', 'Blu-Ray', NULL, NULL, NULL, NULL, NULL),
     (1066, 382, NULL, '2023-02-18', FALSE, '2026-03-25 00:05:00+00', '2026-03-25 00:05:00+00', 1, 'Streaming master as served by the subscription service, letterboxed with burnt-in subtitles.', 'Reelhouse', '{}', '{}', 'Web', NULL, NULL, NULL, NULL, NULL),
     (1067, 382, NULL, '2002-11-02', FALSE, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, 'Gaslight Video DVD release, presented at 480p NTSC with the same restoration as the blu-rays.', 'Gaslight Video', '{}', '{}', 'DVD', NULL, NULL, NULL, NULL, NULL),
@@ -2934,15 +2925,15 @@ INSERT INTO public.user_applications (id, created_at, body, referral, email, app
 
 INSERT INTO public.torrents (id, upload_factor, download_factor, seeders, leechers, times_completed, grabbed, edition_group_id, created_at, updated_at, created_by_id, deleted_at, deleted_by_id, info_hash, info_dict, languages, release_name, release_group, description, file_amount_per_type, uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked, container, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling, audio_channels, video_codec, features, subtitle_languages, video_resolution, video_resolution_other_x, video_resolution_other_y, extras, extra_text, bonus_points_snatch_cost) VALUES
     (17, 100, 100, 0, 0, 0, 0, 9, '2025-03-31 11:42:20.339344+00', '2025-03-31 11:42:20.339344+00', 1, NULL, NULL, '\xf4261fa9144970bed14d3c47f4b23b6f9e873d47', '\x64353a66696c65736c64363a6c656e67746869313930383937383965343a706174686c31303a312e2046616e74696e6533353a30312030315f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323139363136363865343a706174686c31303a312e2046616e74696e6533353a30322030325f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313934393035323665343a706174686c31303a312e2046616e74696e6533353a30332030335f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313538383334373665343a706174686c31303a312e2046616e74696e6533353a30342030345f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323231323830353165343a706174686c31303a312e2046616e74696e6533353a30352030355f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313435383230313965343a706174686c31303a312e2046616e74696e6533353a30362030365f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e677468693938383939333565343a706174686c31303a312e2046616e74696e6533353a30372030375f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323330323436303165343a706174686c31303a312e2046616e74696e6533353a30382030385f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323534333930333165343a706174686c31303a312e2046616e74696e6533353a30392030395f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323035313731383065343a706174686c31303a312e2046616e74696e6533353a31302031305f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323338353139323965343a706174686c31303a312e2046616e74696e6533353a31312031315f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313738353436333565343a706174686c31303a312e2046616e74696e6533353a31322031325f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323234303332373165343a706174686c31303a312e2046616e74696e6533353a31332031335f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323538383532323165343a706174686c31303a312e2046616e74696e6533353a31342031345f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323533303638343265343a706174686c31303a312e2046616e74696e6533353a31352031355f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323430303738383765343a706174686c31303a312e2046616e74696e6533353a31362031365f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323435363538333365343a706174686c31303a312e2046616e74696e6533353a31372031375f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323034343030333565343a706174686c31303a312e2046616e74696e6533353a31382031385f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313133353831393265343a706174686c31303a312e2046616e74696e6533353a31392031395f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323431303637313665343a706174686c31303a312e2046616e74696e6533353a32302032305f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323232313339353365343a706174686c31303a312e2046616e74696e6533353a32312032315f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323634343532353265343a706174686c31303a312e2046616e74696e6533353a32322032325f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323732383039323065343a706174686c31303a312e2046616e74696e6533353a32332032335f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323832343038353465343a706174686c31303a312e2046616e74696e6533353a32342032345f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313633343137353965343a706174686c31303a312e2046616e74696e6533353a32352032355f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323330373030353465343a706174686c31303a312e2046616e74696e6533353a32362032365f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313836373938373865343a706174686c31303a312e2046616e74696e6533353a32372032375f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e677468693934383337373765343a706174686c31303a312e2046616e74696e6533353a32382032385f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323239343033363765343a706174686c31303a312e2046616e74696e6533353a32392032395f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323437363638323765343a706174686c31303a312e2046616e74696e6533353a33302033305f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323337323535373865343a706174686c31303a312e2046616e74696e6533353a33312033315f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313634373331313465343a706174686c31303a312e2046616e74696e6533353a33322033325f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869313036353732313565343a706174686c31303a312e2046616e74696e6533353a33332033335f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323235323030333165343a706174686c31303a312e2046616e74696e6533353a33342033345f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e67746869323134303730353865343a706174686c31303a312e2046616e74696e6533353a33352033355f46414e54494e455f4c45535f4d4953455241424c45535f54312e6d7033656564363a6c656e677468693432313137363765343a706174686c31303a322e20436f736574746533353a30312030315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313536343337383765343a706174686c31303a322e20436f736574746533353a30322030325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693533303035353165343a706174686c31303a322e20436f736574746533353a30332030335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693431393633303365343a706174686c31303a322e20436f736574746533353a30342030345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693632313432313065343a706174686c31303a322e20436f736574746533353a30352030355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693631363135343765343a706174686c31303a322e20436f736574746533353a30362030365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313139313138323965343a706174686c31303a322e20436f736574746533353a30372030375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693532373936353365343a706174686c31303a322e20436f736574746533353a30382030385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693739383932383265343a706174686c31303a322e20436f736574746533353a30392030395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313032303733393265343a706174686c31303a322e20436f736574746533353a31302031305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693332323935363365343a706174686c31303a322e20436f736574746533353a31312031315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693334333339343565343a706174686c31303a322e20436f736574746533353a31322031325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693534313334303065343a706174686c31303a322e20436f736574746533353a31332031335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693236363533313865343a706174686c31303a322e20436f736574746533353a31342031345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693436343634343565343a706174686c31303a322e20436f736574746533353a31352031355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313036353436303865343a706174686c31303a322e20436f736574746533353a31362031365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693338353335373665343a706174686c31303a322e20436f736574746533353a31372031375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693535383035383465343a706174686c31303a322e20436f736574746533353a31382031385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313239363436363865343a706174686c31303a322e20436f736574746533353a31392031395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693536303138393965343a706174686c31303a322e20436f736574746533353a32302032305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693935373239333065343a706174686c31303a322e20436f736574746533353a32312032315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313632393931343765343a706174686c31303a322e20436f736574746533353a32322032325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693732343930373765343a706174686c31303a322e20436f736574746533353a32332032335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313136363639303565343a706174686c31303a322e20436f736574746533353a32342032345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693435313536323465343a706174686c31303a322e20436f736574746533353a32352032355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693330393935373865343a706174686c31303a322e20436f736574746533353a32362032365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313136313932353865343a706174686c31303a322e20436f736574746533353a32372032375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313031363335303665343a706174686c31303a322e20436f736574746533353a32382032385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693530323830343265343a706174686c31303a322e20436f736574746533353a32392032395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869333537333936383265343a706174686c31303a322e20436f736574746533353a33302033305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313536353133313065343a706174686c31303a322e20436f736574746533353a33312033315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693938393236363865343a706174686c31303a322e20436f736574746533353a33322033325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693330383439343965343a706174686c31303a322e20436f736574746533353a33332033335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313334323630393565343a706174686c31303a322e20436f736574746533353a33342033345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693333353935343865343a706174686c31303a322e20436f736574746533353a33352033355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693839363036313965343a706174686c31303a322e20436f736574746533353a33362033365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693431343639383465343a706174686c31303a322e20436f736574746533353a33372033375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693638393936363365343a706174686c31303a322e20436f736574746533353a33382033385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693734373937393065343a706174686c31303a322e20436f736574746533353a33392033395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693332323037383665343a706174686c31303a322e20436f736574746533353a34302034305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693633343534343965343a706174686c31303a322e20436f736574746533353a34312034315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693531303435323865343a706174686c31303a322e20436f736574746533353a34322034325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693732343332323565343a706174686c31303a322e20436f736574746533353a34332034335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693530363339383665343a706174686c31303a322e20436f736574746533353a34342034345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693432333638343565343a706174686c31303a322e20436f736574746533353a34352034355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693335383930303865343a706174686c31303a322e20436f736574746533353a34362034365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693638393137323265343a706174686c31303a322e20436f736574746533353a34372034375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313737353139373365343a706174686c31303a322e20436f736574746533353a34382034385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693830373136323065343a706174686c31303a322e20436f736574746533353a34392034395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313337393039373465343a706174686c31303a322e20436f736574746533353a35302035305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693239373735333465343a706174686c31303a322e20436f736574746533353a35312035315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693635363434353965343a706174686c31303a322e20436f736574746533353a35322035325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313036353833373065343a706174686c31303a322e20436f736574746533353a35332035335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693535383732373165343a706174686c31303a322e20436f736574746533353a35342035345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693437373138333365343a706174686c31303a322e20436f736574746533353a35352035355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693335323633313465343a706174686c31303a322e20436f736574746533353a35362035365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693430363432323865343a706174686c31303a322e20436f736574746533353a35372035375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693333313934323465343a706174686c31303a322e20436f736574746533353a35382035385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693337383132363965343a706174686c31303a322e20436f736574746533353a35392035395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693132373232363065343a706174686c31303a322e20436f736574746533353a36302036305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693635333036303565343a706174686c31303a322e20436f736574746533353a36312036315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693439373431323565343a706174686c31303a322e20436f736574746533353a36322036325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693331343937333365343a706174686c31303a322e20436f736574746533353a36332036335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693237303833363865343a706174686c31303a322e20436f736574746533353a36342036345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693436383734303565343a706174686c31303a322e20436f736574746533353a36352036355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693136363437323465343a706174686c31303a322e20436f736574746533353a36362036365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693433333932343565343a706174686c31303a322e20436f736574746533353a36372036375f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313533323635353665343a706174686c31303a322e20436f736574746533353a36382036385f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693435363336383965343a706174686c31303a322e20436f736574746533353a36392036395f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313731393934333165343a706174686c31303a322e20436f736574746533353a37302037305f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313030333531393365343a706174686c31303a322e20436f736574746533353a37312037315f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313139353631333365343a706174686c31303a322e20436f736574746533353a37322037325f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693334353036363465343a706174686c31303a322e20436f736574746533353a37332037335f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313335333933363265343a706174686c31303a322e20436f736574746533353a37342037345f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693630393838353365343a706174686c31303a322e20436f736574746533353a37352037355f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e67746869313437393037333265343a706174686c31303a322e20436f736574746533353a37362037365f434f53455454455f4c45535f4d4953455241424c45535f54322e6d7033656564363a6c656e677468693137323733323865343a706174686c393a332e204d617269757333343a30312030315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693239323939353665343a706174686c393a332e204d617269757333343a30322030325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693237343138383965343a706174686c393a332e204d617269757333343a30332030335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693138303533303765343a706174686c393a332e204d617269757333343a30342030345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693533343134363765343a706174686c393a332e204d617269757333343a30352030355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693432373331313365343a706174686c393a332e204d617269757333343a30362030365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693432333433333265343a706174686c393a332e204d617269757333343a30372030375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693336323137353965343a706174686c393a332e204d617269757333343a30382030385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693138363734343065343a706174686c393a332e204d617269757333343a30392030395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693737333833383365343a706174686c393a332e204d617269757333343a31302031305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693532333330343765343a706174686c393a332e204d617269757333343a31312031315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693234363435383465343a706174686c393a332e204d617269757333343a31322031325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693534383631363665343a706174686c393a332e204d617269757333343a31332031335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693432383036313965343a706174686c393a332e204d617269757333343a31342031345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693236353236353165343a706174686c393a332e204d617269757333343a31352031355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693233313430343765343a706174686c393a332e204d617269757333343a31362031365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693139323931353665343a706174686c393a332e204d617269757333343a31372031375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693330303333343865343a706174686c393a332e204d617269757333343a31382031385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693436303333373765343a706174686c393a332e204d617269757333343a31392031395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693135343539333365343a706174686c393a332e204d617269757333343a32302032305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693533393139323465343a706174686c393a332e204d617269757333343a32312032315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693835313532353465343a706174686c393a332e204d617269757333343a32322032325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313630383637323365343a706174686c393a332e204d617269757333343a32332032335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313831333431393365343a706174686c393a332e204d617269757333343a32342032345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693739333835343365343a706174686c393a332e204d617269757333343a32352032355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693338333831383265343a706174686c393a332e204d617269757333343a32362032365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313437373335393065343a706174686c393a332e204d617269757333343a32372032375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313033343932323065343a706174686c393a332e204d617269757333343a32382032385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313038343739353265343a706174686c393a332e204d617269757333343a32392032395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869333237393137343365343a706174686c393a332e204d617269757333343a33302033305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693737303333353565343a706174686c393a332e204d617269757333343a33312033315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693435303833303165343a706174686c393a332e204d617269757333343a33322033325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313637383339343765343a706174686c393a332e204d617269757333343a33332033335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693833393035373165343a706174686c393a332e204d617269757333343a33342033345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693439383836383565343a706174686c393a332e204d617269757333343a33352033355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693531353932333865343a706174686c393a332e204d617269757333343a33362033365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693732333436343765343a706174686c393a332e204d617269757333343a33372033375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313037353230343265343a706174686c393a332e204d617269757333343a33382033385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693935313438303365343a706174686c393a332e204d617269757333343a33392033395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693531313132383365343a706174686c393a332e204d617269757333343a34302034305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313030333536333665343a706174686c393a332e204d617269757333343a34312034315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693731303332393265343a706174686c393a332e204d617269757333343a34322034325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693439383238343765343a706174686c393a332e204d617269757333343a34332034335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693236373339313865343a706174686c393a332e204d617269757333343a34342034345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693631393235363465343a706174686c393a332e204d617269757333343a34352034355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693237323036323265343a706174686c393a332e204d617269757333343a34362034365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693535353038303165343a706174686c393a332e204d617269757333343a34372034375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693431303239373765343a706174686c393a332e204d617269757333343a34382034385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693338333032353965343a706174686c393a332e204d617269757333343a34392034395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693437383839343265343a706174686c393a332e204d617269757333343a35302035305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693537393531363365343a706174686c393a332e204d617269757333343a35312035315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693339343537363865343a706174686c393a332e204d617269757333343a35322035325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693537393732343865343a706174686c393a332e204d617269757333343a35332035335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693539333930323865343a706174686c393a332e204d617269757333343a35342035345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693432353437363565343a706174686c393a332e204d617269757333343a35352035355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693339333631373765343a706174686c393a332e204d617269757333343a35362035365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693839363335323965343a706174686c393a332e204d617269757333343a35372035375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869313337333835393665343a706174686c393a332e204d617269757333343a35382035385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693533383835383865343a706174686c393a332e204d617269757333343a35392035395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693931343537353865343a706174686c393a332e204d617269757333343a36302036305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693634363135323965343a706174686c393a332e204d617269757333343a36312036315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693433383032383265343a706174686c393a332e204d617269757333343a36322036325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693736323337303865343a706174686c393a332e204d617269757333343a36332036335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693638353130303765343a706174686c393a332e204d617269757333343a36342036345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693533333036323565343a706174686c393a332e204d617269757333343a36352036355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693934393737303665343a706174686c393a332e204d617269757333343a36362036365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693534353430353765343a706174686c393a332e204d617269757333343a36372036375f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693639323339383265343a706174686c393a332e204d617269757333343a36382036385f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693437313437313665343a706174686c393a332e204d617269757333343a36392036395f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693639343733333465343a706174686c393a332e204d617269757333343a37302037305f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693832373936343965343a706174686c393a332e204d617269757333343a37312037315f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693335333837373665343a706174686c393a332e204d617269757333343a37322037325f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693838303338313865343a706174686c393a332e204d617269757333343a37332037335f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869343939323333353465343a706174686c393a332e204d617269757333343a37342037345f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693733383638353265343a706174686c393a332e204d617269757333343a37352037355f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e677468693338343131303165343a706174686c393a332e204d617269757333343a37362037365f4d41524955535f4c45535f4d4953455241424c45535f54332e6d7033656564363a6c656e67746869323138313834383865343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30312030315f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869333039323333313165343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30322030325f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323937353732303565343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30332030335f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323132363637383265343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30342030345f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313639343039303565343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30352030355f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313438363430363665343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30362030365f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313930313032323165343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30372030375f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313631313230393265343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30382030385f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323939363135383765343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a30392030395f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323130313535383965343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31302031305f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313131373830383465343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31312031315f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313530323837343265343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31322031325f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313237383031323165343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31332031335f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869343935383736393765343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31342031345f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323836393933353065343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31352031355f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869333734313936353165343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31362031365f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323136323132313265343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31372031375f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313930393534383465343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31382031385f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323039393531303965343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a31392031395f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313438333339373365343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32302032305f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323636363732333365343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32312032315f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313033353933303265343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32322032325f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693934333732383465343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32332032335f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323439333831333665343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32342032345f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323530363634343965343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32352032355f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693635333939393065343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32362032365f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313139393839353565343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32372032375f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693733343739303665343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32382032385f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693536383233333865343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a32392032395f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869333132353634323565343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a33302033305f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313431333736353365343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a33312033315f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693935353031333365343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a33322033325f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313831393031383565343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533363a33332033335f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313337343732363665343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a33345f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313438313133393765343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a33355f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313233383334373265343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a33365f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693830393737313865343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a33375f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313339343939383365343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a33385f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e677468693831383231343665343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a33395f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869323937383031383765343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a34305f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313334373031363665343a706174686c32363a342e204c276964796c6c652026206c2765cc81706f7065cc816533333a34315f4c5f4944594c4c455f4c45535f4d4953455241424c45535f54342e6d7033656564363a6c656e67746869313832343732383565343a706174686c31353a352e204a65616e2056616c4a65616e34303a30312030315f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313330323336333165343a706174686c31353a352e204a65616e2056616c4a65616e34303a30322030325f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869323336343934303765343a706174686c31353a352e204a65616e2056616c4a65616e34303a30332030335f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313331393636363665343a706174686c31353a352e204a65616e2056616c4a65616e34303a30342030345f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e677468693938393634363165343a706174686c31353a352e204a65616e2056616c4a65616e34303a30352030355f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313136313035313165343a706174686c31353a352e204a65616e2056616c4a65616e34303a30362030365f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313134323234333065343a706174686c31353a352e204a65616e2056616c4a65616e34303a30372030375f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313038313330343565343a706174686c31353a352e204a65616e2056616c4a65616e34303a30382030385f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869323432303139353065343a706174686c31353a352e204a65616e2056616c4a65616e34303a30392030395f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313338383239353565343a706174686c31353a352e204a65616e2056616c4a65616e34303a31302031305f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869333135333838303565343a706174686c31353a352e204a65616e2056616c4a65616e34303a31312031315f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313437393636313465343a706174686c31353a352e204a65616e2056616c4a65616e34303a31322031325f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e677468693632303034343765343a706174686c31353a352e204a65616e2056616c4a65616e34303a31332031335f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313734313432393265343a706174686c31353a352e204a65616e2056616c4a65616e34303a31342031345f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313531333634313565343a706174686c31353a352e204a65616e2056616c4a65616e34303a31352031355f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313431353735353465343a706174686c31353a352e204a65616e2056616c4a65616e34303a31362031365f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313930373733353265343a706174686c31353a352e204a65616e2056616c4a65616e34303a31372031375f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313731333736303365343a706174686c31353a352e204a65616e2056616c4a65616e34303a31382031385f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313535323236303965343a706174686c31353a352e204a65616e2056616c4a65616e34303a31392031395f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313639313139303565343a706174686c31353a352e204a65616e2056616c4a65616e34303a32302032305f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313334353234353765343a706174686c31353a352e204a65616e2056616c4a65616e34303a32312032315f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313832343835333965343a706174686c31353a352e204a65616e2056616c4a65616e34303a32322032325f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869333036333433343165343a706174686c31353a352e204a65616e2056616c4a65616e34303a32332032335f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313937333839383165343a706174686c31353a352e204a65616e2056616c4a65616e34303a32342032345f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313836383237393865343a706174686c31353a352e204a65616e2056616c4a65616e34303a32352032355f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869323238393038313265343a706174686c31353a352e204a65616e2056616c4a65616e34303a32362032365f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313438343834343165343a706174686c31353a352e204a65616e2056616c4a65616e34303a32372032375f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313931353535313065343a706174686c31353a352e204a65616e2056616c4a65616e34303a32382032385f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869323931353437363665343a706174686c31353a352e204a65616e2056616c4a65616e34303a32392032395f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313131393034363265343a706174686c31353a352e204a65616e2056616c4a65616e34303a33302033305f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869363132333638393565343a706174686c31353a352e204a65616e2056616c4a65616e34303a33312033315f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313637363036303465343a706174686c31353a352e204a65616e2056616c4a65616e34303a33322033325f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869313432333934363165343a706174686c31353a352e204a65616e2056616c4a65616e34303a33332033335f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e677468693930373232343565343a706174686c31353a352e204a65616e2056616c4a65616e34303a33342033345f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869343838363032383765343a706174686c31353a352e204a65616e2056616c4a65616e34303a33352033355f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656564363a6c656e67746869333133353033303565343a706174686c31353a352e204a65616e2056616c4a65616e34303a33362033365f4a45414e5f56414c4a45414e5f4c45535f4d4953455241424c45535f54352e6d7033656565343a6e616d6531363a4c6573204d697365cc817261626c657331323a7069656365206c656e67746869313637373732313665363a70696563657332303a638997c561f4a99ab36d46e8b02bce7bdd8b0f6365', '{French}', 'Les.Misérables.1862.MP3-DigitalLibrary', 'DigitalLibrary', '', '{"mp3": 264}', false, 'manual', '{"files": [{"name": "1. Fantine/01 01_FANTINE_LES_MISERABLES_T1.mp3", "size": 19089789}, {"name": "1. Fantine/02 02_FANTINE_LES_MISERABLES_T1.mp3", "size": 21961668}, {"name": "1. Fantine/03 03_FANTINE_LES_MISERABLES_T1.mp3", "size": 19490526}, {"name": "1. Fantine/04 04_FANTINE_LES_MISERABLES_T1.mp3", "size": 15883476}, {"name": "1. Fantine/05 05_FANTINE_LES_MISERABLES_T1.mp3", "size": 22128051}, {"name": "1. Fantine/06 06_FANTINE_LES_MISERABLES_T1.mp3", "size": 14582019}, {"name": "1. Fantine/07 07_FANTINE_LES_MISERABLES_T1.mp3", "size": 9889935}, {"name": "1. Fantine/08 08_FANTINE_LES_MISERABLES_T1.mp3", "size": 23024601}, {"name": "1. Fantine/09 09_FANTINE_LES_MISERABLES_T1.mp3", "size": 25439031}, {"name": "1. Fantine/10 10_FANTINE_LES_MISERABLES_T1.mp3", "size": 20517180}, {"name": "1. Fantine/11 11_FANTINE_LES_MISERABLES_T1.mp3", "size": 23851929}, {"name": "1. Fantine/12 12_FANTINE_LES_MISERABLES_T1.mp3", "size": 17854635}, {"name": "1. Fantine/13 13_FANTINE_LES_MISERABLES_T1.mp3", "size": 22403271}, {"name": "1. Fantine/14 14_FANTINE_LES_MISERABLES_T1.mp3", "size": 25885221}, {"name": "1. Fantine/15 15_FANTINE_LES_MISERABLES_T1.mp3", "size": 25306842}, {"name": "1. Fantine/16 16_FANTINE_LES_MISERABLES_T1.mp3", "size": 24007887}, {"name": "1. Fantine/17 17_FANTINE_LES_MISERABLES_T1.mp3", "size": 24565833}, {"name": "1. Fantine/18 18_FANTINE_LES_MISERABLES_T1.mp3", "size": 20440035}, {"name": "1. Fantine/19 19_FANTINE_LES_MISERABLES_T1.mp3", "size": 11358192}, {"name": "1. Fantine/20 20_FANTINE_LES_MISERABLES_T1.mp3", "size": 24106716}, {"name": "1. Fantine/21 21_FANTINE_LES_MISERABLES_T1.mp3", "size": 22213953}, {"name": "1. Fantine/22 22_FANTINE_LES_MISERABLES_T1.mp3", "size": 26445252}, {"name": "1. Fantine/23 23_FANTINE_LES_MISERABLES_T1.mp3", "size": 27280920}, {"name": "1. Fantine/24 24_FANTINE_LES_MISERABLES_T1.mp3", "size": 28240854}, {"name": "1. Fantine/25 25_FANTINE_LES_MISERABLES_T1.mp3", "size": 16341759}, {"name": "1. Fantine/26 26_FANTINE_LES_MISERABLES_T1.mp3", "size": 23070054}, {"name": "1. Fantine/27 27_FANTINE_LES_MISERABLES_T1.mp3", "size": 18679878}, {"name": "1. Fantine/28 28_FANTINE_LES_MISERABLES_T1.mp3", "size": 9483777}, {"name": "1. Fantine/29 29_FANTINE_LES_MISERABLES_T1.mp3", "size": 22940367}, {"name": "1. Fantine/30 30_FANTINE_LES_MISERABLES_T1.mp3", "size": 24766827}, {"name": "1. Fantine/31 31_FANTINE_LES_MISERABLES_T1.mp3", "size": 23725578}, {"name": "1. Fantine/32 32_FANTINE_LES_MISERABLES_T1.mp3", "size": 16473114}, {"name": "1. Fantine/33 33_FANTINE_LES_MISERABLES_T1.mp3", "size": 10657215}, {"name": "1. Fantine/34 34_FANTINE_LES_MISERABLES_T1.mp3", "size": 22520031}, {"name": "1. Fantine/35 35_FANTINE_LES_MISERABLES_T1.mp3", "size": 21407058}, {"name": "2. Cosette/01 01_COSETTE_LES_MISERABLES_T2.mp3", "size": 4211767}, {"name": "2. Cosette/02 02_COSETTE_LES_MISERABLES_T2.mp3", "size": 15643787}, {"name": "2. Cosette/03 03_COSETTE_LES_MISERABLES_T2.mp3", "size": 5300551}, {"name": "2. Cosette/04 04_COSETTE_LES_MISERABLES_T2.mp3", "size": 4196303}, {"name": "2. Cosette/05 05_COSETTE_LES_MISERABLES_T2.mp3", "size": 6214210}, {"name": "2. Cosette/06 06_COSETTE_LES_MISERABLES_T2.mp3", "size": 6161547}, {"name": "2. Cosette/07 07_COSETTE_LES_MISERABLES_T2.mp3", "size": 11911829}, {"name": "2. Cosette/08 08_COSETTE_LES_MISERABLES_T2.mp3", "size": 5279653}, {"name": "2. Cosette/09 09_COSETTE_LES_MISERABLES_T2.mp3", "size": 7989282}, {"name": "2. Cosette/10 10_COSETTE_LES_MISERABLES_T2.mp3", "size": 10207392}, {"name": "2. Cosette/11 11_COSETTE_LES_MISERABLES_T2.mp3", "size": 3229563}, {"name": "2. Cosette/12 12_COSETTE_LES_MISERABLES_T2.mp3", "size": 3433945}, {"name": "2. Cosette/13 13_COSETTE_LES_MISERABLES_T2.mp3", "size": 5413400}, {"name": "2. Cosette/14 14_COSETTE_LES_MISERABLES_T2.mp3", "size": 2665318}, {"name": "2. Cosette/15 15_COSETTE_LES_MISERABLES_T2.mp3", "size": 4646445}, {"name": "2. Cosette/16 16_COSETTE_LES_MISERABLES_T2.mp3", "size": 10654608}, {"name": "2. Cosette/17 17_COSETTE_LES_MISERABLES_T2.mp3", "size": 3853576}, {"name": "2. Cosette/18 18_COSETTE_LES_MISERABLES_T2.mp3", "size": 5580584}, {"name": "2. Cosette/19 19_COSETTE_LES_MISERABLES_T2.mp3", "size": 12964668}, {"name": "2. Cosette/20 20_COSETTE_LES_MISERABLES_T2.mp3", "size": 5601899}, {"name": "2. Cosette/21 21_COSETTE_LES_MISERABLES_T2.mp3", "size": 9572930}, {"name": "2. Cosette/22 22_COSETTE_LES_MISERABLES_T2.mp3", "size": 16299147}, {"name": "2. Cosette/23 23_COSETTE_LES_MISERABLES_T2.mp3", "size": 7249077}, {"name": "2. Cosette/24 24_COSETTE_LES_MISERABLES_T2.mp3", "size": 11666905}, {"name": "2. Cosette/25 25_COSETTE_LES_MISERABLES_T2.mp3", "size": 4515624}, {"name": "2. Cosette/26 26_COSETTE_LES_MISERABLES_T2.mp3", "size": 3099578}, {"name": "2. Cosette/27 27_COSETTE_LES_MISERABLES_T2.mp3", "size": 11619258}, {"name": "2. Cosette/28 28_COSETTE_LES_MISERABLES_T2.mp3", "size": 10163506}, {"name": "2. Cosette/29 29_COSETTE_LES_MISERABLES_T2.mp3", "size": 5028042}, {"name": "2. Cosette/30 30_COSETTE_LES_MISERABLES_T2.mp3", "size": 35739682}, {"name": "2. Cosette/31 31_COSETTE_LES_MISERABLES_T2.mp3", "size": 15651310}, {"name": "2. Cosette/32 32_COSETTE_LES_MISERABLES_T2.mp3", "size": 9892668}, {"name": "2. Cosette/33 33_COSETTE_LES_MISERABLES_T2.mp3", "size": 3084949}, {"name": "2. Cosette/34 34_COSETTE_LES_MISERABLES_T2.mp3", "size": 13426095}, {"name": "2. Cosette/35 35_COSETTE_LES_MISERABLES_T2.mp3", "size": 3359548}, {"name": "2. Cosette/36 36_COSETTE_LES_MISERABLES_T2.mp3", "size": 8960619}, {"name": "2. Cosette/37 37_COSETTE_LES_MISERABLES_T2.mp3", "size": 4146984}, {"name": "2. Cosette/38 38_COSETTE_LES_MISERABLES_T2.mp3", "size": 6899663}, {"name": "2. Cosette/39 39_COSETTE_LES_MISERABLES_T2.mp3", "size": 7479790}, {"name": "2. Cosette/40 40_COSETTE_LES_MISERABLES_T2.mp3", "size": 3220786}, {"name": "2. Cosette/41 41_COSETTE_LES_MISERABLES_T2.mp3", "size": 6345449}, {"name": "2. Cosette/42 42_COSETTE_LES_MISERABLES_T2.mp3", "size": 5104528}, {"name": "2. Cosette/43 43_COSETTE_LES_MISERABLES_T2.mp3", "size": 7243225}, {"name": "2. Cosette/44 44_COSETTE_LES_MISERABLES_T2.mp3", "size": 5063986}, {"name": "2. Cosette/45 45_COSETTE_LES_MISERABLES_T2.mp3", "size": 4236845}, {"name": "2. Cosette/46 46_COSETTE_LES_MISERABLES_T2.mp3", "size": 3589008}, {"name": "2. Cosette/47 47_COSETTE_LES_MISERABLES_T2.mp3", "size": 6891722}, {"name": "2. Cosette/48 48_COSETTE_LES_MISERABLES_T2.mp3", "size": 17751973}, {"name": "2. Cosette/49 49_COSETTE_LES_MISERABLES_T2.mp3", "size": 8071620}, {"name": "2. Cosette/50 50_COSETTE_LES_MISERABLES_T2.mp3", "size": 13790974}, {"name": "2. Cosette/51 51_COSETTE_LES_MISERABLES_T2.mp3", "size": 2977534}, {"name": "2. Cosette/52 52_COSETTE_LES_MISERABLES_T2.mp3", "size": 6564459}, {"name": "2. Cosette/53 53_COSETTE_LES_MISERABLES_T2.mp3", "size": 10658370}, {"name": "2. Cosette/54 54_COSETTE_LES_MISERABLES_T2.mp3", "size": 5587271}, {"name": "2. Cosette/55 55_COSETTE_LES_MISERABLES_T2.mp3", "size": 4771833}, {"name": "2. Cosette/56 56_COSETTE_LES_MISERABLES_T2.mp3", "size": 3526314}, {"name": "2. Cosette/57 57_COSETTE_LES_MISERABLES_T2.mp3", "size": 4064228}, {"name": "2. Cosette/58 58_COSETTE_LES_MISERABLES_T2.mp3", "size": 3319424}, {"name": "2. Cosette/59 59_COSETTE_LES_MISERABLES_T2.mp3", "size": 3781269}, {"name": "2. Cosette/60 60_COSETTE_LES_MISERABLES_T2.mp3", "size": 1272260}, {"name": "2. Cosette/61 61_COSETTE_LES_MISERABLES_T2.mp3", "size": 6530605}, {"name": "2. Cosette/62 62_COSETTE_LES_MISERABLES_T2.mp3", "size": 4974125}, {"name": "2. Cosette/63 63_COSETTE_LES_MISERABLES_T2.mp3", "size": 3149733}, {"name": "2. Cosette/64 64_COSETTE_LES_MISERABLES_T2.mp3", "size": 2708368}, {"name": "2. Cosette/65 65_COSETTE_LES_MISERABLES_T2.mp3", "size": 4687405}, {"name": "2. Cosette/66 66_COSETTE_LES_MISERABLES_T2.mp3", "size": 1664724}, {"name": "2. Cosette/67 67_COSETTE_LES_MISERABLES_T2.mp3", "size": 4339245}, {"name": "2. Cosette/68 68_COSETTE_LES_MISERABLES_T2.mp3", "size": 15326556}, {"name": "2. Cosette/69 69_COSETTE_LES_MISERABLES_T2.mp3", "size": 4563689}, {"name": "2. Cosette/70 70_COSETTE_LES_MISERABLES_T2.mp3", "size": 17199431}, {"name": "2. Cosette/71 71_COSETTE_LES_MISERABLES_T2.mp3", "size": 10035193}, {"name": "2. Cosette/72 72_COSETTE_LES_MISERABLES_T2.mp3", "size": 11956133}, {"name": "2. Cosette/73 73_COSETTE_LES_MISERABLES_T2.mp3", "size": 3450664}, {"name": "2. Cosette/74 74_COSETTE_LES_MISERABLES_T2.mp3", "size": 13539362}, {"name": "2. Cosette/75 75_COSETTE_LES_MISERABLES_T2.mp3", "size": 6098853}, {"name": "2. Cosette/76 76_COSETTE_LES_MISERABLES_T2.mp3", "size": 14790732}, {"name": "3. Marius/01 01_MARIUS_LES_MISERABLES_T3.mp3", "size": 1727328}, {"name": "3. Marius/02 02_MARIUS_LES_MISERABLES_T3.mp3", "size": 2929956}, {"name": "3. Marius/03 03_MARIUS_LES_MISERABLES_T3.mp3", "size": 2741889}, {"name": "3. Marius/04 04_MARIUS_LES_MISERABLES_T3.mp3", "size": 1805307}, {"name": "3. Marius/05 05_MARIUS_LES_MISERABLES_T3.mp3", "size": 5341467}, {"name": "3. Marius/06 06_MARIUS_LES_MISERABLES_T3.mp3", "size": 4273113}, {"name": "3. Marius/07 07_MARIUS_LES_MISERABLES_T3.mp3", "size": 4234332}, {"name": "3. Marius/08 08_MARIUS_LES_MISERABLES_T3.mp3", "size": 3621759}, {"name": "3. Marius/09 09_MARIUS_LES_MISERABLES_T3.mp3", "size": 1867440}, {"name": "3. Marius/10 10_MARIUS_LES_MISERABLES_T3.mp3", "size": 7738383}, {"name": "3. Marius/11 11_MARIUS_LES_MISERABLES_T3.mp3", "size": 5233047}, {"name": "3. Marius/12 12_MARIUS_LES_MISERABLES_T3.mp3", "size": 2464584}, {"name": "3. Marius/13 13_MARIUS_LES_MISERABLES_T3.mp3", "size": 5486166}, {"name": "3. Marius/14 14_MARIUS_LES_MISERABLES_T3.mp3", "size": 4280619}, {"name": "3. Marius/15 15_MARIUS_LES_MISERABLES_T3.mp3", "size": 2652651}, {"name": "3. Marius/16 16_MARIUS_LES_MISERABLES_T3.mp3", "size": 2314047}, {"name": "3. Marius/17 17_MARIUS_LES_MISERABLES_T3.mp3", "size": 1929156}, {"name": "3. Marius/18 18_MARIUS_LES_MISERABLES_T3.mp3", "size": 3003348}, {"name": "3. Marius/19 19_MARIUS_LES_MISERABLES_T3.mp3", "size": 4603377}, {"name": "3. Marius/20 20_MARIUS_LES_MISERABLES_T3.mp3", "size": 1545933}, {"name": "3. Marius/21 21_MARIUS_LES_MISERABLES_T3.mp3", "size": 5391924}, {"name": "3. Marius/22 22_MARIUS_LES_MISERABLES_T3.mp3", "size": 8515254}, {"name": "3. Marius/23 23_MARIUS_LES_MISERABLES_T3.mp3", "size": 16086723}, {"name": "3. Marius/24 24_MARIUS_LES_MISERABLES_T3.mp3", "size": 18134193}, {"name": "3. Marius/25 25_MARIUS_LES_MISERABLES_T3.mp3", "size": 7938543}, {"name": "3. Marius/26 26_MARIUS_LES_MISERABLES_T3.mp3", "size": 3838182}, {"name": "3. Marius/27 27_MARIUS_LES_MISERABLES_T3.mp3", "size": 14773590}, {"name": "3. Marius/28 28_MARIUS_LES_MISERABLES_T3.mp3", "size": 10349220}, {"name": "3. Marius/29 29_MARIUS_LES_MISERABLES_T3.mp3", "size": 10847952}, {"name": "3. Marius/30 30_MARIUS_LES_MISERABLES_T3.mp3", "size": 32791743}, {"name": "3. Marius/31 31_MARIUS_LES_MISERABLES_T3.mp3", "size": 7703355}, {"name": "3. Marius/32 32_MARIUS_LES_MISERABLES_T3.mp3", "size": 4508301}, {"name": "3. Marius/33 33_MARIUS_LES_MISERABLES_T3.mp3", "size": 16783947}, {"name": "3. Marius/34 34_MARIUS_LES_MISERABLES_T3.mp3", "size": 8390571}, {"name": "3. Marius/35 35_MARIUS_LES_MISERABLES_T3.mp3", "size": 4988685}, {"name": "3. Marius/36 36_MARIUS_LES_MISERABLES_T3.mp3", "size": 5159238}, {"name": "3. Marius/37 37_MARIUS_LES_MISERABLES_T3.mp3", "size": 7234647}, {"name": "3. Marius/38 38_MARIUS_LES_MISERABLES_T3.mp3", "size": 10752042}, {"name": "3. Marius/39 39_MARIUS_LES_MISERABLES_T3.mp3", "size": 9514803}, {"name": "3. Marius/40 40_MARIUS_LES_MISERABLES_T3.mp3", "size": 5111283}, {"name": "3. Marius/41 41_MARIUS_LES_MISERABLES_T3.mp3", "size": 10035636}, {"name": "3. Marius/42 42_MARIUS_LES_MISERABLES_T3.mp3", "size": 7103292}, {"name": "3. Marius/43 43_MARIUS_LES_MISERABLES_T3.mp3", "size": 4982847}, {"name": "3. Marius/44 44_MARIUS_LES_MISERABLES_T3.mp3", "size": 2673918}, {"name": "3. Marius/45 45_MARIUS_LES_MISERABLES_T3.mp3", "size": 6192564}, {"name": "3. Marius/46 46_MARIUS_LES_MISERABLES_T3.mp3", "size": 2720622}, {"name": "3. Marius/47 47_MARIUS_LES_MISERABLES_T3.mp3", "size": 5550801}, {"name": "3. Marius/48 48_MARIUS_LES_MISERABLES_T3.mp3", "size": 4102977}, {"name": "3. Marius/49 49_MARIUS_LES_MISERABLES_T3.mp3", "size": 3830259}, {"name": "3. Marius/50 50_MARIUS_LES_MISERABLES_T3.mp3", "size": 4788942}, {"name": "3. Marius/51 51_MARIUS_LES_MISERABLES_T3.mp3", "size": 5795163}, {"name": "3. Marius/52 52_MARIUS_LES_MISERABLES_T3.mp3", "size": 3945768}, {"name": "3. Marius/53 53_MARIUS_LES_MISERABLES_T3.mp3", "size": 5797248}, {"name": "3. Marius/54 54_MARIUS_LES_MISERABLES_T3.mp3", "size": 5939028}, {"name": "3. Marius/55 55_MARIUS_LES_MISERABLES_T3.mp3", "size": 4254765}, {"name": "3. Marius/56 56_MARIUS_LES_MISERABLES_T3.mp3", "size": 3936177}, {"name": "3. Marius/57 57_MARIUS_LES_MISERABLES_T3.mp3", "size": 8963529}, {"name": "3. Marius/58 58_MARIUS_LES_MISERABLES_T3.mp3", "size": 13738596}, {"name": "3. Marius/59 59_MARIUS_LES_MISERABLES_T3.mp3", "size": 5388588}, {"name": "3. Marius/60 60_MARIUS_LES_MISERABLES_T3.mp3", "size": 9145758}, {"name": "3. Marius/61 61_MARIUS_LES_MISERABLES_T3.mp3", "size": 6461529}, {"name": "3. Marius/62 62_MARIUS_LES_MISERABLES_T3.mp3", "size": 4380282}, {"name": "3. Marius/63 63_MARIUS_LES_MISERABLES_T3.mp3", "size": 7623708}, {"name": "3. Marius/64 64_MARIUS_LES_MISERABLES_T3.mp3", "size": 6851007}, {"name": "3. Marius/65 65_MARIUS_LES_MISERABLES_T3.mp3", "size": 5330625}, {"name": "3. Marius/66 66_MARIUS_LES_MISERABLES_T3.mp3", "size": 9497706}, {"name": "3. Marius/67 67_MARIUS_LES_MISERABLES_T3.mp3", "size": 5454057}, {"name": "3. Marius/68 68_MARIUS_LES_MISERABLES_T3.mp3", "size": 6923982}, {"name": "3. Marius/69 69_MARIUS_LES_MISERABLES_T3.mp3", "size": 4714716}, {"name": "3. Marius/70 70_MARIUS_LES_MISERABLES_T3.mp3", "size": 6947334}, {"name": "3. Marius/71 71_MARIUS_LES_MISERABLES_T3.mp3", "size": 8279649}, {"name": "3. Marius/72 72_MARIUS_LES_MISERABLES_T3.mp3", "size": 3538776}, {"name": "3. Marius/73 73_MARIUS_LES_MISERABLES_T3.mp3", "size": 8803818}, {"name": "3. Marius/74 74_MARIUS_LES_MISERABLES_T3.mp3", "size": 49923354}, {"name": "3. Marius/75 75_MARIUS_LES_MISERABLES_T3.mp3", "size": 7386852}, {"name": "3. Marius/76 76_MARIUS_LES_MISERABLES_T3.mp3", "size": 3841101}, {"name": "4. L''idylle & l''épopée/01 01_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 21818488}, {"name": "4. L''idylle & l''épopée/02 02_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 30923311}, {"name": "4. L''idylle & l''épopée/03 03_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 29757205}, {"name": "4. L''idylle & l''épopée/04 04_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 21266782}, {"name": "4. L''idylle & l''épopée/05 05_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 16940905}, {"name": "4. L''idylle & l''épopée/06 06_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 14864066}, {"name": "4. L''idylle & l''épopée/07 07_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 19010221}, {"name": "4. L''idylle & l''épopée/08 08_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 16112092}, {"name": "4. L''idylle & l''épopée/09 09_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 29961587}, {"name": "4. L''idylle & l''épopée/10 10_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 21015589}, {"name": "4. L''idylle & l''épopée/11 11_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 11178084}, {"name": "4. L''idylle & l''épopée/12 12_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 15028742}, {"name": "4. L''idylle & l''épopée/13 13_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 12780121}, {"name": "4. L''idylle & l''épopée/14 14_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 49587697}, {"name": "4. L''idylle & l''épopée/15 15_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 28699350}, {"name": "4. L''idylle & l''épopée/16 16_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 37419651}, {"name": "4. L''idylle & l''épopée/17 17_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 21621212}, {"name": "4. L''idylle & l''épopée/18 18_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 19095484}, {"name": "4. L''idylle & l''épopée/19 19_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 20995109}, {"name": "4. L''idylle & l''épopée/20 20_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 14833973}, {"name": "4. L''idylle & l''épopée/21 21_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 26667233}, {"name": "4. L''idylle & l''épopée/22 22_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 10359302}, {"name": "4. L''idylle & l''épopée/23 23_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 9437284}, {"name": "4. L''idylle & l''épopée/24 24_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 24938136}, {"name": "4. L''idylle & l''épopée/25 25_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 25066449}, {"name": "4. L''idylle & l''épopée/26 26_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 6539990}, {"name": "4. L''idylle & l''épopée/27 27_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 11998955}, {"name": "4. L''idylle & l''épopée/28 28_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 7347906}, {"name": "4. L''idylle & l''épopée/29 29_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 5682338}, {"name": "4. L''idylle & l''épopée/30 30_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 31256425}, {"name": "4. L''idylle & l''épopée/31 31_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 14137653}, {"name": "4. L''idylle & l''épopée/32 32_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 9550133}, {"name": "4. L''idylle & l''épopée/33 33_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 18190185}, {"name": "4. L''idylle & l''épopée/34_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 13747266}, {"name": "4. L''idylle & l''épopée/35_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 14811397}, {"name": "4. L''idylle & l''épopée/36_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 12383472}, {"name": "4. L''idylle & l''épopée/37_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 8097718}, {"name": "4. L''idylle & l''épopée/38_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 13949983}, {"name": "4. L''idylle & l''épopée/39_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 8182146}, {"name": "4. L''idylle & l''épopée/40_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 29780187}, {"name": "4. L''idylle & l''épopée/41_L_IDYLLE_LES_MISERABLES_T4.mp3", "size": 13470166}, {"name": "5. Jean ValJean/01 01_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 18247285}, {"name": "5. Jean ValJean/02 02_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 13023631}, {"name": "5. Jean ValJean/03 03_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 23649407}, {"name": "5. Jean ValJean/04 04_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 13196666}, {"name": "5. Jean ValJean/05 05_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 9896461}, {"name": "5. Jean ValJean/06 06_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 11610511}, {"name": "5. Jean ValJean/07 07_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 11422430}, {"name": "5. Jean ValJean/08 08_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 10813045}, {"name": "5. Jean ValJean/09 09_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 24201950}, {"name": "5. Jean ValJean/10 10_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 13882955}, {"name": "5. Jean ValJean/11 11_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 31538805}, {"name": "5. Jean ValJean/12 12_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 14796614}, {"name": "5. Jean ValJean/13 13_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 6200447}, {"name": "5. Jean ValJean/14 14_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 17414292}, {"name": "5. Jean ValJean/15 15_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 15136415}, {"name": "5. Jean ValJean/16 16_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 14157554}, {"name": "5. Jean ValJean/17 17_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 19077352}, {"name": "5. Jean ValJean/18 18_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 17137603}, {"name": "5. Jean ValJean/19 19_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 15522609}, {"name": "5. Jean ValJean/20 20_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 16911905}, {"name": "5. Jean ValJean/21 21_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 13452457}, {"name": "5. Jean ValJean/22 22_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 18248539}, {"name": "5. Jean ValJean/23 23_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 30634341}, {"name": "5. Jean ValJean/24 24_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 19738981}, {"name": "5. Jean ValJean/25 25_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 18682798}, {"name": "5. Jean ValJean/26 26_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 22890812}, {"name": "5. Jean ValJean/27 27_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 14848441}, {"name": "5. Jean ValJean/28 28_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 19155510}, {"name": "5. Jean ValJean/29 29_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 29154766}, {"name": "5. Jean ValJean/30 30_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 11190462}, {"name": "5. Jean ValJean/31 31_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 61236895}, {"name": "5. Jean ValJean/32 32_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 16760604}, {"name": "5. Jean ValJean/33 33_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 14239461}, {"name": "5. Jean ValJean/34 34_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 9072245}, {"name": "5. Jean ValJean/35 35_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 48860287}, {"name": "5. Jean ValJean/36 36_JEAN_VALJEAN_LES_MISERABLES_T5.mp3", "size": 31350305}], "parent_folder": "Les Misérables"}', NULL, '', false, 'MP3', 3311208978, NULL, 'mp3', NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
-    (29, 100, 100, 0, 0, 0, 0, 4, '2025-04-02 09:12:16.58472+00', '2025-04-02 09:12:16.58472+00', 1, NULL, NULL, '\xd6f092324d3528afcc02f87ad6f74ffadf343d8f', '\x64363a6c656e677468693636393139313136393065343a6e616d6535363a5468652e476f6c642e527573682e313932352e53696c656e742e373230702e426c755261792e3378456e672d54656c6563696e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a973a1a432322c8d5d12523341dda06838a366b3565', '{English}', 'The.Gold.Rush.1925.Silent.720p.BluRay.3xEng-Telecine', 'Telecine', '', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Gold.Rush.1925.Silent.720p.BluRay.3xEng-Telecine.mkv", "size": 6691911690}], "parent_folder": ""}', E'General\nComplete name : The.Gold.Rush.1925.Silent.720p.BluRay.3xEng-Telecine.mkv\nUnique ID                                : 203622316130630068472990147264084160734 (0x99303B4A0420D3F98F862A5797EFB0DE)\nFormat                                   : Matroska\nFormat version                           : Version 2\nFile size                                : 6.23 GiB\nDuration                                 : 1 h 29 min\nOverall bit rate                         : 9 998 kb/s\nMovie name                               : The Gold Rush (1925)\nEncoded date                             : UTC 2012-06-28 08:13:07\nWriting application                      : mkvmerge v5.6.0 (\'Kenya Kane\') built on May 27 2012 16:44:04\nWriting library                          : libebml v1.2.3 + libmatroska v1.3.0\nCover                                    : Yes\nAttachments                              : cover.jpg / xlog.txt\n\nVideo\nID                                       : 1\nFormat                                   : AVC\nFormat/Info                              : Advanced Video Codec\nFormat profile                           : High@L4.1\nFormat settings                          : CABAC / 12 Ref Frames\nFormat settings, CABAC                   : Yes\nFormat settings, Reference frames        : 12 frames\nCodec ID                                 : V_MPEG4/ISO/AVC\nDuration                                 : 1 h 29 min\nBit rate                                 : 7 906 kb/s\nWidth                                    : 960 pixels\nHeight                                   : 720 pixels\nDisplay aspect ratio                     : 4:3\nFrame rate mode                          : Constant\nFrame rate                               : 23.976 (24000/1001) FPS\nColor space                              : YUV\nChroma subsampling                       : 4:2:0\nBit depth                                : 8 bits\nScan type                                : Progressive\nBits/(Pixel*Frame)                       : 0.477\nStream size                              : 4.93 GiB (79%)\nTitle                                    : The Gold Rush (1925)\nWriting library                          : x264 core 125 r2200kMod 999b753\nEncoding settings                        : cabac=1 / ref=12 / deblock=1:-3:-3 / analyse=0x3:0x113 / me=umh / subme=11 / psy=1 / fade_compensate=0.00 / psy_rd=0.95:0.00 / mixed_ref=1 / me_range=48 / chroma_me=1 / trellis=2 / 8x8dct=1 / cqm=0 / deadzone=21,11 / fast_pskip=1 / chroma_qp_offset=-2 / threads=12 / lookahead_threads=2 / sliced_threads=0 / nr=0 / decimate=1 / interlaced=0 / bluray_compat=0 / constrained_intra=0 / bframes=12 / b_pyramid=2 / b_adapt=2 / b_bias=0 / direct=1 / weightb=1 / open_gop=0 / weightp=2 / keyint=250 / keyint_min=23 / scenecut=40 / intra_refresh=0 / rc_lookahead=40 / rc=crf / mbtree=0 / crf=16.0000 / qcomp=0.60 / qpmin=0 / qpmax=69 / qpstep=4 / vbv_maxrate=50000 / vbv_bufsize=62500 / crf_max=0.0 / nal_hrd=none / ip_ratio=1.40 / pb_ratio=1.30 / aq=1:0.80\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\nColor range                              : Limited\nMatrix coefficients                      : BT.709\n\nAudio #1\nID                                       : 2\nFormat                                   : DTS\nFormat/Info                              : Digital Theater Systems\nCodec ID                                 : A_DTS\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 1 509 kb/s\nChannel(s)                               : 6 channels\nChannel layout                           : C L R Ls Rs LFE\nSampling rate                            : 48.0 kHz\nFrame rate                               : 93.750 FPS (512 SPF)\nBit depth                                : 24 bits\nCompression mode                         : Lossy\nStream size                              : 963 MiB (15%)\nTitle                                    : DTS 5.1 @ 1536 kbps - Score by Charles Chaplin (1942), adapted by Timothy Brock (2007)\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\n\nAudio #2\nID                                       : 3\nFormat                                   : AC-3\nFormat/Info                              : Audio Coding 3\nCommercial name                          : Dolby Digital\nCodec ID                                 : A_AC3\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 192 kb/s\nChannel(s)                               : 2 channels\nChannel layout                           : L R\nSampling rate                            : 48.0 kHz\nFrame rate                               : 31.250 FPS (1536 SPF)\nCompression mode                         : Lossy\nStream size                              : 123 MiB (2%)\nTitle                                    : AC3 2.0 @ 192 kbps - Piano score by Neil Brand\nLanguage                                 : English\nService kind                             : Complete Main\nDefault                                  : No\nForced                                   : No\n\nAudio #3\nID                                       : 4\nFormat                                   : AC-3\nFormat/Info                              : Audio Coding 3\nCommercial name                          : Dolby Digital\nCodec ID                                 : A_AC3\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 192 kb/s\nChannel(s)                               : 2 channels\nChannel layout                           : L R\nSampling rate                            : 48.0 kHz\nFrame rate                               : 31.250 FPS (1536 SPF)\nCompression mode                         : Lossy\nStream size                              : 123 MiB (2%)\nTitle                                    : AC3 2.0 @ 192 kbps - Commentary by Chaplin biographer Jeffrey Vance\nLanguage                                 : English\nService kind                             : Complete Main\nDefault                                  : No\nForced                                   : No\n\nText\nID                                       : 5\nFormat                                   : UTF-8\nCodec ID                                 : S_TEXT/UTF8\nCodec ID/Info                            : UTF-8 Plain Text\nLanguage                                 : Russian\nDefault                                  : Yes\nForced                                   : No\n\nMenu\n00:00:00.000                             : en:Opening titles\n00:02:35.780                             : en:Chilkoot Pass\n00:07:02.422                             : en:Black Larsen\n00:12:44.388                             : en:Three hungry men\n00:17:27.629                             : en:"Thanksgiving Dinner"\n00:20:27.392                             : en:An appetizing friend\n00:27:07.792                             : en:"Parting of the ways"\n00:29:31.978                             : en:Georgia\n00:35:53.317                             : en:Dancing at the Monte Carlo\n00:42:21.956                             : en:Hank Curtis and his cabin\n00:46:25.449                             : en:Surprise guests\n00:53:15.150                             : en:"Begged, borrowed, and shoveled"\n00:55:05.385                             : en:New Year\'s Eve\n00:59:44.414                             : en:Georgia remembers\n01:05:47.068                             : en:The return of Big Jim\n01:07:29.378                             : en:"Please forgive me"\n01:11:46.552                             : en:"The cabin at last!"\n01:14:42.227                             : en:"All was calm"\n01:22:11.259                             : en:Homeward-bound', '', false, 'MKV', 6691911690, NULL, 'dts', NULL, NULL, NULL, 'h264', '{Commentary}', '{}', '720p', NULL, NULL, '{}', DEFAULT, DEFAULT),
+    (29, 100, 100, 0, 0, 0, 0, 4, '2025-04-02 09:12:16.58472+00', '2025-04-02 09:12:16.58472+00', 1, NULL, NULL, '\xd6f092324d3528afcc02f87ad6f74ffadf343d8f', '\x64363a6c656e677468693636393139313136393065343a6e616d6535363a5468652e476f6c642e527573682e313932352e53696c656e742e373230702e426c755261792e3378456e672d54656c6563696e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a973a1a432322c8d5d12523341dda06838a366b3565', '{English}', 'The.Gold.Rush.1925.Silent.720p.BluRay.3xEng-Telecine', 'Telecine', '', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Gold.Rush.1925.Silent.720p.BluRay.3xEng-Telecine.mkv", "size": 6691911690}], "parent_folder": ""}', E'General\nComplete name : The.Gold.Rush.1925.Silent.720p.BluRay.3xEng-Telecine.mkv\nUnique ID                                : 203622316130630068472990147264084160734 (0x99303B4A0420D3F98F862A5797EFB0DE)\nFormat                                   : Matroska\nFormat version                           : Version 2\nFile size                                : 6.23 GiB\nDuration                                 : 1 h 29 min\nOverall bit rate                         : 9 998 kb/s\nMovie name                               : The Gold Rush (1925)\nEncoded date                             : UTC 2012-06-28 08:13:07\nWriting application                      : mkvmerge v5.6.0 (\'Kenya Kane\') built on May 27 2012 16:44:04\nWriting library                          : libebml v1.2.3 + libmatroska v1.3.0\nCover                                    : Yes\nAttachments                              : cover.jpg / xlog.txt\n\nVideo\nID                                       : 1\nFormat                                   : AVC\nFormat/Info                              : Advanced Video Codec\nFormat profile                           : High@L4.1\nFormat settings                          : CABAC / 12 Ref Frames\nFormat settings, CABAC                   : Yes\nFormat settings, Reference frames        : 12 frames\nCodec ID                                 : V_MPEG4/ISO/AVC\nDuration                                 : 1 h 29 min\nBit rate                                 : 7 906 kb/s\nWidth                                    : 960 pixels\nHeight                                   : 720 pixels\nDisplay aspect ratio                     : 4:3\nFrame rate mode                          : Constant\nFrame rate                               : 23.976 (24000/1001) FPS\nColor space                              : YUV\nChroma subsampling                       : 4:2:0\nBit depth                                : 8 bits\nScan type                                : Progressive\nBits/(Pixel*Frame)                       : 0.477\nStream size                              : 4.93 GiB (79%)\nTitle                                    : The Gold Rush (1925)\nWriting library                          : x264 core 125 r2200kMod 999b753\nEncoding settings                        : cabac=1 / ref=12 / deblock=1:-3:-3 / analyse=0x3:0x113 / me=umh / subme=11 / psy=1 / fade_compensate=0.00 / psy_rd=0.95:0.00 / mixed_ref=1 / me_range=48 / chroma_me=1 / trellis=2 / 8x8dct=1 / cqm=0 / deadzone=21,11 / fast_pskip=1 / chroma_qp_offset=-2 / threads=12 / lookahead_threads=2 / sliced_threads=0 / nr=0 / decimate=1 / interlaced=0 / bluray_compat=0 / constrained_intra=0 / bframes=12 / b_pyramid=2 / b_adapt=2 / b_bias=0 / direct=1 / weightb=1 / open_gop=0 / weightp=2 / keyint=250 / keyint_min=23 / scenecut=40 / intra_refresh=0 / rc_lookahead=40 / rc=crf / mbtree=0 / crf=16.0000 / qcomp=0.60 / qpmin=0 / qpmax=69 / qpstep=4 / vbv_maxrate=50000 / vbv_bufsize=62500 / crf_max=0.0 / nal_hrd=none / ip_ratio=1.40 / pb_ratio=1.30 / aq=1:0.80\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\nColor range                              : Limited\nMatrix coefficients                      : BT.709\n\nAudio #1\nID                                       : 2\nFormat                                   : DTS\nFormat/Info                              : Digital Theater Systems\nCodec ID                                 : A_DTS\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 1 509 kb/s\nChannel(s)                               : 6 channels\nChannel layout                           : C L R Ls Rs LFE\nSampling rate                            : 48.0 kHz\nFrame rate                               : 93.750 FPS (512 SPF)\nBit depth                                : 24 bits\nCompression mode                         : Lossy\nStream size                              : 963 MiB (15%)\nTitle                                    : DTS 5.1 @ 1536 kbps - Score by Charles Chaplin (1942), adapted by Timothy Brock (2007)\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\n\nAudio #2\nID                                       : 3\nFormat                                   : AC-3\nFormat/Info                              : Audio Coding 3\nCommercial name                          : Dolby Digital\nCodec ID                                 : A_AC3\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 192 kb/s\nChannel(s)                               : 2 channels\nChannel layout                           : L R\nSampling rate                            : 48.0 kHz\nFrame rate                               : 31.250 FPS (1536 SPF)\nCompression mode                         : Lossy\nStream size                              : 123 MiB (2%)\nTitle                                    : AC3 2.0 @ 192 kbps - Piano score by Neil Brand\nLanguage                                 : English\nService kind                             : Complete Main\nDefault                                  : No\nForced                                   : No\n\nAudio #3\nID                                       : 4\nFormat                                   : AC-3\nFormat/Info                              : Audio Coding 3\nCommercial name                          : Dolby Digital\nCodec ID                                 : A_AC3\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 192 kb/s\nChannel(s)                               : 2 channels\nChannel layout                           : L R\nSampling rate                            : 48.0 kHz\nFrame rate                               : 31.250 FPS (1536 SPF)\nCompression mode                         : Lossy\nStream size                              : 123 MiB (2%)\nTitle                                    : AC3 2.0 @ 192 kbps - Commentary by Chaplin biographer Jeffrey Vance\nLanguage                                 : English\nService kind                             : Complete Main\nDefault                                  : No\nForced                                   : No\n\nText\nID                                       : 5\nFormat                                   : UTF-8\nCodec ID                                 : S_TEXT/UTF8\nCodec ID/Info                            : UTF-8 Plain Text\nLanguage                                 : Russian\nDefault                                  : Yes\nForced                                   : No\n\nMenu\n00:00:00.000                             : en:Opening titles\n00:02:35.780                             : en:Chilkoot Pass\n00:07:02.422                             : en:Black Larsen\n00:12:44.388                             : en:Three hungry men\n00:17:27.629                             : en:"Thanksgiving Dinner"\n00:20:27.392                             : en:An appetizing friend\n00:27:07.792                             : en:"Parting of the ways"\n00:29:31.978                             : en:Georgia\n00:35:53.317                             : en:Dancing at the Monte Carlo\n00:42:21.956                             : en:Hank Curtis and his cabin\n00:46:25.449                             : en:Surprise guests\n00:53:15.150                             : en:"Begged, borrowed, and shoveled"\n00:55:05.385                             : en:New Year\'s Eve\n00:59:44.414                             : en:Georgia remembers\n01:05:47.068                             : en:The return of Big Jim\n01:07:29.378                             : en:"Please forgive me"\n01:11:46.552                             : en:"The cabin at last!"\n01:14:42.227                             : en:"All was calm"\n01:22:11.259                             : en:Homeward-bound', '', false, 'MKV', 6691911690, NULL, 'dts', NULL, NULL, '5.1', 'h264', '{Commentary}', '{}', '720p', NULL, NULL, '{}', DEFAULT, DEFAULT),
     (12, 100, 100, 0, 0, 0, 0, 8, '2025-03-31 11:09:16.447595+00', '2025-03-31 11:09:16.447595+00', 1, NULL, NULL, '\x5912220c4531edcd2e53e8bde7e864ec55dc0706', '\x64353a66696c65736c64363a6c656e6774686935303134383565343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e65707562656564363a6c656e6774686936343639393665343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e6d6f6269656564363a6c656e677468693530303637363865343a706174686c35313a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e706466656564363a6c656e6774686931313735363065343a706174686c393a636f7665722e6a7067656565343a6e616d6533333a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a43db53f22532ef95588d7dfddf844c609682037165', '{English}', 'Les.Misérables.1862.EPUB-PDVault', 'PDVault', '', '{"jpg": 1, "pdf": 1, "epub": 1, "mobi": 1}', false, 'manual', '{"files": [{"name": "Les Miserables - Tome I - Fantine - Victor Hugo.epub", "size": 501485}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.mobi", "size": 646996}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.pdf", "size": 5006768}, {"name": "cover.jpg", "size": 117560}], "parent_folder": "Les Miserables - Tome I - Fantine"}', NULL, '', false, 'EPUB', 6272809, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
     (18, 100, 100, 0, 0, 0, 0, 11, '2025-03-31 12:05:21.264012+00', '2025-03-31 12:05:21.264012+00', 1, NULL, NULL, '\xa5084eb147f55e57a8eaf1cd0fc344a4e2d82333', '\x64353a66696c65736c64363a6c656e6774686935303134383565343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e65707562656564363a6c656e6774686936343639393665343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e6d6f6269656564363a6c656e677468693530303637363865343a706174686c35313a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e706466656564363a6c656e6774686931313735363065343a706174686c393a636f7665722e6a7067656565343a6e616d6533333a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a1c53100bf29fc5e145530ecc85af3d5252375e6e65', '{English}', 'Skyman.No.1.1941.PDF-InkAndSeed', 'InkAndSeed', '', '{"jpg": 1, "pdf": 1, "epub": 1, "mobi": 1}', false, 'manual', '{"files": [{"name": "Les Miserables - Tome I - Fantine - Victor Hugo.epub", "size": 501485}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.mobi", "size": 646996}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.pdf", "size": 5006768}, {"name": "cover.jpg", "size": 117560}], "parent_folder": "Les Miserables - Tome I - Fantine"}', NULL, '', false, 'PDF', 6272809, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
     (16, 100, 100, 0, 0, 0, 0, 10, '2025-03-31 11:53:42+00', '2025-03-31 11:53:42+00', 1, NULL, NULL, '\x0c8afebcb3a55b59ae71a548204e4d0d590c56a1', '\x64353a66696c65736c64363a6c656e67746869323137343965343a706174686c31393a4c6573204d6973c3a97261626c65732e637565656564363a6c656e67746869353830383665343a706174686c31393a4c6573204d6973c3a97261626c65732e6a7067656564363a6c656e677468693137393335303239343565343a706174686c31393a4c6573204d6973c3a97261626c65732e6d3462656564363a6c656e677468693134303665343a706174686c31393a4c6573204d6973c3a97261626c65732e6e666f656565343a6e616d6536353a566963746f72204875676f2c2049736162656c20462e20486170676f6f64202d207472616e736c61746f72202d204c6573204d6973c3a97261626c65732e4d344231323a7069656365206c656e67746869313637373732313665363a70696563657332303a3387c8b993564e0e8f5e126d80de847985e2102065', '{English}', 'Les.Misérables.1862.M4A-BookTorrents', 'BookTorrents', '', '{"cue": 1, "jpg": 1, "m4b": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Les Misérables.cue", "size": 21749}, {"name": "Les Misérables.jpg", "size": 58086}, {"name": "Les Misérables.m4b", "size": 1793502945}, {"name": "Les Misérables.nfo", "size": 1406}], "parent_folder": "Victor Hugo, Isabel F. Hapgood - translator - Les Misérables.M4B"}', NULL, '', false, 'M4A', 1793584186, NULL, 'aac', NULL, NULL, NULL, NULL, '{Cue}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
     (19, 100, 100, 0, 0, 0, 0, 12, '2025-03-31 12:15:51.683872+00', '2025-03-31 12:15:51.683872+00', 1, NULL, NULL, '\x9fb04ba92b92c11fd2e63acb9753a4a4284953bd', '\x64353a66696c65736c64363a6c656e6774686935303134383565343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e65707562656564363a6c656e6774686936343639393665343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e6d6f6269656564363a6c656e677468693530303637363865343a706174686c35313a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e706466656564363a6c656e6774686931313735363065343a706174686c393a636f7665722e6a7067656565343a6e616d6533333a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a8c4fe2a63dd083b56ffdcc13a33761535d740d6f65', '{English}', 'Skyman.No.2.1942.PDF-OpenShelf', 'OpenShelf', '', '{"jpg": 1, "pdf": 1, "epub": 1, "mobi": 1}', false, 'manual', '{"files": [{"name": "Les Miserables - Tome I - Fantine - Victor Hugo.epub", "size": 501485}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.mobi", "size": 646996}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.pdf", "size": 5006768}, {"name": "cover.jpg", "size": 117560}], "parent_folder": "Les Miserables - Tome I - Fantine"}', NULL, '', false, 'PDF', 6272809, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
     (13, 100, 100, 0, 0, 0, 0, 8, '2025-03-31 11:10:39.764144+00', '2025-03-31 11:10:39.764144+00', 1, NULL, NULL, '\xaf84965d26c8188bbb81bf830a91c5d2bf2615e9', '\x64353a66696c65736c64363a6c656e6774686935303134383565343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e65707562656564363a6c656e6774686936343639393665343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e6d6f6269656564363a6c656e677468693530303637363865343a706174686c35313a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e706466656564363a6c656e6774686931313735363065343a706174686c393a636f7665722e6a7067656565343a6e616d6533333a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a7fd010fe30d7d5bee55e2f3c96308a9fdff0b09a65', '{French}', 'Les.Misérables.1862.EPUB-DigitalLibrary', 'DigitalLibrary', '', '{"jpg": 1, "pdf": 1, "epub": 1, "mobi": 1}', false, 'manual', '{"files": [{"name": "Les Miserables - Tome I - Fantine - Victor Hugo.epub", "size": 501485}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.mobi", "size": 646996}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.pdf", "size": 5006768}, {"name": "cover.jpg", "size": 117560}], "parent_folder": "Les Miserables - Tome I - Fantine"}', NULL, '', false, 'EPUB', 6272809, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
     (11, 100, 100, 0, 0, 0, 0, 7, '2025-03-31 11:04:55.635493+00', '2025-03-31 11:04:55.635493+00', 1, NULL, NULL, '\x58291c73cdf4a94d63dc82f26b0ec79bbd86fd21', '\x64353a66696c65736c64363a6c656e6774686935303134383565343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e65707562656564363a6c656e6774686936343639393665343a706174686c35323a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e6d6f6269656564363a6c656e677468693530303637363865343a706174686c35313a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e65202d20566963746f72204875676f2e706466656564363a6c656e6774686931313735363065343a706174686c393a636f7665722e6a7067656565343a6e616d6533333a4c6573204d6973657261626c6573202d20546f6d652049202d2046616e74696e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303ad397870fd861d42ad538821fa8c580607157eb4265', '{French}', 'Les.Misérables.1862.PDF-BookTorrents', 'BookTorrents', '', '{"jpg": 1, "pdf": 1, "epub": 1, "mobi": 1}', false, 'manual', '{"files": [{"name": "Les Miserables - Tome I - Fantine - Victor Hugo.epub", "size": 501485}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.mobi", "size": 646996}, {"name": "Les Miserables - Tome I - Fantine - Victor Hugo.pdf", "size": 5006768}, {"name": "cover.jpg", "size": 117560}], "parent_folder": "Les Miserables - Tome I - Fantine"}', NULL, '', false, 'PDF', 6272809, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', DEFAULT, DEFAULT),
-    (10, 100, 100, 0, 0, 0, 0, 4, '2025-03-31 10:49:49.903392+00', '2025-03-31 10:49:49.903392+00', 1, NULL, NULL, '\xaa502d88d078cc71ae543f1597b5dd85d0044aef', '\x64353a66696c65736c64363a6c656e67746869313831313034343035303165343a706174686c38343a5468652e476f6c642e527573682e313932352e53696c656e742e56657273696f6e2e426c755261792e31303830702e4454532d48442e4d412e352e312e4156432e52454d55582d5265656c5661756c742e6d6b76656564363a6c656e677468693338373765343a706174686c38343a5468652e476f6c642e527573682e313932352e53696c656e742e56657273696f6e2e426c755261792e31303830702e4454532d48442e4d412e352e312e4156432e52454d55582d5265656c5661756c742e6e666f656565343a6e616d6538303a5468652e476f6c642e527573682e313932352e53696c656e742e56657273696f6e2e426c755261792e31303830702e4454532d48442e4d412e352e312e4156432e52454d55582d5265656c5661756c7431323a7069656365206c656e67746869313637373732313665363a70696563657332303a28c66c02887f974d3e5f6bd097fff054c334737865', '{English}', 'The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault', 'ReelVault', NULL, '{"mkv": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault.mkv", "size": 18110440501}, {"name": "The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault.nfo", "size": 3877}], "parent_folder": "The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault"}', E'General\nUnique ID                                : 28086799486511508475396472836896080231 (0x152152211542A719FD736D1DB9544167)\nComplete name                            : The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault.mkv\nFormat                                   : Matroska\nFormat version                           : Version 4\nFile size                                : 16.9 GiB\nDuration                                 : 1 h 29 min\nOverall bit rate mode                    : Variable\nOverall bit rate                         : 27.0 Mb/s\nMovie name                               : The Gold Rush (1925)\nEncoded date                             : UTC 2018-10-21 14:41:44\nWriting application                      : mkvmerge v25.0.0 (\'Prog Noir\') 64-bit\nWriting library                          : libebml v1.3.6 + libmatroska v1.4.9\nIsTruncated                              : Yes\n\nVideo\nID                                       : 1\nFormat                                   : AVC\nFormat/Info                              : Advanced Video Codec\nFormat profile                           : High@L4.1\nFormat settings                          : CABAC / 4 Ref Frames\nFormat settings, CABAC                   : Yes\nFormat settings, Reference frames        : 4 frames\nCodec ID                                 : V_MPEG4/ISO/AVC\nDuration                                 : 1 h 29 min\nBit rate mode                            : Variable\nMaximum bit rate                         : 37.0 Mb/s\nWidth                                    : 1 920 pixels\nHeight                                   : 1 080 pixels\nDisplay aspect ratio                     : 16:9\nFrame rate mode                          : Constant\nFrame rate                               : 23.976 (24000/1001) FPS\nColor space                              : YUV\nChroma subsampling                       : 4:2:0\nBit depth                                : 8 bits\nScan type                                : Progressive\nDefault                                  : Yes\nForced                                   : No\n\nAudio #1\nID                                       : 2\nFormat                                   : DTS XLL\nFormat/Info                              : Digital Theater Systems\nCommercial name                          : DTS-HD Master Audio\nCodec ID                                 : A_DTS\nDuration                                 : 1 h 29 min\nBit rate mode                            : Variable\nChannel(s)                               : 6 channels\nChannel layout                           : C L R Ls Rs LFE\nSampling rate                            : 48.0 kHz\nFrame rate                               : 93.750 FPS (512 SPF)\nBit depth                                : 24 bits\nCompression mode                         : Lossless\nTitle                                    : DTS-HD MA 5.1\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\n\nAudio #2\nID                                       : 3\nFormat                                   : AC-3\nFormat/Info                              : Audio Coding 3\nCommercial name                          : Dolby Digital\nCodec ID                                 : A_AC3\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 192 kb/s\nChannel(s)                               : 2 channels\nChannel layout                           : L R\nSampling rate                            : 48.0 kHz\nFrame rate                               : 31.250 FPS (1536 SPF)\nCompression mode                         : Lossy\nStream size                              : 123 MiB (1%)\nTitle                                    : Commentary by Chaplin Biographer Jeffrey Vance\nLanguage                                 : English\nService kind                             : Complete Main\nDefault                                  : No\nForced                                   : No\n\nMenu\n00:00:00.000                             : en:Opening Titles\n00:02:35.781                             : en:Chilkoot Pass\n00:07:02.422                             : en:Black Larsen\n00:12:44.389                             : en:Three Hungry Men\n00:17:27.630                             : en:"Thanksgiving Dinner"\n00:20:27.393                             : en:An Appetizing Friend\n00:27:07.793                             : en:"Parting of the Ways"\n00:29:31.979                             : en:Georgia\n00:35:53.318                             : en:Dancing at the Monte Carlo\n00:42:21.956                             : en:Hank Curtis and His Cabin\n00:46:25.449                             : en:Surprise Guests\n00:53:15.150                             : en:"Begged, Borrowed, and Shoveled"\n00:55:05.385                             : en:New Year\'s Eve\n00:59:44.414                             : en:Georgia Remembers\n01:05:47.068                             : en:The Return of Big Jim\n01:07:29.379                             : en:"Please Forgive Me"\n01:11:46.552                             : en:"The Cabin at Last!"\n01:14:42.228                             : en:"All Was Calm"\n01:22:11.260                             : en:Homeward-Bound', '', false, 'MKV', 18110444378, NULL, 'dts', NULL, '24bit Lossless', NULL, 'h264', '{Remux}', '{}', '1080p', NULL, NULL, '{}', DEFAULT, DEFAULT),
-    (7, 100, 100, 0, 0, 0, 0, 4, '2025-03-31 10:37:49.789648+00', '2025-03-31 10:37:49.789648+00', 1, NULL, NULL, '\x23bbc1f0a3c8805ec121b6e6f6f7c5bd4d288edb', '\x64363a6c656e67746869313134323731333938313565343a6e616d6535343a54686520476f6c642052757368203139323520313038307020426c752d5261792044545320783236342d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5533d263eec73a496ac6a9d273009aed157a31b765', '{English}', 'The Gold Rush 1925 1080p Blu-Ray DTS x264-SilverHD', 'SilverHD', '', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The Gold Rush 1925 1080p Blu-Ray DTS x264-SilverHD.mkv", "size": 11427139815}], "parent_folder": ""}', E'General\nUnique ID                                : 204121119036637567174132304195361219226 (0x99904C2BCEB75751B1296D8ACE24A29A)\nComplete name                            : The Gold Rush 1925 1080p Blu-Ray DTS x264-SilverHD.mkv\nFormat                                   : Matroska\nFormat version                           : Version 2\nFile size                                : 10.6 GiB\nDuration                                 : 1 h 29 min\nOverall bit rate                         : 17.1 Mb/s\nMovie name                               : The Gold Rush 1925 1080p Blu-Ray DTS x264-SilverHD\nEncoded date                             : UTC 2012-06-20 00:57:00\nWriting application                      : mkvmerge v5.6.0 (\'Kenya Kane\') built on May 27 2012 16:44:04\nWriting library                          : libebml v1.2.3 + libmatroska v1.3.0\n\nVideo\nID                                       : 1\nFormat                                   : AVC\nFormat/Info                              : Advanced Video Codec\nFormat profile                           : High@L4.1\nFormat settings                          : CABAC / 5 Ref Frames\nFormat settings, CABAC                   : Yes\nFormat settings, ReFrames                : 5 frames\nCodec ID                                 : V_MPEG4/ISO/AVC\nDuration                                 : 1 h 29 min\nBit rate                                 : 15.2 Mb/s\nWidth                                    : 1 440 pixels\nHeight                                   : 1 080 pixels\nDisplay aspect ratio                     : 4:3\nFrame rate mode                          : Constant\nFrame rate                               : 23.976 (24000/1001) FPS\nColor space                              : YUV\nChroma subsampling                       : 4:2:0\nBit depth                                : 8 bits\nScan type                                : Progressive\nBits/(Pixel*Frame)                       : 0.408\nStream size                              : 9.49 GiB (89%)\nTitle                                    : The Gold Rush 1925 1080p @ 15.3 Mb/s\nWriting library                          : x264 core 125 r2200 999b753\nEncoding settings                        : cabac=1 / ref=5 / deblock=1:-3:-3 / analyse=0x3:0x113 / me=umh / subme=11 / psy=1 / psy_rd=1.00:0.01 / mixed_ref=1 / me_range=64 / chroma_me=1 / trellis=2 / 8x8dct=1 / cqm=0 / deadzone=6,6 / fast_pskip=0 / chroma_qp_offset=-3 / threads=12 / lookahead_threads=2 / sliced_threads=0 / nr=0 / decimate=0 / interlaced=0 / bluray_compat=0 / constrained_intra=0 / bframes=5 / b_pyramid=2 / b_adapt=2 / b_bias=0 / direct=3 / weightb=1 / open_gop=1 / weightp=2 / keyint=240 / keyint_min=23 / scenecut=40 / intra_refresh=0 / rc_lookahead=240 / rc=crf / mbtree=1 / crf=18.2 / qcomp=0.60 / qpmin=10 / qpmax=51 / qpstep=4 / vbv_maxrate=50000 / vbv_bufsize=50000 / crf_max=0.0 / nal_hrd=none / ip_ratio=1.40 / aq=2:1.00\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\nColor range                              : Limited\nColor primaries                          : BT.709\nTransfer characteristics                 : BT.709\nMatrix coefficients                      : BT.709\n\nAudio\nID                                       : 2\nFormat                                   : DTS\nFormat/Info                              : Digital Theater Systems\nCodec ID                                 : A_DTS\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 1 509 kb/s\nChannel(s)                               : 6 channels\nChannel positions                        : Front: L C R, Side: L R, LFE\nSampling rate                            : 48.0 kHz\nFrame rate                               : 93.750 FPS (512 SPF)\nBit depth                                : 24 bits\nCompression mode                         : Lossy\nStream size                              : 963 MiB (9%)\nTitle                                    : The Gold Rush 1925 DTS @ 1.5 Mb/s 5.1 ENG\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\n\nMenu\n00:00:00.000                             : fr:00:00:00.000\n00:02:35.781                             : fr:00:02:35.781\n00:07:02.422                             : fr:00:07:02.422\n00:12:44.389                             : fr:00:12:44.389\n00:17:27.630                             : fr:00:17:27.630\n00:20:27.393                             : fr:00:20:27.393\n00:27:07.793                             : fr:00:27:07.793\n00:29:31.979                             : fr:00:29:31.979\n00:35:53.318                             : fr:00:35:53.318\n00:42:21.956                             : fr:00:42:21.956\n00:46:25.449                             : fr:00:46:25.449\n00:53:15.150                             : fr:00:53:15.150\n00:55:05.385                             : fr:00:55:05.385\n00:59:44.414                             : fr:00:59:44.414\n01:05:47.068                             : fr:01:05:47.068\n01:07:29.379                             : fr:01:07:29.379\n01:11:46.552                             : fr:01:11:46.552\n01:14:42.228                             : fr:01:14:42.228\n01:22:11.260                             : fr:01:22:11.260', '', false, 'MKV', 11427139815, NULL, 'dts', NULL, NULL, NULL, 'h264', '{}', '{}', '1080p', NULL, NULL, '{}', DEFAULT, DEFAULT),
+    (10, 100, 100, 0, 0, 0, 0, 4, '2025-03-31 10:49:49.903392+00', '2025-03-31 10:49:49.903392+00', 1, NULL, NULL, '\xaa502d88d078cc71ae543f1597b5dd85d0044aef', '\x64353a66696c65736c64363a6c656e67746869313831313034343035303165343a706174686c38343a5468652e476f6c642e527573682e313932352e53696c656e742e56657273696f6e2e426c755261792e31303830702e4454532d48442e4d412e352e312e4156432e52454d55582d5265656c5661756c742e6d6b76656564363a6c656e677468693338373765343a706174686c38343a5468652e476f6c642e527573682e313932352e53696c656e742e56657273696f6e2e426c755261792e31303830702e4454532d48442e4d412e352e312e4156432e52454d55582d5265656c5661756c742e6e666f656565343a6e616d6538303a5468652e476f6c642e527573682e313932352e53696c656e742e56657273696f6e2e426c755261792e31303830702e4454532d48442e4d412e352e312e4156432e52454d55582d5265656c5661756c7431323a7069656365206c656e67746869313637373732313665363a70696563657332303a28c66c02887f974d3e5f6bd097fff054c334737865', '{English}', 'The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault', 'ReelVault', NULL, '{"mkv": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault.mkv", "size": 18110440501}, {"name": "The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault.nfo", "size": 3877}], "parent_folder": "The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault"}', E'General\nUnique ID                                : 28086799486511508475396472836896080231 (0x152152211542A719FD736D1DB9544167)\nComplete name                            : The.Gold.Rush.1925.Silent.Version.BluRay.1080p.DTS-HD.MA.5.1.AVC.REMUX-ReelVault.mkv\nFormat                                   : Matroska\nFormat version                           : Version 4\nFile size                                : 16.9 GiB\nDuration                                 : 1 h 29 min\nOverall bit rate mode                    : Variable\nOverall bit rate                         : 27.0 Mb/s\nMovie name                               : The Gold Rush (1925)\nEncoded date                             : UTC 2018-10-21 14:41:44\nWriting application                      : mkvmerge v25.0.0 (\'Prog Noir\') 64-bit\nWriting library                          : libebml v1.3.6 + libmatroska v1.4.9\nIsTruncated                              : Yes\n\nVideo\nID                                       : 1\nFormat                                   : AVC\nFormat/Info                              : Advanced Video Codec\nFormat profile                           : High@L4.1\nFormat settings                          : CABAC / 4 Ref Frames\nFormat settings, CABAC                   : Yes\nFormat settings, Reference frames        : 4 frames\nCodec ID                                 : V_MPEG4/ISO/AVC\nDuration                                 : 1 h 29 min\nBit rate mode                            : Variable\nMaximum bit rate                         : 37.0 Mb/s\nWidth                                    : 1 920 pixels\nHeight                                   : 1 080 pixels\nDisplay aspect ratio                     : 16:9\nFrame rate mode                          : Constant\nFrame rate                               : 23.976 (24000/1001) FPS\nColor space                              : YUV\nChroma subsampling                       : 4:2:0\nBit depth                                : 8 bits\nScan type                                : Progressive\nDefault                                  : Yes\nForced                                   : No\n\nAudio #1\nID                                       : 2\nFormat                                   : DTS XLL\nFormat/Info                              : Digital Theater Systems\nCommercial name                          : DTS-HD Master Audio\nCodec ID                                 : A_DTS\nDuration                                 : 1 h 29 min\nBit rate mode                            : Variable\nChannel(s)                               : 6 channels\nChannel layout                           : C L R Ls Rs LFE\nSampling rate                            : 48.0 kHz\nFrame rate                               : 93.750 FPS (512 SPF)\nBit depth                                : 24 bits\nCompression mode                         : Lossless\nTitle                                    : DTS-HD MA 5.1\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\n\nAudio #2\nID                                       : 3\nFormat                                   : AC-3\nFormat/Info                              : Audio Coding 3\nCommercial name                          : Dolby Digital\nCodec ID                                 : A_AC3\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 192 kb/s\nChannel(s)                               : 2 channels\nChannel layout                           : L R\nSampling rate                            : 48.0 kHz\nFrame rate                               : 31.250 FPS (1536 SPF)\nCompression mode                         : Lossy\nStream size                              : 123 MiB (1%)\nTitle                                    : Commentary by Chaplin Biographer Jeffrey Vance\nLanguage                                 : English\nService kind                             : Complete Main\nDefault                                  : No\nForced                                   : No\n\nMenu\n00:00:00.000                             : en:Opening Titles\n00:02:35.781                             : en:Chilkoot Pass\n00:07:02.422                             : en:Black Larsen\n00:12:44.389                             : en:Three Hungry Men\n00:17:27.630                             : en:"Thanksgiving Dinner"\n00:20:27.393                             : en:An Appetizing Friend\n00:27:07.793                             : en:"Parting of the Ways"\n00:29:31.979                             : en:Georgia\n00:35:53.318                             : en:Dancing at the Monte Carlo\n00:42:21.956                             : en:Hank Curtis and His Cabin\n00:46:25.449                             : en:Surprise Guests\n00:53:15.150                             : en:"Begged, Borrowed, and Shoveled"\n00:55:05.385                             : en:New Year\'s Eve\n00:59:44.414                             : en:Georgia Remembers\n01:05:47.068                             : en:The Return of Big Jim\n01:07:29.379                             : en:"Please Forgive Me"\n01:11:46.552                             : en:"The Cabin at Last!"\n01:14:42.228                             : en:"All Was Calm"\n01:22:11.260                             : en:Homeward-Bound', '', false, 'MKV', 18110444378, NULL, 'dts', NULL, '24bit Lossless', '5.1', 'h264', '{Remux}', '{}', '1080p', NULL, NULL, '{}', DEFAULT, DEFAULT),
+    (7, 100, 100, 0, 0, 0, 0, 4, '2025-03-31 10:37:49.789648+00', '2025-03-31 10:37:49.789648+00', 1, NULL, NULL, '\x16222c657fb615d7cce011ce33a2bc714fbbc3a0', '\x64363a6c656e67746869313134323731333938313565343a6e616d6535373a5468652e476f6c642e527573682e313932352e31303830702e426c755261792e4454532e352e312e783236342d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5533d263eec73a496ac6a9d273009aed157a31b765', '{English}', 'The.Gold.Rush.1925.1080p.BluRay.DTS.5.1.x264-SilverHD', 'SilverHD', '', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Gold.Rush.1925.1080p.BluRay.DTS.5.1.x264-SilverHD.mkv", "size": 11427139815}], "parent_folder": ""}', E'General\nUnique ID                                : 204121119036637567174132304195361219226 (0x99904C2BCEB75751B1296D8ACE24A29A)\nComplete name                            : The.Gold.Rush.1925.1080p.BluRay.DTS.5.1.x264-SilverHD.mkv\nFormat                                   : Matroska\nFormat version                           : Version 2\nFile size                                : 10.6 GiB\nDuration                                 : 1 h 29 min\nOverall bit rate                         : 17.1 Mb/s\nMovie name                               : The.Gold.Rush.1925.1080p.BluRay.DTS.5.1.x264-SilverHD\nEncoded date                             : UTC 2012-06-20 00:57:00\nWriting application                      : mkvmerge v5.6.0 (\'Kenya Kane\') built on May 27 2012 16:44:04\nWriting library                          : libebml v1.2.3 + libmatroska v1.3.0\n\nVideo\nID                                       : 1\nFormat                                   : AVC\nFormat/Info                              : Advanced Video Codec\nFormat profile                           : High@L4.1\nFormat settings                          : CABAC / 5 Ref Frames\nFormat settings, CABAC                   : Yes\nFormat settings, ReFrames                : 5 frames\nCodec ID                                 : V_MPEG4/ISO/AVC\nDuration                                 : 1 h 29 min\nBit rate                                 : 15.2 Mb/s\nWidth                                    : 1 440 pixels\nHeight                                   : 1 080 pixels\nDisplay aspect ratio                     : 4:3\nFrame rate mode                          : Constant\nFrame rate                               : 23.976 (24000/1001) FPS\nColor space                              : YUV\nChroma subsampling                       : 4:2:0\nBit depth                                : 8 bits\nScan type                                : Progressive\nBits/(Pixel*Frame)                       : 0.408\nStream size                              : 9.49 GiB (89%)\nTitle                                    : The Gold Rush 1925 1080p @ 15.3 Mb/s\nWriting library                          : x264 core 125 r2200 999b753\nEncoding settings                        : cabac=1 / ref=5 / deblock=1:-3:-3 / analyse=0x3:0x113 / me=umh / subme=11 / psy=1 / psy_rd=1.00:0.01 / mixed_ref=1 / me_range=64 / chroma_me=1 / trellis=2 / 8x8dct=1 / cqm=0 / deadzone=6,6 / fast_pskip=0 / chroma_qp_offset=-3 / threads=12 / lookahead_threads=2 / sliced_threads=0 / nr=0 / decimate=0 / interlaced=0 / bluray_compat=0 / constrained_intra=0 / bframes=5 / b_pyramid=2 / b_adapt=2 / b_bias=0 / direct=3 / weightb=1 / open_gop=1 / weightp=2 / keyint=240 / keyint_min=23 / scenecut=40 / intra_refresh=0 / rc_lookahead=240 / rc=crf / mbtree=1 / crf=18.2 / qcomp=0.60 / qpmin=10 / qpmax=51 / qpstep=4 / vbv_maxrate=50000 / vbv_bufsize=50000 / crf_max=0.0 / nal_hrd=none / ip_ratio=1.40 / aq=2:1.00\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\nColor range                              : Limited\nColor primaries                          : BT.709\nTransfer characteristics                 : BT.709\nMatrix coefficients                      : BT.709\n\nAudio\nID                                       : 2\nFormat                                   : DTS\nFormat/Info                              : Digital Theater Systems\nCodec ID                                 : A_DTS\nDuration                                 : 1 h 29 min\nBit rate mode                            : Constant\nBit rate                                 : 1 509 kb/s\nChannel(s)                               : 6 channels\nChannel positions                        : Front: L C R, Side: L R, LFE\nSampling rate                            : 48.0 kHz\nFrame rate                               : 93.750 FPS (512 SPF)\nBit depth                                : 24 bits\nCompression mode                         : Lossy\nStream size                              : 963 MiB (9%)\nTitle                                    : The Gold Rush 1925 DTS @ 1.5 Mb/s 5.1 ENG\nLanguage                                 : English\nDefault                                  : Yes\nForced                                   : No\n\nMenu\n00:00:00.000                             : fr:00:00:00.000\n00:02:35.781                             : fr:00:02:35.781\n00:07:02.422                             : fr:00:07:02.422\n00:12:44.389                             : fr:00:12:44.389\n00:17:27.630                             : fr:00:17:27.630\n00:20:27.393                             : fr:00:20:27.393\n00:27:07.793                             : fr:00:27:07.793\n00:29:31.979                             : fr:00:29:31.979\n00:35:53.318                             : fr:00:35:53.318\n00:42:21.956                             : fr:00:42:21.956\n00:46:25.449                             : fr:00:46:25.449\n00:53:15.150                             : fr:00:53:15.150\n00:55:05.385                             : fr:00:55:05.385\n00:59:44.414                             : fr:00:59:44.414\n01:05:47.068                             : fr:01:05:47.068\n01:07:29.379                             : fr:01:07:29.379\n01:11:46.552                             : fr:01:11:46.552\n01:14:42.228                             : fr:01:14:42.228\n01:22:11.260                             : fr:01:22:11.260', '', false, 'MKV', 11427139815, NULL, 'dts', NULL, NULL, '5.1', 'h264', '{}', '{}', '1080p', NULL, NULL, '{}', DEFAULT, DEFAULT),
     (101, 100, 100, 0, 0, 0, 0, 24, '2026-01-07 11:00:00.000000+00', '2026-01-07 11:00:00.000000+00', 1, NULL, NULL, '\xfdc030bd36f92ea6793f0930138d73a93358346d', '\x64363a6c656e67746869333033323638343265343a6e616d6535373a416c69636527732e416476656e74757265732e696e2e576f6e6465726c616e642e313836352e5044462d4e696768745368696674426f6f6b7331323a7069656365206c656e6774686932363231343465363a70696563657332303afdc030bd36f92ea6793f0930138d73a93358346d65', '{English}', 'Alice''s.Adventures.in.Wonderland.1865.PDF-NightShiftBooks', 'NightShiftBooks', NULL, '{"jpg": 1, "nfo": 1, "pdf": 1}', false, 'manual', '{"files": [{"name": "Lewis Carroll - Alice''s Adventures in Wonderland/Alice''s Adventures in Wonderland - Lewis Carroll.pdf", "size": 29923440}, {"name": "Lewis Carroll - Alice''s Adventures in Wonderland/scan/Alice''s Adventures in Wonderland.jpg", "size": 402118}, {"name": "Lewis Carroll - Alice''s Adventures in Wonderland.nfo", "size": 1284}], "parent_folder": "Lewis Carroll - Alice''s Adventures in Wonderland"}', NULL, NULL, false, 'PDF', 30326842, NULL, NULL, NULL, NULL, NULL, NULL, '{OCR}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (102, 100, 100, 0, 0, 0, 0, 25, '2026-01-07 11:00:00.000000+00', '2026-01-07 11:00:00.000000+00', 1, NULL, NULL, '\x0aad0caa0cbecc2c6e4d5c7fa3ae86565268660c', '\x64363a6c656e6774686933363131393865343a6e616d6535303a416c69636527732e416476656e74757265732e696e2e576f6e6465726c616e642e313836352e455055422d50445661756c7431323a7069656365206c656e6774686932363231343465363a70696563657332303a0aad0caa0cbecc2c6e4d5c7fa3ae86565268660c65', '{English}', 'Alice''s.Adventures.in.Wonderland.1865.EPUB-PDVault', 'PDVault', NULL, '{"epub": 1, "jpg": 1}', false, 'manual', '{"files": [{"name": "Lewis Carroll - Alice''s Adventures in Wonderland/Alice''s Adventures in Wonderland - Lewis Carroll.epub", "size": 276888}, {"name": "Lewis Carroll - Alice''s Adventures in Wonderland/Alice''s Adventures in Wonderland.jpg", "size": 84310}], "parent_folder": "Lewis Carroll - Alice''s Adventures in Wonderland"}', NULL, NULL, false, 'EPUB', 361198, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (103, 100, 100, 0, 0, 0, 0, 25, '2026-01-07 11:00:00.000000+00', '2026-01-07 11:00:00.000000+00', 1, NULL, NULL, '\xd0b3ecd7f0d146f1ec4ace8a03c0f326802f7fa2', '\x64363a6c656e677468693138353438353465343a6e616d6534393a416c69636527732e416476656e74757265732e696e2e576f6e6465726c616e642e313836352e5044462d50445661756c7431323a7069656365206c656e6774686932363231343465363a70696563657332303ad0b3ecd7f0d146f1ec4ace8a03c0f326802f7fa265', '{English}', 'Alice''s.Adventures.in.Wonderland.1865.PDF-PDVault', 'PDVault', NULL, '{"jpg": 1, "pdf": 1}', false, 'manual', '{"files": [{"name": "Lewis Carroll - Alice''s Adventures in Wonderland/Alice''s Adventures in Wonderland - Lewis Carroll.pdf", "size": 1770544}, {"name": "Lewis Carroll - Alice''s Adventures in Wonderland/Alice''s Adventures in Wonderland.jpg", "size": 84310}], "parent_folder": "Lewis Carroll - Alice''s Adventures in Wonderland"}', NULL, NULL, false, 'PDF', 1854854, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
@@ -4455,8 +4446,8 @@ ID                                     : 2
 Format                                 : TrueHD
 Codec ID                               : A_TRUEHD
 Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -4472,8 +4463,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 36 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 32112006144, 5760, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1651, 100, 100, 47, 3, 263, 2487, 971, '2026-03-02 12:00:00.000000+00', '2026-03-02 12:00:00.000000+00', 1, NULL, NULL, '\xa060922197f8f72c888dbc28b179a8b331a2a6e1', '\x64363a6c656e677468693839313238393630303065343a6e616d6537303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5548442e426c755261792e783236352e31306269742d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303abc1238c32d9d25adb8f11861d0dcbf9246c8f21a65', '{English}', 'Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.x265.10bit-HalfTone', 'HalfTone', 'Compact encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.x265.10bit-HalfTone.mkv", "size": 8912896000}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 32112006144, 5760, 'true-hd', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1651, 100, 100, 47, 3, 263, 2487, 971, '2026-03-02 12:00:00.000000+00', '2026-03-02 12:00:00.000000+00', 1, NULL, NULL, '\x31226fd96375a32a6f301f8ddc8b88d6f2492417', '\x64363a6c656e677468693839313238393630303065343a6e616d6537363a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5548442e426c755261792e783236352e31306269742e48445231302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303abc1238c32d9d25adb8f11861d0dcbf9246c8f21a65', '{English}', 'Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.x265.10bit.HDR10-HalfTone', 'HalfTone', 'Compact encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.x265.10bit.HDR10-HalfTone.mkv", "size": 8912896000}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 File size                              : 8 912 896 000 bytes
@@ -4512,8 +4503,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -4529,8 +4520,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 36 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 8912896000, 5760, 'ac3', 640, '192', '2.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1652, 100, 100, 54, 4, 406, 3474, 971, '2026-03-02 15:00:00.000000+00', '2026-03-02 15:00:00.000000+00', 1, NULL, NULL, '\x4fe39f7de729b774a14fc2126518371960f5dc0a', '\x64353a66696c65736c64363a6c656e67746869353837323032353630303065343a706174686c33393a42444d565f32303236303330352d3131353835325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37393a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5548442e426c755261792e52454d55582e484556432e4143332e322e302d5265656c5661756c742e6e666f656565343a6e616d6538303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5548442e426c755261792e52454d55582e484556432e4143332e322e302d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303addbe6b9f8aa1cf02e83c4d9204cc8707961efcb165', '{English}', 'Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.REMUX.HEVC.AC3.2.0-ReelVault', 'ReelVault', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260305-115852_00-000000_000.m2ts", "size": 58720256000}, {"name": "Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.REMUX.HEVC.AC3.2.0-ReelVault.nfo", "size": 3216}], "parent_folder": "Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.REMUX.HEVC.AC3.2.0-ReelVault.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 8912896000, 5760, 'ac3', 640, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1652, 100, 100, 54, 4, 406, 3474, 971, '2026-03-02 15:00:00.000000+00', '2026-03-02 15:00:00.000000+00', 1, NULL, NULL, '\xc2e9664a4699975b942f9f825a4b616489c79ca5', '\x64353a66696c65736c64363a6c656e67746869353837323032353630303065343a706174686c33393a42444d565f32303236303330352d3131353835325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37393a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5548442e426c755261792e48445231302e484556432e4143332e352e312d5265656c5661756c742e6e666f656565343a6e616d6538303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5548442e426c755261792e48445231302e484556432e4143332e352e312d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303addbe6b9f8aa1cf02e83c4d9204cc8707961efcb165', '{English}', 'Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.HDR10.HEVC.AC3.5.1-ReelVault', 'ReelVault', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260305-115852_00-000000_000.m2ts", "size": 58720256000}, {"name": "Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.HDR10.HEVC.AC3.5.1-ReelVault.nfo", "size": 3216}], "parent_folder": "Night.of.the.Living.Dead.1968.2160p.UHD.BluRay.HDR10.HEVC.AC3.5.1-ReelVault.DISC"}', E'General
 Format                                 : MPEG-TS
 File size                              : 58 720 259 216 bytes
 Duration                               : 1 h 36 min
@@ -4568,8 +4559,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -4585,8 +4576,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 36 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 58720259216, 5764, 'ac3', 640, '192', '2.0', 'h265', '{Remux}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1653, 100, 100, 61, 5, 549, 4461, 976, '2026-03-02 18:00:00.000000+00', '2026-03-02 18:00:00.000000+00', 1, NULL, NULL, '\x41aeb6be361f3f84a8ca3652e8fa5c6be84c2ee9', '\x64363a6c656e67746869313530333233383539323065343a6e616d6537303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5745422d444c2e444450322e302e482e3236352d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aaae237fab29c134925f0eedf1506eef791bb2a4565', '{English}', 'Night.of.the.Living.Dead.1968.2160p.WEB-DL.DDP2.0.H.265-Streamwell', 'Streamwell', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.2160p.WEB-DL.DDP2.0.H.265-Streamwell.mp4", "size": 15032385920}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 58720259216, 5764, 'ac3', 640, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1653, 100, 100, 61, 5, 549, 4461, 976, '2026-03-02 18:00:00.000000+00', '2026-03-02 18:00:00.000000+00', 1, NULL, NULL, '\x98535e195016a3e2fbc49997a3681c5da47eed49', '\x64363a6c656e67746869313530333233383539323065343a6e616d6537333a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e32313630702e5745422d444c2e4444352e312e4844522e482e3236352d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aaae237fab29c134925f0eedf1506eef791bb2a4565', '{English}', 'Night.of.the.Living.Dead.1968.2160p.WEB-DL.DD5.1.HDR.H.265-Streamwell', 'Streamwell', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.2160p.WEB-DL.DD5.1.HDR.H.265-Streamwell.mp4", "size": 15032385920}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 15 032 385 920 bytes
 Duration                               : 1 h 35 min
@@ -4624,8 +4615,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 35 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -4641,91 +4632,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 35 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 15032385920, 5754, 'ac3', 640, NULL, '2.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1654, 100, 100, 68, 6, 692, 5448, 971, '2026-03-02 21:00:00.000000+00', '2026-03-02 21:00:00.000000+00', 1, NULL, NULL, '\xbc53c7a1356e85e5fee6e709f5536aa978568225', '\x64353a66696c65736c64363a6c656e677468693130383638333938353065343a706174686c35373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353130313735313165343a706174686c35303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373632353634343565343a706174686c34373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e547261696c65722e31303830702e6d6b76656565343a6e616d6539303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e4558545241532e32313630702e5548442e426c755261792e783236352e31306269742e48445231302e434f4d4d454e544152592d4c6173745265656c31323a7069656365206c656e67746869313637373732313665363a70696563657332303a98f81405c03cf134fe528d7c739e3227bf8ce63165', '{English}', 'Night.of.the.Living.Dead.1968.EXTRAS.2160p.UHD.BluRay.x265.10bit.HDR10.COMMENTARY-LastReel', 'LastReel', 'The one release of this tier that carries the extras: commentaries, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.Behind.the.Scenes.1080p.mkv", "size": 1086839850}, {"name": "Night.of.the.Living.Dead.1968.Featurette.1080p.mkv", "size": 551017511}, {"name": "Night.of.the.Living.Dead.1968.Trailer.1080p.mkv", "size": 176256445}], "parent_folder": "Night.of.the.Living.Dead.1968.EXTRAS.2160p.UHD.BluRay.x265.10bit.HDR10.COMMENTARY-LastReel"}', E'General
+Forced                                 : No', NULL, false, 'MP4', 15032385920, 5754, 'ac3', 640, NULL, '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1654, 100, 100, 68, 6, 692, 5448, 971, '2026-03-02 21:00:00.000000+00', '2026-03-02 21:00:00.000000+00', 1, NULL, NULL, '\xd362f0ff107357abbe429be0fb7d1f55650e292f', '\x64353a66696c65736c64363a6c656e677468693130383638333938353065343a706174686c35373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353130313735313165343a706174686c35303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373632353634343565343a706174686c34373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e547261696c65722e31303830702e6d6b76656565343a6e616d6537313a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d4c6173745265656c31323a7069656365206c656e67746869313637373732313665363a70696563657332303a98f81405c03cf134fe528d7c739e3227bf8ce63165', '{English}', 'Night.of.the.Living.Dead.1968.EXTRAS.1080p.BluRay.x264.AC3.5.1-LastReel', 'LastReel', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.Behind.the.Scenes.1080p.mkv", "size": 1086839850}, {"name": "Night.of.the.Living.Dead.1968.Featurette.1080p.mkv", "size": 551017511}, {"name": "Night.of.the.Living.Dead.1968.Trailer.1080p.mkv", "size": 176256445}], "parent_folder": "Night.of.the.Living.Dead.1968.EXTRAS.1080p.BluRay.x264.AC3.5.1-LastReel"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-File size                              : 26 214 400 000 bytes
-Duration                               : 1 h 36 min
-Overall bit rate                       : 36 409 kb/s
-Movie name                             : Night of the Living Dead (1968)
+File size                              : 1 086 839 850 bytes
+Duration                               : 18 min 6 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : Night of the Living Dead (1968) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1 h 36 min
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
 Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
-Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
 Compression mode                       : Lossy
-Title                                  : English
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Audio #1
-ID                                     : 2
-Format                                 : AC-3
-Codec ID                               : A_AC3
-Duration                               : 1 h 36 min
-Channel(s)                             : 2 channels
-Channel layout                         : L R
-Sampling rate                          : 48.0 kHz
-Compression mode                       : Lossy
-Title                                  : Commentary 1 by George A. Romero, John A. Russo, Karl Hardman and Judith O\'Dea (1994)
-Default                                : No
-Forced                                 : No
-
-Audio #2
-ID                                     : 3
-Format                                 : AC-3
-Codec ID                               : A_AC3
-Duration                               : 1 h 36 min
-Channel(s)                             : 2 channels
-Channel layout                         : L R
-Sampling rate                          : 48.0 kHz
-Compression mode                       : Lossy
-Title                                  : Commentary 2 by Russell Streiner, S. William Hinzman, Judith O\'Dea, Keith Wayne and Kyra Schon (1994)
-Default                                : No
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1 h 36 min
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1814113806, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1655, 100, 100, 75, 7, 835, 6435, 972, '2026-03-03 09:00:00.000000+00', '2026-03-03 09:00:00.000000+00', 1, NULL, NULL, '\xb366796a333e7628be76e9d226400bcd39de9b6e', '\x64363a6c656e67746869323431313734373836353665343a6e616d6536373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e783236342e4143332e322e302d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a0e1e3ef54ad94481dc637d88c34babcfc02ce6ee65', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.x264.AC3.2.0-Matinee', 'Matinee', 'Full quality encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.x264.AC3.2.0-Matinee.mkv", "size": 24117478656}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1814113806, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1655, 100, 100, 75, 7, 835, 6435, 972, '2026-03-03 09:00:00.000000+00', '2026-03-03 09:00:00.000000+00', 1, NULL, NULL, '\xf3ccf79b69039609806a568d9f6fcf891cc843c9', '\x64363a6c656e67746869323431313734373836353665343a6e616d6537303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e783236342e5472756548442e352e312d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a0e1e3ef54ad94481dc637d88c34babcfc02ce6ee65', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.x264.TrueHD.5.1-Matinee', 'Matinee', 'Full quality encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.x264.TrueHD.5.1-Matinee.mkv", "size": 24117478656}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 File size                              : 24 117 478 656 bytes
@@ -4760,8 +4710,8 @@ ID                                     : 2
 Format                                 : TrueHD
 Codec ID                               : A_TRUEHD
 Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -4777,8 +4727,61 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 36 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 24117478656, 5760, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1656, 100, 100, 82, 2, 978, 7422, 973, '2026-03-03 12:00:00.000000+00', '2026-03-03 12:00:00.000000+00', 1, NULL, NULL, '\xd23fdc8a577fb52773696f4e17360e3ed74ff8a2', '\x64363a6c656e677468693334353233343838303065343a6e616d6536373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e783236342e4143332e322e302d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a8c193c9190f07e0cc9f17b24581b60642f98150765', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.x264.AC3.2.0-Flicker', 'Flicker', 'Compact encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.x264.AC3.2.0-Flicker.mkv", "size": 3452348800}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 24117478656, 5760, 'true-hd', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2275, 100, 100, 41, 3, 212, 3870, 971, '2026-04-14 18:30:00+00', '2026-04-14 18:30:00+00', 1, NULL, NULL, '\xe9b0ac0df444e743290c642e45098360c5f2eb06', '\x64353a66696c65736c64363a6c656e67746869313830383831303839393265343a706174686c38333a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e52454d415354455245442e31303830702e426c755261792e783236342e5472756548442e352e312d4b696e6573636f70652e6d6b76656565343a6e616d6537393a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e52454d415354455245442e31303830702e426c755261792e783236342e5472756548442e352e312d4b696e6573636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303a67a02bebf34d36e9554f25592c671c17a6b25f5465', '{English}', 'Night.of.the.Living.Dead.1968.REMASTERED.1080p.BluRay.x264.TrueHD.5.1-Kinescope', 'Kinescope', '1080p SDR encode of the 4K remaster, tone-mapped from the HDR10 grade.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.REMASTERED.1080p.BluRay.x264.TrueHD.5.1-Kinescope.mkv", "size": 18088108992}], "parent_folder": "Night.of.the.Living.Dead.1968.REMASTERED.1080p.BluRay.x264.TrueHD.5.1-Kinescope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+File size                              : 18 088 108 992 bytes
+Duration                               : 1 h 36 min
+Overall bit rate                       : 33 496 kb/s
+Movie name                             : Night of the Living Dead (1968)
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1 h 36 min
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 23.976 (24000/1001) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : TrueHD
+Codec ID                               : A_TRUEHD
+Duration                               : 1 h 36 min
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1 h 36 min
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 18088108992, 5760, 'true-hd', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1656, 100, 100, 82, 2, 978, 7422, 973, '2026-03-03 12:00:00.000000+00', '2026-03-03 12:00:00.000000+00', 1, NULL, NULL, '\x26df532231de22861bca66af550ef1bfaf3cb95a', '\x64363a6c656e677468693334353233343838303065343a6e616d6536373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e783236342e4143332e352e312d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a8c193c9190f07e0cc9f17b24581b60642f98150765', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.x264.AC3.5.1-Flicker', 'Flicker', 'Compact encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.x264.AC3.5.1-Flicker.mkv", "size": 3452348800}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 File size                              : 3 452 348 800 bytes
@@ -4813,8 +4816,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -4830,8 +4833,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 36 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3452348800, 5760, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1657, 100, 100, 89, 3, 1121, 8409, 972, '2026-03-03 15:00:00.000000+00', '2026-03-03 15:00:00.000000+00', 1, NULL, NULL, '\x9c72c8c7c3f8d6d275c54074c5218b951be9b53d', '\x64353a66696c65736c64363a6c656e67746869323638343335343536303065343a706174686c33393a42444d565f32303236303330352d3133303434375f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e52454d55582e4156432e4143332e322e302d477261696e4b6565706572732e6e666f656565343a6e616d6537383a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e52454d55582e4156432e4143332e322e302d477261696e4b6565706572732e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a34eca44cb155f2001e5e37c85711088922fd384365', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.REMUX.AVC.AC3.2.0-GrainKeepers', 'GrainKeepers', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260305-130447_00-000000_000.m2ts", "size": 26843545600}, {"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.REMUX.AVC.AC3.2.0-GrainKeepers.nfo", "size": 3216}], "parent_folder": "Night.of.the.Living.Dead.1968.1080p.BluRay.REMUX.AVC.AC3.2.0-GrainKeepers.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3452348800, 5760, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1657, 100, 100, 89, 3, 1121, 8409, 972, '2026-03-03 15:00:00.000000+00', '2026-03-03 15:00:00.000000+00', 1, NULL, NULL, '\xfd125eeef6606846ddebb30ce690302de49a0a3d', '\x64353a66696c65736c64363a6c656e67746869323638343335343536303065343a706174686c33393a42444d565f32303236303330352d3133303434375f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e4156432e4143332e352e312d477261696e4b6565706572732e6e666f656565343a6e616d6537323a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e4156432e4143332e352e312d477261696e4b6565706572732e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a34eca44cb155f2001e5e37c85711088922fd384365', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.AVC.AC3.5.1-GrainKeepers', 'GrainKeepers', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260305-130447_00-000000_000.m2ts", "size": 26843545600}, {"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.AVC.AC3.5.1-GrainKeepers.nfo", "size": 3216}], "parent_folder": "Night.of.the.Living.Dead.1968.1080p.BluRay.AVC.AC3.5.1-GrainKeepers.DISC"}', E'General
 Format                                 : MPEG-TS
 File size                              : 26 843 548 816 bytes
 Duration                               : 1 h 36 min
@@ -4865,8 +4868,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -4882,8 +4885,61 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 36 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 26843548816, 5764, 'ac3', 640, '192', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1658, 100, 100, 96, 4, 1264, 9396, 976, '2026-03-03 18:00:00.000000+00', '2026-03-03 18:00:00.000000+00', 1, NULL, NULL, '\xea8b54316c9729b6b4fd43ea4ee330bf72e1b66d', '\x64363a6c656e677468693735313631323932383065343a6e616d6536393a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e5745422d444c2e444450322e302e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ade53263ae408a54ed4c105468d3fd65bdd49baeb65', '{English}', 'Night.of.the.Living.Dead.1968.1080p.WEB-DL.DDP2.0.H.264-NitrateSD', 'NitrateSD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.WEB-DL.DDP2.0.H.264-NitrateSD.mp4", "size": 7516129280}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 26843548816, 5764, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2280, 100, 100, 58, 4, 389, 5120, 972, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\xdc8830f3bb570dedd3c58cd041f91d2c72fb9164', '\x64353a66696c65736c64363a6c656e67746869323537363938303638363365343a706174686c37333a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e52454d55582e4156432e4143332e352e312d42696f73636f70652e6d6b76656565343a6e616d6536393a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e426c755261792e52454d55582e4156432e4143332e352e312d42696f73636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303aace23d134aba648ffb4c32201401272b360c97e065', '{English}', 'Night.of.the.Living.Dead.1968.1080p.BluRay.REMUX.AVC.AC3.5.1-Bioscope', 'Bioscope', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.BluRay.REMUX.AVC.AC3.5.1-Bioscope.mkv", "size": 25769806863}], "parent_folder": "Night.of.the.Living.Dead.1968.1080p.BluRay.REMUX.AVC.AC3.5.1-Bioscope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+File size                              : 25 769 806 863 bytes
+Duration                               : 1 h 36 min
+Overall bit rate                       : 37 257 kb/s
+Movie name                             : Night of the Living Dead (1968)
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1 h 36 min
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 23.976 (24000/1001) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Duration                               : 1 h 36 min
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 16 bits
+Compression mode                       : Lossy
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1 h 36 min
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 25769806863, 5764, 'ac3', 640, '192', '5.1', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1658, 100, 100, 96, 4, 1264, 9396, 976, '2026-03-03 18:00:00.000000+00', '2026-03-03 18:00:00.000000+00', 1, NULL, NULL, '\x94a5f1bef4813f6563c783ec77c514dc43c30a7e', '\x64363a6c656e677468693735313631323932383065343a6e616d6536383a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e5745422d444c2e4444352e312e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ade53263ae408a54ed4c105468d3fd65bdd49baeb65', '{English}', 'Night.of.the.Living.Dead.1968.1080p.WEB-DL.DD5.1.H.264-NitrateSD', 'NitrateSD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.1080p.WEB-DL.DD5.1.H.264-NitrateSD.mp4", "size": 7516129280}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 7 516 129 280 bytes
 Duration                               : 1 h 35 min
@@ -4917,8 +4973,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 35 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -4934,14 +4990,14 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 35 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 7516129280, 5754, 'ac3', 640, NULL, '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1659, 100, 100, 103, 5, 1407, 10383, 972, '2026-03-03 21:00:00.000000+00', '2026-03-03 21:00:00.000000+00', 1, NULL, NULL, '\xf3a657dec469728efb99b5ddae972f658b24b3be', '\x64353a66696c65736c64363a6c656e677468693130383638373934343565343a706174686c35373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353130353731303665343a706174686c35303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373632393630343065343a706174686c34373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e547261696c65722e31303830702e6d6b76656565343a6e616d6538323a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e4558545241532e31303830702e426c755261792e783236342e4143332e322e302e434f4d4d454e544152592d53696c766572484431323a7069656365206c656e67746869313637373732313665363a70696563657332303a6d3ce60b0c45e768e18b029cfdbd624838d9e58465', '{English}', 'Night.of.the.Living.Dead.1968.EXTRAS.1080p.BluRay.x264.AC3.2.0.COMMENTARY-SilverHD', 'SilverHD', 'The one release of this tier that carries the extras: commentaries, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.Behind.the.Scenes.1080p.mkv", "size": 1086879445}, {"name": "Night.of.the.Living.Dead.1968.Featurette.1080p.mkv", "size": 551057106}, {"name": "Night.of.the.Living.Dead.1968.Trailer.1080p.mkv", "size": 176296040}], "parent_folder": "Night.of.the.Living.Dead.1968.EXTRAS.1080p.BluRay.x264.AC3.2.0.COMMENTARY-SilverHD"}', E'General
+Forced                                 : No', NULL, false, 'MP4', 7516129280, 5754, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1659, 100, 100, 103, 5, 1407, 10383, 972, '2026-03-03 21:00:00.000000+00', '2026-03-03 21:00:00.000000+00', 1, NULL, NULL, '\x1646f7c0de1db4c5d6a1add782fbfadf34ea8539', '\x64353a66696c65736c64363a6c656e677468693130383638373934343565343a706174686c35373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353130353731303665343a706174686c35303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373632393630343065343a706174686c34373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e547261696c65722e31303830702e6d6b76656565343a6e616d6537313a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d53696c766572484431323a7069656365206c656e67746869313637373732313665363a70696563657332303a6d3ce60b0c45e768e18b029cfdbd624838d9e58465', '{English}', 'Night.of.the.Living.Dead.1968.EXTRAS.1080p.BluRay.x264.AC3.5.1-SilverHD', 'SilverHD', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.Behind.the.Scenes.1080p.mkv", "size": 1086879445}, {"name": "Night.of.the.Living.Dead.1968.Featurette.1080p.mkv", "size": 551057106}, {"name": "Night.of.the.Living.Dead.1968.Trailer.1080p.mkv", "size": 176296040}], "parent_folder": "Night.of.the.Living.Dead.1968.EXTRAS.1080p.BluRay.x264.AC3.5.1-SilverHD"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-File size                              : 10 815 029 248 bytes
-Duration                               : 1 h 36 min
-Overall bit rate                       : 15 021 kb/s
-Movie name                             : Night of the Living Dead (1968)
+File size                              : 1 086 879 445 bytes
+Duration                               : 18 min 6 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : Night of the Living Dead (1968) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
@@ -4949,12 +5005,11 @@ Video
 ID                                     : 1
 Format                                 : AVC
 Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
+Format profile                         : High@L4.1
 Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1 h 36 min
 Width                                  : 1 920 pixels
 Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
 Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
@@ -4969,52 +5024,16 @@ Audio
 ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
-Duration                               : 1 h 36 min
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
 Compression mode                       : Lossy
-Title                                  : English
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Audio #1
-ID                                     : 2
-Format                                 : AC-3
-Codec ID                               : A_AC3
-Duration                               : 1 h 36 min
-Channel(s)                             : 2 channels
-Channel layout                         : L R
-Sampling rate                          : 48.0 kHz
-Compression mode                       : Lossy
-Title                                  : Commentary 1 by George A. Romero, John A. Russo, Karl Hardman and Judith O\'Dea (1994)
-Default                                : No
-Forced                                 : No
-
-Audio #2
-ID                                     : 3
-Format                                 : AC-3
-Codec ID                               : A_AC3
-Duration                               : 1 h 36 min
-Channel(s)                             : 2 channels
-Channel layout                         : L R
-Sampling rate                          : 48.0 kHz
-Compression mode                       : Lossy
-Title                                  : Commentary 2 by Russell Streiner, S. William Hinzman, Judith O\'Dea, Keith Wayne and Kyra Schon (1994)
-Default                                : No
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1 h 36 min
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1814232591, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1660, 100, 100, 110, 6, 1550, 11370, 975, '2026-03-04 09:00:00.000000+00', '2026-03-04 09:00:00.000000+00', 1, NULL, NULL, '\x1e92108f58b22877d21ced3992967c61b4b23af0', '\x64353a66696c65736c64363a6c656e67746869313432363131333433333665343a706174686c33393a42444d565f32303236303330352d3133343432305f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37363a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e33442e426c755261792e52454d55582e4156432e4143332e352e312d416e61676c7970682e6e666f656565343a6e616d6537373a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e33442e426c755261792e52454d55582e4156432e4143332e352e312d416e61676c7970682e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a3ddd52ea7b8a7e15f4baef3cdf8c1a53bf19a32165', '{English}', 'Night.of.the.Living.Dead.1968.1080p.3D.BluRay.REMUX.AVC.AC3.5.1-Anaglyph', 'Anaglyph', 'Full disc rip of the colour 3D conversion by Legend Films and PassmoreLab, theatrically released 14 October 2010. Presented as the single m2ts the 3D disc holds.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260305-134420_00-000000_000.m2ts", "size": 14261134336}, {"name": "Night.of.the.Living.Dead.1968.1080p.3D.BluRay.REMUX.AVC.AC3.5.1-Anaglyph.nfo", "size": 3216}], "parent_folder": "Night.of.the.Living.Dead.1968.1080p.3D.BluRay.REMUX.AVC.AC3.5.1-Anaglyph.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1814232591, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1660, 100, 100, 110, 6, 1550, 11370, 975, '2026-03-04 09:00:00.000000+00', '2026-03-04 09:00:00.000000+00', 1, NULL, NULL, '\x7837bca5a059aafe0a6cffad1df443c4f810fb33', '\x64353a66696c65736c64363a6c656e67746869313432363131333433333665343a706174686c33393a42444d565f32303236303330352d3133343432305f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e33442e426c755261792e4156432e4143332e352e312d416e61676c7970682e6e666f656565343a6e616d6537313a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e31303830702e33442e426c755261792e4156432e4143332e352e312d416e61676c7970682e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a3ddd52ea7b8a7e15f4baef3cdf8c1a53bf19a32165', '{English}', 'Night.of.the.Living.Dead.1968.1080p.3D.BluRay.AVC.AC3.5.1-Anaglyph', 'Anaglyph', 'Full disc rip of the colour 3D conversion by Legend Films and PassmoreLab, theatrically released 14 October 2010. Presented as the single m2ts the 3D disc holds.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260305-134420_00-000000_000.m2ts", "size": 14261134336}, {"name": "Night.of.the.Living.Dead.1968.1080p.3D.BluRay.AVC.AC3.5.1-Anaglyph.nfo", "size": 3216}], "parent_folder": "Night.of.the.Living.Dead.1968.1080p.3D.BluRay.AVC.AC3.5.1-Anaglyph.DISC"}', E'General
 Format                                 : MPEG-TS
 File size                              : 14 261 137 552 bytes
 Duration                               : 1 h 34 min
@@ -5065,8 +5084,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 34 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 14261137552, 5688, 'ac3', 640, NULL, '5.1', 'h264', '{3D,Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1661, 100, 100, 117, 7, 1693, 12357, 977, '2026-03-04 12:00:00.000000+00', '2026-03-04 12:00:00.000000+00', 1, NULL, NULL, '\x20ea41c5ee5c0a582070a4966dc8ce38baf4a36f', '\x64363a6c656e677468693437303139353934323465343a6e616d6536353a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e353736702e4456442e783236342e4143332e312e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae42f9ce8b18f505aa554612063d9ae9017866f2c65', '{English}', 'Night.of.the.Living.Dead.1968.576p.DVD.x264.AC3.1.0-ReelVault', 'ReelVault', 'Standard definition encode off the DVD, kept at 576p for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.576p.DVD.x264.AC3.1.0-ReelVault.mkv", "size": 4701959424}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 14261137552, 5688, 'ac3', 640, NULL, '5.1', 'h264', '{3D}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1661, 100, 100, 117, 7, 1693, 12357, 977, '2026-03-04 12:00:00.000000+00', '2026-03-04 12:00:00.000000+00', 1, NULL, NULL, '\x473605a07d7ed1b02e258edb136a79ed0e73661d', '\x64363a6c656e677468693437303139353934323465343a6e616d6536353a4e696768742e6f662e7468652e4c6976696e672e446561642e313936382e353736702e4456442e783236342e4143332e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae42f9ce8b18f505aa554612063d9ae9017866f2c65', '{English}', 'Night.of.the.Living.Dead.1968.576p.DVD.x264.AC3.2.0-ReelVault', 'ReelVault', 'Standard definition encode off the DVD, kept at 576p for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Night.of.the.Living.Dead.1968.576p.DVD.x264.AC3.2.0-ReelVault.mkv", "size": 4701959424}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 File size                              : 4 701 959 424 bytes
@@ -5101,8 +5120,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1 h 34 min
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5118,8 +5137,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1 h 34 min
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4701959424, 5676, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '576p', 1024, 576, '{}', NULL, 0),
-    (1662, 100, 100, 45, 2, 130, 1600, 978, '2026-03-06 09:00:00.000000+00', '2026-03-06 09:00:00.000000+00', 1, NULL, NULL, '\xfd95df9075e0c49cfd9aed42ad48cfe3a9601e82', '\x64353a66696c65736c64363a6c656e67746869353135333936303731363865343a706174686c33393a42444d565f32303236303330362d3134313034325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36363a4d6574726f706f6c69732e313932372e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d5265656c5661756c742e6e666f656565343a6e616d6536373a4d6574726f706f6c69732e313932372e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a6ea6c5017c609847d4fd74e5bf652c8075f4f8df65', '{English}', 'Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ReelVault', 'ReelVault', 'Full disc rip of the Nitrate House Blu-ray, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260306-141042_00-000000_000.m2ts", "size": 51539607168}, {"name": "Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ReelVault.nfo", "size": 3216}], "parent_folder": "Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ReelVault.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4701959424, 5676, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '576p', 1024, 576, '{}', NULL, 0),
+    (1662, 100, 100, 45, 2, 130, 1600, 978, '2026-03-06 09:00:00.000000+00', '2026-03-06 09:00:00.000000+00', 1, NULL, NULL, '\x2f8e4367a07380c029d75242b4a0cd9e3666db21', '\x64353a66696c65736c64363a6c656e67746869353135333936303731363865343a706174686c33393a42444d565f32303236303330362d3134313034325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36303a4d6574726f706f6c69732e313932372e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d5265656c5661756c742e6e666f656565343a6e616d6536313a4d6574726f706f6c69732e313932372e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a6ea6c5017c609847d4fd74e5bf652c8075f4f8df65', '{English}', 'Metropolis.1927.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault', 'ReelVault', 'Full disc rip of the Nitrate House Blu-ray, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260306-141042_00-000000_000.m2ts", "size": 51539607168}, {"name": "Metropolis.1927.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault.nfo", "size": 3216}], "parent_folder": "Metropolis.1927.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -5173,8 +5192,64 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:29:08
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 51539610384, 8948, 'true-hd', 4000, 'Lossless', '5.1', 'h264', '{Remux}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
-    (1663, 100, 100, 51, 3, 220, 2240, 979, '2026-03-07 12:00:00.000000+00', '2026-03-07 12:00:00.000000+00', 1, NULL, NULL, '\x1d0a2f3782428d852347c9392d32e56098b89291', '\x64363a6c656e67746869313832303230333137343465343a6e616d6535393a4d6574726f706f6c69732e313932372e31303830702e5745422d444c2e444450352e312e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aa88f29f280a1e151bb878f984557fce24b36e1ce65', '{English}', 'Metropolis.1927.1080p.WEB-DL.DDP5.1.H.264-OpenProjector', 'OpenProjector', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Metropolis.1927.1080p.WEB-DL.DDP5.1.H.264-OpenProjector.mp4", "size": 18202031744}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 51539610384, 8948, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
+    (2281, 100, 100, 58, 4, 389, 5120, 978, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\x43665c37ec137ad946f940c162bfb0c79ce1022f', '\x64353a66696c65736c64363a6c656e67746869343934373830323539363865343a706174686c36363a4d6574726f706f6c69732e313932372e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d4b696e6573636f70652e6d6b76656565343a6e616d6536323a4d6574726f706f6c69732e313932372e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d4b696e6573636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303a10ef52bd0349dd43f85398d7eea07e9d351e3d3765', '{English}', 'Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope', 'Kinescope', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope.mkv", "size": 49478025968}], "parent_folder": "Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Blu-ray
+Codec ID                               : A03800
+Codec ID/Info                          : Blu-ray (BD)
+File size                              : 49 478 025 968 bytes
+Duration                               : 2:29:08
+Overall bit rate                       : 46 079 kb/s
+Movie name                             : Metropolis (1927)
+Writing application                    : MakeMKV v1.16.0
+Writing library                        : libbluray+libudfread (MKVToolNix)
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 2:29:08
+Width                                  : 1 440 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.33 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 2:29:08
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : German (Huppertz original score, conducted by Frank Strobel)
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 2:29:08
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 49478025968, 8948, 'dts', 4000, 'Lossless', '5.1', 'h264', '{Remux}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
+    (1663, 100, 100, 51, 3, 220, 2240, 979, '2026-03-07 12:00:00.000000+00', '2026-03-07 12:00:00.000000+00', 1, NULL, NULL, '\xe4c5c8f84348d2abf9ea5b72a72dc239b41803ee', '\x64363a6c656e67746869313832303230333137343465343a6e616d6535383a4d6574726f706f6c69732e313932372e31303830702e5745422d444c2e4444352e312e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aa88f29f280a1e151bb878f984557fce24b36e1ce65', '{English}', 'Metropolis.1927.1080p.WEB-DL.DD5.1.H.264-OpenProjector', 'OpenProjector', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Metropolis.1927.1080p.WEB-DL.DD5.1.H.264-OpenProjector.mp4", "size": 18202031744}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 18 202 031 744 bytes
 Duration                               : 2:27:00
@@ -5333,8 +5408,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:29:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 37748807168, 8940, 'true-hd', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
-    (1666, 100, 100, 54, 6, 400, 3360, 978, '2026-03-10 14:00:00.000000+00', '2026-03-10 14:00:00.000000+00', 1, NULL, NULL, '\xe8e69f4ddbd1f34ada0b84e0efe14cf723d78357', '\x64363a6c656e677468693532363838333636303865343a6e616d6535333a4d6574726f706f6c69732e313932372e31303830702e426c755261792e783236342e4454532e322e302d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5cce8ea00719b8893cebb1f50c7a757c352bc2fe65', '{English}', 'Metropolis.1927.1080p.BluRay.x264.DTS.2.0-Flicker', 'Flicker', 'Compact 1080p encode, with the score downmixed to stereo, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Metropolis.1927.1080p.BluRay.x264.DTS.2.0-Flicker.mkv", "size": 5268836608}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 37748807168, 8940, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
+    (1666, 100, 100, 54, 6, 400, 3360, 978, '2026-03-10 14:00:00.000000+00', '2026-03-10 14:00:00.000000+00', 1, NULL, NULL, '\xc65c65ad7518cdca080bee72f4c4adc8153d7620', '\x64363a6c656e677468693532363838333636303865343a6e616d6535333a4d6574726f706f6c69732e313932372e31303830702e426c755261792e783236342e4454532e352e312d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5cce8ea00719b8893cebb1f50c7a757c352bc2fe65', '{English}', 'Metropolis.1927.1080p.BluRay.x264.DTS.5.1-Flicker', 'Flicker', 'Compact 1080p encode, with the score downmixed to stereo, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Metropolis.1927.1080p.BluRay.x264.DTS.5.1-Flicker.mkv", "size": 5268836608}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -5370,8 +5445,8 @@ ID                                     : 3
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 2:29:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5387,7 +5462,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:29:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 5268836608, 8940, 'dts', 768, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 5268836608, 8940, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1440, 1080, '{}', NULL, 0),
     (1667, 100, 100, 99, 7, 901, 2829, 981, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6669324df794829616578b015668181487db4e9b', '\x64363a6c656e67746869333635303732323532313365343a6e616d6535393a536361726c65742e5374726565742e313934352e32313630702e426c755261792e783236352e31306269742e4844522d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a48c860d36e9446bc3e45b81faccfd0e4f5ea5a4865', '{English}', 'Scarlet.Street.1945.2160p.BluRay.x265.10bit.HDR-Matinee', 'Matinee', 'Large 2160p encode kept for archival fidelity, at the film''s full frame with the score in lossless surround.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.2160p.BluRay.x265.10bit.HDR-Matinee.mkv", "size": 36507225213}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -5428,8 +5503,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:43:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -5445,7 +5520,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507225213, 6180, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507225213, 6180, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1668, 100, 100, 106, 2, 144, 3816, 981, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf1c00d93f281780f34c25e4fa22306c77c382ba0', '\x64363a6c656e677468693936363336383339363465343a6e616d6535393a536361726c65742e5374726565742e313934352e32313630702e426c755261792e783236352e31306269742e4844522d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a4ec2a448c65402624cf03c65435dbb89705261e665', '{English}', 'Scarlet.Street.1945.2160p.BluRay.x265.10bit.HDR-Flicker', 'Flicker', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.2160p.BluRay.x265.10bit.HDR-Flicker.mkv", "size": 9663683964}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -5486,8 +5561,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5503,8 +5578,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663683964, 6180, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1669, 100, 100, 113, 3, 287, 4803, 981, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x49517911cf098d5e269fa5fb7f31bc415beba705', '\x64353a66696c65736c64363a6c656e67746869353538333435373835353565343a706174686c33393a42444d565f32303236303430332d3135343235395f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a536361726c65742e5374726565742e313934352e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d5265656c5661756c742e6e666f656565343a6e616d6537323a536361726c65742e5374726565742e313934352e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a1e2429ed15689983c0e8c29dd2f835558a49552f65', '{English}', 'Scarlet.Street.1945.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-ReelVault', 'ReelVault', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-154259_00-000000_000.m2ts", "size": 55834578555}, {"name": "Scarlet.Street.1945.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-ReelVault.nfo", "size": 3216}], "parent_folder": "Scarlet.Street.1945.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-ReelVault.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663683964, 6180, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1669, 100, 100, 113, 3, 287, 4803, 981, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x2fb6c2c8dd8abbab941298509b9689f98ab1ab0e', '\x64353a66696c65736c64363a6c656e67746869353538333435373835353565343a706174686c33393a42444d565f32303236303430332d3135343235395f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a536361726c65742e5374726565742e313934352e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d5265656c5661756c742e6e666f656565343a6e616d6537323a536361726c65742e5374726565742e313934352e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a1e2429ed15689983c0e8c29dd2f835558a49552f65', '{English}', 'Scarlet.Street.1945.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-ReelVault', 'ReelVault', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-154259_00-000000_000.m2ts", "size": 55834578555}, {"name": "Scarlet.Street.1945.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-ReelVault.nfo", "size": 3216}], "parent_folder": "Scarlet.Street.1945.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-ReelVault.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -5545,8 +5620,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:43:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -5562,66 +5637,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834581771, 6180, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1670, 100, 100, 120, 4, 430, 5790, 981, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x66c71f9463fd9d1347cd20b8f34e3e5dab40b681', '\x64353a66696c65736c64363a6c656e677468693130383639363635353465343a706174686c34373a536361726c65742e5374726565742e313934352e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353131343432313565343a706174686c34303a536361726c65742e5374726565742e313934352e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373633383331343965343a706174686c33373a536361726c65742e5374726565742e313934352e547261696c65722e31303830702e6d6b76656565343a6e616d6537393a536361726c65742e5374726565742e313934352e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d4f70656e50726f6a6563746f7231323a7069656365206c656e67746869313637373732313665363a70696563657332303abca0c68252170ed4a108277aba59ef7203479cc165', '{English}', 'Scarlet.Street.1945.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-OpenProjector', 'OpenProjector', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.Behind.the.Scenes.1080p.mkv", "size": 1086966554}, {"name": "Scarlet.Street.1945.Featurette.1080p.mkv", "size": 551144215}, {"name": "Scarlet.Street.1945.Trailer.1080p.mkv", "size": 176383149}], "parent_folder": "Scarlet.Street.1945.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-OpenProjector"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834581771, 6180, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1670, 100, 100, 120, 4, 430, 5790, 981, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1ac235f8a3c981806b88920de148050473dd7928', '\x64353a66696c65736c64363a6c656e677468693130383639363635353465343a706174686c34373a536361726c65742e5374726565742e313934352e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353131343432313565343a706174686c34303a536361726c65742e5374726565742e313934352e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373633383331343965343a706174686c33373a536361726c65742e5374726565742e313934352e547261696c65722e31303830702e6d6b76656565343a6e616d6536363a536361726c65742e5374726565742e313934352e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d4f70656e50726f6a6563746f7231323a7069656365206c656e67746869313637373732313665363a70696563657332303abca0c68252170ed4a108277aba59ef7203479cc165', '{English}', 'Scarlet.Street.1945.EXTRAS.1080p.BluRay.x264.AC3.5.1-OpenProjector', 'OpenProjector', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.Behind.the.Scenes.1080p.mkv", "size": 1086966554}, {"name": "Scarlet.Street.1945.Featurette.1080p.mkv", "size": 551144215}, {"name": "Scarlet.Street.1945.Trailer.1080p.mkv", "size": 176383149}], "parent_folder": "Scarlet.Street.1945.EXTRAS.1080p.BluRay.x264.AC3.5.1-OpenProjector"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 262 778 bytes
-Duration                               : 1:43:00
-Overall bit rate                       : 41 699 kb/s
-Movie name                             : Scarlet Street (1945)
+File size                              : 1 086 966 554 bytes
+Duration                               : 18 min 6 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : Scarlet Street (1945) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:43:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:43:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:43:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1814493918, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1671, 100, 100, 127, 5, 573, 6777, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x51b24d64f80fa672ab45c1249f723f41b9580b12', '\x64363a6c656e67746869323537363938303739393365343a6e616d6536363a536361726c65742e5374726565742e313934352e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a039f078ce5e10258f7273ff667a4eddfe213b63e65', '{English}', 'Scarlet.Street.1945.1080p.BluRay.x264.DTS-HD.MA.2.0-Streamwell', 'Streamwell', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.BluRay.x264.DTS-HD.MA.2.0-Streamwell.mkv", "size": 25769807993}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1814493918, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1671, 100, 100, 127, 5, 573, 6777, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xcc1293e917b910a5ea0cee41beec840300c3e26f', '\x64363a6c656e67746869323537363938303739393365343a6e616d6536363a536361726c65742e5374726565742e313934352e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a039f078ce5e10258f7273ff667a4eddfe213b63e65', '{English}', 'Scarlet.Street.1945.1080p.BluRay.x264.DTS-HD.MA.5.1-Streamwell', 'Streamwell', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.BluRay.x264.DTS-HD.MA.5.1-Streamwell.mkv", "size": 25769807993}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -5657,8 +5716,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:43:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -5674,8 +5733,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769807993, 6180, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1672, 100, 100, 44, 6, 716, 7764, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3c547047f20b1b3dfc8bf9cfff23e024aca0c3b9', '\x64363a6c656e677468693432393439363736373265343a6e616d6535393a536361726c65742e5374726565742e313934352e31303830702e426c755261792e783236342e4454532e322e302d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a3c456534abc1eafc728150d62b780f1f10b3dc2465', '{English}', 'Scarlet.Street.1945.1080p.BluRay.x264.DTS.2.0-NitrateSD', 'NitrateSD', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.BluRay.x264.DTS.2.0-NitrateSD.mkv", "size": 4294967672}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769807993, 6180, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1672, 100, 100, 44, 6, 716, 7764, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xefaa06e63ff6c766bc91c65b237dd684f814f8cc', '\x64363a6c656e677468693432393439363736373265343a6e616d6535393a536361726c65742e5374726565742e313934352e31303830702e426c755261792e783236342e4454532e352e312d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a3c456534abc1eafc728150d62b780f1f10b3dc2465', '{English}', 'Scarlet.Street.1945.1080p.BluRay.x264.DTS.5.1-NitrateSD', 'NitrateSD', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.BluRay.x264.DTS.5.1-NitrateSD.mkv", "size": 4294967672}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -5711,8 +5770,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5728,8 +5787,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294967672, 6180, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1673, 100, 100, 51, 7, 859, 8751, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x232fbc777d6bcbd2558c26ba507103bd90af7fc2', '\x64353a66696c65736c64363a6c656e67746869333433353937343330393565343a706174686c33393a42444d565f32303236303430372d3136333534335f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36333a536361726c65742e5374726565742e313934352e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d48616c66546f6e652e6e666f656565343a6e616d6536343a536361726c65742e5374726565742e313934352e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d48616c66546f6e652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aa11d8f7b46d5294f60c579698aaebd70abec21cf65', '{English}', 'Scarlet.Street.1945.1080p.BluRay.REMUX.AVC.DTS.2.0-HalfTone', 'HalfTone', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-163543_00-000000_000.m2ts", "size": 34359743095}, {"name": "Scarlet.Street.1945.1080p.BluRay.REMUX.AVC.DTS.2.0-HalfTone.nfo", "size": 3216}], "parent_folder": "Scarlet.Street.1945.1080p.BluRay.REMUX.AVC.DTS.2.0-HalfTone.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294967672, 6180, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1673, 100, 100, 51, 7, 859, 8751, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x9bb453147e65ac261c22070aab2c6729f8928289', '\x64353a66696c65736c64363a6c656e67746869333433353937343330393565343a706174686c33393a42444d565f32303236303430372d3136333534335f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36333a536361726c65742e5374726565742e313934352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d48616c66546f6e652e6e666f656565343a6e616d6536343a536361726c65742e5374726565742e313934352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d48616c66546f6e652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aa11d8f7b46d5294f60c579698aaebd70abec21cf65', '{English}', 'Scarlet.Street.1945.1080p.BluRay.AVC.DTS-HD.MA.5.1-HalfTone', 'HalfTone', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-163543_00-000000_000.m2ts", "size": 34359743095}, {"name": "Scarlet.Street.1945.1080p.BluRay.AVC.DTS-HD.MA.5.1-HalfTone.nfo", "size": 3216}], "parent_folder": "Scarlet.Street.1945.1080p.BluRay.AVC.DTS-HD.MA.5.1-HalfTone.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -5766,8 +5825,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:43:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -5783,8 +5842,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359746311, 6180, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1674, 100, 100, 58, 2, 1002, 9738, 983, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x250fcb78440907d314e5320173d4dc145b78dfd1', '\x64363a6c656e67746869313238383439303237373465343a6e616d6535383a536361726c65742e5374726565742e313934352e31303830702e426c755261792e783236342e4143332e322e302d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad62e5067268b6ba5a093d20e0597019b40cf6ea565', '{English}', 'Scarlet.Street.1945.1080p.BluRay.x264.AC3.2.0-LastReel', 'LastReel', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.BluRay.x264.AC3.2.0-LastReel.mkv", "size": 12884902774}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359746311, 6180, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1674, 100, 100, 58, 2, 1002, 9738, 982, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xec80a14b0f9e6a63bef944461b12414951b576b5', '\x64363a6c656e67746869313238383439303237373465343a6e616d6535383a536361726c65742e5374726565742e313934352e31303830702e426c755261792e783236342e4143332e352e312d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad62e5067268b6ba5a093d20e0597019b40cf6ea565', '{English}', 'Scarlet.Street.1945.1080p.BluRay.x264.AC3.5.1-LastReel', 'LastReel', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.BluRay.x264.AC3.5.1-LastReel.mkv", "size": 12884902774}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -5820,8 +5879,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5837,62 +5896,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884902774, 6180, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1675, 100, 100, 65, 3, 245, 10725, 984, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd77c7fa262058481072cae2d91fde10592fa27ec', '\x64363a6c656e67746869313835303732303565343a6e616d6533313a536361726c65742e5374726565742e313934352e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303aebe2cc3dd7148db82131c96566ece12cdaa452b865', '{English}', 'Scarlet.Street.1945.BluRay.BOOKLET.PDF-Matinee', 'Matinee', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.Booklet.pdf", "size": 18507205}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 874 421 bytes
-Duration                               : 1:43:00
-Overall bit rate                       : 22 239 kb/s
-Movie name                             : Scarlet Street (1945)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:43:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:43:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 18507205, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1676, 100, 100, 72, 4, 388, 11712, 985, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xefd0afea307d192f0c3a0b5028616631d264c7b6', '\x64363a6c656e677468693936363336373738313265343a6e616d6535373a536361726c65742e5374726565742e313934352e31303830702e5745422d444c2e444450322e302e482e3236342d466c69636b65722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a1a0b91c1a5b17c554cc4b6b0f1cb69c2ce64979665', '{English}', 'Scarlet.Street.1945.1080p.WEB-DL.DDP2.0.H.264-Flicker', 'Flicker', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.WEB-DL.DDP2.0.H.264-Flicker.mp4", "size": 9663677812}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884902774, 6180, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1675, 100, 100, 65, 3, 245, 10725, 984, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd77c7fa262058481072cae2d91fde10592fa27ec', '\x64363a6c656e67746869313835303732303565343a6e616d6533313a536361726c65742e5374726565742e313934352e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303aebe2cc3dd7148db82131c96566ece12cdaa452b865', '{English}', 'Scarlet.Street.1945.BluRay.BOOKLET.PDF-Matinee', 'Matinee', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.Booklet.pdf", "size": 18507205}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 18507205, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1676, 100, 100, 72, 4, 388, 11712, 985, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x40d5804384e762db6a2e0e1190fac9c8b1dbb263', '\x64363a6c656e677468693936363336373738313265343a6e616d6535363a536361726c65742e5374726565742e313934352e31303830702e5745422d444c2e4444352e312e482e3236342d466c69636b65722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a1a0b91c1a5b17c554cc4b6b0f1cb69c2ce64979665', '{English}', 'Scarlet.Street.1945.1080p.WEB-DL.DD5.1.H.264-Flicker', 'Flicker', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.1080p.WEB-DL.DD5.1.H.264-Flicker.mp4", "size": 9663677812}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 677 812 bytes
 Duration                               : 1:43:00
@@ -5926,8 +5932,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5943,7 +5949,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663677812, 6180, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663677812, 6180, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1677, 100, 100, 79, 5, 531, 12699, 985, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x27ff99e32ffd98efbe80e51f9eeaeb056168eb62', '\x64363a6c656e677468693231343734383933393565343a6e616d6535313a536361726c65742e5374726565742e313934352e373230702e5745422d444c2e482e3236342d5265656c5661756c742e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aa48bb53e8c9b4fda53a867b2ee6cc90cd6bfce5d65', '{English}', 'Scarlet.Street.1945.720p.WEB-DL.H.264-ReelVault', 'ReelVault', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.720p.WEB-DL.H.264-ReelVault.mp4", "size": 2147489395}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 489 395 bytes
@@ -5978,8 +5984,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -5995,7 +6001,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147489395, 6180, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147489395, 6180, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1678, 100, 100, 86, 6, 674, 1686, 986, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\x73fc4e3647959c2b553db9b76b840c8c0b58a6ac', '\x64363a6c656e677468693432393439363932303265343a6e616d6535393a536361726c65742e5374726565742e313934352e343830702e4456442e783236342e4143332e322e302d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aca5f13e033eaab35d15507021746601c5261ed4e65', '{English}', 'Scarlet.Street.1945.480p.DVD.x264.AC3.2.0-OpenProjector', 'OpenProjector', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Scarlet.Street.1945.480p.DVD.x264.AC3.2.0-OpenProjector.mkv", "size": 4294969202}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -6032,8 +6038,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:43:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6049,8 +6055,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:43:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969202, 6180, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1679, 100, 100, 93, 7, 817, 2673, 987, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x273a0456228ed0ea9720ee5898be246fab64d0c6', '\x64353a66696c65736c64363a6c656e67746869343038303231393535363965343a706174686c33393a42444d565f32303236303430312d3137353434395f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37373a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d466c69636b65722e6e666f656565343a6e616d6537383a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d466c69636b65722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aec44160d79ad356697c147c203a6b584d738514765', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Flicker', 'Flicker', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-175449_00-000000_000.m2ts", "size": 40802195569}, {"name": "Plan.9.from.Outer.Space.1959.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Flicker.nfo", "size": 3216}], "parent_folder": "Plan.9.from.Outer.Space.1959.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Flicker.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969202, 6180, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1679, 100, 100, 93, 7, 817, 2673, 987, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x18ab96a3050e5ce404df2db13344b4c42e9b7e49', '\x64353a66696c65736c64363a6c656e67746869343038303231393535363965343a706174686c33393a42444d565f32303236303430312d3137353434395f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d466c69636b65722e6e666f656565343a6e616d6537323a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d466c69636b65722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aec44160d79ad356697c147c203a6b584d738514765', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.BluRay.AVC.DTS-HD.MA.5.1-Flicker', 'Flicker', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-175449_00-000000_000.m2ts", "size": 40802195569}, {"name": "Plan.9.from.Outer.Space.1959.1080p.BluRay.AVC.DTS-HD.MA.5.1-Flicker.nfo", "size": 3216}], "parent_folder": "Plan.9.from.Outer.Space.1959.1080p.BluRay.AVC.DTS-HD.MA.5.1-Flicker.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -6087,8 +6093,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6104,8 +6110,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802198785, 4740, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1680, 100, 100, 100, 2, 960, 3660, 987, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x609a8a6a56542348283c934bbd4fe510d58c20f0', '\x64363a6c656e67746869323336323233323235343465343a6e616d6537343a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad28ef331531c5f71b36fbdcad13ebaea716baaa265', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS-HD.MA.2.0-ReelVault', 'ReelVault', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS-HD.MA.2.0-ReelVault.mkv", "size": 23622322544}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802198785, 4740, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1680, 100, 100, 100, 2, 960, 3660, 987, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd9264f91ffba857dae741045a62b24ab7ade3b20', '\x64363a6c656e67746869323336323233323235343465343a6e616d6537343a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad28ef331531c5f71b36fbdcad13ebaea716baaa265', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS-HD.MA.5.1-ReelVault', 'ReelVault', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS-HD.MA.5.1-ReelVault.mkv", "size": 23622322544}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -6141,8 +6147,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6158,8 +6164,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622322544, 4740, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1681, 100, 100, 107, 3, 203, 4647, 987, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x35336e0b2d7bb6941ba8eefd4057c84198f7bb20', '\x64363a6c656e677468693332323132333232333965343a6e616d6537323a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e783236342e4454532e322e302d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ab91717c4046a0e9abe7ca89f34a01eeba077a1b565', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS.2.0-OpenProjector', 'OpenProjector', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS.2.0-OpenProjector.mkv", "size": 3221232239}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622322544, 4740, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1681, 100, 100, 107, 3, 203, 4647, 987, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3a427d03884bf5c40d414eec20c7566ac7e67968', '\x64363a6c656e677468693332323132333232333965343a6e616d6537323a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e426c755261792e783236342e4454532e352e312d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ab91717c4046a0e9abe7ca89f34a01eeba077a1b565', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS.5.1-OpenProjector', 'OpenProjector', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.1080p.BluRay.x264.DTS.5.1-OpenProjector.mkv", "size": 3221232239}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -6195,8 +6201,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6212,8 +6218,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221232239, 4740, 'dts', 768, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1682, 100, 100, 114, 4, 346, 5634, 988, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xff283f67b6a4dfddc51afcc8fe1f3908a4cc264c', '\x64363a6c656e677468693835383939333735313865343a6e616d6536393a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e5745422d444c2e444450322e302e482e3236342d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a434d0bf5930e093083e14920cc8a2e850121defc65', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.WEB-DL.DDP2.0.H.264-Streamwell', 'Streamwell', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.1080p.WEB-DL.DDP2.0.H.264-Streamwell.mp4", "size": 8589937518}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221232239, 4740, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1682, 100, 100, 114, 4, 346, 5634, 988, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x642fbad4ab866e21612063c2e761f95adb583731', '\x64363a6c656e677468693835383939333735313865343a6e616d6536383a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e31303830702e5745422d444c2e4444352e312e482e3236342d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a434d0bf5930e093083e14920cc8a2e850121defc65', '{English}', 'Plan.9.from.Outer.Space.1959.1080p.WEB-DL.DD5.1.H.264-Streamwell', 'Streamwell', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.1080p.WEB-DL.DD5.1.H.264-Streamwell.mp4", "size": 8589937518}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 937 518 bytes
 Duration                               : 1:19:00
@@ -6247,8 +6253,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6264,7 +6270,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589937518, 4740, 'ac3', 640, NULL, '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589937518, 4740, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1683, 100, 100, 121, 5, 489, 6621, 989, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd4981e20e87884a6950fb0f6baeae3f5d64a3c8d', '\x64363a6c656e677468693332323132333237343965343a6e616d6536343a506c616e2e392e66726f6d2e4f757465722e53706163652e313935392e343830702e4456442e783236342e4143332e322e302d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a8550b94967223815218933313bc567910fced53d65', '{English}', 'Plan.9.from.Outer.Space.1959.480p.DVD.x264.AC3.2.0-NitrateSD', 'NitrateSD', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Plan.9.from.Outer.Space.1959.480p.DVD.x264.AC3.2.0-NitrateSD.mkv", "size": 3221232749}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -6359,8 +6365,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 2:02:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6376,7 +6382,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507225452, 7320, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507225452, 7320, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1685, 100, 100, 45, 7, 775, 8595, 990, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0201409a0acc3df92220b8c9e71a47564ab674ad', '\x64363a6c656e677468693936363336383432303365343a6e616d6536343a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e783236352e31306269742e4844522d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a2ec5c1ad5762968f0ca58e550be2a3d3454ba13565', '{English}', 'Meet.John.Doe.1941.2160p.BluRay.x265.10bit.HDR-OpenProjector', 'OpenProjector', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.2160p.BluRay.x265.10bit.HDR-OpenProjector.mkv", "size": 9663684203}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -6417,8 +6423,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6434,8 +6440,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663684203, 7320, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1686, 100, 100, 52, 2, 918, 9582, 990, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6839059714deeccbe68a82c33cd8072706e73fa5', '\x64353a66696c65736c64363a6c656e67746869353538333435373837393465343a706174686c33393a42444d565f32303236303430332d3039323730365f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d53747265616d77656c6c2e6e666f656565343a6e616d6537323a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d53747265616d77656c6c2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a6d39263def1047af5f8103c5573d4189bfcd682265', '{English}', 'Meet.John.Doe.1941.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Streamwell', 'Streamwell', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-092706_00-000000_000.m2ts", "size": 55834578794}, {"name": "Meet.John.Doe.1941.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Streamwell.nfo", "size": 3216}], "parent_folder": "Meet.John.Doe.1941.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Streamwell.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663684203, 7320, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1686, 100, 100, 52, 2, 918, 9582, 990, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xed47126b1be027090873cc9524a021792ebcead5', '\x64353a66696c65736c64363a6c656e67746869353538333435373837393465343a706174686c33393a42444d565f32303236303430332d3039323730365f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d53747265616d77656c6c2e6e666f656565343a6e616d6537323a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d53747265616d77656c6c2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a6d39263def1047af5f8103c5573d4189bfcd682265', '{English}', 'Meet.John.Doe.1941.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Streamwell', 'Streamwell', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-092706_00-000000_000.m2ts", "size": 55834578794}, {"name": "Meet.John.Doe.1941.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Streamwell.nfo", "size": 3216}], "parent_folder": "Meet.John.Doe.1941.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Streamwell.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -6476,8 +6482,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 2:02:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6493,17 +6499,19 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834582010, 7320, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1687, 100, 100, 59, 3, 161, 10569, 990, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x94f821af59a3d5339619b9ec3d2d3a0087583104', '\x64353a66696c65736c64363a6c656e677468693130383731303131373765343a706174686c34363a4d6565742e4a6f686e2e446f652e313934312e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353132373838333865343a706174686c33393a4d6565742e4a6f686e2e446f652e313934312e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373635313737373265343a706174686c33363a4d6565742e4a6f686e2e446f652e313934312e547261696c65722e31303830702e6d6b76656565343a6e616d6537343a4d6565742e4a6f686e2e446f652e313934312e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d4e697472617465534431323a7069656365206c656e67746869313637373732313665363a70696563657332303a45c6d05d797f5d9b761b171017ca5620fdc5104165', '{English}', 'Meet.John.Doe.1941.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-NitrateSD', 'NitrateSD', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.Behind.the.Scenes.1080p.mkv", "size": 1087101177}, {"name": "Meet.John.Doe.1941.Featurette.1080p.mkv", "size": 551278838}, {"name": "Meet.John.Doe.1941.Trailer.1080p.mkv", "size": 176517772}], "parent_folder": "Meet.John.Doe.1941.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-NitrateSD"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834582010, 7320, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (2282, 100, 100, 58, 4, 389, 5120, 990, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\x02ba75c16f231a344aa5c36a61efa3c78c204db7', '\x64353a66696c65736c64363a6c656e67746869353336303131393837323965343a706174686c37353a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e52454d55582e48445231302e484556432e4454532d48442e4d412e352e312d42696f73636f70652e6d6b76656565343a6e616d6537313a4d6565742e4a6f686e2e446f652e313934312e32313630702e426c755261792e52454d55582e48445231302e484556432e4454532d48442e4d412e352e312d42696f73636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303a95f74ad19a320fad7ef79c2b86a731185adbcc0f65', '{English}', 'Meet.John.Doe.1941.2160p.BluRay.REMUX.HDR10.HEVC.DTS-HD.MA.5.1-Bioscope', 'Bioscope', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.2160p.BluRay.REMUX.HDR10.HEVC.DTS-HD.MA.5.1-Bioscope.mkv", "size": 53601198729}], "parent_folder": "Meet.John.Doe.1941.2160p.BluRay.REMUX.HDR10.HEVC.DTS-HD.MA.5.1-Bioscope"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 254 825 bytes
+Format profile                         : Blu-ray
+Codec ID                               : A03800
+Codec ID/Info                          : Blu-ray (BD)
+File size                              : 53 601 198 729 bytes
 Duration                               : 2:02:00
-Overall bit rate                       : 35 205 kb/s
+Overall bit rate                       : 61 021 kb/s
 Movie name                             : Meet John Doe (1941)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+Writing application                    : MakeMKV v1.16.0
+Writing library                        : libbluray+libudfread (MKVToolNix)
 
 Video
 ID                                     : 1
@@ -6534,8 +6542,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 2:02:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6551,8 +6559,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1814897787, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1688, 100, 100, 66, 4, 304, 11556, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6f6cd861e08209cd2a49203df6625e6beb2eca7a', '\x64363a6c656e67746869323537363938303832333265343a6e616d6536333a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a2862895c4277c21bd70b851e4034b264f811ea0665', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.x264.DTS-HD.MA.2.0-HalfTone', 'HalfTone', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.x264.DTS-HD.MA.2.0-HalfTone.mkv", "size": 25769808232}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 53601198729, 7320, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10,Remux}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1687, 100, 100, 59, 3, 161, 10569, 990, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3389a53f39f0ad06924a3bc8711cfc7b9bb27e4d', '\x64353a66696c65736c64363a6c656e677468693130383731303131373765343a706174686c34363a4d6565742e4a6f686e2e446f652e313934312e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353132373838333865343a706174686c33393a4d6565742e4a6f686e2e446f652e313934312e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373635313737373265343a706174686c33363a4d6565742e4a6f686e2e446f652e313934312e547261696c65722e31303830702e6d6b76656565343a6e616d6536313a4d6565742e4a6f686e2e446f652e313934312e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d4e697472617465534431323a7069656365206c656e67746869313637373732313665363a70696563657332303a45c6d05d797f5d9b761b171017ca5620fdc5104165', '{English}', 'Meet.John.Doe.1941.EXTRAS.1080p.BluRay.x264.AC3.5.1-NitrateSD', 'NitrateSD', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.Behind.the.Scenes.1080p.mkv", "size": 1087101177}, {"name": "Meet.John.Doe.1941.Featurette.1080p.mkv", "size": 551278838}, {"name": "Meet.John.Doe.1941.Trailer.1080p.mkv", "size": 176517772}], "parent_folder": "Meet.John.Doe.1941.EXTRAS.1080p.BluRay.x264.AC3.5.1-NitrateSD"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+File size                              : 1 087 101 177 bytes
+Duration                               : 18 min 7 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : Meet John Doe (1941) - Behind the Scenes
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
+Frame rate mode                        : Constant
+Frame rate                             : 23.976 (24000/1001) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Compression mode                       : Lossy
+Language                               : English
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 1814897787, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1688, 100, 100, 66, 4, 304, 11556, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf96a2828deaf979b35d8e3d776fcde4559d2d682', '\x64363a6c656e67746869323537363938303832333265343a6e616d6536333a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a2862895c4277c21bd70b851e4034b264f811ea0665', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.x264.DTS-HD.MA.5.1-HalfTone', 'HalfTone', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.x264.DTS-HD.MA.5.1-HalfTone.mkv", "size": 25769808232}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -6588,8 +6638,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 2:02:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6605,8 +6655,62 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769808232, 7320, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1689, 100, 100, 73, 5, 447, 12543, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x4f393dfc791d9bd41eb4d852b9c74a2d0f242fe4', '\x64363a6c656e677468693432393439363739313165343a6e616d6535373a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e783236342e4454532e322e302d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5dd5149765e2750763f8493c10c96558443619e865', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.x264.DTS.2.0-LastReel', 'LastReel', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.x264.DTS.2.0-LastReel.mkv", "size": 4294967911}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769808232, 7320, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2276, 100, 100, 41, 3, 212, 3870, 990, '2026-04-14 18:30:00+00', '2026-04-14 18:30:00+00', 1, NULL, NULL, '\x09d8f7c3d7c8897cef374db298e4fd49b16209d4', '\x64353a66696c65736c64363a6c656e67746869313933323733353631373465343a706174686c37353a4d6565742e4a6f686e2e446f652e313934312e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4b696e6573636f70652e6d6b76656565343a6e616d6537313a4d6565742e4a6f686e2e446f652e313934312e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4b696e6573636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303a3f2a00e87d2f1ac0d1f584c45f839b137a3613e165', '{English}', 'Meet.John.Doe.1941.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Kinescope', 'Kinescope', '1080p SDR encode of the 4K remaster, tone-mapped from the HDR10 grade.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Kinescope.mkv", "size": 19327356174}], "parent_folder": "Meet.John.Doe.1941.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Kinescope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Matroska v4
+File size                              : 19 327 356 174 bytes
+Duration                               : 2:02:00
+Overall bit rate                       : 28 164 kb/s
+Movie name                             : Meet John Doe (1941)
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 2:02:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 2:02:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 2:02:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 19327356174, 7320, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1689, 100, 100, 73, 5, 447, 12543, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xef09399c65640310ffffab59fc913e4dfff8fd27', '\x64363a6c656e677468693432393439363739313165343a6e616d6535373a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e783236342e4454532e352e312d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5dd5149765e2750763f8493c10c96558443619e865', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.x264.DTS.5.1-LastReel', 'LastReel', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.x264.DTS.5.1-LastReel.mkv", "size": 4294967911}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -6642,8 +6746,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6659,8 +6763,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294967911, 7320, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1690, 100, 100, 80, 6, 590, 1530, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x29ff7243e44c181eac8b4879dc44c91f0ad0b5a6', '\x64353a66696c65736c64363a6c656e67746869333433353937343333333465343a706174686c33393a42444d565f32303236303430372d3130313935305f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36323a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d53696c76657248442e6e666f656565343a6e616d6536333a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d53696c76657248442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a9925d4d2b2b353725919b73a3b67b69e78bb7db965', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.REMUX.AVC.DTS.2.0-SilverHD', 'SilverHD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-101950_00-000000_000.m2ts", "size": 34359743334}, {"name": "Meet.John.Doe.1941.1080p.BluRay.REMUX.AVC.DTS.2.0-SilverHD.nfo", "size": 3216}], "parent_folder": "Meet.John.Doe.1941.1080p.BluRay.REMUX.AVC.DTS.2.0-SilverHD.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294967911, 7320, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1690, 100, 100, 80, 6, 590, 1530, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xde382640e46e78ed7088435cc12dac470ad0ad2f', '\x64353a66696c65736c64363a6c656e67746869333433353937343333333465343a706174686c33393a42444d565f32303236303430372d3130313935305f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36323a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d53696c76657248442e6e666f656565343a6e616d6536333a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d53696c76657248442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a9925d4d2b2b353725919b73a3b67b69e78bb7db965', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.AVC.DTS-HD.MA.5.1-SilverHD', 'SilverHD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-101950_00-000000_000.m2ts", "size": 34359743334}, {"name": "Meet.John.Doe.1941.1080p.BluRay.AVC.DTS-HD.MA.5.1-SilverHD.nfo", "size": 3216}], "parent_folder": "Meet.John.Doe.1941.1080p.BluRay.AVC.DTS-HD.MA.5.1-SilverHD.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -6697,8 +6801,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 2:02:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -6714,8 +6818,64 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359746550, 7320, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1691, 100, 100, 87, 7, 733, 2517, 992, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5b8bc00fd4e0e06ec29613f1f4f37550734ca234', '\x64363a6c656e67746869313238383439303330313365343a6e616d6536313a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e783236342e4143332e322e302d477261696e4b6565706572732e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a236021c61ad472d4786aa8cad906c5118853c2ab65', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.x264.AC3.2.0-GrainKeepers', 'GrainKeepers', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.x264.AC3.2.0-GrainKeepers.mkv", "size": 12884903013}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359746550, 7320, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2283, 100, 100, 58, 4, 389, 5120, 991, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\xef3a8befca0000edfaf0622a4c216e5a927ead3b', '\x64353a66696c65736c64363a6c656e67746869333239383533353636383865343a706174686c36383a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d42696f73636f70652e6d6b76656565343a6e616d6536343a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d42696f73636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303af60b592c1727125b8a1e7ec4cab6b6e5c293401f65', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Bioscope', 'Bioscope', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Bioscope.mkv", "size": 32985356688}], "parent_folder": "Meet.John.Doe.1941.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Bioscope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Blu-ray
+Codec ID                               : A03800
+Codec ID/Info                          : Blu-ray (BD)
+File size                              : 32 985 356 688 bytes
+Duration                               : 2:02:00
+Overall bit rate                       : 37 552 kb/s
+Movie name                             : Meet John Doe (1941)
+Writing application                    : MakeMKV v1.16.0
+Writing library                        : libbluray+libudfread (MKVToolNix)
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 2:02:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 2:02:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 2:02:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 32985356688, 7320, 'dts', 4000, 'Lossless', '5.1', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1691, 100, 100, 87, 7, 733, 2517, 991, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1f10cc4d97f261919617c5fbcd1debbe5ab8ac2e', '\x64363a6c656e67746869313238383439303330313365343a6e616d6536313a4d6565742e4a6f686e2e446f652e313934312e31303830702e426c755261792e783236342e4143332e352e312d477261696e4b6565706572732e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a236021c61ad472d4786aa8cad906c5118853c2ab65', '{English}', 'Meet.John.Doe.1941.1080p.BluRay.x264.AC3.5.1-GrainKeepers', 'GrainKeepers', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.BluRay.x264.AC3.5.1-GrainKeepers.mkv", "size": 12884903013}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -6751,8 +6911,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6768,62 +6928,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884903013, 7320, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1692, 100, 100, 94, 2, 876, 3504, 993, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf2bb253ca26bdfc620215d8a90ebb37233f96b51', '\x64363a6c656e67746869313836343138323865343a6e616d6533303a4d6565742e4a6f686e2e446f652e313934312e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303af6f190bdda36b5c025dd906032ecb7703b447de465', '{English}', 'Meet.John.Doe.1941.BluRay.BOOKLET.PDF-ReelVault', 'ReelVault', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.Booklet.pdf", "size": 18641828}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 874 660 bytes
-Duration                               : 2:02:00
-Overall bit rate                       : 18 776 kb/s
-Movie name                             : Meet John Doe (1941)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 2:02:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 2:02:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 18641828, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1693, 100, 100, 101, 3, 1019, 4491, 994, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbb5201a297989a1e940a97ef49832ef51e75cb7b', '\x64363a6c656e677468693936363336373830353165343a6e616d6536323a4d6565742e4a6f686e2e446f652e313934312e31303830702e5745422d444c2e444450322e302e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a8b96aa9e46f753983ccc692d64243e0ec1ddcab765', '{English}', 'Meet.John.Doe.1941.1080p.WEB-DL.DDP2.0.H.264-OpenProjector', 'OpenProjector', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.WEB-DL.DDP2.0.H.264-OpenProjector.mp4", "size": 9663678051}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884903013, 7320, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1692, 100, 100, 94, 2, 876, 3504, 993, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf2bb253ca26bdfc620215d8a90ebb37233f96b51', '\x64363a6c656e67746869313836343138323865343a6e616d6533303a4d6565742e4a6f686e2e446f652e313934312e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303af6f190bdda36b5c025dd906032ecb7703b447de465', '{English}', 'Meet.John.Doe.1941.BluRay.BOOKLET.PDF-ReelVault', 'ReelVault', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.Booklet.pdf", "size": 18641828}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 18641828, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1693, 100, 100, 101, 3, 1019, 4491, 994, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x9da251c017971060e8fedd54115cb7c7cf40e13d', '\x64363a6c656e677468693936363336373830353165343a6e616d6536313a4d6565742e4a6f686e2e446f652e313934312e31303830702e5745422d444c2e4444352e312e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a8b96aa9e46f753983ccc692d64243e0ec1ddcab765', '{English}', 'Meet.John.Doe.1941.1080p.WEB-DL.DD5.1.H.264-OpenProjector', 'OpenProjector', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.1080p.WEB-DL.DD5.1.H.264-OpenProjector.mp4", "size": 9663678051}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 678 051 bytes
 Duration                               : 2:02:00
@@ -6857,8 +6964,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6874,7 +6981,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663678051, 7320, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663678051, 7320, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1694, 100, 100, 108, 4, 262, 5478, 994, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe2189cd4469782ce0f2e1b89d7f21345c12392bb', '\x64363a6c656e677468693231343734383936333465343a6e616d6535313a4d6565742e4a6f686e2e446f652e313934312e373230702e5745422d444c2e482e3236342d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a640ea38c4065d64dcbca362c12e19afc534246f965', '{English}', 'Meet.John.Doe.1941.720p.WEB-DL.H.264-Streamwell', 'Streamwell', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.720p.WEB-DL.H.264-Streamwell.mp4", "size": 2147489634}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 489 634 bytes
@@ -6909,8 +7016,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6926,7 +7033,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147489634, 7320, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147489634, 7320, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1695, 100, 100, 115, 5, 405, 6465, 995, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\x6178a44a27beb9d397e6467b33175cce94e8b7bb', '\x64363a6c656e677468693432393439363934343165343a6e616d6535343a4d6565742e4a6f686e2e446f652e313934312e343830702e4456442e783236342e4143332e322e302d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a38e7a7c6f1823730dc2b6bd221741ae84e728cfa65', '{English}', 'Meet.John.Doe.1941.480p.DVD.x264.AC3.2.0-NitrateSD', 'NitrateSD', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Meet.John.Doe.1941.480p.DVD.x264.AC3.2.0-NitrateSD.mkv", "size": 4294969441}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -6963,8 +7070,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 2:02:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -6980,8 +7087,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 2:02:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969441, 7320, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1696, 100, 100, 122, 6, 548, 7452, 996, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x991ea5dc5f21cfca3c3b3de6b469946bb5c52a50', '\x64353a66696c65736c64363a6c656e67746869343038303231393538303865343a706174686c33393a42444d565f32303236303430312d3131333835365f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c38313a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d4f70656e50726f6a6563746f722e6e666f656565343a6e616d6538323a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d4f70656e50726f6a6563746f722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303ac0a51950d07e6e7c2ae41991a01eece8420ed5be65', '{English}', 'The.Phenix.City.Story.1955.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-OpenProjector', 'OpenProjector', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-113856_00-000000_000.m2ts", "size": 40802195808}, {"name": "The.Phenix.City.Story.1955.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-OpenProjector.nfo", "size": 3216}], "parent_folder": "The.Phenix.City.Story.1955.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-OpenProjector.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969441, 7320, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1696, 100, 100, 122, 6, 548, 7452, 996, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5df64753768f88304b0b4fb7548e2df43fd08cc1', '\x64353a66696c65736c64363a6c656e67746869343038303231393538303865343a706174686c33393a42444d565f32303236303430312d3131333835365f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37353a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e6e666f656565343a6e616d6537363a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303ac0a51950d07e6e7c2ae41991a01eece8420ed5be65', '{English}', 'The.Phenix.City.Story.1955.1080p.BluRay.AVC.DTS-HD.MA.5.1-OpenProjector', 'OpenProjector', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-113856_00-000000_000.m2ts", "size": 40802195808}, {"name": "The.Phenix.City.Story.1955.1080p.BluRay.AVC.DTS-HD.MA.5.1-OpenProjector.nfo", "size": 3216}], "parent_folder": "The.Phenix.City.Story.1955.1080p.BluRay.AVC.DTS-HD.MA.5.1-OpenProjector.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -7018,8 +7125,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:07:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7035,8 +7142,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:07:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802199024, 4020, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1697, 100, 100, 129, 7, 691, 8439, 996, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xca651a129345431cc178c10567e4582933818e1f', '\x64363a6c656e67746869323336323233323237383365343a6e616d6537333a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a950cba28a65507555cff8e36b8991c510035d1ed65', '{English}', 'The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS-HD.MA.2.0-Streamwell', 'Streamwell', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS-HD.MA.2.0-Streamwell.mkv", "size": 23622322783}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802199024, 4020, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1697, 100, 100, 129, 7, 691, 8439, 996, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x4587867e120a4b48a24e1d2810e5a4bdddd00715', '\x64363a6c656e67746869323336323233323237383365343a6e616d6537333a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a950cba28a65507555cff8e36b8991c510035d1ed65', '{English}', 'The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS-HD.MA.5.1-Streamwell', 'Streamwell', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS-HD.MA.5.1-Streamwell.mkv", "size": 23622322783}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -7072,8 +7179,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:07:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7089,8 +7196,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:07:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622322783, 4020, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1698, 100, 100, 46, 2, 834, 9426, 996, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x74b232b6cd4347c1ed37690aa9b1af15ef957a7e', '\x64363a6c656e677468693332323132333234373865343a6e616d6536363a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e783236342e4454532e322e302d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a94c114482f38c377176892cff412079b3e0103b065', '{English}', 'The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS.2.0-NitrateSD', 'NitrateSD', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS.2.0-NitrateSD.mkv", "size": 3221232478}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622322783, 4020, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1698, 100, 100, 46, 2, 834, 9426, 996, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6d2da5371c38e58ddcaf22145a6eef3e9cee05ed', '\x64363a6c656e677468693332323132333234373865343a6e616d6536363a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e426c755261792e783236342e4454532e352e312d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a94c114482f38c377176892cff412079b3e0103b065', '{English}', 'The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS.5.1-NitrateSD', 'NitrateSD', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.1080p.BluRay.x264.DTS.5.1-NitrateSD.mkv", "size": 3221232478}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -7126,8 +7233,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:07:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7143,8 +7250,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:07:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221232478, 4020, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1699, 100, 100, 53, 3, 977, 10413, 997, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7420e5342cf68b74325a96e15391881b2e3aeebb', '\x64363a6c656e677468693835383939333737353765343a6e616d6536353a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e5745422d444c2e444450322e302e482e3236342d48616c66546f6e652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ab9c7e95ea3e42f49f7cd189804e0e9c181602bf065', '{English}', 'The.Phenix.City.Story.1955.1080p.WEB-DL.DDP2.0.H.264-HalfTone', 'HalfTone', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.1080p.WEB-DL.DDP2.0.H.264-HalfTone.mp4", "size": 8589937757}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221232478, 4020, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1699, 100, 100, 53, 3, 977, 10413, 997, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xc9699b0ee267c201b2bf18e04aaa36e992c1cfeb', '\x64363a6c656e677468693835383939333737353765343a6e616d6536343a5468652e5068656e69782e436974792e53746f72792e313935352e31303830702e5745422d444c2e4444352e312e482e3236342d48616c66546f6e652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ab9c7e95ea3e42f49f7cd189804e0e9c181602bf065', '{English}', 'The.Phenix.City.Story.1955.1080p.WEB-DL.DD5.1.H.264-HalfTone', 'HalfTone', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.1080p.WEB-DL.DD5.1.H.264-HalfTone.mp4", "size": 8589937757}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 937 757 bytes
 Duration                               : 1:07:00
@@ -7178,8 +7285,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:07:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7195,7 +7302,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:07:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589937757, 4020, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589937757, 4020, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1700, 100, 100, 60, 4, 220, 11400, 998, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x2c73544f57133d8459dbffbe6b42b7908399e334', '\x64363a6c656e677468693332323132333239383865343a6e616d6536313a5468652e5068656e69782e436974792e53746f72792e313935352e343830702e4456442e783236342e4143332e322e302d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a0e3e8f7d5ff5d05b6fc102bd28f99661043723c765', '{English}', 'The.Phenix.City.Story.1955.480p.DVD.x264.AC3.2.0-LastReel', 'LastReel', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Phenix.City.Story.1955.480p.DVD.x264.AC3.2.0-LastReel.mkv", "size": 3221232988}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -7232,8 +7339,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:07:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7249,7 +7356,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:07:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221232988, 4020, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 3221232988, 4020, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
     (1701, 100, 100, 67, 5, 363, 12387, 999, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xce522bd7105c82f8cdbda4b5b43f2693fd26f8be', '\x64363a6c656e67746869333635303732323536393165343a6e616d6536333a4869732e4769726c2e4672696461792e313934302e32313630702e426c755261792e783236352e31306269742e4844522d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aa90336997a0a06abd81c3793b40611f87302c90b65', '{English}', 'His.Girl.Friday.1940.2160p.BluRay.x265.10bit.HDR-Streamwell', 'Streamwell', 'Large 2160p encode kept for archival fidelity, at the film''s full frame with the score in lossless surround.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.2160p.BluRay.x265.10bit.HDR-Streamwell.mkv", "size": 36507225691}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -7290,8 +7397,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:32:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7307,7 +7414,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507225691, 5520, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507225691, 5520, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1702, 100, 100, 74, 6, 506, 13374, 999, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x01098e84b7baf7b60e9196861c8e19bbe1f63279', '\x64363a6c656e677468693936363336383434343265343a6e616d6536323a4869732e4769726c2e4672696461792e313934302e32313630702e426c755261792e783236352e31306269742e4844522d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a0c6f174f718dbc4021150f40b02bbc174e5eb64565', '{English}', 'His.Girl.Friday.1940.2160p.BluRay.x265.10bit.HDR-NitrateSD', 'NitrateSD', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.2160p.BluRay.x265.10bit.HDR-NitrateSD.mkv", "size": 9663684442}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -7348,8 +7455,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7365,8 +7472,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663684442, 5520, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1703, 100, 100, 81, 7, 649, 2361, 999, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf041247c78fb6e6f222324f635bbdba07b9f0b24', '\x64353a66696c65736c64363a6c656e67746869353538333435373930333365343a706174686c33393a42444d565f32303236303430332d3133313131335f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a4869732e4769726c2e4672696461792e313934302e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d48616c66546f6e652e6e666f656565343a6e616d6537323a4869732e4769726c2e4672696461792e313934302e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d48616c66546f6e652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a3c8644c5abbbb1ce37d7a6bb0d9357bc4ae93dee65', '{English}', 'His.Girl.Friday.1940.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-HalfTone', 'HalfTone', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-131113_00-000000_000.m2ts", "size": 55834579033}, {"name": "His.Girl.Friday.1940.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-HalfTone.nfo", "size": 3216}], "parent_folder": "His.Girl.Friday.1940.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-HalfTone.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663684442, 5520, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1703, 100, 100, 81, 7, 649, 2361, 999, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x20748b25cde5a8328be9d5c87db8f79c14d7087e', '\x64353a66696c65736c64363a6c656e67746869353538333435373930333365343a706174686c33393a42444d565f32303236303430332d3133313131335f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37313a4869732e4769726c2e4672696461792e313934302e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d48616c66546f6e652e6e666f656565343a6e616d6537323a4869732e4769726c2e4672696461792e313934302e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d48616c66546f6e652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a3c8644c5abbbb1ce37d7a6bb0d9357bc4ae93dee65', '{English}', 'His.Girl.Friday.1940.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-HalfTone', 'HalfTone', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-131113_00-000000_000.m2ts", "size": 55834579033}, {"name": "His.Girl.Friday.1940.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-HalfTone.nfo", "size": 3216}], "parent_folder": "His.Girl.Friday.1940.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-HalfTone.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -7407,8 +7514,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:32:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7424,66 +7531,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834582249, 5520, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1704, 100, 100, 88, 2, 792, 3348, 999, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x387e8e44aa3988ade2ede35b4e392945a618e312', '\x64353a66696c65736c64363a6c656e677468693130383732333538303065343a706174686c34383a4869732e4769726c2e4672696461792e313934302e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353134313334363165343a706174686c34313a4869732e4769726c2e4672696461792e313934302e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373636353233393565343a706174686c33383a4869732e4769726c2e4672696461792e313934302e547261696c65722e31303830702e6d6b76656565343a6e616d6537353a4869732e4769726c2e4672696461792e313934302e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d4c6173745265656c31323a7069656365206c656e67746869313637373732313665363a70696563657332303ae49b1810fe3650a59631ea055fb5ccc7f9e35e6a65', '{English}', 'His.Girl.Friday.1940.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-LastReel', 'LastReel', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.Behind.the.Scenes.1080p.mkv", "size": 1087235800}, {"name": "His.Girl.Friday.1940.Featurette.1080p.mkv", "size": 551413461}, {"name": "His.Girl.Friday.1940.Trailer.1080p.mkv", "size": 176652395}], "parent_folder": "His.Girl.Friday.1940.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-LastReel"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834582249, 5520, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1704, 100, 100, 88, 2, 792, 3348, 999, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xc9aee1b9c6508bb10dfa390e8563904c09c71778', '\x64353a66696c65736c64363a6c656e677468693130383732333538303065343a706174686c34383a4869732e4769726c2e4672696461792e313934302e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353134313334363165343a706174686c34313a4869732e4769726c2e4672696461792e313934302e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373636353233393565343a706174686c33383a4869732e4769726c2e4672696461792e313934302e547261696c65722e31303830702e6d6b76656565343a6e616d6536323a4869732e4769726c2e4672696461792e313934302e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d4c6173745265656c31323a7069656365206c656e67746869313637373732313665363a70696563657332303ae49b1810fe3650a59631ea055fb5ccc7f9e35e6a65', '{English}', 'His.Girl.Friday.1940.EXTRAS.1080p.BluRay.x264.AC3.5.1-LastReel', 'LastReel', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.Behind.the.Scenes.1080p.mkv", "size": 1087235800}, {"name": "His.Girl.Friday.1940.Featurette.1080p.mkv", "size": 551413461}, {"name": "His.Girl.Friday.1940.Trailer.1080p.mkv", "size": 176652395}], "parent_folder": "His.Girl.Friday.1940.EXTRAS.1080p.BluRay.x264.AC3.5.1-LastReel"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 255 064 bytes
-Duration                               : 1:32:00
-Overall bit rate                       : 46 684 kb/s
-Movie name                             : His Girl Friday (1940)
+File size                              : 1 087 235 800 bytes
+Duration                               : 18 min 7 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : His Girl Friday (1940) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:32:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:32:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:32:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1815301656, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1705, 100, 100, 95, 3, 935, 4335, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x77c569ac3f347730ff5068c8170cf5b6257a5ac1', '\x64363a6c656e67746869323537363938303834373165343a6e616d6536353a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a25d2ae4f01a184996dda2b6aff1d0d58befd424765', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.x264.DTS-HD.MA.2.0-SilverHD', 'SilverHD', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.BluRay.x264.DTS-HD.MA.2.0-SilverHD.mkv", "size": 25769808471}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1815301656, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1705, 100, 100, 95, 3, 935, 4335, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x9c65d7ce612ad591a2e7c7b978773b290820cade', '\x64363a6c656e67746869323537363938303834373165343a6e616d6536353a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a25d2ae4f01a184996dda2b6aff1d0d58befd424765', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.x264.DTS-HD.MA.5.1-SilverHD', 'SilverHD', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.BluRay.x264.DTS-HD.MA.5.1-SilverHD.mkv", "size": 25769808471}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -7519,8 +7610,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:32:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7536,8 +7627,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769808471, 5520, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1706, 100, 100, 102, 4, 178, 5322, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbe2bd6bb8dc9eac749a55a962f986e9f12d84625', '\x64363a6c656e677468693432393439363831353065343a6e616d6536333a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e783236342e4454532e322e302d477261696e4b6565706572732e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a65234e1aeb457a97ee9a400d24a4667ee6b8b91d65', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.x264.DTS.2.0-GrainKeepers', 'GrainKeepers', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.BluRay.x264.DTS.2.0-GrainKeepers.mkv", "size": 4294968150}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769808471, 5520, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1706, 100, 100, 102, 4, 178, 5322, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x53361dad2de8313374591f0f8d9d52084f54cda9', '\x64363a6c656e677468693432393439363831353065343a6e616d6536333a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e783236342e4454532e352e312d477261696e4b6565706572732e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a65234e1aeb457a97ee9a400d24a4667ee6b8b91d65', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.x264.DTS.5.1-GrainKeepers', 'GrainKeepers', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.BluRay.x264.DTS.5.1-GrainKeepers.mkv", "size": 4294968150}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -7573,8 +7664,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7590,8 +7681,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294968150, 5520, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1707, 100, 100, 109, 5, 321, 6309, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xcb821d14b7c70e09d63fc74eb5c70a5e681a9332', '\x64353a66696c65736c64363a6c656e67746869333433353937343335373365343a706174686c33393a42444d565f32303236303430372d3134303335375f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36333a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d50616e6368726f2e6e666f656565343a6e616d6536343a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d50616e6368726f2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a31486e470dcd9c88c5ee4cf525c04870cc78abdb65', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.REMUX.AVC.DTS.2.0-Panchro', 'Panchro', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-140357_00-000000_000.m2ts", "size": 34359743573}, {"name": "His.Girl.Friday.1940.1080p.BluRay.REMUX.AVC.DTS.2.0-Panchro.nfo", "size": 3216}], "parent_folder": "His.Girl.Friday.1940.1080p.BluRay.REMUX.AVC.DTS.2.0-Panchro.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294968150, 5520, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1707, 100, 100, 109, 5, 321, 6309, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb75a6d972753507ddddc716bb0b61acf209384c5', '\x64353a66696c65736c64363a6c656e67746869333433353937343335373365343a706174686c33393a42444d565f32303236303430372d3134303335375f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36333a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d50616e6368726f2e6e666f656565343a6e616d6536343a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d50616e6368726f2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a31486e470dcd9c88c5ee4cf525c04870cc78abdb65', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.AVC.DTS-HD.MA.5.1-Panchro', 'Panchro', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-140357_00-000000_000.m2ts", "size": 34359743573}, {"name": "His.Girl.Friday.1940.1080p.BluRay.AVC.DTS-HD.MA.5.1-Panchro.nfo", "size": 3216}], "parent_folder": "His.Girl.Friday.1940.1080p.BluRay.AVC.DTS-HD.MA.5.1-Panchro.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -7628,8 +7719,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:32:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7645,8 +7736,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359746789, 5520, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1708, 100, 100, 116, 6, 464, 7296, 1001, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xc82c330116d28c3c373338e9e3d6bc0ffc924857', '\x64363a6c656e67746869313238383439303332353265343a6e616d6535383a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e783236342e4143332e322e302d4844477261696e2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a6226e54c9b24921dda49f1bb1225e0073d6b2e0765', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.x264.AC3.2.0-HDGrain', 'HDGrain', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.BluRay.x264.AC3.2.0-HDGrain.mkv", "size": 12884903252}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359746789, 5520, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1708, 100, 100, 116, 6, 464, 7296, 1000, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x77153148846ef2c128fb549346ce1e25a5c7bf0d', '\x64363a6c656e67746869313238383439303332353265343a6e616d6535383a4869732e4769726c2e4672696461792e313934302e31303830702e426c755261792e783236342e4143332e352e312d4844477261696e2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a6226e54c9b24921dda49f1bb1225e0073d6b2e0765', '{English}', 'His.Girl.Friday.1940.1080p.BluRay.x264.AC3.5.1-HDGrain', 'HDGrain', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.BluRay.x264.AC3.5.1-HDGrain.mkv", "size": 12884903252}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -7682,8 +7773,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7699,62 +7790,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884903252, 5520, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1709, 100, 100, 123, 7, 607, 8283, 1002, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x58a295c749815e65c64803392716cc720d21362a', '\x64363a6c656e67746869313837373634353165343a6e616d6533323a4869732e4769726c2e4672696461792e313934302e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303a1959dfbeb89df9a5e18c2eea7d4aef865b90691065', '{English}', 'His.Girl.Friday.1940.BluRay.BOOKLET.PDF-Streamwell', 'Streamwell', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.Booklet.pdf", "size": 18776451}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 874 899 bytes
-Duration                               : 1:32:00
-Overall bit rate                       : 24 898 kb/s
-Movie name                             : His Girl Friday (1940)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:32:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:32:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 18776451, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1710, 100, 100, 40, 2, 750, 9270, 1003, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x4bedeb38109f3f6c34526b431468950f5346c7b6', '\x64363a6c656e677468693936363336373832393065343a6e616d6536303a4869732e4769726c2e4672696461792e313934302e31303830702e5745422d444c2e444450322e302e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303adafb197842fe190be498ee7b2f8df8664b32165865', '{English}', 'His.Girl.Friday.1940.1080p.WEB-DL.DDP2.0.H.264-NitrateSD', 'NitrateSD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.WEB-DL.DDP2.0.H.264-NitrateSD.mp4", "size": 9663678290}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884903252, 5520, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1709, 100, 100, 123, 7, 607, 8283, 1002, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x58a295c749815e65c64803392716cc720d21362a', '\x64363a6c656e67746869313837373634353165343a6e616d6533323a4869732e4769726c2e4672696461792e313934302e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303a1959dfbeb89df9a5e18c2eea7d4aef865b90691065', '{English}', 'His.Girl.Friday.1940.BluRay.BOOKLET.PDF-Streamwell', 'Streamwell', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.Booklet.pdf", "size": 18776451}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 18776451, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1710, 100, 100, 40, 2, 750, 9270, 1003, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x04c0ca32ed7a43923e93fe2c16138526f3435b7f', '\x64363a6c656e677468693936363336373832393065343a6e616d6535393a4869732e4769726c2e4672696461792e313934302e31303830702e5745422d444c2e4444352e312e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303adafb197842fe190be498ee7b2f8df8664b32165865', '{English}', 'His.Girl.Friday.1940.1080p.WEB-DL.DD5.1.H.264-NitrateSD', 'NitrateSD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.1080p.WEB-DL.DD5.1.H.264-NitrateSD.mp4", "size": 9663678290}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 678 290 bytes
 Duration                               : 1:32:00
@@ -7788,8 +7826,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7805,7 +7843,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663678290, 5520, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663678290, 5520, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1711, 100, 100, 47, 3, 893, 10257, 1003, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xffa819372cefa52d3fe186a10379c847c2dc7cdf', '\x64363a6c656e677468693231343734383938373365343a6e616d6535313a4869732e4769726c2e4672696461792e313934302e373230702e5745422d444c2e482e3236342d48616c66546f6e652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a0bf16b228b66df8cd0bfb53451d8c5bafac8d81665', '{English}', 'His.Girl.Friday.1940.720p.WEB-DL.H.264-HalfTone', 'HalfTone', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.720p.WEB-DL.H.264-HalfTone.mp4", "size": 2147489873}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 489 873 bytes
@@ -7840,8 +7878,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7857,7 +7895,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147489873, 5520, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147489873, 5520, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1712, 100, 100, 54, 4, 136, 11244, 1004, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\x5306a03acf6051635c146cfe381efe8bd69b5144', '\x64363a6c656e677468693432393439363936383065343a6e616d6535353a4869732e4769726c2e4672696461792e313934302e343830702e4456442e783236342e4143332e322e302d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a1e4830ff8f850b7b76ec1f363f4a7af81b0ecade65', '{English}', 'His.Girl.Friday.1940.480p.DVD.x264.AC3.2.0-LastReel', 'LastReel', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "His.Girl.Friday.1940.480p.DVD.x264.AC3.2.0-LastReel.mkv", "size": 4294969680}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -7894,8 +7932,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:32:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -7911,8 +7949,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:32:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969680, 5520, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1713, 100, 100, 61, 5, 279, 12231, 1005, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1dbfda54a84e2058b5d498544f4a80f46e0e5c0f', '\x64353a66696c65736c64363a6c656e67746869343038303231393630343765343a706174686c33393a42444d565f32303236303430312d3135323330335f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d4e69747261746553442e6e666f656565343a6e616d6537313a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d4e69747261746553442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a281ada4562fa5d6d6fd4c57f7b95971f24aa97a765', '{English}', 'Shock.Corridor.1963.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-NitrateSD', 'NitrateSD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-152303_00-000000_000.m2ts", "size": 40802196047}, {"name": "Shock.Corridor.1963.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-NitrateSD.nfo", "size": 3216}], "parent_folder": "Shock.Corridor.1963.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-NitrateSD.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969680, 5520, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1713, 100, 100, 61, 5, 279, 12231, 1005, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x8186303ca20112d55425943d1ec94829d2f25ea1', '\x64353a66696c65736c64363a6c656e67746869343038303231393630343765343a706174686c33393a42444d565f32303236303430312d3135323330335f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4e69747261746553442e6e666f656565343a6e616d6536353a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4e69747261746553442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a281ada4562fa5d6d6fd4c57f7b95971f24aa97a765', '{English}', 'Shock.Corridor.1963.1080p.BluRay.AVC.DTS-HD.MA.5.1-NitrateSD', 'NitrateSD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-152303_00-000000_000.m2ts", "size": 40802196047}, {"name": "Shock.Corridor.1963.1080p.BluRay.AVC.DTS-HD.MA.5.1-NitrateSD.nfo", "size": 3216}], "parent_folder": "Shock.Corridor.1963.1080p.BluRay.AVC.DTS-HD.MA.5.1-NitrateSD.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -7949,8 +7987,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -7966,8 +8004,64 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802199263, 5040, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1714, 100, 100, 68, 6, 422, 13218, 1005, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xc17d1d82eaa745375ff6f97fda21eb6b8060c9a2', '\x64363a6c656e67746869323336323233323330323265343a6e616d6536343a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a6cf4e75ad68e440ab85c88963257b431ede0904165', '{English}', 'Shock.Corridor.1963.1080p.BluRay.x264.DTS-HD.MA.2.0-HalfTone', 'HalfTone', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.BluRay.x264.DTS-HD.MA.2.0-HalfTone.mkv", "size": 23622323022}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802199263, 5040, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2284, 100, 100, 58, 4, 389, 5120, 1005, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\xfe09edad8ef7ffc87cf27080bbfc3fe500ba7aa9', '\x64353a66696c65736c64363a6c656e67746869333931373031313132393265343a706174686c37303a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d4b696e6573636f70652e6d6b76656565343a6e616d6536363a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d4b696e6573636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303adeac7ace6a72a4f414deb9bd358a1451e26395e665', '{English}', 'Shock.Corridor.1963.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope', 'Kinescope', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope.mkv", "size": 39170111292}], "parent_folder": "Shock.Corridor.1963.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Blu-ray
+Codec ID                               : A03800
+Codec ID/Info                          : Blu-ray (BD)
+File size                              : 39 170 111 292 bytes
+Duration                               : 1:24:00
+Overall bit rate                       : 64 765 kb/s
+Movie name                             : Shock Corridor (1963)
+Writing application                    : MakeMKV v1.16.0
+Writing library                        : libbluray+libudfread (MKVToolNix)
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1:24:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.85 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 1:24:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1:24:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 39170111292, 5040, 'dts', 4000, 'Lossless', '5.1', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1714, 100, 100, 68, 6, 422, 13218, 1005, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x8503e2e1d8c6ecf9445d493aaf92d18684d8b18a', '\x64363a6c656e67746869323336323233323330323265343a6e616d6536343a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a6cf4e75ad68e440ab85c88963257b431ede0904165', '{English}', 'Shock.Corridor.1963.1080p.BluRay.x264.DTS-HD.MA.5.1-HalfTone', 'HalfTone', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.BluRay.x264.DTS-HD.MA.5.1-HalfTone.mkv", "size": 23622323022}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -8003,8 +8097,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -8020,8 +8114,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622323022, 5040, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1715, 100, 100, 75, 7, 565, 2205, 1005, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x406395ed128a4e9cfe4b5b00382a3ec161379c5c', '\x64363a6c656e677468693332323132333237313765343a6e616d6535383a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e783236342e4454532e322e302d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a07058df3e9610763b263736b7e6c7ee595dce7d065', '{English}', 'Shock.Corridor.1963.1080p.BluRay.x264.DTS.2.0-LastReel', 'LastReel', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.BluRay.x264.DTS.2.0-LastReel.mkv", "size": 3221232717}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622323022, 5040, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1715, 100, 100, 75, 7, 565, 2205, 1005, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xddcb834a3c544edbd9e2e628a95117d3df4bcc4e', '\x64363a6c656e677468693332323132333237313765343a6e616d6535383a53686f636b2e436f727269646f722e313936332e31303830702e426c755261792e783236342e4454532e352e312d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a07058df3e9610763b263736b7e6c7ee595dce7d065', '{English}', 'Shock.Corridor.1963.1080p.BluRay.x264.DTS.5.1-LastReel', 'LastReel', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.BluRay.x264.DTS.5.1-LastReel.mkv", "size": 3221232717}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -8057,8 +8151,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8074,8 +8168,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221232717, 5040, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1716, 100, 100, 82, 2, 708, 3192, 1006, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbc6623c892d9a859f4f838bf171d997fd71c52a3', '\x64363a6c656e677468693835383939333739393665343a6e616d6535383a53686f636b2e436f727269646f722e313936332e31303830702e5745422d444c2e444450322e302e482e3236342d53696c76657248442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a20503efc974242dedc84ec966d173f5cc095a4cf65', '{English}', 'Shock.Corridor.1963.1080p.WEB-DL.DDP2.0.H.264-SilverHD', 'SilverHD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.WEB-DL.DDP2.0.H.264-SilverHD.mp4", "size": 8589937996}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221232717, 5040, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1716, 100, 100, 82, 2, 708, 3192, 1006, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x503d4e982e2ce70d04ba667340dad655abc8cdf4', '\x64363a6c656e677468693835383939333739393665343a6e616d6535373a53686f636b2e436f727269646f722e313936332e31303830702e5745422d444c2e4444352e312e482e3236342d53696c76657248442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a20503efc974242dedc84ec966d173f5cc095a4cf65', '{English}', 'Shock.Corridor.1963.1080p.WEB-DL.DD5.1.H.264-SilverHD', 'SilverHD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.1080p.WEB-DL.DD5.1.H.264-SilverHD.mp4", "size": 8589937996}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 937 996 bytes
 Duration                               : 1:24:00
@@ -8109,8 +8203,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8126,7 +8220,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589937996, 5040, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589937996, 5040, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1717, 100, 100, 89, 3, 851, 4179, 1007, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5efc62a463c9cf5aa8c9cef33a129ee7a9b5ce65', '\x64363a6c656e677468693332323132333332323765343a6e616d6535383a53686f636b2e436f727269646f722e313936332e343830702e4456442e783236342e4143332e322e302d477261696e4b6565706572732e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a4c60b833932f12602b2a0b87765bd811a4b2c27365', '{English}', 'Shock.Corridor.1963.480p.DVD.x264.AC3.2.0-GrainKeepers', 'GrainKeepers', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Shock.Corridor.1963.480p.DVD.x264.AC3.2.0-GrainKeepers.mkv", "size": 3221233227}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -8163,8 +8257,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8180,7 +8274,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221233227, 5040, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 3221233227, 5040, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
     (1718, 100, 100, 96, 4, 994, 5166, 1008, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1c23263b9e328bdb2324ff8f1ebf8d10b5e20c24', '\x64363a6c656e67746869333635303732323539333065343a6e616d6536303a4d792e4d616e2e476f64667265792e313933362e32313630702e426c755261792e783236352e31306269742e4844522d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a088d1d7efec4843b2a4c44d14dba81de1709b0b165', '{English}', 'My.Man.Godfrey.1936.2160p.BluRay.x265.10bit.HDR-HalfTone', 'HalfTone', 'Large 2160p encode kept for archival fidelity, at the film''s full frame with the score in lossless surround.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.2160p.BluRay.x265.10bit.HDR-HalfTone.mkv", "size": 36507225930}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -8221,8 +8315,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -8238,7 +8332,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507225930, 5640, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507225930, 5640, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1719, 100, 100, 103, 5, 237, 6153, 1008, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7631913e1ed478bf80efcdb2bb6b207086c0419f', '\x64363a6c656e677468693936363336373634383965343a6e616d6536303a4d792e4d616e2e476f64667265792e313933362e32313630702e426c755261792e783236352e31306269742e4844522d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac5c5077c05e855c6e8ab3ecba38f350c06a31e2265', '{English}', 'My.Man.Godfrey.1936.2160p.BluRay.x265.10bit.HDR-LastReel', 'LastReel', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.2160p.BluRay.x265.10bit.HDR-LastReel.mkv", "size": 9663676489}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -8279,8 +8373,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8296,8 +8390,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663676489, 5640, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1720, 100, 100, 110, 6, 380, 7140, 1008, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6cdad2b3786302e25aac536fcee5b12380999e19', '\x64353a66696c65736c64363a6c656e67746869353538333435373932373265343a706174686c33393a42444d565f32303236303430332d3136353532305f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a4d792e4d616e2e476f64667265792e313933362e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d53696c76657248442e6e666f656565343a6e616d6537313a4d792e4d616e2e476f64667265792e313933362e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d53696c76657248442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a656cfe969125b3421eb589f295a45635520eb60a65', '{English}', 'My.Man.Godfrey.1936.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-SilverHD', 'SilverHD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-165520_00-000000_000.m2ts", "size": 55834579272}, {"name": "My.Man.Godfrey.1936.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-SilverHD.nfo", "size": 3216}], "parent_folder": "My.Man.Godfrey.1936.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-SilverHD.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663676489, 5640, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1720, 100, 100, 110, 6, 380, 7140, 1008, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x09b6fded3063ce235d756f2fc31a8ce7c9806398', '\x64353a66696c65736c64363a6c656e67746869353538333435373932373265343a706174686c33393a42444d565f32303236303430332d3136353532305f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a4d792e4d616e2e476f64667265792e313933362e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d53696c76657248442e6e666f656565343a6e616d6537313a4d792e4d616e2e476f64667265792e313933362e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d53696c76657248442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a656cfe969125b3421eb589f295a45635520eb60a65', '{English}', 'My.Man.Godfrey.1936.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-SilverHD', 'SilverHD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-165520_00-000000_000.m2ts", "size": 55834579272}, {"name": "My.Man.Godfrey.1936.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-SilverHD.nfo", "size": 3216}], "parent_folder": "My.Man.Godfrey.1936.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-SilverHD.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -8338,8 +8432,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -8355,66 +8449,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834582488, 5640, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1721, 100, 100, 117, 7, 523, 8127, 1008, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xef911b269a0ad8a67db52e2978e3df0f15d8fb7e', '\x64353a66696c65736c64363a6c656e677468693130383733373034323365343a706174686c34373a4d792e4d616e2e476f64667265792e313933362e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353135343830383465343a706174686c34303a4d792e4d616e2e476f64667265792e313933362e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373637383730313865343a706174686c33373a4d792e4d616e2e476f64667265792e313933362e547261696c65722e31303830702e6d6b76656565343a6e616d6537383a4d792e4d616e2e476f64667265792e313933362e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d477261696e4b65657065727331323a7069656365206c656e67746869313637373732313665363a70696563657332303aac065508ca9724c87826b7e4694bdd03812888ee65', '{English}', 'My.Man.Godfrey.1936.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-GrainKeepers', 'GrainKeepers', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.Behind.the.Scenes.1080p.mkv", "size": 1087370423}, {"name": "My.Man.Godfrey.1936.Featurette.1080p.mkv", "size": 551548084}, {"name": "My.Man.Godfrey.1936.Trailer.1080p.mkv", "size": 176787018}], "parent_folder": "My.Man.Godfrey.1936.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-GrainKeepers"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834582488, 5640, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1721, 100, 100, 117, 7, 523, 8127, 1008, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6a56b11e4ab271e0405ce26ecbb5d1f02e4fbe32', '\x64353a66696c65736c64363a6c656e677468693130383733373034323365343a706174686c34373a4d792e4d616e2e476f64667265792e313933362e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353135343830383465343a706174686c34303a4d792e4d616e2e476f64667265792e313933362e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373637383730313865343a706174686c33373a4d792e4d616e2e476f64667265792e313933362e547261696c65722e31303830702e6d6b76656565343a6e616d6536353a4d792e4d616e2e476f64667265792e313933362e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d477261696e4b65657065727331323a7069656365206c656e67746869313637373732313665363a70696563657332303aac065508ca9724c87826b7e4694bdd03812888ee65', '{English}', 'My.Man.Godfrey.1936.EXTRAS.1080p.BluRay.x264.AC3.5.1-GrainKeepers', 'GrainKeepers', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.Behind.the.Scenes.1080p.mkv", "size": 1087370423}, {"name": "My.Man.Godfrey.1936.Featurette.1080p.mkv", "size": 551548084}, {"name": "My.Man.Godfrey.1936.Trailer.1080p.mkv", "size": 176787018}], "parent_folder": "My.Man.Godfrey.1936.EXTRAS.1080p.BluRay.x264.AC3.5.1-GrainKeepers"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 255 303 bytes
-Duration                               : 1:34:00
-Overall bit rate                       : 45 691 kb/s
-Movie name                             : My Man Godfrey (1936)
+File size                              : 1 087 370 423 bytes
+Duration                               : 18 min 7 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : My Man Godfrey (1936) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:34:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:34:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1815705525, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1722, 100, 100, 124, 2, 666, 9114, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x633767f425b0e72a184861552ffc14240ed5eba7', '\x64363a6c656e67746869323537363938303837313065343a6e616d6536333a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d50616e6368726f2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad720dc6f656f662a56dc8b92ccb3df163d60b33e65', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.x264.DTS-HD.MA.2.0-Panchro', 'Panchro', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.BluRay.x264.DTS-HD.MA.2.0-Panchro.mkv", "size": 25769808710}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1815705525, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1722, 100, 100, 124, 2, 666, 9114, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x936c1dd7744ffe1fcc505395fa687e7656553373', '\x64363a6c656e67746869323537363938303837313065343a6e616d6536333a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d50616e6368726f2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad720dc6f656f662a56dc8b92ccb3df163d60b33e65', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.x264.DTS-HD.MA.5.1-Panchro', 'Panchro', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.BluRay.x264.DTS-HD.MA.5.1-Panchro.mkv", "size": 25769808710}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -8450,8 +8528,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -8467,8 +8545,62 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769808710, 5640, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1723, 100, 100, 41, 3, 809, 10101, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x2eaedf1c44d43eb15c9e2947bb269438c9775957', '\x64363a6c656e677468693432393439363833383965343a6e616d6535373a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e783236342e4454532e322e302d4844477261696e2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac15f70d2604507823ac00c60c925a73fcbdfb2a965', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.x264.DTS.2.0-HDGrain', 'HDGrain', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.BluRay.x264.DTS.2.0-HDGrain.mkv", "size": 4294968389}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769808710, 5640, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2277, 100, 100, 41, 3, 212, 3870, 1008, '2026-04-14 18:30:00+00', '2026-04-14 18:30:00+00', 1, NULL, NULL, '\x9a8b9fffe3f0b162216bd40cd431e6d5b954c8f6', '\x64353a66696c65736c64363a6c656e67746869313933323733353635333265343a706174686c37383a4d792e4d616e2e476f64667265792e313933362e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4f7274686f6368726f6d652e6d6b76656565343a6e616d6537343a4d792e4d616e2e476f64667265792e313933362e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4f7274686f6368726f6d6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a34b0378defaa6f5d7124747a3a5f52ed8486d1bc65', '{English}', 'My.Man.Godfrey.1936.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome', 'Orthochrome', '1080p SDR encode of the 4K remaster, tone-mapped from the HDR10 grade.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome.mkv", "size": 19327356532}], "parent_folder": "My.Man.Godfrey.1936.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Matroska v4
+File size                              : 19 327 356 532 bytes
+Duration                               : 1:34:00
+Overall bit rate                       : 36 553 kb/s
+Movie name                             : My Man Godfrey (1936)
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1:34:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 1:34:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1:34:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 19327356532, 5640, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1723, 100, 100, 41, 3, 809, 10101, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb8350c2ea74367438bbbba4104a54dda5fb93700', '\x64363a6c656e677468693432393439363833383965343a6e616d6535373a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e783236342e4454532e352e312d4844477261696e2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac15f70d2604507823ac00c60c925a73fcbdfb2a965', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.x264.DTS.5.1-HDGrain', 'HDGrain', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.BluRay.x264.DTS.5.1-HDGrain.mkv", "size": 4294968389}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -8504,8 +8636,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8521,8 +8653,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294968389, 5640, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1724, 100, 100, 48, 4, 952, 11088, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xc8e02d8f991f064efc6f675e105dd0a9556d65bc', '\x64353a66696c65736c64363a6c656e67746869333433353937343338313265343a706174686c33393a42444d565f32303236303430372d3137343830345f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4b696e6573636f70652e6e666f656565343a6e616d6536353a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4b696e6573636f70652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a2ea090f93bf05cc8694d9235dbbcd7e6d5a6085b65', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.REMUX.AVC.DTS.2.0-Kinescope', 'Kinescope', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-174804_00-000000_000.m2ts", "size": 34359743812}, {"name": "My.Man.Godfrey.1936.1080p.BluRay.REMUX.AVC.DTS.2.0-Kinescope.nfo", "size": 3216}], "parent_folder": "My.Man.Godfrey.1936.1080p.BluRay.REMUX.AVC.DTS.2.0-Kinescope.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294968389, 5640, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1724, 100, 100, 48, 4, 952, 11088, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbe76b1ca22234e291392c16e96e997c10550114b', '\x64353a66696c65736c64363a6c656e67746869333433353937343338313265343a706174686c33393a42444d565f32303236303430372d3137343830345f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4b696e6573636f70652e6e666f656565343a6e616d6536353a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4b696e6573636f70652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a2ea090f93bf05cc8694d9235dbbcd7e6d5a6085b65', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.AVC.DTS-HD.MA.5.1-Kinescope', 'Kinescope', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-174804_00-000000_000.m2ts", "size": 34359743812}, {"name": "My.Man.Godfrey.1936.1080p.BluRay.AVC.DTS-HD.MA.5.1-Kinescope.nfo", "size": 3216}], "parent_folder": "My.Man.Godfrey.1936.1080p.BluRay.AVC.DTS-HD.MA.5.1-Kinescope.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -8559,8 +8691,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -8576,8 +8708,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359747028, 5640, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1725, 100, 100, 55, 5, 195, 12075, 1010, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe4b808bec3c5de933fee7995a879e25869427eec', '\x64363a6c656e67746869313238383439303334393165343a6e616d6535383a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e783236342e4143332e322e302d42696f73636f70652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a66b211b5aa023e1299336ab68ca6b7df5d52ad6a65', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.x264.AC3.2.0-Bioscope', 'Bioscope', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.BluRay.x264.AC3.2.0-Bioscope.mkv", "size": 12884903491}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359747028, 5640, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1725, 100, 100, 55, 5, 195, 12075, 1009, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x732ae6dd1650ba585a1925477bc25212d563a86a', '\x64363a6c656e67746869313238383439303334393165343a6e616d6535383a4d792e4d616e2e476f64667265792e313933362e31303830702e426c755261792e783236342e4143332e352e312d42696f73636f70652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a66b211b5aa023e1299336ab68ca6b7df5d52ad6a65', '{English}', 'My.Man.Godfrey.1936.1080p.BluRay.x264.AC3.5.1-Bioscope', 'Bioscope', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.BluRay.x264.AC3.5.1-Bioscope.mkv", "size": 12884903491}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -8613,8 +8745,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8630,62 +8762,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884903491, 5640, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1726, 100, 100, 62, 6, 338, 13062, 1011, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x28c850f017aefc9ed905c244a90904b18abce6f4', '\x64363a6c656e67746869313839313130373465343a6e616d6533313a4d792e4d616e2e476f64667265792e313933362e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303a4ea1d9fe94529ffebf6a9ed9a500ffc34d6d5ede65', '{English}', 'My.Man.Godfrey.1936.BluRay.BOOKLET.PDF-HalfTone', 'HalfTone', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.Booklet.pdf", "size": 18911074}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 875 138 bytes
-Duration                               : 1:34:00
-Overall bit rate                       : 24 369 kb/s
-Movie name                             : My Man Godfrey (1936)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:34:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:34:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 18911074, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1727, 100, 100, 69, 7, 481, 2049, 1012, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0a4b69a4b37e1a5911256de65e27820e2e5c8a41', '\x64363a6c656e677468693936363336373835323965343a6e616d6535383a4d792e4d616e2e476f64667265792e313933362e31303830702e5745422d444c2e444450322e302e482e3236342d4c6173745265656c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a8a19c415e5dcd6b0d8eefee43e4dcb84d76bcd3b65', '{English}', 'My.Man.Godfrey.1936.1080p.WEB-DL.DDP2.0.H.264-LastReel', 'LastReel', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.WEB-DL.DDP2.0.H.264-LastReel.mp4", "size": 9663678529}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884903491, 5640, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1726, 100, 100, 62, 6, 338, 13062, 1011, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x28c850f017aefc9ed905c244a90904b18abce6f4', '\x64363a6c656e67746869313839313130373465343a6e616d6533313a4d792e4d616e2e476f64667265792e313933362e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303a4ea1d9fe94529ffebf6a9ed9a500ffc34d6d5ede65', '{English}', 'My.Man.Godfrey.1936.BluRay.BOOKLET.PDF-HalfTone', 'HalfTone', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.Booklet.pdf", "size": 18911074}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 18911074, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1727, 100, 100, 69, 7, 481, 2049, 1012, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf8930aff5c5dead1e1b4fba0aa336fab360f25ce', '\x64363a6c656e677468693936363336373835323965343a6e616d6535373a4d792e4d616e2e476f64667265792e313933362e31303830702e5745422d444c2e4444352e312e482e3236342d4c6173745265656c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a8a19c415e5dcd6b0d8eefee43e4dcb84d76bcd3b65', '{English}', 'My.Man.Godfrey.1936.1080p.WEB-DL.DD5.1.H.264-LastReel', 'LastReel', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.1080p.WEB-DL.DD5.1.H.264-LastReel.mp4", "size": 9663678529}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 678 529 bytes
 Duration                               : 1:34:00
@@ -8719,8 +8798,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8736,7 +8815,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663678529, 5640, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663678529, 5640, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1728, 100, 100, 76, 2, 624, 3036, 1012, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1d3d052de3bb48b9134f184342d8c0e2ac4497dc', '\x64363a6c656e677468693231343734393031313265343a6e616d6535303a4d792e4d616e2e476f64667265792e313933362e373230702e5745422d444c2e482e3236342d53696c76657248442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a7968247fd6726f0b02624313bc2c80c2cf48b77f65', '{English}', 'My.Man.Godfrey.1936.720p.WEB-DL.H.264-SilverHD', 'SilverHD', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.720p.WEB-DL.H.264-SilverHD.mp4", "size": 2147490112}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 490 112 bytes
@@ -8771,8 +8850,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8788,7 +8867,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147490112, 5640, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147490112, 5640, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1729, 100, 100, 83, 3, 767, 4023, 1013, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\xbf9d0d8245775c8133d317905577250a082aecc5', '\x64363a6c656e677468693432393439363939313965343a6e616d6535383a4d792e4d616e2e476f64667265792e313933362e343830702e4456442e783236342e4143332e322e302d477261696e4b6565706572732e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a4c8665608fdd6fcc1e40e73e5ce80c588f3da74465', '{English}', 'My.Man.Godfrey.1936.480p.DVD.x264.AC3.2.0-GrainKeepers', 'GrainKeepers', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "My.Man.Godfrey.1936.480p.DVD.x264.AC3.2.0-GrainKeepers.mkv", "size": 4294969919}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -8825,8 +8904,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:34:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8842,7 +8921,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969919, 5640, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 4294969919, 5640, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
     (1752, 100, 100, 64, 2, 456, 2724, 1026, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7cc8a996becb6df06ba9547f9980584b2d883b49', '\x64363a6c656e67746869333635303732323634303865343a6e616d6535323a436861726164652e313936332e32313630702e426c755261792e783236352e31306269742e4844522d50616e6368726f2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303af12100c8165527c96132774e6770ad81898ca68e65', '{English}', 'Charade.1963.2160p.BluRay.x265.10bit.HDR-Panchro', 'Panchro', 'Large 2160p encode kept for archival fidelity, at the film''s full frame with the score in lossless surround.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.2160p.BluRay.x265.10bit.HDR-Panchro.mkv", "size": 36507226408}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -8883,8 +8962,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -8900,7 +8979,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507226408, 6780, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507226408, 6780, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1753, 100, 100, 71, 3, 599, 3711, 1026, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x19105537d95e38f2898a896acac70824afdd9d1f', '\x64363a6c656e677468693936363336373639363765343a6e616d6535323a436861726164652e313936332e32313630702e426c755261792e783236352e31306269742e4844522d4844477261696e2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a54ef1601e7ae7ddd44216e2b56417e706e64b07b65', '{English}', 'Charade.1963.2160p.BluRay.x265.10bit.HDR-HDGrain', 'HDGrain', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.2160p.BluRay.x265.10bit.HDR-HDGrain.mkv", "size": 9663676967}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -8941,8 +9020,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -8958,8 +9037,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663676967, 6780, 'dts', 768, '192', '2.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1754, 100, 100, 78, 4, 742, 4698, 1026, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xfd9076c0a815cf1e04383682d13940d879ec5c9f', '\x64353a66696c65736c64363a6c656e67746869353538333435373937353065343a706174686c33393a42444d565f32303236303430332d3134323333345f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a436861726164652e313936332e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4b696e6573636f70652e6e666f656565343a6e616d6536353a436861726164652e313936332e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4b696e6573636f70652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a3fbfb7ca72aee9421be13eec6d54e27b3ae2b0b665', '{English}', 'Charade.1963.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Kinescope', 'Kinescope', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-142334_00-000000_000.m2ts", "size": 55834579750}, {"name": "Charade.1963.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Kinescope.nfo", "size": 3216}], "parent_folder": "Charade.1963.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Kinescope.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663676967, 6780, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1754, 100, 100, 78, 4, 742, 4698, 1026, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf5ee90e9b85bb22df9011824e1d1bff1a2068330', '\x64353a66696c65736c64363a6c656e67746869353538333435373937353065343a706174686c33393a42444d565f32303236303430332d3134323333345f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a436861726164652e313936332e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4b696e6573636f70652e6e666f656565343a6e616d6536353a436861726164652e313936332e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4b696e6573636f70652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a3fbfb7ca72aee9421be13eec6d54e27b3ae2b0b665', '{English}', 'Charade.1963.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Kinescope', 'Kinescope', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-142334_00-000000_000.m2ts", "size": 55834579750}, {"name": "Charade.1963.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Kinescope.nfo", "size": 3216}], "parent_folder": "Charade.1963.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Kinescope.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -9000,8 +9079,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9017,17 +9096,19 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834582966, 6780, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1755, 100, 100, 85, 5, 885, 5685, 1026, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x9c360dbabfe538d4e795b480b061b6c63b241775', '\x64353a66696c65736c64363a6c656e677468693130383736333936363965343a706174686c34303a436861726164652e313936332e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353138313733333065343a706174686c33333a436861726164652e313936332e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373730353632363465343a706174686c33303a436861726164652e313936332e547261696c65722e31303830702e6d6b76656565343a6e616d6536373a436861726164652e313936332e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d42696f73636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303aa0a7ff50e7b1cf06bf0b738af6a2ff3ce920d17c65', '{English}', 'Charade.1963.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-Bioscope', 'Bioscope', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Charade.1963.Behind.the.Scenes.1080p.mkv", "size": 1087639669}, {"name": "Charade.1963.Featurette.1080p.mkv", "size": 551817330}, {"name": "Charade.1963.Trailer.1080p.mkv", "size": 177056264}], "parent_folder": "Charade.1963.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-Bioscope"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834582966, 6780, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (2285, 100, 100, 58, 4, 389, 5120, 1026, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\xb05db3bd50f58235a7306e775e466dc6700d6d92', '\x64353a66696c65736c64363a6c656e67746869353336303131393936343765343a706174686c37303a436861726164652e313936332e32313630702e426c755261792e52454d55582e48445231302e484556432e4454532d48442e4d412e352e312d43656c6c756c6f69642e6d6b76656565343a6e616d6536363a436861726164652e313936332e32313630702e426c755261792e52454d55582e48445231302e484556432e4454532d48442e4d412e352e312d43656c6c756c6f696431323a7069656365206c656e67746869313637373732313665363a70696563657332303ad768feb7798a8bd0c5bf9294d6c66c878063a58965', '{English}', 'Charade.1963.2160p.BluRay.REMUX.HDR10.HEVC.DTS-HD.MA.5.1-Celluloid', 'Celluloid', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.2160p.BluRay.REMUX.HDR10.HEVC.DTS-HD.MA.5.1-Celluloid.mkv", "size": 53601199647}], "parent_folder": "Charade.1963.2160p.BluRay.REMUX.HDR10.HEVC.DTS-HD.MA.5.1-Celluloid"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 255 781 bytes
+Format profile                         : Blu-ray
+Codec ID                               : A03800
+Codec ID/Info                          : Blu-ray (BD)
+File size                              : 53 601 199 647 bytes
 Duration                               : 1:53:00
-Overall bit rate                       : 38 009 kb/s
+Overall bit rate                       : 65 882 kb/s
 Movie name                             : Charade (1963)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+Writing application                    : MakeMKV v1.16.0
+Writing library                        : libbluray+libudfread (MKVToolNix)
 
 Video
 ID                                     : 1
@@ -9058,8 +9139,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9075,8 +9156,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1816513263, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1756, 100, 100, 92, 6, 128, 6672, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x996c20d94a00cf804d7637ed874acb9c480e4214', '\x64363a6c656e67746869323537363938303931383865343a6e616d6536303a436861726164652e313936332e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4f7274686f6368726f6d652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae6907036e40faec5524e30a4a635a25a7f45cb6465', '{English}', 'Charade.1963.1080p.BluRay.x264.DTS-HD.MA.2.0-Orthochrome', 'Orthochrome', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.BluRay.x264.DTS-HD.MA.2.0-Orthochrome.mkv", "size": 25769809188}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 53601199647, 6780, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10,Remux}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1755, 100, 100, 85, 5, 885, 5685, 1026, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1d4acb4761ace6c7fd346a27d03891d7eacb2b8b', '\x64353a66696c65736c64363a6c656e677468693130383736333936363965343a706174686c34303a436861726164652e313936332e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353138313733333065343a706174686c33333a436861726164652e313936332e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373730353632363465343a706174686c33303a436861726164652e313936332e547261696c65722e31303830702e6d6b76656565343a6e616d6535343a436861726164652e313936332e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d42696f73636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303aa0a7ff50e7b1cf06bf0b738af6a2ff3ce920d17c65', '{English}', 'Charade.1963.EXTRAS.1080p.BluRay.x264.AC3.5.1-Bioscope', 'Bioscope', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "Charade.1963.Behind.the.Scenes.1080p.mkv", "size": 1087639669}, {"name": "Charade.1963.Featurette.1080p.mkv", "size": 551817330}, {"name": "Charade.1963.Trailer.1080p.mkv", "size": 177056264}], "parent_folder": "Charade.1963.EXTRAS.1080p.BluRay.x264.AC3.5.1-Bioscope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+File size                              : 1 087 639 669 bytes
+Duration                               : 18 min 7 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : Charade (1963) - Behind the Scenes
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
+Frame rate mode                        : Constant
+Frame rate                             : 23.976 (24000/1001) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Compression mode                       : Lossy
+Language                               : English
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 1816513263, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1756, 100, 100, 92, 6, 128, 6672, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5ae750c0470f36eecc0e067c4794ff19676880ef', '\x64363a6c656e67746869323537363938303931383865343a6e616d6536303a436861726164652e313936332e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4f7274686f6368726f6d652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae6907036e40faec5524e30a4a635a25a7f45cb6465', '{English}', 'Charade.1963.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome', 'Orthochrome', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome.mkv", "size": 25769809188}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -9112,8 +9235,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9129,8 +9252,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769809188, 6780, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1757, 100, 100, 99, 7, 271, 7659, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x99d8c98be2929a25f6f02e7e0648fce49876d891', '\x64363a6c656e677468693432393439363838363765343a6e616d6535303a436861726164652e313936332e31303830702e426c755261792e783236342e4454532e322e302d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a829c118e8c6e94e35a78976ff2cd9a7e3dca6c9665', '{English}', 'Charade.1963.1080p.BluRay.x264.DTS.2.0-Matinee', 'Matinee', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.BluRay.x264.DTS.2.0-Matinee.mkv", "size": 4294968867}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769809188, 6780, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1757, 100, 100, 99, 7, 271, 7659, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf06bfaf59d9c0dd2ae0fe5ed1df7acbf80c242e5', '\x64363a6c656e677468693432393439363838363765343a6e616d6535303a436861726164652e313936332e31303830702e426c755261792e783236342e4454532e352e312d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a829c118e8c6e94e35a78976ff2cd9a7e3dca6c9665', '{English}', 'Charade.1963.1080p.BluRay.x264.DTS.5.1-Matinee', 'Matinee', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.BluRay.x264.DTS.5.1-Matinee.mkv", "size": 4294968867}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -9166,8 +9289,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9183,8 +9306,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294968867, 6780, 'dts', 768, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1758, 100, 100, 106, 2, 414, 8646, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf83e5f8642930db06f0166d887ef5ea84e1c73bf', '\x64353a66696c65736c64363a6c656e67746869333433353937343432393065343a706174686c33393a42444d565f32303236303430372d3135313631385f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c35353a436861726164652e313936332e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d466c69636b65722e6e666f656565343a6e616d6535363a436861726164652e313936332e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d466c69636b65722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a74775ad29ebe6246c40075ab5754fbb886d776c665', '{English}', 'Charade.1963.1080p.BluRay.REMUX.AVC.DTS.2.0-Flicker', 'Flicker', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-151618_00-000000_000.m2ts", "size": 34359744290}, {"name": "Charade.1963.1080p.BluRay.REMUX.AVC.DTS.2.0-Flicker.nfo", "size": 3216}], "parent_folder": "Charade.1963.1080p.BluRay.REMUX.AVC.DTS.2.0-Flicker.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294968867, 6780, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1758, 100, 100, 106, 2, 414, 8646, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x01656e593c9cf742e57f888c758e12402e293354', '\x64353a66696c65736c64363a6c656e67746869333433353937343432393065343a706174686c33393a42444d565f32303236303430372d3135313631385f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c35353a436861726164652e313936332e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d466c69636b65722e6e666f656565343a6e616d6535363a436861726164652e313936332e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d466c69636b65722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a74775ad29ebe6246c40075ab5754fbb886d776c665', '{English}', 'Charade.1963.1080p.BluRay.AVC.DTS-HD.MA.5.1-Flicker', 'Flicker', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-151618_00-000000_000.m2ts", "size": 34359744290}, {"name": "Charade.1963.1080p.BluRay.AVC.DTS-HD.MA.5.1-Flicker.nfo", "size": 3216}], "parent_folder": "Charade.1963.1080p.BluRay.AVC.DTS-HD.MA.5.1-Flicker.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -9221,8 +9344,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9238,8 +9361,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359747506, 6780, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1759, 100, 100, 113, 3, 557, 9633, 1028, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xee300d3976741ddc50fd15d4ae421fe2b1b3df2d', '\x64363a6c656e67746869313238383439303339363965343a6e616d6535323a436861726164652e313936332e31303830702e426c755261792e783236342e4143332e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5273337cde8299fe134795448ade76b114ec826c65', '{English}', 'Charade.1963.1080p.BluRay.x264.AC3.2.0-ReelVault', 'ReelVault', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.BluRay.x264.AC3.2.0-ReelVault.mkv", "size": 12884903969}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359747506, 6780, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1759, 100, 100, 113, 3, 557, 9633, 1027, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x47a8515c2f047eafb8fde89221ebd9063fe97099', '\x64363a6c656e67746869313238383439303339363965343a6e616d6535323a436861726164652e313936332e31303830702e426c755261792e783236342e4143332e352e312d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5273337cde8299fe134795448ade76b114ec826c65', '{English}', 'Charade.1963.1080p.BluRay.x264.AC3.5.1-ReelVault', 'ReelVault', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.BluRay.x264.AC3.5.1-ReelVault.mkv", "size": 12884903969}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -9275,8 +9398,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9292,62 +9415,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884903969, 6780, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1760, 100, 100, 120, 4, 700, 10620, 1029, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe66bcfb5380c8001dcc4190b3e4c68adb1ffe441', '\x64363a6c656e67746869313931383033323065343a6e616d6532343a436861726164652e313936332e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303aa464a93ef9c395bb120dbc340bbc0d64ae9b1e0c65', '{English}', 'Charade.1963.BluRay.BOOKLET.PDF-Panchro', 'Panchro', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.Booklet.pdf", "size": 19180320}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 875 616 bytes
-Duration                               : 1:53:00
-Overall bit rate                       : 20 271 kb/s
-Movie name                             : Charade (1963)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:53:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.85 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : English
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:53:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 19180320, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1761, 100, 100, 127, 5, 843, 11607, 1030, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x583b1e5b9f5b8225e8bf46e4622a9e39a31c50b4', '\x64363a6c656e677468693936363336373930303765343a6e616d6535303a436861726164652e313936332e31303830702e5745422d444c2e444450322e302e482e3236342d4844477261696e2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a49e797e47b1bb7744136cdc7f6d7ff7d7c050c8f65', '{English}', 'Charade.1963.1080p.WEB-DL.DDP2.0.H.264-HDGrain', 'HDGrain', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.WEB-DL.DDP2.0.H.264-HDGrain.mp4", "size": 9663679007}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884903969, 6780, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1760, 100, 100, 120, 4, 700, 10620, 1029, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe66bcfb5380c8001dcc4190b3e4c68adb1ffe441', '\x64363a6c656e67746869313931383033323065343a6e616d6532343a436861726164652e313936332e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303aa464a93ef9c395bb120dbc340bbc0d64ae9b1e0c65', '{English}', 'Charade.1963.BluRay.BOOKLET.PDF-Panchro', 'Panchro', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.Booklet.pdf", "size": 19180320}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 19180320, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1761, 100, 100, 127, 5, 843, 11607, 1030, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x67f5abf978ad165715936e6d6674ea65315ff1cc', '\x64363a6c656e677468693936363336373930303765343a6e616d6534393a436861726164652e313936332e31303830702e5745422d444c2e4444352e312e482e3236342d4844477261696e2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a49e797e47b1bb7744136cdc7f6d7ff7d7c050c8f65', '{English}', 'Charade.1963.1080p.WEB-DL.DD5.1.H.264-HDGrain', 'HDGrain', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.1080p.WEB-DL.DD5.1.H.264-HDGrain.mp4", "size": 9663679007}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 679 007 bytes
 Duration                               : 1:53:00
@@ -9381,8 +9451,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9398,7 +9468,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663679007, 6780, 'ac3', 640, NULL, '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663679007, 6780, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1762, 100, 100, 44, 6, 986, 12594, 1030, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x4a8b9ff7df0493b95d13095447cdb4d5a42fdeff', '\x64363a6c656e677468693231343734393035393065343a6e616d6534343a436861726164652e313936332e373230702e5745422d444c2e482e3236342d4b696e6573636f70652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a738d06c35cb28d9ff56c96aabec514c204702e0665', '{English}', 'Charade.1963.720p.WEB-DL.H.264-Kinescope', 'Kinescope', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.720p.WEB-DL.H.264-Kinescope.mp4", "size": 2147490590}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 490 590 bytes
@@ -9433,8 +9503,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:53:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9450,7 +9520,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:53:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147490590, 6780, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147490590, 6780, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1763, 100, 100, 51, 7, 229, 1581, 1031, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\x0ba96851f517d304a09b820cb12bfbae148ed842', '\x64363a6c656e677468693432393439373033393765343a6e616d6534373a436861726164652e313936332e343830702e4456442e783236342e4143332e322e302d42696f73636f70652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a4bd0fb47c50888919d7c078f8f62c463973dcd1565', '{English}', 'Charade.1963.480p.DVD.x264.AC3.2.0-Bioscope', 'Bioscope', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Charade.1963.480p.DVD.x264.AC3.2.0-Bioscope.mkv", "size": 4294970397}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -9545,8 +9615,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:23:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9562,7 +9632,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507226647, 4980, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507226647, 4980, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1770, 100, 100, 100, 2, 330, 8490, 1035, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xaca624e40668da34a0ae456b8f3def05055cc58e', '\x64363a6c656e677468693936363336373732303665343a6e616d6535313a442e4f2e412e313935302e32313630702e426c755261792e783236352e31306269742e4844522d42696f73636f70652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a21ba93a046cdcd67bfe7a67ec6187a16bd88454365', '{English}', 'D.O.A.1950.2160p.BluRay.x265.10bit.HDR-Bioscope', 'Bioscope', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.2160p.BluRay.x265.10bit.HDR-Bioscope.mkv", "size": 9663677206}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -9603,8 +9673,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9620,8 +9690,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663677206, 4980, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1771, 100, 100, 107, 3, 473, 9477, 1035, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6ed9ea8f84a9f1c58993c0f637753c4d983d416d', '\x64353a66696c65736c64363a6c656e67746869353538333435373939383965343a706174686c33393a42444d565f32303236303430332d3138303734315f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a442e4f2e412e313935302e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4f7274686f6368726f6d652e6e666f656565343a6e616d6536353a442e4f2e412e313935302e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4f7274686f6368726f6d652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aea24cf8c3721db30a999585a30842f321de4e99665', '{English}', 'D.O.A.1950.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Orthochrome', 'Orthochrome', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-180741_00-000000_000.m2ts", "size": 55834579989}, {"name": "D.O.A.1950.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Orthochrome.nfo", "size": 3216}], "parent_folder": "D.O.A.1950.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Orthochrome.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663677206, 4980, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1771, 100, 100, 107, 3, 473, 9477, 1035, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd23727ded818fe5e1894f4aa19797cd175ac4ab4', '\x64353a66696c65736c64363a6c656e67746869353538333435373939383965343a706174686c33393a42444d565f32303236303430332d3138303734315f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a442e4f2e412e313935302e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4f7274686f6368726f6d652e6e666f656565343a6e616d6536353a442e4f2e412e313935302e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4f7274686f6368726f6d652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aea24cf8c3721db30a999585a30842f321de4e99665', '{English}', 'D.O.A.1950.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Orthochrome', 'Orthochrome', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-180741_00-000000_000.m2ts", "size": 55834579989}, {"name": "D.O.A.1950.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Orthochrome.nfo", "size": 3216}], "parent_folder": "D.O.A.1950.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Orthochrome.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -9662,8 +9732,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:23:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9679,66 +9749,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834583205, 4980, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1772, 100, 100, 114, 4, 616, 10464, 1035, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5779f6e3662f91281f2b65478d044e568d00715b', '\x64353a66696c65736c64363a6c656e677468693130383737373432393265343a706174686c33393a442e4f2e412e2e313935302e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353139353139353365343a706174686c33323a442e4f2e412e2e313935302e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373731393038383765343a706174686c32393a442e4f2e412e2e313935302e547261696c65722e31303830702e6d6b76656565343a6e616d6536343a442e4f2e412e313935302e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d4d6174696e656531323a7069656365206c656e67746869313637373732313665363a70696563657332303aed69a18ea4e63bd152e28afe2370a920e2a5ea8065', '{English}', 'D.O.A.1950.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-Matinee', 'Matinee', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "D.O.A..1950.Behind.the.Scenes.1080p.mkv", "size": 1087774292}, {"name": "D.O.A..1950.Featurette.1080p.mkv", "size": 551951953}, {"name": "D.O.A..1950.Trailer.1080p.mkv", "size": 177190887}], "parent_folder": "D.O.A.1950.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-Matinee"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834583205, 4980, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1772, 100, 100, 114, 4, 616, 10464, 1035, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1996c62161bf274209c3168e464a0207652bb331', '\x64353a66696c65736c64363a6c656e677468693130383737373432393265343a706174686c33393a442e4f2e412e2e313935302e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353139353139353365343a706174686c33323a442e4f2e412e2e313935302e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373731393038383765343a706174686c32393a442e4f2e412e2e313935302e547261696c65722e31303830702e6d6b76656565343a6e616d6535313a442e4f2e412e313935302e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d4d6174696e656531323a7069656365206c656e67746869313637373732313665363a70696563657332303aed69a18ea4e63bd152e28afe2370a920e2a5ea8065', '{English}', 'D.O.A.1950.EXTRAS.1080p.BluRay.x264.AC3.5.1-Matinee', 'Matinee', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "D.O.A..1950.Behind.the.Scenes.1080p.mkv", "size": 1087774292}, {"name": "D.O.A..1950.Featurette.1080p.mkv", "size": 551951953}, {"name": "D.O.A..1950.Trailer.1080p.mkv", "size": 177190887}], "parent_folder": "D.O.A.1950.EXTRAS.1080p.BluRay.x264.AC3.5.1-Matinee"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 256 020 bytes
-Duration                               : 1:23:00
-Overall bit rate                       : 51 747 kb/s
-Movie name                             : DOA (1950)
+File size                              : 1 087 774 292 bytes
+Duration                               : 18 min 7 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : DOA (1950) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:23:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:23:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:23:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1816917132, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1773, 100, 100, 121, 5, 759, 11451, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xebd3e4181175441ba6e4adb51cb76661dec63356', '\x64363a6c656e67746869323537363938303934323765343a6e616d6535343a442e4f2e412e313935302e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a906297dfdfb0061d02baf5523037c725894aca3b65', '{English}', 'D.O.A.1950.1080p.BluRay.x264.DTS-HD.MA.2.0-Flicker', 'Flicker', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.BluRay.x264.DTS-HD.MA.2.0-Flicker.mkv", "size": 25769809427}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1816917132, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1773, 100, 100, 121, 5, 759, 11451, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0720dfb815087144e85c162b7493099d9bc67637', '\x64363a6c656e67746869323537363938303934323765343a6e616d6535343a442e4f2e412e313935302e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a906297dfdfb0061d02baf5523037c725894aca3b65', '{English}', 'D.O.A.1950.1080p.BluRay.x264.DTS-HD.MA.5.1-Flicker', 'Flicker', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.BluRay.x264.DTS-HD.MA.5.1-Flicker.mkv", "size": 25769809427}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -9774,8 +9828,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:23:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9791,8 +9845,62 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769809427, 4980, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1774, 100, 100, 128, 6, 902, 12438, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xc563ee4136bf84a7b177084dcc4dc66798a3074b', '\x64363a6c656e677468693432393439363931303665343a6e616d6535303a442e4f2e412e313935302e31303830702e426c755261792e783236342e4454532e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aba9b671e89a841d5d613e0ae06e34af1af4acb3165', '{English}', 'D.O.A.1950.1080p.BluRay.x264.DTS.2.0-ReelVault', 'ReelVault', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.BluRay.x264.DTS.2.0-ReelVault.mkv", "size": 4294969106}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769809427, 4980, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2278, 100, 100, 41, 3, 212, 3870, 1035, '2026-04-14 18:30:00+00', '2026-04-14 18:30:00+00', 1, NULL, NULL, '\xad7f5d8daa1b1d5ac6b1c9ff2ec4414739a52a45', '\x64353a66696c65736c64363a6c656e67746869313933323733353730373065343a706174686c36353a442e4f2e412e313935302e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d50616e6368726f2e6d6b76656565343a6e616d6536313a442e4f2e412e313935302e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d50616e6368726f31323a7069656365206c656e67746869313637373732313665363a70696563657332303aefda791c5cbe74f44b642bb601b56146a947c6b265', '{English}', 'D.O.A.1950.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Panchro', 'Panchro', '1080p SDR encode of the 4K remaster, tone-mapped from the HDR10 grade.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Panchro.mkv", "size": 19327357070}], "parent_folder": "D.O.A.1950.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Panchro"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Matroska v4
+File size                              : 19 327 357 070 bytes
+Duration                               : 1:23:00
+Overall bit rate                       : 41 397 kb/s
+Movie name                             : DOA (1950)
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1:23:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 1:23:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1:23:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 19327357070, 4980, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1774, 100, 100, 128, 6, 902, 12438, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xcbf43abc8bbe5dc5e07c2958bf4d9834a8feeac3', '\x64363a6c656e677468693432393439363931303665343a6e616d6535303a442e4f2e412e313935302e31303830702e426c755261792e783236342e4454532e352e312d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aba9b671e89a841d5d613e0ae06e34af1af4acb3165', '{English}', 'D.O.A.1950.1080p.BluRay.x264.DTS.5.1-ReelVault', 'ReelVault', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.BluRay.x264.DTS.5.1-ReelVault.mkv", "size": 4294969106}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -9828,8 +9936,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9845,8 +9953,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969106, 4980, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1775, 100, 100, 45, 7, 145, 13425, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe8ab8df7f1af8b01a1e9a65d4c8fd7b546d0c83b', '\x64353a66696c65736c64363a6c656e67746869333433353937343435323965343a706174686c33393a42444d565f32303236303430372d3039303032355f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c35393a442e4f2e412e313935302e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4f70656e50726f6a6563746f722e6e666f656565343a6e616d6536303a442e4f2e412e313935302e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4f70656e50726f6a6563746f722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aa78c2b08f7def3b18c6facb021f93ac2709e5cd765', '{English}', 'D.O.A.1950.1080p.BluRay.REMUX.AVC.DTS.2.0-OpenProjector', 'OpenProjector', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-090025_00-000000_000.m2ts", "size": 34359744529}, {"name": "D.O.A.1950.1080p.BluRay.REMUX.AVC.DTS.2.0-OpenProjector.nfo", "size": 3216}], "parent_folder": "D.O.A.1950.1080p.BluRay.REMUX.AVC.DTS.2.0-OpenProjector.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969106, 4980, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1775, 100, 100, 45, 7, 145, 13425, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x65522247f99bd222156744600434ec972ac38e67', '\x64353a66696c65736c64363a6c656e67746869333433353937343435323965343a706174686c33393a42444d565f32303236303430372d3039303032355f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c35393a442e4f2e412e313935302e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e6e666f656565343a6e616d6536303a442e4f2e412e313935302e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303aa78c2b08f7def3b18c6facb021f93ac2709e5cd765', '{English}', 'D.O.A.1950.1080p.BluRay.AVC.DTS-HD.MA.5.1-OpenProjector', 'OpenProjector', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-090025_00-000000_000.m2ts", "size": 34359744529}, {"name": "D.O.A.1950.1080p.BluRay.AVC.DTS-HD.MA.5.1-OpenProjector.nfo", "size": 3216}], "parent_folder": "D.O.A.1950.1080p.BluRay.AVC.DTS-HD.MA.5.1-OpenProjector.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -9883,8 +9991,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:23:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -9900,8 +10008,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359747745, 4980, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1776, 100, 100, 52, 2, 288, 2412, 1037, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5085ca40ec24ed709bfbf7d38cb3a36ac656d407', '\x64363a6c656e67746869313238383439303432303865343a6e616d6535313a442e4f2e412e313935302e31303830702e426c755261792e783236342e4143332e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a6e0a946911f8ec14ce0578cf0c30b1bb0ed7026065', '{English}', 'D.O.A.1950.1080p.BluRay.x264.AC3.2.0-Streamwell', 'Streamwell', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.BluRay.x264.AC3.2.0-Streamwell.mkv", "size": 12884904208}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359747745, 4980, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1776, 100, 100, 52, 2, 288, 2412, 1036, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0fd9f639e09bd076c1caee2f9ff3d77a979a1e36', '\x64363a6c656e67746869313238383439303432303865343a6e616d6535313a442e4f2e412e313935302e31303830702e426c755261792e783236342e4143332e352e312d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a6e0a946911f8ec14ce0578cf0c30b1bb0ed7026065', '{English}', 'D.O.A.1950.1080p.BluRay.x264.AC3.5.1-Streamwell', 'Streamwell', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.BluRay.x264.AC3.5.1-Streamwell.mkv", "size": 12884904208}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -9937,8 +10045,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -9954,62 +10062,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884904208, 4980, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1777, 100, 100, 59, 3, 431, 3399, 1038, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x26035aa14138b0edb515ab629811c3d76c2fd80f', '\x64363a6c656e67746869313933313439343365343a6e616d6532333a442e4f2e412e2e313935302e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303af664aa8aa1c8513902c74a5ffc5e11c156664aaf65', '{English}', 'D.O.A.1950.BluRay.BOOKLET.PDF-Kinescope', 'Kinescope', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "D.O.A..1950.Booklet.pdf", "size": 19314943}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 875 855 bytes
-Duration                               : 1:23:00
-Overall bit rate                       : 27 598 kb/s
-Movie name                             : DOA (1950)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:23:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:23:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 19314943, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1778, 100, 100, 66, 4, 574, 4386, 1039, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd1093fe50c378e4fa982c7a760987554c9ea0ce5', '\x64363a6c656e677468693936363336373932343665343a6e616d6534393a442e4f2e412e313935302e31303830702e5745422d444c2e444450322e302e482e3236342d42696f73636f70652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a1d88ae0db747938e967bdb9a5b078d21e62605a565', '{English}', 'D.O.A.1950.1080p.WEB-DL.DDP2.0.H.264-Bioscope', 'Bioscope', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.WEB-DL.DDP2.0.H.264-Bioscope.mp4", "size": 9663679246}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884904208, 4980, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1777, 100, 100, 59, 3, 431, 3399, 1038, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x26035aa14138b0edb515ab629811c3d76c2fd80f', '\x64363a6c656e67746869313933313439343365343a6e616d6532333a442e4f2e412e2e313935302e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303af664aa8aa1c8513902c74a5ffc5e11c156664aaf65', '{English}', 'D.O.A.1950.BluRay.BOOKLET.PDF-Kinescope', 'Kinescope', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "D.O.A..1950.Booklet.pdf", "size": 19314943}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 19314943, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1778, 100, 100, 66, 4, 574, 4386, 1039, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x85fbd948d5b6d83aee4e1dab9c67cb738a954b85', '\x64363a6c656e677468693936363336373932343665343a6e616d6534383a442e4f2e412e313935302e31303830702e5745422d444c2e4444352e312e482e3236342d42696f73636f70652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a1d88ae0db747938e967bdb9a5b078d21e62605a565', '{English}', 'D.O.A.1950.1080p.WEB-DL.DD5.1.H.264-Bioscope', 'Bioscope', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.1080p.WEB-DL.DD5.1.H.264-Bioscope.mp4", "size": 9663679246}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 679 246 bytes
 Duration                               : 1:23:00
@@ -10043,8 +10098,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10060,7 +10115,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663679246, 4980, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663679246, 4980, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1779, 100, 100, 73, 5, 717, 5373, 1039, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x29c17a5eea142e3e5c43291835e2fef255d82e24', '\x64363a6c656e677468693231343734393038323965343a6e616d6534343a442e4f2e412e313935302e373230702e5745422d444c2e482e3236342d4f7274686f6368726f6d652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aee7f77a3d13a011ae1e9dfb55d875e0aaaa8dc3b65', '{English}', 'D.O.A.1950.720p.WEB-DL.H.264-Orthochrome', 'Orthochrome', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.720p.WEB-DL.H.264-Orthochrome.mp4", "size": 2147490829}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 490 829 bytes
@@ -10095,8 +10150,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10112,7 +10167,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147490829, 4980, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147490829, 4980, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1780, 100, 100, 80, 6, 860, 6360, 1040, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\x436a0c2c0d29d89b882ea764f8b21898c3dc429f', '\x64363a6c656e677468693432393439373036333665343a6e616d6534343a442e4f2e412e313935302e343830702e4456442e783236342e4143332e322e302d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ab1aa86070cc59922c314af30a7d6e207ed5f337965', '{English}', 'D.O.A.1950.480p.DVD.x264.AC3.2.0-Matinee', 'Matinee', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "D.O.A.1950.480p.DVD.x264.AC3.2.0-Matinee.mkv", "size": 4294970636}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -10149,8 +10204,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:23:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10166,8 +10221,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:23:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294970636, 4980, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1781, 100, 100, 87, 7, 1003, 7347, 1041, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb8ee10d27d9ac03c88a27fba440788e0a8855da3', '\x64353a66696c65736c64363a6c656e67746869343038303231393730303365343a706174686c33393a42444d565f32303236303430312d3130313933315f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d42696f73636f70652e6e666f656565343a6e616d6537313a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d42696f73636f70652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a433c3312af7eeb3064f6d95be538f75089604d8e65', '{English}', 'The.Hitch-Hiker.1953.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Bioscope', 'Bioscope', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-101931_00-000000_000.m2ts", "size": 40802197003}, {"name": "The.Hitch-Hiker.1953.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Bioscope.nfo", "size": 3216}], "parent_folder": "The.Hitch-Hiker.1953.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Bioscope.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294970636, 4980, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1781, 100, 100, 87, 7, 1003, 7347, 1041, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x52e765fc5ea4b9f9b8a2b0b09beeb2e51b66e373', '\x64353a66696c65736c64363a6c656e67746869343038303231393730303365343a706174686c33393a42444d565f32303236303430312d3130313933315f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36343a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d42696f73636f70652e6e666f656565343a6e616d6536353a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d42696f73636f70652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a433c3312af7eeb3064f6d95be538f75089604d8e65', '{English}', 'The.Hitch-Hiker.1953.1080p.BluRay.AVC.DTS-HD.MA.5.1-Bioscope', 'Bioscope', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-101931_00-000000_000.m2ts", "size": 40802197003}, {"name": "The.Hitch-Hiker.1953.1080p.BluRay.AVC.DTS-HD.MA.5.1-Bioscope.nfo", "size": 3216}], "parent_folder": "The.Hitch-Hiker.1953.1080p.BluRay.AVC.DTS-HD.MA.5.1-Bioscope.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -10204,8 +10259,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:11:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -10221,8 +10276,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:11:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802200219, 4260, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1782, 100, 100, 94, 2, 246, 8334, 1041, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb5f4830c00b0d6eccf3746683856f016cf9ee5bb', '\x64363a6c656e67746869323336323233323339373865343a6e616d6536383a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4f7274686f6368726f6d652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac2b447b6d39fbb817aea0f38b42698655c1ad02765', '{English}', 'The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS-HD.MA.2.0-Orthochrome', 'Orthochrome', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS-HD.MA.2.0-Orthochrome.mkv", "size": 23622323978}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802200219, 4260, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1782, 100, 100, 94, 2, 246, 8334, 1041, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x942670938392a675787f8ba4c9804860b29be9d0', '\x64363a6c656e67746869323336323233323339373865343a6e616d6536383a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4f7274686f6368726f6d652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac2b447b6d39fbb817aea0f38b42698655c1ad02765', '{English}', 'The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome', 'Orthochrome', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS-HD.MA.5.1-Orthochrome.mkv", "size": 23622323978}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -10258,8 +10313,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:11:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -10275,8 +10330,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:11:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622323978, 4260, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1783, 100, 100, 101, 3, 389, 9321, 1041, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x20e9b4810b1a02f307851624bd367e3d06c3c7dd', '\x64363a6c656e677468693332323132323534383165343a6e616d6535383a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e783236342e4454532e322e302d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a3c88e3b3a0c9f30cb1b4f2752c0ce086e7716e3d65', '{English}', 'The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS.2.0-Matinee', 'Matinee', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS.2.0-Matinee.mkv", "size": 3221225481}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622323978, 4260, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1783, 100, 100, 101, 3, 389, 9321, 1041, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb2ccedfc65572f7c15a8322c66993a73438edc33', '\x64363a6c656e677468693332323132323534383165343a6e616d6535383a5468652e48697463682d48696b65722e313935332e31303830702e426c755261792e783236342e4454532e352e312d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a3c88e3b3a0c9f30cb1b4f2752c0ce086e7716e3d65', '{English}', 'The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS.5.1-Matinee', 'Matinee', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.1080p.BluRay.x264.DTS.5.1-Matinee.mkv", "size": 3221225481}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -10312,8 +10367,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:11:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10329,8 +10384,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:11:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221225481, 4260, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1784, 100, 100, 108, 4, 532, 10308, 1042, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x69f1386c639b3d4f484376897e5026716976114a', '\x64363a6c656e677468693835383939333839353265343a6e616d6535383a5468652e48697463682d48696b65722e313935332e31303830702e5745422d444c2e444450322e302e482e3236342d466c69636b65722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a42ff095732f8fc715be839ed3e8ea0aa9347a41f65', '{English}', 'The.Hitch-Hiker.1953.1080p.WEB-DL.DDP2.0.H.264-Flicker', 'Flicker', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.1080p.WEB-DL.DDP2.0.H.264-Flicker.mp4", "size": 8589938952}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221225481, 4260, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1784, 100, 100, 108, 4, 532, 10308, 1042, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x12f1b8ebc3b7fd027e1571971e8fa1b476b22dd4', '\x64363a6c656e677468693835383939333839353265343a6e616d6535373a5468652e48697463682d48696b65722e313935332e31303830702e5745422d444c2e4444352e312e482e3236342d466c69636b65722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a42ff095732f8fc715be839ed3e8ea0aa9347a41f65', '{English}', 'The.Hitch-Hiker.1953.1080p.WEB-DL.DD5.1.H.264-Flicker', 'Flicker', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.1080p.WEB-DL.DD5.1.H.264-Flicker.mp4", "size": 8589938952}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 938 952 bytes
 Duration                               : 1:11:00
@@ -10364,8 +10419,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:11:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10381,7 +10436,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:11:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589938952, 4260, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589938952, 4260, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1785, 100, 100, 115, 5, 675, 11295, 1043, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1537ffa05f7c84b28ab0ba7183787470f3a370c7', '\x64363a6c656e677468693332323132323539393165343a6e616d6535363a5468652e48697463682d48696b65722e313935332e343830702e4456442e783236342e4143332e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aad589e875c39609502c01eedd564d2d279c8b5c665', '{English}', 'The.Hitch-Hiker.1953.480p.DVD.x264.AC3.2.0-ReelVault', 'ReelVault', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Hitch-Hiker.1953.480p.DVD.x264.AC3.2.0-ReelVault.mkv", "size": 3221225991}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -10418,8 +10473,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:11:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10435,7 +10490,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:11:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221225991, 4260, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 3221225991, 4260, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
     (1786, 100, 100, 122, 6, 818, 12282, 1044, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf9a2566199119757dcdf339ec645c25d369938cb', '\x64363a6c656e67746869333635303732323638383665343a6e616d6536383a5468652e4c6974746c652e5072696e636573732e313933392e32313630702e426c755261792e783236352e31306269742e4844522d4f7274686f6368726f6d652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac4a3fbbb82008c25b203b22fa96d581507138c1265', '{English}', 'The.Little.Princess.1939.2160p.BluRay.x265.10bit.HDR-Orthochrome', 'Orthochrome', 'Large 2160p encode kept for archival fidelity, at the film''s full frame with the score in lossless surround.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.2160p.BluRay.x265.10bit.HDR-Orthochrome.mkv", "size": 36507226886}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -10476,8 +10531,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:33:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -10493,7 +10548,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507226886, 5580, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507226886, 5580, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1787, 100, 100, 129, 7, 961, 13269, 1044, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x08ebccbbc0e572948918897c23730a50d357df41', '\x64363a6c656e677468693936363336373734343565343a6e616d6536343a5468652e4c6974746c652e5072696e636573732e313933392e32313630702e426c755261792e783236352e31306269742e4844522d4d6174696e65652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a2f28762867f5a3312ee383d2135947e4084fe2a065', '{English}', 'The.Little.Princess.1939.2160p.BluRay.x265.10bit.HDR-Matinee', 'Matinee', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.2160p.BluRay.x265.10bit.HDR-Matinee.mkv", "size": 9663677445}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -10534,8 +10589,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10551,8 +10606,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663677445, 5580, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1788, 100, 100, 46, 2, 204, 2256, 1044, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7b2ade708642bc5815d2ace270c9a685cab44177', '\x64353a66696c65736c64363a6c656e67746869353538333435383032323865343a706174686c33393a42444d565f32303236303430332d3131353134385f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37343a5468652e4c6974746c652e5072696e636573732e313933392e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d466c69636b65722e6e666f656565343a6e616d6537353a5468652e4c6974746c652e5072696e636573732e313933392e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d466c69636b65722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a2c9c2c4038f195771ba9c2229162dcf5ada52b6565', '{English}', 'The.Little.Princess.1939.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Flicker', 'Flicker', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-115148_00-000000_000.m2ts", "size": 55834580228}, {"name": "The.Little.Princess.1939.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Flicker.nfo", "size": 3216}], "parent_folder": "The.Little.Princess.1939.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-Flicker.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663677445, 5580, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1788, 100, 100, 46, 2, 204, 2256, 1044, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3d5719f90f54d18789ee8a74d41bb49c0f284a3f', '\x64353a66696c65736c64363a6c656e67746869353538333435383032323865343a706174686c33393a42444d565f32303236303430332d3131353134385f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37343a5468652e4c6974746c652e5072696e636573732e313933392e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d466c69636b65722e6e666f656565343a6e616d6537353a5468652e4c6974746c652e5072696e636573732e313933392e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d466c69636b65722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a2c9c2c4038f195771ba9c2229162dcf5ada52b6565', '{English}', 'The.Little.Princess.1939.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Flicker', 'Flicker', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-115148_00-000000_000.m2ts", "size": 55834580228}, {"name": "The.Little.Princess.1939.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Flicker.nfo", "size": 3216}], "parent_folder": "The.Little.Princess.1939.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-Flicker.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -10593,8 +10648,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:33:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -10610,66 +10665,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834583444, 5580, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1789, 100, 100, 53, 3, 347, 3243, 1044, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xa98ab6d1a1555f05ac3150d6bf4bf7463af65295', '\x64353a66696c65736c64363a6c656e677468693130383739303839313565343a706174686c35323a5468652e4c6974746c652e5072696e636573732e313933392e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353230383635373665343a706174686c34353a5468652e4c6974746c652e5072696e636573732e313933392e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373733323535313065343a706174686c34323a5468652e4c6974746c652e5072696e636573732e313933392e547261696c65722e31303830702e6d6b76656565343a6e616d6538303a5468652e4c6974746c652e5072696e636573732e313933392e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d5265656c5661756c7431323a7069656365206c656e67746869313637373732313665363a70696563657332303a4e45285124a8078bec15321989169d616aa70e9065', '{English}', 'The.Little.Princess.1939.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-ReelVault', 'ReelVault', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.Behind.the.Scenes.1080p.mkv", "size": 1087908915}, {"name": "The.Little.Princess.1939.Featurette.1080p.mkv", "size": 552086576}, {"name": "The.Little.Princess.1939.Trailer.1080p.mkv", "size": 177325510}], "parent_folder": "The.Little.Princess.1939.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-ReelVault"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834583444, 5580, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1789, 100, 100, 53, 3, 347, 3243, 1044, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf0f87e85f70c5dc755af0e25646b60d92012722e', '\x64353a66696c65736c64363a6c656e677468693130383739303839313565343a706174686c35323a5468652e4c6974746c652e5072696e636573732e313933392e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353230383635373665343a706174686c34353a5468652e4c6974746c652e5072696e636573732e313933392e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373733323535313065343a706174686c34323a5468652e4c6974746c652e5072696e636573732e313933392e547261696c65722e31303830702e6d6b76656565343a6e616d6536373a5468652e4c6974746c652e5072696e636573732e313933392e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d5265656c5661756c7431323a7069656365206c656e67746869313637373732313665363a70696563657332303a4e45285124a8078bec15321989169d616aa70e9065', '{English}', 'The.Little.Princess.1939.EXTRAS.1080p.BluRay.x264.AC3.5.1-ReelVault', 'ReelVault', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.Behind.the.Scenes.1080p.mkv", "size": 1087908915}, {"name": "The.Little.Princess.1939.Featurette.1080p.mkv", "size": 552086576}, {"name": "The.Little.Princess.1939.Trailer.1080p.mkv", "size": 177325510}], "parent_folder": "The.Little.Princess.1939.EXTRAS.1080p.BluRay.x264.AC3.5.1-ReelVault"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 256 259 bytes
-Duration                               : 1:33:00
-Overall bit rate                       : 46 182 kb/s
-Movie name                             : The Little Princess (1939)
+File size                              : 1 087 908 915 bytes
+Duration                               : 18 min 7 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : The Little Princess (1939) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:33:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:33:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:33:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1817321001, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1790, 100, 100, 60, 4, 490, 4230, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x65e23dd8ac9ed1bad696516b6fe3c2cc22e704f8', '\x64363a6c656e67746869323537363938303936363665343a6e616d6537343a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a78e8aaaed78090c49915368355293cac172ad8ed65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.x264.DTS-HD.MA.2.0-OpenProjector', 'OpenProjector', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.BluRay.x264.DTS-HD.MA.2.0-OpenProjector.mkv", "size": 25769809666}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1817321001, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1790, 100, 100, 60, 4, 490, 4230, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0c41667c3ae359a686f3800f6e74a77184b8b2c3', '\x64363a6c656e67746869323537363938303936363665343a6e616d6537343a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a78e8aaaed78090c49915368355293cac172ad8ed65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.x264.DTS-HD.MA.5.1-OpenProjector', 'OpenProjector', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.BluRay.x264.DTS-HD.MA.5.1-OpenProjector.mkv", "size": 25769809666}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -10705,8 +10744,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:33:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -10722,8 +10761,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769809666, 5580, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1791, 100, 100, 67, 5, 633, 5217, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xff913a392e3f38c5e3bd3629ce9a0549c21d26ab', '\x64363a6c656e677468693432393439363933343565343a6e616d6536353a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e783236342e4454532e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303af2ea97a5c89785f22fa7a99ed38f000750efe1bd65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.x264.DTS.2.0-Streamwell', 'Streamwell', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.BluRay.x264.DTS.2.0-Streamwell.mkv", "size": 4294969345}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769809666, 5580, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1791, 100, 100, 67, 5, 633, 5217, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x13820e8a2900c644078b2e2227c3494ef67be248', '\x64363a6c656e677468693432393439363933343565343a6e616d6536353a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e783236342e4454532e352e312d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303af2ea97a5c89785f22fa7a99ed38f000750efe1bd65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.x264.DTS.5.1-Streamwell', 'Streamwell', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.BluRay.x264.DTS.5.1-Streamwell.mkv", "size": 4294969345}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -10759,8 +10798,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10776,8 +10815,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969345, 5580, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1792, 100, 100, 74, 6, 776, 6204, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf19bc627b3bde0b3bdb1d3e6038eaddf9bed7a58', '\x64353a66696c65736c64363a6c656e67746869333433353937343437363865343a706174686c33393a42444d565f32303236303430372d3132343433325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36393a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4e69747261746553442e6e666f656565343a6e616d6537303a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4e69747261746553442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303abce0bc4eab8c9010b9d6328383326ecf84bd83ee65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.REMUX.AVC.DTS.2.0-NitrateSD', 'NitrateSD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-124432_00-000000_000.m2ts", "size": 34359744768}, {"name": "The.Little.Princess.1939.1080p.BluRay.REMUX.AVC.DTS.2.0-NitrateSD.nfo", "size": 3216}], "parent_folder": "The.Little.Princess.1939.1080p.BluRay.REMUX.AVC.DTS.2.0-NitrateSD.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969345, 5580, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1792, 100, 100, 74, 6, 776, 6204, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbf7a1800e828e70ab280eb14940a8cd8f9fe4530', '\x64353a66696c65736c64363a6c656e67746869333433353937343437363865343a706174686c33393a42444d565f32303236303430372d3132343433325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36393a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4e69747261746553442e6e666f656565343a6e616d6537303a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4e69747261746553442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303abce0bc4eab8c9010b9d6328383326ecf84bd83ee65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.AVC.DTS-HD.MA.5.1-NitrateSD', 'NitrateSD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-124432_00-000000_000.m2ts", "size": 34359744768}, {"name": "The.Little.Princess.1939.1080p.BluRay.AVC.DTS-HD.MA.5.1-NitrateSD.nfo", "size": 3216}], "parent_folder": "The.Little.Princess.1939.1080p.BluRay.AVC.DTS-HD.MA.5.1-NitrateSD.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -10814,8 +10853,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:33:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -10831,8 +10870,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359747984, 5580, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1793, 100, 100, 81, 7, 919, 7191, 1046, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3265aeee34a19f3b84b22a5982a08a74df190f33', '\x64363a6c656e67746869313238383439303434343765343a6e616d6536333a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e783236342e4143332e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aab2911a93ab608467be68508c42d123b0bbe798a65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.x264.AC3.2.0-HalfTone', 'HalfTone', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.BluRay.x264.AC3.2.0-HalfTone.mkv", "size": 12884904447}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359747984, 5580, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1793, 100, 100, 81, 7, 919, 7191, 1045, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x74ef07c553b6289bc4e8d3fb5a672a8f2c25b468', '\x64363a6c656e67746869313238383439303434343765343a6e616d6536333a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e426c755261792e783236342e4143332e352e312d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303aab2911a93ab608467be68508c42d123b0bbe798a65', '{English}', 'The.Little.Princess.1939.1080p.BluRay.x264.AC3.5.1-HalfTone', 'HalfTone', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.BluRay.x264.AC3.5.1-HalfTone.mkv", "size": 12884904447}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -10868,8 +10907,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10885,62 +10924,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884904447, 5580, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1794, 100, 100, 88, 2, 162, 8178, 1047, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xa179d835307ac1b91e2b48af7ff45b093a4abc95', '\x64363a6c656e67746869313934343935363665343a6e616d6533363a5468652e4c6974746c652e5072696e636573732e313933392e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303abe2633b85a61003245b946437cb95c680d525f0d65', '{English}', 'The.Little.Princess.1939.BluRay.BOOKLET.PDF-Orthochrome', 'Orthochrome', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.Booklet.pdf", "size": 19449566}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 876 094 bytes
-Duration                               : 1:33:00
-Overall bit rate                       : 24 631 kb/s
-Movie name                             : The Little Princess (1939)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:33:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:33:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 19449566, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1795, 100, 100, 95, 3, 305, 9165, 1048, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x4e4158fc48e2e8856ad835df36a30784bc17766e', '\x64363a6c656e677468693936363336373934383565343a6e616d6536323a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e5745422d444c2e444450322e302e482e3236342d4d6174696e65652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a111ee3c9d9823aef6a12c371c0a97e3e51270b8965', '{English}', 'The.Little.Princess.1939.1080p.WEB-DL.DDP2.0.H.264-Matinee', 'Matinee', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.WEB-DL.DDP2.0.H.264-Matinee.mp4", "size": 9663679485}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884904447, 5580, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1794, 100, 100, 88, 2, 162, 8178, 1047, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xa179d835307ac1b91e2b48af7ff45b093a4abc95', '\x64363a6c656e67746869313934343935363665343a6e616d6533363a5468652e4c6974746c652e5072696e636573732e313933392e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303abe2633b85a61003245b946437cb95c680d525f0d65', '{English}', 'The.Little.Princess.1939.BluRay.BOOKLET.PDF-Orthochrome', 'Orthochrome', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.Booklet.pdf", "size": 19449566}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 19449566, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1795, 100, 100, 95, 3, 305, 9165, 1048, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5c8b261b2bf26863ca05ee8a2390449b75c63323', '\x64363a6c656e677468693936363336373934383565343a6e616d6536313a5468652e4c6974746c652e5072696e636573732e313933392e31303830702e5745422d444c2e4444352e312e482e3236342d4d6174696e65652e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a111ee3c9d9823aef6a12c371c0a97e3e51270b8965', '{English}', 'The.Little.Princess.1939.1080p.WEB-DL.DD5.1.H.264-Matinee', 'Matinee', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.1080p.WEB-DL.DD5.1.H.264-Matinee.mp4", "size": 9663679485}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 679 485 bytes
 Duration                               : 1:33:00
@@ -10974,8 +10960,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -10991,7 +10977,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663679485, 5580, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663679485, 5580, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1796, 100, 100, 102, 4, 448, 10152, 1048, '2026-03-25 10:00:00.000000+00', '2026-03-25 10:00:00.000000+00', 1, NULL, NULL, '\x3ed5d09a503e17684d6ccf7d667d2d38b434dda9', '\x64363a6c656e677468693231343734393130363865343a6e616d6535343a5468652e4c6974746c652e5072696e636573732e313933392e373230702e5745422d444c2e482e3236342d466c69636b65722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a7cd58cf502fc5e5b047a930e585204d4c1ee134f65', '{English}', 'The.Little.Princess.1939.720p.WEB-DL.H.264-Flicker', 'Flicker', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.720p.WEB-DL.H.264-Flicker.mp4", "size": 2147491068}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 491 068 bytes
@@ -11026,8 +11012,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11043,7 +11029,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147491068, 5580, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147491068, 5580, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1797, 100, 100, 109, 5, 591, 11139, 1049, '2026-03-26 13:00:00.000000+00', '2026-03-26 13:00:00.000000+00', 1, NULL, NULL, '\x9be16e6bc4fe7ee4d24be80ea693f49742ca8336', '\x64363a6c656e677468693432393439373038373565343a6e616d6536303a5468652e4c6974746c652e5072696e636573732e313933392e343830702e4456442e783236342e4143332e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303af5e8fe623d4020011647ce36807f3abcbb776d7465', '{English}', 'The.Little.Princess.1939.480p.DVD.x264.AC3.2.0-ReelVault', 'ReelVault', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Little.Princess.1939.480p.DVD.x264.AC3.2.0-ReelVault.mkv", "size": 4294970875}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -11080,8 +11066,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:33:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11097,8 +11083,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:33:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294970875, 5580, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1798, 100, 100, 116, 6, 734, 12126, 1050, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x67296214223928055858b82c4183005dae483c08', '\x64353a66696c65736c64363a6c656e67746869343038303231393732343265343a706174686c33393a42444d565f32303236303430312d3134303333385f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36353a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d4d6174696e65652e6e666f656565343a6e616d6536363a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d4d6174696e65652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a1f9e4d98f4c552411428a20ba2334fb075f6d51865', '{English}', 'Sherlock.Jr.1924.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Matinee', 'Matinee', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-140338_00-000000_000.m2ts", "size": 40802197242}, {"name": "Sherlock.Jr.1924.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Matinee.nfo", "size": 3216}], "parent_folder": "Sherlock.Jr.1924.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Matinee.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294970875, 5580, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1798, 100, 100, 116, 6, 734, 12126, 1050, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf2d666804c64dea11eec223fbffcb2eeb28eae11', '\x64353a66696c65736c64363a6c656e67746869343038303231393732343265343a706174686c33393a42444d565f32303236303430312d3134303333385f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c35393a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4d6174696e65652e6e666f656565343a6e616d6536303a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4d6174696e65652e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a1f9e4d98f4c552411428a20ba2334fb075f6d51865', '{English}', 'Sherlock.Jr.1924.1080p.BluRay.AVC.DTS-HD.MA.5.1-Matinee', 'Matinee', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-140338_00-000000_000.m2ts", "size": 40802197242}, {"name": "Sherlock.Jr.1924.1080p.BluRay.AVC.DTS-HD.MA.5.1-Matinee.nfo", "size": 3216}], "parent_folder": "Sherlock.Jr.1924.1080p.BluRay.AVC.DTS-HD.MA.5.1-Matinee.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -11135,8 +11121,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 0:45:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -11152,8 +11138,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 0:45:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802200458, 2700, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1799, 100, 100, 123, 7, 877, 13113, 1050, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x2be774434f24824da84a52f5ee17c99f67f49aab', '\x64363a6c656e67746869323336323233323432313765343a6e616d6536303a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a32f2f1a652fe488fc1fcf6bd9fb4d758140a3e6865', '{English}', 'Sherlock.Jr.1924.1080p.BluRay.x264.DTS-HD.MA.2.0-Flicker', 'Flicker', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.1080p.BluRay.x264.DTS-HD.MA.2.0-Flicker.mkv", "size": 23622324217}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802200458, 2700, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1799, 100, 100, 123, 7, 877, 13113, 1050, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xf0f321c5855233bc9c2e38a2275ea16c732f59ea', '\x64363a6c656e67746869323336323233323432313765343a6e616d6536303a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d466c69636b65722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a32f2f1a652fe488fc1fcf6bd9fb4d758140a3e6865', '{English}', 'Sherlock.Jr.1924.1080p.BluRay.x264.DTS-HD.MA.5.1-Flicker', 'Flicker', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.1080p.BluRay.x264.DTS-HD.MA.5.1-Flicker.mkv", "size": 23622324217}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -11189,8 +11175,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 0:45:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -11206,8 +11192,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 0:45:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622324217, 2700, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1800, 100, 100, 40, 2, 120, 2100, 1050, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x88e5f55e751ecd781217ca459d916d62b6dc9886', '\x64363a6c656e677468693332323132323537323065343a6e616d6535363a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e783236342e4454532e322e302d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad67d5dd3247fdcd8b4c7f6c6c1a7e2cd053839dd65', '{English}', 'Sherlock.Jr.1924.1080p.BluRay.x264.DTS.2.0-ReelVault', 'ReelVault', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.1080p.BluRay.x264.DTS.2.0-ReelVault.mkv", "size": 3221225720}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622324217, 2700, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1800, 100, 100, 40, 2, 120, 2100, 1050, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3382863977c6001eac2068cf09f107e1f07342e5', '\x64363a6c656e677468693332323132323537323065343a6e616d6535363a536865726c6f636b2e4a722e313932342e31303830702e426c755261792e783236342e4454532e352e312d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ad67d5dd3247fdcd8b4c7f6c6c1a7e2cd053839dd65', '{English}', 'Sherlock.Jr.1924.1080p.BluRay.x264.DTS.5.1-ReelVault', 'ReelVault', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.1080p.BluRay.x264.DTS.5.1-ReelVault.mkv", "size": 3221225720}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -11243,8 +11229,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 0:45:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11260,8 +11246,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 0:45:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221225720, 2700, 'dts', 768, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1801, 100, 100, 47, 3, 263, 3087, 1051, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0a3333fe4d1add725ae8f452e8db36afc60534aa', '\x64363a6c656e677468693835383939333931393165343a6e616d6536303a536865726c6f636b2e4a722e313932342e31303830702e5745422d444c2e444450322e302e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a01a6e573d30d6dcaa01a1b35f39ae0384c9e401c65', '{English}', 'Sherlock.Jr.1924.1080p.WEB-DL.DDP2.0.H.264-OpenProjector', 'OpenProjector', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.1080p.WEB-DL.DDP2.0.H.264-OpenProjector.mp4", "size": 8589939191}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221225720, 2700, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1801, 100, 100, 47, 3, 263, 3087, 1051, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x186b1fef844efd9a70f22e63747cd493e63f3503', '\x64363a6c656e677468693835383939333931393165343a6e616d6535393a536865726c6f636b2e4a722e313932342e31303830702e5745422d444c2e4444352e312e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a01a6e573d30d6dcaa01a1b35f39ae0384c9e401c65', '{English}', 'Sherlock.Jr.1924.1080p.WEB-DL.DD5.1.H.264-OpenProjector', 'OpenProjector', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.1080p.WEB-DL.DD5.1.H.264-OpenProjector.mp4", "size": 8589939191}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 939 191 bytes
 Duration                               : 0:45:00
@@ -11295,8 +11281,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 0:45:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11312,7 +11298,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 0:45:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589939191, 2700, 'ac3', 640, NULL, '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589939191, 2700, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1802, 100, 100, 54, 4, 406, 4074, 1052, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3b4614082106bf0124005741bf6e144b6e9ebc2d', '\x64363a6c656e677468693332323132323632333065343a6e616d6535333a536865726c6f636b2e4a722e313932342e343830702e4456442e783236342e4143332e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a97865ec1db9d347ca60b83f6b5c6696bc4386c6365', '{English}', 'Sherlock.Jr.1924.480p.DVD.x264.AC3.2.0-Streamwell', 'Streamwell', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Sherlock.Jr.1924.480p.DVD.x264.AC3.2.0-Streamwell.mkv", "size": 3221226230}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -11407,8 +11393,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -11424,7 +11410,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507227125, 4740, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507227125, 4740, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1804, 100, 100, 68, 6, 692, 6048, 1053, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xaad2ad0d59e8c1ca259c79e2fe39529547b91906', '\x64363a6c656e677468693936363336373736383465343a6e616d6536343a5468652e426f64792e536e6174636865722e313934352e32313630702e426c755261792e783236352e31306269742e4844522d5265656c5661756c742e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303afe1df22f74e23ec3a5f740c9f403914707314dc565', '{English}', 'The.Body.Snatcher.1945.2160p.BluRay.x265.10bit.HDR-ReelVault', 'ReelVault', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.2160p.BluRay.x265.10bit.HDR-ReelVault.mkv", "size": 9663677684}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -11465,8 +11451,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11482,8 +11468,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663677684, 4740, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1805, 100, 100, 75, 7, 835, 7035, 1053, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe7320da2fcd7f48aa7937cedbdefc41115aebd07', '\x64353a66696c65736c64363a6c656e67746869353538333435383034363765343a706174686c33393a42444d565f32303236303430332d3135333535355f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37383a5468652e426f64792e536e6174636865722e313934352e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4f70656e50726f6a6563746f722e6e666f656565343a6e616d6537393a5468652e426f64792e536e6174636865722e313934352e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4f70656e50726f6a6563746f722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303ad26aa047b7088d8b3afa9e8feb68a2c90d83a2fb65', '{English}', 'The.Body.Snatcher.1945.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-OpenProjector', 'OpenProjector', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-153555_00-000000_000.m2ts", "size": 55834580467}, {"name": "The.Body.Snatcher.1945.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-OpenProjector.nfo", "size": 3216}], "parent_folder": "The.Body.Snatcher.1945.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-OpenProjector.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663677684, 4740, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1805, 100, 100, 75, 7, 835, 7035, 1053, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5042c03a31a4a1026a17280ad20d7c912df05daa', '\x64353a66696c65736c64363a6c656e67746869353538333435383034363765343a706174686c33393a42444d565f32303236303430332d3135333535355f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37383a5468652e426f64792e536e6174636865722e313934352e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e6e666f656565343a6e616d6537393a5468652e426f64792e536e6174636865722e313934352e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303ad26aa047b7088d8b3afa9e8feb68a2c90d83a2fb65', '{English}', 'The.Body.Snatcher.1945.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-OpenProjector', 'OpenProjector', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-153555_00-000000_000.m2ts", "size": 55834580467}, {"name": "The.Body.Snatcher.1945.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-OpenProjector.nfo", "size": 3216}], "parent_folder": "The.Body.Snatcher.1945.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-OpenProjector.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -11524,8 +11510,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -11541,66 +11527,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834583683, 4740, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1806, 100, 100, 82, 2, 978, 8022, 1053, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x11d298659baf0699fec3da1fd872cdff954f5c6b', '\x64353a66696c65736c64363a6c656e677468693130383830343335333865343a706174686c35303a5468652e426f64792e536e6174636865722e313934352e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353232323131393965343a706174686c34333a5468652e426f64792e536e6174636865722e313934352e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373734363031333365343a706174686c34303a5468652e426f64792e536e6174636865722e313934352e547261696c65722e31303830702e6d6b76656565343a6e616d6537393a5468652e426f64792e536e6174636865722e313934352e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d53747265616d77656c6c31323a7069656365206c656e67746869313637373732313665363a70696563657332303a3779e3537538ae7b0474bfa6394bfde1cbc02c9065', '{English}', 'The.Body.Snatcher.1945.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-Streamwell', 'Streamwell', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.Behind.the.Scenes.1080p.mkv", "size": 1088043538}, {"name": "The.Body.Snatcher.1945.Featurette.1080p.mkv", "size": 552221199}, {"name": "The.Body.Snatcher.1945.Trailer.1080p.mkv", "size": 177460133}], "parent_folder": "The.Body.Snatcher.1945.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-Streamwell"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834583683, 4740, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1806, 100, 100, 82, 2, 978, 8022, 1053, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xca222a021bc6a4a9edce7dda18d6b67ece8a2382', '\x64353a66696c65736c64363a6c656e677468693130383830343335333865343a706174686c35303a5468652e426f64792e536e6174636865722e313934352e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353232323131393965343a706174686c34333a5468652e426f64792e536e6174636865722e313934352e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373734363031333365343a706174686c34303a5468652e426f64792e536e6174636865722e313934352e547261696c65722e31303830702e6d6b76656565343a6e616d6536363a5468652e426f64792e536e6174636865722e313934352e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d53747265616d77656c6c31323a7069656365206c656e67746869313637373732313665363a70696563657332303a3779e3537538ae7b0474bfa6394bfde1cbc02c9065', '{English}', 'The.Body.Snatcher.1945.EXTRAS.1080p.BluRay.x264.AC3.5.1-Streamwell', 'Streamwell', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.Behind.the.Scenes.1080p.mkv", "size": 1088043538}, {"name": "The.Body.Snatcher.1945.Featurette.1080p.mkv", "size": 552221199}, {"name": "The.Body.Snatcher.1945.Trailer.1080p.mkv", "size": 177460133}], "parent_folder": "The.Body.Snatcher.1945.EXTRAS.1080p.BluRay.x264.AC3.5.1-Streamwell"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 256 498 bytes
-Duration                               : 1:19:00
-Overall bit rate                       : 54 367 kb/s
-Movie name                             : The Body Snatcher (1945)
+File size                              : 1 088 043 538 bytes
+Duration                               : 18 min 8 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : The Body Snatcher (1945) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:19:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.37 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:19:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1817724870, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1807, 100, 100, 89, 3, 221, 9009, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd1d8f603ef0144558628688e0038aea827daf9fc', '\x64363a6c656e67746869323537363938303939303565343a6e616d6536383a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae9733e7e64c4762da906693277ac319749ceb65665', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.x264.DTS-HD.MA.2.0-NitrateSD', 'NitrateSD', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.BluRay.x264.DTS-HD.MA.2.0-NitrateSD.mkv", "size": 25769809905}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1817724870, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1807, 100, 100, 89, 3, 221, 9009, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5d067cdef1ddacd772abc67eb7766ce0afb123e2', '\x64363a6c656e67746869323537363938303939303565343a6e616d6536383a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae9733e7e64c4762da906693277ac319749ceb65665', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.x264.DTS-HD.MA.5.1-NitrateSD', 'NitrateSD', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.BluRay.x264.DTS-HD.MA.5.1-NitrateSD.mkv", "size": 25769809905}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -11636,8 +11606,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -11653,8 +11623,62 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769809905, 4740, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1808, 100, 100, 96, 4, 364, 9996, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd641e5443c608c796365c470b8d28ab5bc7842a9', '\x64363a6c656e677468693432393439363935383465343a6e616d6536313a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e783236342e4454532e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a9b8306c091db546df4754938df354126aed6755865', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.x264.DTS.2.0-HalfTone', 'HalfTone', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.BluRay.x264.DTS.2.0-HalfTone.mkv", "size": 4294969584}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769809905, 4740, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2279, 100, 100, 41, 3, 212, 3870, 1053, '2026-04-14 18:30:00+00', '2026-04-14 18:30:00+00', 1, NULL, NULL, '\xbb20581f03b3b31ca49240c7be41b47832e73241', '\x64353a66696c65736c64363a6c656e67746869313933323733353734323865343a706174686c37393a5468652e426f64792e536e6174636865722e313934352e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4b696e6573636f70652e6d6b76656565343a6e616d6537353a5468652e426f64792e536e6174636865722e313934352e52454d415354455245442e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4b696e6573636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303a8c22b879f8ae7371590d002fa3987f6e4f37779565', '{English}', 'The.Body.Snatcher.1945.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Kinescope', 'Kinescope', '1080p SDR encode of the 4K remaster, tone-mapped from the HDR10 grade.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Kinescope.mkv", "size": 19327357428}], "parent_folder": "The.Body.Snatcher.1945.REMASTERED.1080p.BluRay.x264.DTS-HD.MA.5.1-Kinescope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Matroska v4
+File size                              : 19 327 357 428 bytes
+Duration                               : 1:19:00
+Overall bit rate                       : 43 493 kb/s
+Movie name                             : The Body Snatcher (1945)
+Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
+Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1:19:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.37 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 24.000 (24000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 1:19:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1:19:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 19327357428, 4740, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1808, 100, 100, 96, 4, 364, 9996, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xa856c7da21ec3f11453550d16e3b455e057c7ae8', '\x64363a6c656e677468693432393439363935383465343a6e616d6536313a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e783236342e4454532e352e312d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a9b8306c091db546df4754938df354126aed6755865', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.x264.DTS.5.1-HalfTone', 'HalfTone', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.BluRay.x264.DTS.5.1-HalfTone.mkv", "size": 4294969584}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -11690,8 +11714,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11707,8 +11731,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969584, 4740, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1809, 100, 100, 103, 5, 507, 10983, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x18d9873a28f3227988c3ca70c7f927f2358482ad', '\x64353a66696c65736c64363a6c656e67746869333433353937343530303765343a706174686c33393a42444d565f32303236303430372d3136323833395f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36363a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4c6173745265656c2e6e666f656565343a6e616d6536373a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d4c6173745265656c2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303ade75ee9c5cf7a700a658c6ff50827e6297977a8965', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.REMUX.AVC.DTS.2.0-LastReel', 'LastReel', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-162839_00-000000_000.m2ts", "size": 34359745007}, {"name": "The.Body.Snatcher.1945.1080p.BluRay.REMUX.AVC.DTS.2.0-LastReel.nfo", "size": 3216}], "parent_folder": "The.Body.Snatcher.1945.1080p.BluRay.REMUX.AVC.DTS.2.0-LastReel.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969584, 4740, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1809, 100, 100, 103, 5, 507, 10983, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x0ae796d629bb3a6e706d0ad4c6fc5da0e5d2f135', '\x64353a66696c65736c64363a6c656e67746869333433353937343530303765343a706174686c33393a42444d565f32303236303430372d3136323833395f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36363a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4c6173745265656c2e6e666f656565343a6e616d6536373a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d4c6173745265656c2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303ade75ee9c5cf7a700a658c6ff50827e6297977a8965', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.AVC.DTS-HD.MA.5.1-LastReel', 'LastReel', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-162839_00-000000_000.m2ts", "size": 34359745007}, {"name": "The.Body.Snatcher.1945.1080p.BluRay.AVC.DTS-HD.MA.5.1-LastReel.nfo", "size": 3216}], "parent_folder": "The.Body.Snatcher.1945.1080p.BluRay.AVC.DTS-HD.MA.5.1-LastReel.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -11745,8 +11769,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:19:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -11762,8 +11786,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359748223, 4740, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1810, 100, 100, 110, 6, 650, 11970, 1055, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb9a9787a6418b7bfd45082f280550d568d831fbb', '\x64363a6c656e67746869313238383439303436383665343a6e616d6536313a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e783236342e4143332e322e302d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ab4ece98af8398ec6c586ce4e71372a53082aa4cc65', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.x264.AC3.2.0-SilverHD', 'SilverHD', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.BluRay.x264.AC3.2.0-SilverHD.mkv", "size": 12884904686}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359748223, 4740, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1810, 100, 100, 110, 6, 650, 11970, 1054, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x8cf40ff8db62f364d3fc87a4884c5e010c871968', '\x64363a6c656e67746869313238383439303436383665343a6e616d6536313a5468652e426f64792e536e6174636865722e313934352e31303830702e426c755261792e783236342e4143332e352e312d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ab4ece98af8398ec6c586ce4e71372a53082aa4cc65', '{English}', 'The.Body.Snatcher.1945.1080p.BluRay.x264.AC3.5.1-SilverHD', 'SilverHD', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.BluRay.x264.AC3.5.1-SilverHD.mkv", "size": 12884904686}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -11799,8 +11823,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11816,62 +11840,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884904686, 4740, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1811, 100, 100, 117, 7, 793, 12957, 1056, '2026-03-25 18:00:00.000000+00', '2026-03-25 18:00:00.000000+00', 1, NULL, NULL, '\x2cfc282d1a40c833931d3e555c0793a3e8dab51b', '\x64363a6c656e67746869313935383431383965343a6e616d6533343a5468652e426f64792e536e6174636865722e313934352e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae7b20f52dc74f4bf383e04914376847260c9439d65', '{English}', 'The.Body.Snatcher.1945.BluRay.BOOKLET.PDF-Flicker', 'Flicker', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.Booklet.pdf", "size": 19584189}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 876 333 bytes
-Duration                               : 1:19:00
-Overall bit rate                       : 28 996 kb/s
-Movie name                             : The Body Snatcher (1945)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:19:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.37 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:19:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 19584189, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1812, 100, 100, 124, 2, 936, 1944, 1057, '2026-03-26 21:00:00.000000+00', '2026-03-26 21:00:00.000000+00', 1, NULL, NULL, '\x47ac7b1c4ae9615eddfaa38f2d415e0ea0036e88', '\x64363a6c656e677468693936363336373937323465343a6e616d6536323a5468652e426f64792e536e6174636865722e313934352e31303830702e5745422d444c2e444450322e302e482e3236342d5265656c5661756c742e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aa6027db38bf119df2fca00e199b943ee42ee950b65', '{English}', 'The.Body.Snatcher.1945.1080p.WEB-DL.DDP2.0.H.264-ReelVault', 'ReelVault', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.WEB-DL.DDP2.0.H.264-ReelVault.mp4", "size": 9663679724}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884904686, 4740, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1811, 100, 100, 117, 7, 793, 12957, 1056, '2026-03-25 18:00:00.000000+00', '2026-03-25 18:00:00.000000+00', 1, NULL, NULL, '\x2cfc282d1a40c833931d3e555c0793a3e8dab51b', '\x64363a6c656e67746869313935383431383965343a6e616d6533343a5468652e426f64792e536e6174636865722e313934352e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae7b20f52dc74f4bf383e04914376847260c9439d65', '{English}', 'The.Body.Snatcher.1945.BluRay.BOOKLET.PDF-Flicker', 'Flicker', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.Booklet.pdf", "size": 19584189}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 19584189, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1812, 100, 100, 124, 2, 936, 1944, 1057, '2026-03-26 21:00:00.000000+00', '2026-03-26 21:00:00.000000+00', 1, NULL, NULL, '\x7391dd5739a26bd7e8221410733684e55964921d', '\x64363a6c656e677468693936363336373937323465343a6e616d6536313a5468652e426f64792e536e6174636865722e313934352e31303830702e5745422d444c2e4444352e312e482e3236342d5265656c5661756c742e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303aa6027db38bf119df2fca00e199b943ee42ee950b65', '{English}', 'The.Body.Snatcher.1945.1080p.WEB-DL.DD5.1.H.264-ReelVault', 'ReelVault', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.1080p.WEB-DL.DD5.1.H.264-ReelVault.mp4", "size": 9663679724}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 679 724 bytes
 Duration                               : 1:19:00
@@ -11905,8 +11876,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11922,7 +11893,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663679724, 4740, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663679724, 4740, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1813, 100, 100, 41, 3, 179, 2931, 1057, '2026-03-27 10:00:00.000000+00', '2026-03-27 10:00:00.000000+00', 1, NULL, NULL, '\xb0703b8a2ad627984788e7cb5076859cd2732179', '\x64363a6c656e677468693231343734393133303765343a6e616d6535383a5468652e426f64792e536e6174636865722e313934352e373230702e5745422d444c2e482e3236342d4f70656e50726f6a6563746f722e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a398460dc233a4e7ec83638895b2785220f69214b65', '{English}', 'The.Body.Snatcher.1945.720p.WEB-DL.H.264-OpenProjector', 'OpenProjector', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.720p.WEB-DL.H.264-OpenProjector.mp4", "size": 2147491307}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 491 307 bytes
@@ -11957,8 +11928,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -11974,7 +11945,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147491307, 4740, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147491307, 4740, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1814, 100, 100, 48, 4, 322, 3918, 1058, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\xd8b82ebaae2821abb150194ca471a018f739863d', '\x64363a6c656e677468693432393439373131313465343a6e616d6535393a5468652e426f64792e536e6174636865722e313934352e343830702e4456442e783236342e4143332e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ada1c35e79ae05af6251053a619564a7c7294da0c65', '{English}', 'The.Body.Snatcher.1945.480p.DVD.x264.AC3.2.0-Streamwell', 'Streamwell', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Body.Snatcher.1945.480p.DVD.x264.AC3.2.0-Streamwell.mkv", "size": 4294971114}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -12011,8 +11982,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:19:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12028,8 +11999,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:19:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294971114, 4740, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1815, 100, 100, 55, 5, 465, 4905, 1059, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7bc40a16548c028ddb5efc059d42b440ae0ecf09', '\x64353a66696c65736c64363a6c656e67746869343038303231393734383165343a706174686c33393a42444d565f32303236303430312d3137343734355f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36353a4e6f736665726174752e313932322e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d5265656c5661756c742e6e666f656565343a6e616d6536363a4e6f736665726174752e313932322e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a7ceb45f5a60ea677ebb93eb1012a4f489cee441765', '{English}', 'Nosferatu.1922.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-ReelVault', 'ReelVault', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-174745_00-000000_000.m2ts", "size": 40802197481}, {"name": "Nosferatu.1922.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-ReelVault.nfo", "size": 3216}], "parent_folder": "Nosferatu.1922.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-ReelVault.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294971114, 4740, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1815, 100, 100, 55, 5, 465, 4905, 1059, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x3cd872adab2914677b4143126e9b04c5a5be9cd5', '\x64353a66696c65736c64363a6c656e67746869343038303231393734383165343a706174686c33393a42444d565f32303236303430312d3137343734355f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c35393a4e6f736665726174752e313932322e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d5265656c5661756c742e6e666f656565343a6e616d6536303a4e6f736665726174752e313932322e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d5265656c5661756c742e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a7ceb45f5a60ea677ebb93eb1012a4f489cee441765', '{English}', 'Nosferatu.1922.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault', 'ReelVault', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-174745_00-000000_000.m2ts", "size": 40802197481}, {"name": "Nosferatu.1922.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault.nfo", "size": 3216}], "parent_folder": "Nosferatu.1922.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -12066,8 +12037,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -12083,8 +12054,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802200697, 5640, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1816, 100, 100, 62, 6, 608, 5892, 1059, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbadb5353f4a120c1e8e67172bb12ba231e29e6f2', '\x64363a6c656e67746869323336323233323434353665343a6e616d6536343a4e6f736665726174752e313932322e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac6f6836bffd6cf55547c1299c73dba82684a2a3265', '{English}', 'Nosferatu.1922.1080p.BluRay.x264.DTS-HD.MA.2.0-OpenProjector', 'OpenProjector', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.1080p.BluRay.x264.DTS-HD.MA.2.0-OpenProjector.mkv", "size": 23622324456}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802200697, 5640, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1816, 100, 100, 62, 6, 608, 5892, 1059, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x8621b7e5ff5d06bf6cb619376fb0a0df19bcb190', '\x64363a6c656e67746869323336323233323434353665343a6e616d6536343a4e6f736665726174752e313932322e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4f70656e50726f6a6563746f722e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac6f6836bffd6cf55547c1299c73dba82684a2a3265', '{English}', 'Nosferatu.1922.1080p.BluRay.x264.DTS-HD.MA.5.1-OpenProjector', 'OpenProjector', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.1080p.BluRay.x264.DTS-HD.MA.5.1-OpenProjector.mkv", "size": 23622324456}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -12120,8 +12091,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -12137,8 +12108,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622324456, 5640, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1817, 100, 100, 69, 7, 751, 6879, 1059, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x641c2ac56bdbdf1afc93976063f7485e035c84b8', '\x64363a6c656e677468693332323132323539353965343a6e616d6535353a4e6f736665726174752e313932322e31303830702e426c755261792e783236342e4454532e322e302d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a3b507d78e200a42f44de16fcc2acc83ccdbb7d7365', '{English}', 'Nosferatu.1922.1080p.BluRay.x264.DTS.2.0-Streamwell', 'Streamwell', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.1080p.BluRay.x264.DTS.2.0-Streamwell.mkv", "size": 3221225959}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622324456, 5640, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1817, 100, 100, 69, 7, 751, 6879, 1059, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbbfa79b473b0432a8b6cd75d8b2997133933829c', '\x64363a6c656e677468693332323132323539353965343a6e616d6535353a4e6f736665726174752e313932322e31303830702e426c755261792e783236342e4454532e352e312d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a3b507d78e200a42f44de16fcc2acc83ccdbb7d7365', '{English}', 'Nosferatu.1922.1080p.BluRay.x264.DTS.5.1-Streamwell', 'Streamwell', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.1080p.BluRay.x264.DTS.5.1-Streamwell.mkv", "size": 3221225959}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -12174,8 +12145,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12191,8 +12162,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221225959, 5640, 'dts', 768, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1818, 100, 100, 76, 2, 894, 7866, 1060, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x31bcdaf805bebaa7773aaa6d3c35b11f66b71edd', '\x64363a6c656e677468693835383939333934333065343a6e616d6535343a4e6f736665726174752e313932322e31303830702e5745422d444c2e444450322e302e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a028b843114709f900225d4e47e4e9bfc7fd75b6b65', '{English}', 'Nosferatu.1922.1080p.WEB-DL.DDP2.0.H.264-NitrateSD', 'NitrateSD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.1080p.WEB-DL.DDP2.0.H.264-NitrateSD.mp4", "size": 8589939430}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221225959, 5640, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1818, 100, 100, 76, 2, 894, 7866, 1060, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5d9c9667c97fed5aa9444426a6c33f75d55b39a3', '\x64363a6c656e677468693835383939333934333065343a6e616d6535333a4e6f736665726174752e313932322e31303830702e5745422d444c2e4444352e312e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a028b843114709f900225d4e47e4e9bfc7fd75b6b65', '{English}', 'Nosferatu.1922.1080p.WEB-DL.DD5.1.H.264-NitrateSD', 'NitrateSD', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.1080p.WEB-DL.DD5.1.H.264-NitrateSD.mp4", "size": 8589939430}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 939 430 bytes
 Duration                               : 1:34:00
@@ -12226,8 +12197,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:34:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12243,7 +12214,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:34:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589939430, 5640, 'ac3', 640, NULL, '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589939430, 5640, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1819, 100, 100, 83, 3, 137, 8853, 1061, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7c352d7b027cb49d30c7f1b52384f8274bb234d4', '\x64363a6c656e677468693332323132323634363965343a6e616d6534393a4e6f736665726174752e313932322e343830702e4456442e783236342e4143332e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a09832f7b3d8299cbd77b34f2918b43e44b27aed065', '{English}', 'Nosferatu.1922.480p.DVD.x264.AC3.2.0-HalfTone', 'HalfTone', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "Nosferatu.1922.480p.DVD.x264.AC3.2.0-HalfTone.mkv", "size": 3221226469}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -12338,8 +12309,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -12355,7 +12326,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 36507227364, 5040, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MKV', 36507227364, 5040, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
     (1821, 100, 100, 97, 5, 423, 10827, 1062, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd35b69af839411b9051ec0ba7975c65cab904399', '\x64363a6c656e677468693936363336373739323365343a6e616d6536313a5468652e4269672e436f6d626f2e313935352e32313630702e426c755261792e783236352e31306269742e4844522d53747265616d77656c6c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ac1fec98707722ce78775d78f858ecc17775d6adf65', '{English}', 'The.Big.Combo.1955.2160p.BluRay.x265.10bit.HDR-Streamwell', 'Streamwell', 'Compact 2160p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.2160p.BluRay.x265.10bit.HDR-Streamwell.mkv", "size": 9663677923}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -12396,8 +12367,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12413,8 +12384,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 9663677923, 5040, 'dts', 768, '192', '1.0', 'h265', '{}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1822, 100, 100, 104, 6, 566, 11814, 1062, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb6033871780a29b8a06e9ce288911e3c3a95e496', '\x64353a66696c65736c64363a6c656e67746869353538333435383037303665343a706174686c33393a42444d565f32303236303430332d3039323030325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a5468652e4269672e436f6d626f2e313935352e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4e69747261746553442e6e666f656565343a6e616d6537313a5468652e4269672e436f6d626f2e313935352e32313630702e426c755261792e52454d55582e484556432e4454532d48442e4d412e322e302d4e69747261746553442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a454a2fbaa74d7c521e6cc5cf1e3c17a26ed35c4865', '{English}', 'The.Big.Combo.1955.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-NitrateSD', 'NitrateSD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-092002_00-000000_000.m2ts", "size": 55834580706}, {"name": "The.Big.Combo.1955.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-NitrateSD.nfo", "size": 3216}], "parent_folder": "The.Big.Combo.1955.2160p.BluRay.REMUX.HEVC.DTS-HD.MA.2.0-NitrateSD.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 9663677923, 5040, 'dts', 1509, '192', '5.1', 'h265', '{"HDR 10"}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1822, 100, 100, 104, 6, 566, 11814, 1062, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x275d418db72e36fbe9e2e267953d8a6a5252780a', '\x64353a66696c65736c64363a6c656e67746869353538333435383037303665343a706174686c33393a42444d565f32303236303430332d3039323030325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c37303a5468652e4269672e436f6d626f2e313935352e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4e69747261746553442e6e666f656565343a6e616d6537313a5468652e4269672e436f6d626f2e313935352e32313630702e426c755261792e48445231302e484556432e4454532d48442e4d412e352e312d4e69747261746553442e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a454a2fbaa74d7c521e6cc5cf1e3c17a26ed35c4865', '{English}', 'The.Big.Combo.1955.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-NitrateSD', 'NitrateSD', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260403-092002_00-000000_000.m2ts", "size": 55834580706}, {"name": "The.Big.Combo.1955.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-NitrateSD.nfo", "size": 3216}], "parent_folder": "The.Big.Combo.1955.2160p.BluRay.HDR10.HEVC.DTS-HD.MA.5.1-NitrateSD.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -12455,8 +12426,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -12472,66 +12443,50 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 55834583922, 5040, 'true-hd', 4000, 'Lossless', '2.0', 'h265', '{Remux,HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
-    (1823, 100, 100, 111, 7, 709, 12801, 1062, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1a66e6bdf2f9debcbf964c6fcef4ebc93f5f93e9', '\x64353a66696c65736c64363a6c656e677468693130383831373831363165343a706174686c34363a5468652e4269672e436f6d626f2e313935352e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353233353538323265343a706174686c33393a5468652e4269672e436f6d626f2e313935352e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373735393437353665343a706174686c33363a5468652e4269672e436f6d626f2e313935352e547261696c65722e31303830702e6d6b76656565343a6e616d6537333a5468652e4269672e436f6d626f2e313935352e4558545241532e32313630702e426c755261792e783236352e31306269742e4844522e434f4d4d454e544152592d48616c66546f6e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a0a951bc524a25af4cd54aa0fe5298840eb1a819565', '{English}', 'The.Big.Combo.1955.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-HalfTone', 'HalfTone', 'The one release of this tier that carries the extras: commentary, featurettes and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.Behind.the.Scenes.1080p.mkv", "size": 1088178161}, {"name": "The.Big.Combo.1955.Featurette.1080p.mkv", "size": 552355822}, {"name": "The.Big.Combo.1955.Trailer.1080p.mkv", "size": 177594756}], "parent_folder": "The.Big.Combo.1955.EXTRAS.2160p.BluRay.x265.10bit.HDR.COMMENTARY-HalfTone"}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 55834583922, 5040, 'dts', 4000, 'Lossless', '5.1', 'h265', '{HDR 10}', '{English}', '2160p', 3840, 2160, '{}', NULL, 0),
+    (1823, 100, 100, 111, 7, 709, 12801, 1062, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x6eebc014673cffe18b8b5c8bb93eb71433ee449c', '\x64353a66696c65736c64363a6c656e677468693130383831373831363165343a706174686c34363a5468652e4269672e436f6d626f2e313935352e426568696e642e7468652e5363656e65732e31303830702e6d6b76656564363a6c656e6774686935353233353538323265343a706174686c33393a5468652e4269672e436f6d626f2e313935352e466561747572657474652e31303830702e6d6b76656564363a6c656e6774686931373735393437353665343a706174686c33363a5468652e4269672e436f6d626f2e313935352e547261696c65722e31303830702e6d6b76656565343a6e616d6536303a5468652e4269672e436f6d626f2e313935352e4558545241532e31303830702e426c755261792e783236342e4143332e352e312d48616c66546f6e6531323a7069656365206c656e67746869313637373732313665363a70696563657332303a0a951bc524a25af4cd54aa0fe5298840eb1a819565', '{English}', 'The.Big.Combo.1955.EXTRAS.1080p.BluRay.x264.AC3.5.1-HalfTone', 'HalfTone', 'The one release of this tier that carries the extras: behind the scenes, featurette and trailer.', '{"mkv": 3}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.Behind.the.Scenes.1080p.mkv", "size": 1088178161}, {"name": "The.Big.Combo.1955.Featurette.1080p.mkv", "size": 552355822}, {"name": "The.Big.Combo.1955.Trailer.1080p.mkv", "size": 177594756}], "parent_folder": "The.Big.Combo.1955.EXTRAS.1080p.BluRay.x264.AC3.5.1-HalfTone"}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 32 212 256 737 bytes
-Duration                               : 1:24:00
-Overall bit rate                       : 51 131 kb/s
-Movie name                             : The Big Combo (1955)
+File size                              : 1 088 178 161 bytes
+Duration                               : 18 min 8 s
+Overall bit rate                       : 8 000 kb/s
+Movie name                             : The Big Combo (1955) - Behind the Scenes
 Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
 Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
 
 Video
 ID                                     : 1
-Format                                 : HEVC
-Format/Info                            : High Efficiency Video Coding
-Format profile                         : Main 10@L5.1@High
-Codec ID                               : V_MPEGH/ISO/HEVC
-Duration                               : 1:24:00
-Width                                  : 3 840 pixels
-Height                                 : 2 160 pixels
-Display aspect ratio                   : 1.85 : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.1
+Codec ID                               : V_MPEG4/ISO/AVC
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 16:9
 Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
+Frame rate                             : 23.976 (24000/1001) FPS
 Color space                            : YUV
 Chroma subsampling                     : 4:2:0
-Bit depth                              : 10 bits
+Bit depth                              : 8 bits
 Scan type                              : Progressive
-Writing library                        : x265 3.5+1-f0c1052b0 info
+Writing library                        : x264 core 164
 Default                                : Yes
 Forced                                 : No
-
-Color primaries                        : BT.2020
-Transfer characteristics              : PQ
-Matrix coefficients                   : BT.2020 non-constant luminance
 
 Audio
 ID                                     : 2
-Format                                 : DTS-HD Master Audio
-Codec ID                               : A_DTS-HD
-Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Format                                 : AC-3
+Codec ID                               : A_AC3
+Bit rate mode                          : Constant
+Bit rate                               : 640 kb/s
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
-Bit depth                              : 24 bits
-Compression mode                       : Lossless
-Title                                  : English
+Compression mode                       : Lossy
+Language                               : English
 Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:24:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 1818128739, NULL, 'ac3', 640, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
-    (1824, 100, 100, 118, 2, 852, 1788, 1063, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe686c7d8583074c83c5dda188f68acaa24d34c30', '\x64363a6c656e67746869323537363938313031343465343a6e616d6536333a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a9627585ec7fa723a868804a44e1f105430937eb865', '{English}', 'The.Big.Combo.1955.1080p.BluRay.x264.DTS-HD.MA.2.0-LastReel', 'LastReel', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.BluRay.x264.DTS-HD.MA.2.0-LastReel.mkv", "size": 25769810144}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 1818128739, NULL, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{behind_the_scenes,featurette,trailer}', NULL, 0),
+    (1824, 100, 100, 118, 2, 852, 1788, 1063, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7fffef107d7b30a89be6ff98a14516f7932a9488', '\x64363a6c656e67746869323537363938313031343465343a6e616d6536333a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4c6173745265656c2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a9627585ec7fa723a868804a44e1f105430937eb865', '{English}', 'The.Big.Combo.1955.1080p.BluRay.x264.DTS-HD.MA.5.1-LastReel', 'LastReel', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.BluRay.x264.DTS-HD.MA.5.1-LastReel.mkv", "size": 25769810144}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -12567,8 +12522,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -12584,8 +12539,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 25769810144, 5040, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1825, 100, 100, 125, 3, 995, 2775, 1063, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xb1e9e4e6e637e6ebbe509320601e64cf505f25f2', '\x64363a6c656e677468693432393439363938323365343a6e616d6535373a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e783236342e4454532e322e302d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a7e04c90f930b5073e594bbcbafc29e32b00071cc65', '{English}', 'The.Big.Combo.1955.1080p.BluRay.x264.DTS.2.0-SilverHD', 'SilverHD', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.BluRay.x264.DTS.2.0-SilverHD.mkv", "size": 4294969823}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 25769810144, 5040, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1825, 100, 100, 125, 3, 995, 2775, 1063, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xe9161b31f25bba8feccc6f2fdd38b08bd7ecfef9', '\x64363a6c656e677468693432393439363938323365343a6e616d6535373a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e783236342e4454532e352e312d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a7e04c90f930b5073e594bbcbafc29e32b00071cc65', '{English}', 'The.Big.Combo.1955.1080p.BluRay.x264.DTS.5.1-SilverHD', 'SilverHD', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.BluRay.x264.DTS.5.1-SilverHD.mkv", "size": 4294969823}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -12621,8 +12576,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12638,8 +12593,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294969823, 5040, 'dts', 768, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1826, 100, 100, 42, 4, 238, 3762, 1063, '2026-03-25 12:00:00.000000+00', '2026-03-25 12:00:00.000000+00', 1, NULL, NULL, '\x89ec77e21b28917dfcb46d6ad7ea186400cb8e73', '\x64353a66696c65736c64363a6c656e67746869333433353937343532343665343a706174686c33393a42444d565f32303236303430372d3130313234365f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36363a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d477261696e4b6565706572732e6e666f656565343a6e616d6536373a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e52454d55582e4156432e4454532e322e302d477261696e4b6565706572732e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a6722036ee34ddd1fb32329b8afa5ef8a99ce74e165', '{English}', 'The.Big.Combo.1955.1080p.BluRay.REMUX.AVC.DTS.2.0-GrainKeepers', 'GrainKeepers', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-101246_00-000000_000.m2ts", "size": 34359745246}, {"name": "The.Big.Combo.1955.1080p.BluRay.REMUX.AVC.DTS.2.0-GrainKeepers.nfo", "size": 3216}], "parent_folder": "The.Big.Combo.1955.1080p.BluRay.REMUX.AVC.DTS.2.0-GrainKeepers.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294969823, 5040, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1826, 100, 100, 42, 4, 238, 3762, 1063, '2026-03-25 12:00:00.000000+00', '2026-03-25 12:00:00.000000+00', 1, NULL, NULL, '\x3a3ac6a64e1eb63a1cbe85eca5553cddb07b4047', '\x64353a66696c65736c64363a6c656e67746869333433353937343532343665343a706174686c33393a42444d565f32303236303430372d3130313234365f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36363a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d477261696e4b6565706572732e6e666f656565343a6e616d6536373a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d477261696e4b6565706572732e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a6722036ee34ddd1fb32329b8afa5ef8a99ce74e165', '{English}', 'The.Big.Combo.1955.1080p.BluRay.AVC.DTS-HD.MA.5.1-GrainKeepers', 'GrainKeepers', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260407-101246_00-000000_000.m2ts", "size": 34359745246}, {"name": "The.Big.Combo.1955.1080p.BluRay.AVC.DTS-HD.MA.5.1-GrainKeepers.nfo", "size": 3216}], "parent_folder": "The.Big.Combo.1955.1080p.BluRay.AVC.DTS-HD.MA.5.1-GrainKeepers.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -12676,8 +12631,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:24:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -12693,8 +12648,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 34359748462, 5040, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1827, 100, 100, 49, 5, 381, 4749, 1064, '2026-03-26 15:00:00.000000+00', '2026-03-26 15:00:00.000000+00', 1, NULL, NULL, '\x89d2a67521adb2c9cf73f2916170b96fc592d502', '\x64363a6c656e67746869313238383439303439323565343a6e616d6535363a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e783236342e4143332e322e302d50616e6368726f2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a98f571e86b7ac433ea388da87f56ca6581c5616d65', '{English}', 'The.Big.Combo.1955.1080p.BluRay.x264.AC3.2.0-Panchro', 'Panchro', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.BluRay.x264.AC3.2.0-Panchro.mkv", "size": 12884904925}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 34359748462, 5040, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1827, 100, 100, 49, 5, 381, 4749, 1063, '2026-03-26 15:00:00.000000+00', '2026-03-26 15:00:00.000000+00', 1, NULL, NULL, '\x1903a8a78ba2a4b3c38b431eea44bc85103f3916', '\x64363a6c656e67746869313238383439303439323565343a6e616d6535363a5468652e4269672e436f6d626f2e313935352e31303830702e426c755261792e783236342e4143332e352e312d50616e6368726f2e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a98f571e86b7ac433ea388da87f56ca6581c5616d65', '{English}', 'The.Big.Combo.1955.1080p.BluRay.x264.AC3.5.1-Panchro', 'Panchro', 'Encode of the alternate label''s release.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.BluRay.x264.AC3.5.1-Panchro.mkv", "size": 12884904925}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -12730,8 +12685,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12747,62 +12702,9 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 12884904925, 5040, 'ac3', 640, '192', '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1828, 100, 100, 56, 6, 524, 5736, 1065, '2026-03-27 18:00:00.000000+00', '2026-03-27 18:00:00.000000+00', 1, NULL, NULL, '\x081ca0d76b25211344e758bcad18d6b06714da22', '\x64363a6c656e67746869313937313838313265343a6e616d6533303a5468652e4269672e436f6d626f2e313935352e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303afee0e32c1d502ddfb2fd964c1793cf42ca8589e465', '{English}', 'The.Big.Combo.1955.BluRay.BOOKLET.PDF-OpenProjector', 'OpenProjector', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.Booklet.pdf", "size": 19718812}], "parent_folder": ""}', E'General
-Format                                 : Matroska
-Format version                         : Version 4
-Format profile                         : Matroska v4
-File size                              : 17 179 876 572 bytes
-Duration                               : 1:24:00
-Overall bit rate                       : 27 270 kb/s
-Movie name                             : The Big Combo (1955)
-Writing application                    : mkvmerge v72.0.0 (\'Aftermath\') 64-bit
-Writing library                        : libebml v1.4.2 + libmatroska v1.6.4
-
-Video
-ID                                     : 1
-Format                                 : AVC
-Format/Info                            : Advanced Video Codec
-Format profile                         : High@L4.0
-Codec ID                               : V_MPEG4/ISO/AVC
-Duration                               : 1:24:00
-Width                                  : 1 920 pixels
-Height                                 : 1 080 pixels
-Display aspect ratio                   : 1.85 : 1
-Frame rate mode                        : Constant
-Frame rate                             : 24.000 (24000/1000) FPS
-Color space                            : YUV
-Chroma subsampling                     : 4:2:0
-Bit depth                              : 8 bits
-Scan type                              : Progressive
-Writing library                        : x264 core 164
-Default                                : Yes
-Forced                                 : No
-
-Audio
-ID                                     : 2
-Format                                 : DTS
-Codec ID                               : A_DTS
-Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
-Sampling rate                          : 48.0 kHz
-Bit depth                              : 16 bits
-Compression mode                       : Lossy
-Title                                  : Original theatrical mono
-Default                                : Yes
-Forced                                 : No
-
-Text
-ID                                     : 90
-Format                                 : PGS
-Codec ID                               : S_HDMV/PGS
-Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
-Duration                               : 1:24:00
-Title                                  : English SDH
-Default                                : Yes
-Forced                                 : No', NULL, false, 'PDF', 19718812, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
-    (1829, 100, 100, 63, 7, 667, 6723, 1066, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xaa9858cfcba25afd173f46b5d6896a25fffb5b80', '\x64363a6c656e677468693936363336373939363365343a6e616d6535393a5468652e4269672e436f6d626f2e313935352e31303830702e5745422d444c2e444450322e302e482e3236342d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ab839051cdb77ca56e9de49bde773dd2c2cc7c94f65', '{English}', 'The.Big.Combo.1955.1080p.WEB-DL.DDP2.0.H.264-Streamwell', 'Streamwell', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.WEB-DL.DDP2.0.H.264-Streamwell.mp4", "size": 9663679963}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 12884904925, 5040, 'ac3', 640, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1828, 100, 100, 56, 6, 524, 5736, 1065, '2026-03-27 18:00:00.000000+00', '2026-03-27 18:00:00.000000+00', 1, NULL, NULL, '\x081ca0d76b25211344e758bcad18d6b06714da22', '\x64363a6c656e67746869313937313838313265343a6e616d6533303a5468652e4269672e436f6d626f2e313935352e426f6f6b6c65742e70646631323a7069656365206c656e67746869313637373732313665363a70696563657332303afee0e32c1d502ddfb2fd964c1793cf42ca8589e465', '{English}', 'The.Big.Combo.1955.BluRay.BOOKLET.PDF-OpenProjector', 'OpenProjector', 'Encode of the limited edition, which ships with a booklet.', '{"pdf": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.Booklet.pdf", "size": 19718812}], "parent_folder": ""}', NULL, NULL, false, 'PDF', 19718812, NULL, NULL, NULL, NULL, NULL, NULL, '{}', '{English}', NULL, NULL, NULL, '{booklet}', NULL, 0),
+    (1829, 100, 100, 63, 7, 667, 6723, 1066, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xd551c7d9630109553ab1ded69f5397302f092f62', '\x64363a6c656e677468693936363336373939363365343a6e616d6535383a5468652e4269672e436f6d626f2e313935352e31303830702e5745422d444c2e4444352e312e482e3236342d53747265616d77656c6c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ab839051cdb77ca56e9de49bde773dd2c2cc7c94f65', '{English}', 'The.Big.Combo.1955.1080p.WEB-DL.DD5.1.H.264-Streamwell', 'Streamwell', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.1080p.WEB-DL.DD5.1.H.264-Streamwell.mp4", "size": 9663679963}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 9 663 679 963 bytes
 Duration                               : 1:24:00
@@ -12836,8 +12738,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12853,7 +12755,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 9663679963, 5040, 'ac3', 640, NULL, '1.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 9663679963, 5040, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1830, 100, 100, 70, 2, 810, 7710, 1066, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5571f45503eaaff7705f3b104dc99b16c3de4df3', '\x64363a6c656e677468693231343734393135343665343a6e616d6535303a5468652e4269672e436f6d626f2e313935352e373230702e5745422d444c2e482e3236342d4e69747261746553442e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303ad6ae53b7a7f4ce1abd340c8328ed19fdbda912d465', '{English}', 'The.Big.Combo.1955.720p.WEB-DL.H.264-NitrateSD', 'NitrateSD', 'Streaming rip at the lower of the two available bitrates.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.720p.WEB-DL.H.264-NitrateSD.mp4", "size": 2147491546}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 2 147 491 546 bytes
@@ -12888,8 +12790,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12905,7 +12807,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 2147491546, 5040, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 2147491546, 5040, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '720p', 1280, 720, '{}', NULL, 0),
     (1831, 100, 100, 77, 3, 953, 8697, 1067, '2026-03-25 10:10:00+00', '2026-03-25 10:10:00+00', 1, NULL, NULL, '\x8987a421465bc5516aef95bd5f7ab5101cad8a0d', '\x64363a6c656e677468693432393439373133353365343a6e616d6535333a5468652e4269672e436f6d626f2e313935352e343830702e4456442e783236342e4143332e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a5fdc062dcdd181dce9951a8b6bb6f5b9fd29dd4d65', '{English}', 'The.Big.Combo.1955.480p.DVD.x264.AC3.2.0-HalfTone', 'HalfTone', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.Big.Combo.1955.480p.DVD.x264.AC3.2.0-HalfTone.mkv", "size": 4294971353}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -12942,8 +12844,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:24:00
-Channel(s)                             : 1.0 channels
-Channel layout                         : C
+Channel(s)                             : 2.0 channels
+Channel layout                         : L R
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -12959,8 +12861,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:24:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 4294971353, 5040, 'ac3', 192, NULL, '1.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
-    (1832, 100, 100, 84, 4, 196, 9684, 1068, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x8de676acd4af5e1077b9fdf711df8591d2cb4679', '\x64353a66696c65736c64363a6c656e67746869343038303231383935323865343a706174686c33393a42444d565f32303236303430312d3131333135325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36383a5468652e47656e6572616c2e313932362e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d53747265616d77656c6c2e6e666f656565343a6e616d6536393a5468652e47656e6572616c2e313932362e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e322e302d53747265616d77656c6c2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a93abb119137f2cb72015acc7cb55f589db3fa26765', '{English}', 'The.General.1926.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Streamwell', 'Streamwell', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-113152_00-000000_000.m2ts", "size": 40802189528}, {"name": "The.General.1926.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Streamwell.nfo", "size": 3216}], "parent_folder": "The.General.1926.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-Streamwell.DISC"}', E'General
+Forced                                 : No', NULL, false, 'MKV', 4294971353, 5040, 'ac3', 192, NULL, '2.0', 'h264', '{}', '{English}', '480p', 720, 480, '{}', NULL, 0),
+    (1832, 100, 100, 84, 4, 196, 9684, 1068, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xad8441010666a9e4936fca05bc296fdc6de5a616', '\x64353a66696c65736c64363a6c656e67746869343038303231383935323865343a706174686c33393a42444d565f32303236303430312d3131333135325f30302d3030303030305f3030302e6d327473656564363a6c656e677468693332313665343a706174686c36323a5468652e47656e6572616c2e313932362e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d53747265616d77656c6c2e6e666f656565343a6e616d6536333a5468652e47656e6572616c2e313932362e31303830702e426c755261792e4156432e4454532d48442e4d412e352e312d53747265616d77656c6c2e4449534331323a7069656365206c656e67746869313637373732313665363a70696563657332303a93abb119137f2cb72015acc7cb55f589db3fa26765', '{English}', 'The.General.1926.1080p.BluRay.AVC.DTS-HD.MA.5.1-Streamwell', 'Streamwell', 'Full disc rip, presented as the single m2ts the disc holds. Folder and nfo included.', '{"m2ts": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "BDMV_20260401-113152_00-000000_000.m2ts", "size": 40802189528}, {"name": "The.General.1926.1080p.BluRay.AVC.DTS-HD.MA.5.1-Streamwell.nfo", "size": 3216}], "parent_folder": "The.General.1926.1080p.BluRay.AVC.DTS-HD.MA.5.1-Streamwell.DISC"}', E'General
 Format                                 : MPEG-TS
 Format profile                         : Blu-ray
 Codec ID                               : A03800
@@ -12997,8 +12899,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:18:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -13014,8 +12916,64 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:18:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'M2TS', 40802192744, 4680, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1833, 100, 100, 91, 5, 339, 10671, 1068, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x1bc041c7970ee1fd748425b246d9435448ee4d1b', '\x64363a6c656e67746869323336323233323436393565343a6e616d6536323a5468652e47656e6572616c2e313932362e31303830702e426c755261792e783236342e4454532d48442e4d412e322e302d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae88f23d765a6c4926bab29dc3d95cc246d3b8ca165', '{English}', 'The.General.1926.1080p.BluRay.x264.DTS-HD.MA.2.0-NitrateSD', 'NitrateSD', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.BluRay.x264.DTS-HD.MA.2.0-NitrateSD.mkv", "size": 23622324695}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'M2TS', 40802192744, 4680, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (2286, 100, 100, 58, 4, 389, 5120, 1068, '2026-04-20 21:10:00+00', '2026-04-20 21:10:00+00', 1, NULL, NULL, '\xdf085a15a03a4bb51298707a5915adf0bf5a07af', '\x64353a66696c65736c64363a6c656e67746869333931373031303530333465343a706174686c36373a5468652e47656e6572616c2e313932362e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d4b696e6573636f70652e6d6b76656565343a6e616d6536333a5468652e47656e6572616c2e313932362e31303830702e426c755261792e52454d55582e4156432e4454532d48442e4d412e352e312d4b696e6573636f706531323a7069656365206c656e67746869313637373732313665363a70696563657332303a3ecb0dad51880abd3c9db7511d7d7343a3f3086a65', '{English}', 'The.General.1926.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope', 'Kinescope', 'Untouched video and audio streams from the Blu-ray, remuxed into a single MKV.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope.mkv", "size": 39170105034}], "parent_folder": "The.General.1926.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-Kinescope"}', E'General
+Format                                 : Matroska
+Format version                         : Version 4
+Format profile                         : Blu-ray
+Codec ID                               : A03800
+Codec ID/Info                          : Blu-ray (BD)
+File size                              : 39 170 105 034 bytes
+Duration                               : 1:18:00
+Overall bit rate                       : 69 747 kb/s
+Movie name                             : The General (1926)
+Writing application                    : MakeMKV v1.16.0
+Writing library                        : libbluray+libudfread (MKVToolNix)
+
+Video
+ID                                     : 1
+Format                                 : AVC
+Format/Info                            : Advanced Video Codec
+Format profile                         : High@L4.0
+Codec ID                               : V_MPEG4/ISO/AVC
+Duration                               : 1:18:00
+Width                                  : 1 920 pixels
+Height                                 : 1 080 pixels
+Display aspect ratio                   : 1.20 : 1
+Frame rate mode                        : Constant
+Frame rate                             : 20.000 (20000/1000) FPS
+Color space                            : YUV
+Chroma subsampling                     : 4:2:0
+Bit depth                              : 8 bits
+Scan type                              : Progressive
+Writing library                        : x264 core 164
+Default                                : Yes
+Forced                                 : No
+
+Audio
+ID                                     : 2
+Format                                 : DTS-HD Master Audio
+Codec ID                               : A_DTS-HD
+Duration                               : 1:18:00
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
+Sampling rate                          : 48.0 kHz
+Bit depth                              : 24 bits
+Compression mode                       : Lossless
+Title                                  : English
+Default                                : Yes
+Forced                                 : No
+
+Text
+ID                                     : 90
+Format                                 : PGS
+Codec ID                               : S_HDMV/PGS
+Codec ID/Info                          : Picture based subtitle format used on BDs/HD-DVDs
+Duration                               : 1:18:00
+Title                                  : English SDH
+Default                                : Yes
+Forced                                 : No', NULL, false, 'MKV', 39170105034, 4680, 'dts', 4000, 'Lossless', '5.1', 'h264', '{Remux}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1833, 100, 100, 91, 5, 339, 10671, 1068, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x78ddde21d85102d5d0a401a23a6e486e81e96662', '\x64363a6c656e67746869323336323233323436393565343a6e616d6536323a5468652e47656e6572616c2e313932362e31303830702e426c755261792e783236342e4454532d48442e4d412e352e312d4e69747261746553442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303ae88f23d765a6c4926bab29dc3d95cc246d3b8ca165', '{English}', 'The.General.1926.1080p.BluRay.x264.DTS-HD.MA.5.1-NitrateSD', 'NitrateSD', 'Full quality 1080p encode, kept for archival fidelity.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.BluRay.x264.DTS-HD.MA.5.1-NitrateSD.mkv", "size": 23622324695}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -13051,8 +13009,8 @@ ID                                     : 2
 Format                                 : DTS-HD Master Audio
 Codec ID                               : A_DTS-HD
 Duration                               : 1:18:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 24 bits
 Compression mode                       : Lossless
@@ -13068,8 +13026,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:18:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 23622324695, 4680, 'true-hd', 4000, 'Lossless', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1834, 100, 100, 98, 6, 482, 11658, 1068, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x746dc2c2a52702a4334774efb537c449c9dd0995', '\x64363a6c656e677468693332323132323631393865343a6e616d6535353a5468652e47656e6572616c2e313932362e31303830702e426c755261792e783236342e4454532e322e302d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a09980ef9df09fe32ed527cb395a92aa27d5a7ac665', '{English}', 'The.General.1926.1080p.BluRay.x264.DTS.2.0-HalfTone', 'HalfTone', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.BluRay.x264.DTS.2.0-HalfTone.mkv", "size": 3221226198}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 23622324695, 4680, 'dts', 4000, 'Lossless', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1834, 100, 100, 98, 6, 482, 11658, 1068, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\xbc8a3683d2a64dab6e6bb95f8a2a3af9427d7d4e', '\x64363a6c656e677468693332323132323631393865343a6e616d6535353a5468652e47656e6572616c2e313932362e31303830702e426c755261792e783236342e4454532e352e312d48616c66546f6e652e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a09980ef9df09fe32ed527cb395a92aa27d5a7ac665', '{English}', 'The.General.1926.1080p.BluRay.x264.DTS.5.1-HalfTone', 'HalfTone', 'Compact 1080p encode, kept mainly for seeding ratio.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.BluRay.x264.DTS.5.1-HalfTone.mkv", "size": 3221226198}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
 Format profile                         : Matroska v4
@@ -13105,8 +13063,8 @@ ID                                     : 2
 Format                                 : DTS
 Codec ID                               : A_DTS
 Duration                               : 1:18:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -13122,8 +13080,8 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:18:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MKV', 3221226198, 4680, 'dts', 768, '192', '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
-    (1835, 100, 100, 105, 7, 625, 12645, 1069, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x7f2a5f378d7f8c6ac23cbd431d71df05a949783b', '\x64363a6c656e677468693835383939333936363965343a6e616d6535353a5468652e47656e6572616c2e313932362e31303830702e5745422d444c2e444450322e302e482e3236342d4c6173745265656c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a97393b15d49874a25ba491a62c95f67de3c4633665', '{English}', 'The.General.1926.1080p.WEB-DL.DDP2.0.H.264-LastReel', 'LastReel', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.WEB-DL.DDP2.0.H.264-LastReel.mp4", "size": 8589939669}], "parent_folder": ""}', E'General
+Forced                                 : No', NULL, false, 'MKV', 3221226198, 4680, 'dts', 1509, '192', '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+    (1835, 100, 100, 105, 7, 625, 12645, 1069, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x5a2545b563d3bc9148743db629a861a406e93a54', '\x64363a6c656e677468693835383939333936363965343a6e616d6535343a5468652e47656e6572616c2e313932362e31303830702e5745422d444c2e4444352e312e482e3236342d4c6173745265656c2e6d703431323a7069656365206c656e67746869313637373732313665363a70696563657332303a97393b15d49874a25ba491a62c95f67de3c4633665', '{English}', 'The.General.1926.1080p.WEB-DL.DD5.1.H.264-LastReel', 'LastReel', 'Streaming rip.', '{"mp4": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.1080p.WEB-DL.DD5.1.H.264-LastReel.mp4", "size": 8589939669}], "parent_folder": ""}', E'General
 Format                                 : MPEG-4
 File size                              : 8 589 939 669 bytes
 Duration                               : 1:18:00
@@ -13157,8 +13115,8 @@ ID                                     : 2
 Format                                 : AC-3
 Codec ID                               : A_AC3
 Duration                               : 1:18:00
-Channel(s)                             : 2.0 channels
-Channel layout                         : L R
+Channel(s)                             : 5.1 channels
+Channel layout                         : L R C Ls Rs LFE
 Sampling rate                          : 48.0 kHz
 Bit depth                              : 16 bits
 Compression mode                       : Lossy
@@ -13174,7 +13132,7 @@ Codec ID/Info                          : Picture based subtitle format used on B
 Duration                               : 1:18:00
 Title                                  : English SDH
 Default                                : Yes
-Forced                                 : No', NULL, false, 'MP4', 8589939669, 4680, 'ac3', 640, NULL, '2.0', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
+Forced                                 : No', NULL, false, 'MP4', 8589939669, 4680, 'ac3', 640, NULL, '5.1', 'h264', '{}', '{English}', '1080p', 1920, 1080, '{}', NULL, 0),
     (1836, 100, 100, 112, 2, 768, 1632, 1070, '2026-03-25 00:15:00+00', '2026-03-25 00:15:00+00', 1, NULL, NULL, '\x745be1e7dd304971c85a2d50b93cdf6fc248d15f', '\x64363a6c656e677468693332323132323637303865343a6e616d6535313a5468652e47656e6572616c2e313932362e343830702e4456442e783236342e4143332e322e302d53696c76657248442e6d6b7631323a7069656365206c656e67746869313637373732313665363a70696563657332303a260d3f819a47649aacdc36a239b4876f101f7fbb65', '{English}', 'The.General.1926.480p.DVD.x264.AC3.2.0-SilverHD', 'SilverHD', 'Standard definition encode off the DVD, kept for older players.', '{"mkv": 1}', false, 'manual', '{"files": [{"name": "The.General.1926.480p.DVD.x264.AC3.2.0-SilverHD.mkv", "size": 3221226708}], "parent_folder": ""}', E'General
 Format                                 : Matroska
 Format version                         : Version 4
@@ -13240,10 +13198,10 @@ Forced                                 : No', NULL, false, 'MKV', 3221226708, 46
     (1846, 100, 100, 60, 6, 826, 2934, 1073, '2026-02-05 00:44:00+00', '2026-02-05 00:44:00+00', 1, NULL, NULL, '\x0c766bcc0ad6c9308ef4902d24e987514054aa40', '\x64353a66696c65736c64363a6c656e67746869323436313930303865343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313938323135363865343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869323732373031343465343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869333536303234333265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313730343334353665343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869333633363031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313836383439323865343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869323235393836353665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869323431313431373665343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313338383734383865343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432037393339302931323a7069656365206c656e67746869313637373732313665363a70696563657332303a4e8f1822661cc6d815ad59fd60abdc6fed143c4d65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.LP.FLAC-CrateDigger', 'CrateDigger', 'Straight lossless rip of the German LP, no gain change.', '{"flac": 12, "jpg": 1, "log": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/01 La Primavera - I. Allegro.flac", "size": 24619008}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 19821568}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 27270144}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/04 L''Estate - I. Allegro Non Molto.flac", "size": 35602432}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/05 L''Estate - II. Adagio - Presto.flac", "size": 17043456}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/06 L''Estate - III. Presto.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/07 L''Autunno - I. Allegro.flac", "size": 36360192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/08 L''Autunno - II. Adagio.flac", "size": 18684928}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/09 L''Autunno - III. Allegro.flac", "size": 22598656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 24114176}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/11 L''Inverno - II. Largo.flac", "size": 13887488}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/12 L''Inverno - III. Allegro.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 23.48 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 1010 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit depth                                : 16 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 1010 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 281260456, 2227, 'flac', 1010, 'Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (1847, 100, 100, 67, 9, 863, 2987, 1073, '2026-02-05 02:21:00+00', '2026-02-05 02:21:00+00', 1, NULL, NULL, '\xbbac918c8a20bea8eca896ea42a77f08ed552d76', '\x64353a66696c65736c64363a6c656e677468693639343638373565343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693535393331323565343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693736393530303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313030343632353065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693438303933373565343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693538303638373565343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313032363030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693532373235303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693633373638373565343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693638303433373565343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693339313837353065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693538303638373565343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432037393339302931323a7069656365206c656e67746869313637373732313665363a70696563657332303a167c24e8b9eda839f893d87bf8afc75bff9a166f65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.LP.MP3.V0-LacquerLady', 'LacquerLady', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "log": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/01 La Primavera - I. Allegro.mp3", "size": 6946875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 5593125}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 7695000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 10046250}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/05 L''Estate - II. Adagio - Presto.mp3", "size": 4809375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/06 L''Estate - III. Presto.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/07 L''Autunno - I. Allegro.mp3", "size": 10260000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/08 L''Autunno - II. Adagio.mp3", "size": 5272500}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/09 L''Autunno - III. Allegro.mp3", "size": 6376875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 6804375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/11 L''Inverno - II. Largo.mp3", "size": 3918750}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/12 L''Inverno - III. Allegro.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 6.63 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 285 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : V0 (VBR)\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 285 kb/s\nBit rate mode                            : VBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 79438675, 2227, 'mp3', 285, 'V0 (VBR)', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (1848, 100, 100, 74, 1, 900, 3040, 1073, '2026-02-05 03:58:00+00', '2026-02-05 03:58:00+00', 1, NULL, NULL, '\x444ac7568f377bca792a6720509903e831f57b4e', '\x64353a66696c65736c64363a6c656e677468693738303030303065343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693632383030303065343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693836343030303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313132383030303065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693534303030303065343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693635323030303065343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313135323030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693539323030303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693731363030303065343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693736343030303065343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693434303030303065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693635323030303065343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432037393339302931323a7069656365206c656e67746869313637373732313665363a70696563657332303a6def3b621555bdf64ce88edf4a6f7a44099f1fbb65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.LP.MP3.320-GrooveSculptor', 'GrooveSculptor', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "log": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/01 La Primavera - I. Allegro.mp3", "size": 7800000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 6280000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 8640000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 11280000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/05 L''Estate - II. Adagio - Presto.mp3", "size": 5400000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/06 L''Estate - III. Presto.mp3", "size": 6520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/07 L''Autunno - I. Allegro.mp3", "size": 11520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/08 L''Autunno - II. Adagio.mp3", "size": 5920000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/09 L''Autunno - III. Allegro.mp3", "size": 7160000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 7640000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/11 L''Inverno - II. Largo.mp3", "size": 4400000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/12 L''Inverno - III. Allegro.mp3", "size": 6520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 79390)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 7.44 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 320 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : 320\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 320 kb/s\nBit rate mode                            : CBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 89181800, 2227, 'mp3', 320, '320', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
-    (1849, 100, 100, 81, 4, 37, 3093, 1074, '2026-02-05 05:35:00+00', '2026-02-05 05:35:00+00', 1, NULL, NULL, '\xaf7fb6e57be90df5c7f100b85035877c146cbcda', '\x64353a66696c65736c64363a6c656e67746869353937313836353665343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869343830383038393665343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869363631353034303065343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869383633363231313265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869343133343430303065343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869343939313839373665343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869383832303031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869343533323533313265343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869353438313838313665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869353834393339353265343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869333336383735353265343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869343939313839373665343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303aa7dbab6894d192bb3b08b2e3a9018adbbf95a8af65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1981.CLUB.EDITION.24bit.Lossless.FLAC-TapeDeckTheater', 'TapeDeckTheater', 'Rip of the US club edition LP, upsampled to 24/96 for the hi-res encode.', '{"flac": 12, "jpg": 1, "log": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac", "size": 59718656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 48080896}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 66150400}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.flac", "size": 86362112}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.flac", "size": 41344000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.flac", "size": 49918976}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.flac", "size": 88200192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.flac", "size": 45325312}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.flac", "size": 54818816}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 58493952}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.flac", "size": 33687552}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.flac", "size": 49918976}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 56.95 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 2450 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 96.0 kHz\nBit depth                                : 24 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 2450 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 682121640, 2227, 'flac', 2450, '24bit Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
-    (1850, 100, 100, 88, 7, 74, 3146, 1074, '2026-02-05 07:12:00+00', '2026-02-05 07:12:00+00', 1, NULL, NULL, '\xd09074b9ab8964e40391adc626f6dffe24325ad3', '\x64353a66696c65736c64363a6c656e67746869323436313930303865343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313938323135363865343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869323732373031343465343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869333536303234333265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313730343334353665343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869333633363031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313836383439323865343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869323235393836353665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869323431313431373665343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313338383734383865343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303a956a2216926145d59784946c1858fd907b81700c65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1981.CLUB.EDITION.FLAC-GrooveCollector', 'GrooveCollector', 'Straight lossless rip of the US club edition LP, no gain change.', '{"flac": 12, "jpg": 1, "log": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac", "size": 24619008}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 19821568}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 27270144}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.flac", "size": 35602432}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.flac", "size": 17043456}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.flac", "size": 36360192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.flac", "size": 18684928}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.flac", "size": 22598656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 24114176}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.flac", "size": 13887488}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 23.48 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 1010 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit depth                                : 16 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 1010 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 281260456, 2227, 'flac', 1010, 'Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
-    (1851, 100, 100, 95, 10, 111, 3199, 1074, '2026-02-05 08:49:00+00', '2026-02-05 08:49:00+00', 1, NULL, NULL, '\xc8a6e00492e5d3360fc48cc60e2f80dc391c05fa', '\x64353a66696c65736c64363a6c656e677468693639343638373565343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693535393331323565343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693736393530303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313030343632353065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693438303933373565343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693538303638373565343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313032363030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693532373235303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693633373638373565343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693638303433373565343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693339313837353065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693538303638373565343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303a09fc7b62499cdf70ee2158dfec0de2acd31e742465', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1981.CLUB.EDITION.MP3.V0-LatheCutting', 'LatheCutting', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "log": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3", "size": 6946875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 5593125}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 7695000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 10046250}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.mp3", "size": 4809375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.mp3", "size": 10260000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.mp3", "size": 5272500}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.mp3", "size": 6376875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 6804375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.mp3", "size": 3918750}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 6.63 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 285 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : V0 (VBR)\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 285 kb/s\nBit rate mode                            : VBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 79438675, 2227, 'mp3', 285, 'V0 (VBR)', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
-    (1852, 100, 100, 102, 2, 148, 3252, 1074, '2026-02-05 10:26:00+00', '2026-02-05 10:26:00+00', 1, NULL, NULL, '\x46b0e4610edbf34886b4f840f756b3f1043145ea', '\x64353a66696c65736c64363a6c656e677468693738303030303065343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693632383030303065343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693836343030303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313132383030303065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693534303030303065343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693635323030303065343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313135323030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693539323030303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693731363030303065343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693736343030303065343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693434303030303065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693635323030303065343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303a871fdbd66c080c003500034f43076b6f1f0cdcb965', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1981.CLUB.EDITION.MP3.320-QuartzStereo', 'QuartzStereo', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "log": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3", "size": 7800000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 6280000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 8640000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 11280000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.mp3", "size": 5400000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.mp3", "size": 6520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.mp3", "size": 11520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.mp3", "size": 5920000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.mp3", "size": 7160000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 7640000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.mp3", "size": 4400000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.mp3", "size": 6520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 7.44 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 320 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : 320\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 320 kb/s\nBit rate mode                            : CBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 89181800, 2227, 'mp3', 320, '320', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
+    (1849, 100, 100, 81, 4, 37, 3093, 1074, '2026-02-05 05:35:00+00', '2026-02-05 05:35:00+00', 1, NULL, NULL, '\xaf7fb6e57be90df5c7f100b85035877c146cbcda', '\x64353a66696c65736c64363a6c656e67746869353937313836353665343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869343830383038393665343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869363631353034303065343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869383633363231313265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869343133343430303065343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869343939313839373665343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869383832303031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869343533323533313265343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869353438313838313665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869353834393339353265343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869333336383735353265343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869343939313839373665343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303aa7dbab6894d192bb3b08b2e3a9018adbbf95a8af65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.CLUB.EDITION.24bit.Lossless.FLAC-TapeDeckTheater', 'TapeDeckTheater', 'Rip of the US club edition LP, upsampled to 24/96 for the hi-res encode.', '{"flac": 12, "jpg": 1, "log": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac", "size": 59718656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 48080896}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 66150400}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.flac", "size": 86362112}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.flac", "size": 41344000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.flac", "size": 49918976}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.flac", "size": 88200192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.flac", "size": 45325312}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.flac", "size": 54818816}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 58493952}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.flac", "size": 33687552}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.flac", "size": 49918976}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 56.95 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 2450 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 96.0 kHz\nBit depth                                : 24 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 2450 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 682121640, 2227, 'flac', 2450, '24bit Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
+    (1850, 100, 100, 88, 7, 74, 3146, 1074, '2026-02-05 07:12:00+00', '2026-02-05 07:12:00+00', 1, NULL, NULL, '\xd09074b9ab8964e40391adc626f6dffe24325ad3', '\x64353a66696c65736c64363a6c656e67746869323436313930303865343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313938323135363865343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869323732373031343465343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869333536303234333265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313730343334353665343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869333633363031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313836383439323865343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869323235393836353665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869323431313431373665343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313338383734383865343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303a956a2216926145d59784946c1858fd907b81700c65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.CLUB.EDITION.FLAC-GrooveCollector', 'GrooveCollector', 'Straight lossless rip of the US club edition LP, no gain change.', '{"flac": 12, "jpg": 1, "log": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac", "size": 24619008}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 19821568}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 27270144}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.flac", "size": 35602432}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.flac", "size": 17043456}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.flac", "size": 36360192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.flac", "size": 18684928}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.flac", "size": 22598656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 24114176}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.flac", "size": 13887488}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 23.48 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 1010 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit depth                                : 16 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 1010 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 281260456, 2227, 'flac', 1010, 'Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
+    (1851, 100, 100, 95, 10, 111, 3199, 1074, '2026-02-05 08:49:00+00', '2026-02-05 08:49:00+00', 1, NULL, NULL, '\xc8a6e00492e5d3360fc48cc60e2f80dc391c05fa', '\x64353a66696c65736c64363a6c656e677468693639343638373565343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693535393331323565343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693736393530303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313030343632353065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693438303933373565343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693538303638373565343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313032363030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693532373235303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693633373638373565343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693638303433373565343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693339313837353065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693538303638373565343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303a09fc7b62499cdf70ee2158dfec0de2acd31e742465', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.CLUB.EDITION.MP3.V0-LatheCutting', 'LatheCutting', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "log": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3", "size": 6946875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 5593125}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 7695000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 10046250}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.mp3", "size": 4809375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.mp3", "size": 10260000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.mp3", "size": 5272500}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.mp3", "size": 6376875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 6804375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.mp3", "size": 3918750}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 6.63 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 285 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : V0 (VBR)\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 285 kb/s\nBit rate mode                            : VBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 79438675, 2227, 'mp3', 285, 'V0 (VBR)', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
+    (1852, 100, 100, 102, 2, 148, 3252, 1074, '2026-02-05 10:26:00+00', '2026-02-05 10:26:00+00', 1, NULL, NULL, '\x46b0e4610edbf34886b4f840f756b3f1043145ea', '\x64353a66696c65736c64363a6c656e677468693738303030303065343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693632383030303065343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693836343030303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313132383030303065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693534303030303065343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693635323030303065343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313135323030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693539323030303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693731363030303065343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693736343030303065343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693434303030303065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693635323030303065343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693338353265343a706174686c32303a54686520466f757220536561736f6e732e6c6f67656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432033333230392931323a7069656365206c656e67746869313637373732313665363a70696563657332303a871fdbd66c080c003500034f43076b6f1f0cdcb965', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.CLUB.EDITION.MP3.320-QuartzStereo', 'QuartzStereo', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "log": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3", "size": 7800000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 6280000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 8640000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 11280000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/05 L''Estate - II. Adagio - Presto.mp3", "size": 5400000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/06 L''Estate - III. Presto.mp3", "size": 6520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/07 L''Autunno - I. Allegro.mp3", "size": 11520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/08 L''Autunno - II. Adagio.mp3", "size": 5920000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/09 L''Autunno - III. Allegro.mp3", "size": 7160000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 7640000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/11 L''Inverno - II. Largo.mp3", "size": 4400000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/12 L''Inverno - III. Allegro.mp3", "size": 6520000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.log", "size": 3852}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 33209)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 7.44 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 320 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : 320\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 320 kb/s\nBit rate mode                            : CBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 89181800, 2227, 'mp3', 320, '320', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (1853, 100, 100, 109, 5, 185, 3305, 1075, '2026-02-05 12:03:00+00', '2026-02-05 12:03:00+00', 1, NULL, NULL, '\xf990841d322217e6710ae0b64b40d482678a833f', '\x64353a66696c65736c64363a6c656e67746869353937313836353665343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869343830383038393665343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869363631353034303065343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869383633363231313265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869343133343430303065343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869343939313839373665343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869383832303031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869343533323533313265343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869353438313838313665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869353834393339353265343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869333336383735353265343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869343939313839373665343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432037323434302931323a7069656365206c656e67746869313637373732313665363a70696563657332303ab22749572723688d91657f34ebccb36604be515265', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.MC.24bit.Lossless.FLAC-BlackDirtRecords', 'BlackDirtRecords', 'Rip of the cassette with Dolby B off, hiss left in, upsampled to 24/96.', '{"flac": 12, "jpg": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/01 La Primavera - I. Allegro.flac", "size": 59718656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 48080896}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 66150400}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/04 L''Estate - I. Allegro Non Molto.flac", "size": 86362112}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/05 L''Estate - II. Adagio - Presto.flac", "size": 41344000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/06 L''Estate - III. Presto.flac", "size": 49918976}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/07 L''Autunno - I. Allegro.flac", "size": 88200192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/08 L''Autunno - II. Adagio.flac", "size": 45325312}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/09 L''Autunno - III. Allegro.flac", "size": 54818816}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 58493952}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/11 L''Inverno - II. Largo.flac", "size": 33687552}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/12 L''Inverno - III. Allegro.flac", "size": 49918976}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 56.95 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 2450 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\nComment                                  : ripped from the cassette with Dolby B off, hiss left in\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 96.0 kHz\nBit depth                                : 24 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 2450 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 682117788, 2227, 'flac', 2450, '24bit Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (1854, 100, 100, 116, 8, 222, 3358, 1075, '2026-02-05 13:40:00+00', '2026-02-05 13:40:00+00', 1, NULL, NULL, '\x2ca993f17fce1214627cabcc71e513f788a72176', '\x64353a66696c65736c64363a6c656e67746869323436313930303865343a706174686c33333a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313938323135363865343a706174686c35323a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e666c6163656564363a6c656e67746869323732373031343465343a706174686c35323a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e666c6163656564363a6c656e67746869333536303234333265343a706174686c33393a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313730343334353665343a706174686c33383a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33303a3036204c27457374617465202d204949492e2050726573746f2e666c6163656564363a6c656e67746869333633363031393265343a706174686c33303a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e666c6163656564363a6c656e67746869313836383439323865343a706174686c33303a3038204c27417574756e6e6f202d2049492e2041646167696f2e666c6163656564363a6c656e67746869323235393836353665343a706174686c33323a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e67746869323431313431373665343a706174686c34303a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e666c6163656564363a6c656e67746869313338383734383865343a706174686c32393a3131204c27496e7665726e6f202d2049492e204c6172676f2e666c6163656564363a6c656e67746869323035373833303465343a706174686c33323a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e666c6163656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432037323434302931323a7069656365206c656e67746869313637373732313665363a70696563657332303aac458986e2acbd10be0df3bb99442402b1aaac2365', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.MC.FLAC-StereoPhase', 'StereoPhase', 'Straight lossless rip of the cassette with Dolby B off, hiss left in.', '{"flac": 12, "jpg": 1, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/01 La Primavera - I. Allegro.flac", "size": 24619008}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/02 La Primavera - II. Largo E Pianissimo Sempre.flac", "size": 19821568}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/03 La Primavera - III. Danza Pastorale. Allegro.flac", "size": 27270144}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/04 L''Estate - I. Allegro Non Molto.flac", "size": 35602432}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/05 L''Estate - II. Adagio - Presto.flac", "size": 17043456}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/06 L''Estate - III. Presto.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/07 L''Autunno - I. Allegro.flac", "size": 36360192}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/08 L''Autunno - II. Adagio.flac", "size": 18684928}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/09 L''Autunno - III. Allegro.flac", "size": 22598656}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/10 L''Inverno - I. Allegro Non Molto.flac", "size": 24114176}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/11 L''Inverno - II. Largo.flac", "size": 13887488}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/12 L''Inverno - III. Allegro.flac", "size": 20578304}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/01 La Primavera - I. Allegro.flac\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nFile size                                : 23.48 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 1010 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\nComment                                  : ripped from the cassette with Dolby B off, hiss left in\n\nAudio\nFormat                                   : FLAC\nFormat/Info                              : Free Lossless Audio Codec\nFormat profile                           : flac 1.3.0\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit depth                                : 16 bits\nBit rate(mode)                           : Constant\nBit rate                                 : 1010 kb/s\nCompression mode                         : Lossless', NULL, false, 'FLAC', 281256604, 2227, 'flac', 1010, 'Lossless', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
     (1855, 100, 100, 123, 11, 259, 3411, 1075, '2026-02-05 15:17:00+00', '2026-02-05 15:17:00+00', 1, NULL, NULL, '\xf181e4788bf00fef3426a6b6190c2a1a3cd8081b', '\x64353a66696c65736c64363a6c656e677468693639343638373565343a706174686c33323a3031204c61205072696d6176657261202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693535393331323565343a706174686c35313a3032204c61205072696d6176657261202d2049492e204c6172676f2045205069616e697373696d6f2053656d7072652e6d7033656564363a6c656e677468693736393530303065343a706174686c35313a3033204c61205072696d6176657261202d204949492e2044616e7a6120506173746f72616c652e20416c6c6567726f2e6d7033656564363a6c656e67746869313030343632353065343a706174686c33383a3034204c27457374617465202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693438303933373565343a706174686c33373a3035204c27457374617465202d2049492e2041646167696f202d2050726573746f2e6d7033656564363a6c656e677468693538303638373565343a706174686c32393a3036204c27457374617465202d204949492e2050726573746f2e6d7033656564363a6c656e67746869313032363030303065343a706174686c32393a3037204c27417574756e6e6f202d20492e20416c6c6567726f2e6d7033656564363a6c656e677468693532373235303065343a706174686c32393a3038204c27417574756e6e6f202d2049492e2041646167696f2e6d7033656564363a6c656e677468693633373638373565343a706174686c33313a3039204c27417574756e6e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693638303433373565343a706174686c33393a3130204c27496e7665726e6f202d20492e20416c6c6567726f204e6f6e204d6f6c746f2e6d7033656564363a6c656e677468693339313837353065343a706174686c32383a3131204c27496e7665726e6f202d2049492e204c6172676f2e6d7033656564363a6c656e677468693538303638373565343a706174686c33313a3132204c27496e7665726e6f202d204949492e20416c6c6567726f2e6d7033656564363a6c656e677468693135333665343a706174686c32303a54686520466f757220536561736f6e732e6e666f656564363a6c656e67746869393634313265343a706174686c393a636f7665722e6a7067656565343a6e616d6538373a416e746f6e696f20566976616c6469202d2054686520466f757220536561736f6e73202d20546865204c696e64656e68616c6c20436f6e736f727420284b65737472656c20436c617373696373204b432037323434302931323a7069656365206c656e67746869313637373732313665363a70696563657332303af041e0ce17f52c275765ee1934665ee5c9db69fb65', '{}', 'Antonio.Vivaldi.The.Four.Seasons.1982.MC.MP3.V0-ReissueRiot', 'ReissueRiot', 'Transcoded from the lossless rip, no gain change.', '{"jpg": 1, "mp3": 12, "nfo": 1}', false, 'manual', '{"files": [{"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/01 La Primavera - I. Allegro.mp3", "size": 6946875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/02 La Primavera - II. Largo E Pianissimo Sempre.mp3", "size": 5593125}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/03 La Primavera - III. Danza Pastorale. Allegro.mp3", "size": 7695000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/04 L''Estate - I. Allegro Non Molto.mp3", "size": 10046250}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/05 L''Estate - II. Adagio - Presto.mp3", "size": 4809375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/06 L''Estate - III. Presto.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/07 L''Autunno - I. Allegro.mp3", "size": 10260000}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/08 L''Autunno - II. Adagio.mp3", "size": 5272500}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/09 L''Autunno - III. Allegro.mp3", "size": 6376875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/10 L''Inverno - I. Allegro Non Molto.mp3", "size": 6804375}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/11 L''Inverno - II. Largo.mp3", "size": 3918750}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/12 L''Inverno - III. Allegro.mp3", "size": 5806875}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/The Four Seasons.nfo", "size": 1536}, {"name": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/cover.jpg", "size": 96412}], "parent_folder": "Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)"}', E'General\nComplete name                            : Antonio Vivaldi - The Four Seasons - The Lindenhall Consort (Kestrel Classics KC 72440)/01 La Primavera - I. Allegro.mp3\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nFile size                                : 6.63 MiB\nDuration                                 : 3 min 15 s\nOverall bit rate                         : 285 kb/s\nAlbum                                    : Le quattro stagioni\nPerformer                                : The Lindenhall Consort\nComposer                                 : Antonio Vivaldi\nTrack name                               : I. Allegro\nTrack/Position                           : 1/12\nGenre                                    : Classical\nRecorded                                 : 1981\nComment                                  : ripped from the cassette with Dolby B off, hiss left in\n\nAudio\nFormat                                   : MPEG Audio\nFormat/Info                              : MPEG-1 Audio Layer III\nMode                                     : Joint stereo\nFormat profile                           : V0 (VBR)\nChannel(s)                               : 2 channels\nSampling rate                            : 44.1 kHz\nBit rate                                 : 285 kb/s\nBit rate mode                            : VBR\nWriting library                          : LAME 3.99.5\nCompression mode                         : Lossy', NULL, false, 'MP3', 79434823, 2227, 'mp3', 285, 'V0 (VBR)', '2.0', NULL, '{}', '{}', NULL, NULL, NULL, '{}', NULL, 0),
@@ -15188,7 +15146,7 @@ SELECT pg_catalog.setval('public.torrent_requests_id_seq', 2, true);
 -- Name: torrents_id_seq; Type: SEQUENCE SET; Schema: public; Owner: arcadia
 --
 
-SELECT pg_catalog.setval('public.torrents_id_seq', 2274, true);
+SELECT pg_catalog.setval('public.torrents_id_seq', 2286, true);
 
 --
 -- Name: user_applications_id_seq; Type: SEQUENCE SET; Schema: public; Owner: arcadia
@@ -18863,7 +18821,7 @@ INSERT INTO public.forum_posts (id, forum_thread_id, created_at, updated_at, cre
     (3046, 87, '2026-11-22 01:01:21+00', '2026-11-22 01:01:21+00', 142, 'Disc space is cheap, film history is not. Grab the remux.', false, false),
     (3047, 87, '2026-11-28 01:06:31+00', '2026-11-28 05:02:31+00', 127, E'[quote]Watch it with that in mind.[/quote]\nGood advice for a lot of these films honestly.', false, false),
     (3048, 87, '2026-12-02 20:09:48+00', '2026-12-02 20:09:48+00', 110, 'For anyone new: watch with the lights off, phone in another room. Silents demand attention.', false, false),
-    (3049, 88, '2025-11-10 12:56:24+00', '2025-11-10 12:56:24+00', 127, E'Comparing the Nosferatu sources I have and the runtimes are all over the place: 63, 81, 94 minutes. The film is the same length in feet, so it''s purely projection speed.\n\nOur REMUX (Nosferatu.1922.1080p.BluRay.REMUX.AVC.DTS-HD.MA.2.0-ReelVault) runs at what looks like ~18fps-equivalent, about 94 min. The old PD DVDs mostly run it at 24 and everyone looks like they''re in a hurry.', false, false),
+    (3049, 88, '2025-11-10 12:56:24+00', '2025-11-10 12:56:24+00', 127, E'Comparing the Nosferatu sources I have and the runtimes are all over the place: 63, 81, 94 minutes. The film is the same length in feet, so it''s purely projection speed.\n\nOur full disc (Nosferatu.1922.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault) runs at what looks like ~18fps-equivalent, about 94 min. The old PD DVDs mostly run it at 24 and everyone looks like they''re in a hurry.', false, false),
     (3050, 88, '2025-11-10 18:49:04+00', '2025-11-10 18:49:04+00', 126, 'The 94-ish minute versions are closer to what the restorers believe. 1922 German projection was typically somewhere around 18-20fps, not 24. At 24 Count Orlok scuttles, at 18 he glides. Huge difference for the mood.', false, false),
     (3051, 88, '2025-11-11 02:45:57+00', '2025-11-11 02:45:57+00', 108, 'How do they even get 18fps on a 24p Blu-ray? Duplicate frames?', false, false),
     (3052, 88, '2025-11-11 03:06:19+00', '2025-11-11 03:06:19+00', 126, 'Pulldown-style frame repetition, yes. Usually a pattern that repeats certain frames so 18 source frames fill 24 output frames. Done properly you don''t notice the judder much. Done badly it looks like a stutter every quarter second.', false, false),
@@ -29512,7 +29470,7 @@ INSERT INTO public.forum_posts (id, forum_thread_id, created_at, updated_at, cre
     (13653, 364, '2026-08-12 08:29:23+00', '2026-08-12 08:29:23+00', 123, 'Include the title page verso. That''s where the printing info lives, and edition groups depend on it.', false, false),
     (13654, 364, '2026-08-12 15:47:48+00', '2026-08-12 15:47:48+00', 4, 'If the BD is the same print and clearly better, there''s no point uploading the DVD.', false, false),
     (13655, 364, '2026-08-12 16:45:39+00', '2026-08-12 16:45:39+00', 104, 'which restoration is that from?', false, false),
-    (13656, 365, '2026-03-07 10:22:09+00', '2026-03-07 10:22:09+00', 127, E'Template I use. Plain text, no ASCII art required (but allowed if you''re into it).\n[code]Metropolis (1927)\n--------------------------------------------\nSource ....... Metropolis.1927.1080p.BluRay.REMUX.AVC.DTS-HD.MA.5.1-ReelVault\nRestoration .. 2010 restoration incl. Buenos Aires 16mm footage\nVideo ........ x264 r3108, CRF 16 (zones: 16mm inserts CRF 18.5)\nResolution ... 1440x1080, 24.000 fps, 1.33:1\nAudio ........ FLAC 2.0, original 1927 score recording (PD status: see description)\nFiltering .... crop only, no denoise, no sharpen\nNotes ........ intertitles original German, English subs translated by uploader\nEncoded by ... YourName\n\nx264 settings: (full string from MediaInfo)[/code]', false, false),
+    (13656, 365, '2026-03-07 10:22:09+00', '2026-03-07 10:22:09+00', 127, E'Template I use. Plain text, no ASCII art required (but allowed if you''re into it).\n[code]Metropolis (1927)\n--------------------------------------------\nSource ....... Metropolis.1927.1080p.BluRay.AVC.DTS-HD.MA.5.1-ReelVault\nRestoration .. 2010 restoration incl. Buenos Aires 16mm footage\nVideo ........ x264 r3108, CRF 16 (zones: 16mm inserts CRF 18.5)\nResolution ... 1440x1080, 24.000 fps, 1.33:1\nAudio ........ FLAC 2.0, original 1927 score recording (PD status: see description)\nFiltering .... crop only, no denoise, no sharpen\nNotes ........ intertitles original German, English subs translated by uploader\nEncoded by ... YourName\n\nx264 settings: (full string from MediaInfo)[/code]', false, false),
     (13657, 365, '2026-03-07 13:13:14+00', '2026-03-07 13:13:14+00', 105, 'what''s the point of the nfo if everything''s in MediaInfo?', false, false),
     (13658, 365, '2026-03-07 18:24:51+00', '2026-03-07 18:24:51+00', 127, 'MediaInfo tells you what the file is. the nfo tells you what you DID to the source and why. filtering, zones, which restoration, PD notes. that''s the part nobody can reconstruct.', false, false),
     (13659, 365, '2026-03-07 20:14:45+00', '2026-03-07 20:14:45+00', 118, 'and include the exact source release name. so people can tell if a better source exists later.', false, false),
@@ -33588,7 +33546,7 @@ INSERT INTO public.forum_posts (id, forum_thread_id, created_at, updated_at, cre
     (17713, 479, '2026-08-03 22:49:30+00', '2026-08-03 22:49:30+00', 114, E'[quote]Finally![/quote]\nEdited the request to accept the EPUB too.', false, false),
     (17714, 479, '2026-08-04 00:30:55+00', '2026-08-04 00:30:55+00', 119, E'[quote]Good call.[/quote]\nIs there a way to subscribe to a request? I want to know when it''s filled.', false, false),
     (17715, 479, '2026-08-06 13:46:43+00', '2026-08-06 13:46:43+00', 114, 'ScanTailor + OCRmyPDF is all you need for most of these. Don''t overthink it.', false, false),
-    (17716, 480, '2025-12-13 01:37:56+00', '2025-12-13 01:37:56+00', 3, E'[size=4][b]Upload guide[/b][/size]\n\nThis is the long version. If you only read one thing before your first upload, read this.\n\n[b]1. Check that the work is actually public domain.[/b] Our rule is simple: it must be public domain in the US (or released under a free license by the rights holder). EU status goes in the description when it differs. If you are unsure, ask in the PD status thread [i]before[/i] spending three evenings scanning.\n\n[b]2. Search the site.[/b] Search by title, by artist, and by original title (Verne and Dumas are usually filed under the French title). If the title group exists, you upload into it. If your format/source already exists, read the trumping rules thread.\n\n[b]3. Prepare your files.[/b] Clean folder name, no junk files (Thumbs.db, .DS_Store, desktop.ini), no sample files for films, no .url shortcuts.\n\n[b]4. Create the torrent.[/b] Private flag ON, source tag ARC, our announce URL (get it from the upload page, it contains your passkey). Piece size: aim for roughly 1000 to 2000 pieces.\n[code]mktorrent -p -s ARC -l 21 -a https://<announce from upload page> "Metropolis.1927.1080p.BluRay.x264.DTS.2.0-Flicker"[/code]\nqBittorrent works too: Tools > Torrent Creator, tick [i]Private torrent[/i], fill the Source field, and untick [i]Start seeding immediately[/i].\n\n[b]5. Fill the form.[/b] Title group info (the work), edition group info (the specific publication/release/restoration), then the torrent info (format, source, MediaInfo or file list, description).\n\n[b]6. Download the .torrent back from the site[/b] and load THAT one into your client, pointing it at your existing data. Do not seed the file you created locally. The site rewrites some fields, so the info hash of your local file won''t match.\n\n[b]7. Force recheck, confirm 100%, seed.[/b]\n\nAnything unclear, post below. Questions get merged into this guide over time.', false, false),
+    (17716, 480, '2025-12-13 01:37:56+00', '2025-12-13 01:37:56+00', 3, E'[size=4][b]Upload guide[/b][/size]\n\nThis is the long version. If you only read one thing before your first upload, read this.\n\n[b]1. Check that the work is actually public domain.[/b] Our rule is simple: it must be public domain in the US (or released under a free license by the rights holder). EU status goes in the description when it differs. If you are unsure, ask in the PD status thread [i]before[/i] spending three evenings scanning.\n\n[b]2. Search the site.[/b] Search by title, by artist, and by original title (Verne and Dumas are usually filed under the French title). If the title group exists, you upload into it. If your format/source already exists, read the trumping rules thread.\n\n[b]3. Prepare your files.[/b] Clean folder name, no junk files (Thumbs.db, .DS_Store, desktop.ini), no sample files for films, no .url shortcuts.\n\n[b]4. Create the torrent.[/b] Private flag ON, source tag ARC, our announce URL (get it from the upload page, it contains your passkey). Piece size: aim for roughly 1000 to 2000 pieces.\n[code]mktorrent -p -s ARC -l 21 -a https://<announce from upload page> "Metropolis.1927.1080p.BluRay.x264.DTS.5.1-Flicker"[/code]\nqBittorrent works too: Tools > Torrent Creator, tick [i]Private torrent[/i], fill the Source field, and untick [i]Start seeding immediately[/i].\n\n[b]5. Fill the form.[/b] Title group info (the work), edition group info (the specific publication/release/restoration), then the torrent info (format, source, MediaInfo or file list, description).\n\n[b]6. Download the .torrent back from the site[/b] and load THAT one into your client, pointing it at your existing data. Do not seed the file you created locally. The site rewrites some fields, so the info hash of your local file won''t match.\n\n[b]7. Force recheck, confirm 100%, seed.[/b]\n\nAnything unclear, post below. Questions get merged into this guide over time.', false, false),
     (17717, 480, '2025-12-13 05:27:01+00', '2025-12-13 05:27:01+00', 105, 'this is great, bookmarking. one thing: where exactly is the announce URL? I looked on my profile and only found the passkey', false, false),
     (17718, 480, '2025-12-13 17:11:03+00', '2025-12-13 20:24:03+00', 3, E'[quote]where exactly is the announce URL?[/quote]\nTop of the upload page, in the grey box. It''s already built with your passkey. Never post it publicly, if you leak it reset the passkey from your settings.', false, false),
     (17719, 480, '2025-12-13 19:44:48+00', '2025-12-13 19:44:48+00', 132, 'Adding for qBittorrent users: the creator''s "Optimize alignment" option adds padding files. Harmless but some people find the .pad folders confusing in the file list. I leave it off for single-file torrents.', false, false),

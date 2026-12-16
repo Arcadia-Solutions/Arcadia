@@ -54,8 +54,10 @@ impl ConnectionPool {
         user_id: i32,
         vote_currencies: &[TorrentRequestVoteCurrency],
     ) -> Result<TorrentRequest> {
+        let mut transaction = self.pool.begin().await?;
         let content_type =
-            Self::find_title_group_content_type(&self.pool, torrent_request.title_group_id).await?;
+            Self::find_title_group_content_type(&mut *transaction, torrent_request.title_group_id)
+                .await?;
         require_book_format(&content_type, torrent_request.book_format)?;
         let mut book_format = torrent_request.book_format;
         let mut media = torrent_request.media.clone();
@@ -100,9 +102,10 @@ impl ConnectionPool {
                 media.video_resolution_other_x,
                 media.video_resolution_other_y
             )
-                .fetch_one(&self.pool)
+                .fetch_one(&mut *transaction)
                 .await
                 .map_err(Error::CouldNotCreateTorrentRequest)?;
+        transaction.commit().await?;
 
         torrent_request.initial_vote.torrent_request_id = created_torrent_request_id;
 
@@ -1133,9 +1136,12 @@ impl ConnectionPool {
         edited_torrent_request: &EditedTorrentRequest,
         torrent_request_id: i64,
     ) -> Result<TorrentRequest> {
-        let content_type =
-            Self::find_title_group_content_type(&self.pool, edited_torrent_request.title_group_id)
-                .await?;
+        let mut transaction = self.pool.begin().await?;
+        let content_type = Self::find_title_group_content_type(
+            &mut *transaction,
+            edited_torrent_request.title_group_id,
+        )
+        .await?;
         require_book_format(&content_type, edited_torrent_request.book_format)?;
         let mut book_format = edited_torrent_request.book_format;
         let mut media = edited_torrent_request.media.clone();
@@ -1202,10 +1208,11 @@ impl ConnectionPool {
             media.video_resolution_other_x,
             media.video_resolution_other_y,
         )
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *transaction)
         .await
         .map_err(|e| Error::ErrorWhileUpdatingTorrentRequest(e.to_string()))?
         .ok_or(Error::TorrentRequestTitleGroupLocked)?;
+        transaction.commit().await?;
 
         self.find_torrent_request(torrent_request_id).await
     }

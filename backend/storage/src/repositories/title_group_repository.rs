@@ -1011,12 +1011,14 @@ impl ConnectionPool {
         self.find_title_group(title_group_id).await
     }
 
+    /// Locks the title group row until the end of the caller's transaction, so that writes
+    /// depending on the content type can't interleave with a content type change
     pub(crate) async fn find_title_group_content_type(
         executor: impl PgExecutor<'_>,
         title_group_id: i32,
     ) -> Result<ContentType> {
         Ok(sqlx::query_scalar!(
-            r#"SELECT content_type AS "content_type: ContentType" FROM title_groups WHERE id = $1"#,
+            r#"SELECT content_type AS "content_type: ContentType" FROM title_groups WHERE id = $1 FOR NO KEY UPDATE"#,
             title_group_id
         )
         .fetch_one(executor)

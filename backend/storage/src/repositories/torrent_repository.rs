@@ -508,9 +508,13 @@ impl ConnectionPool {
     ) -> Result<MediaKind> {
         let edition_group = sqlx::query!(
             r#"
-            SELECT content_type AS "content_type!: ContentType", book_format AS "book_format: BookFormat"
-            FROM edition_group_details_columns
-            WHERE id = $1
+            SELECT tg.content_type AS "content_type: ContentType", eg.book_format AS "book_format: BookFormat"
+            FROM title_groups tg
+            JOIN edition_groups eg ON eg.title_group_id = tg.id
+            WHERE eg.id = $1
+            -- keeps the media kind until the torrent write commits, title group locked first
+            -- like a title group edit does, to avoid deadlocks
+            FOR SHARE
             "#,
             edition_group_id
         )
@@ -530,6 +534,14 @@ impl ConnectionPool {
         connection: &mut PgConnection,
         edition_group_ids: &[i32],
     ) -> Result<()> {
+        // locked before the snapshot so that a concurrent torrent edit isn't overwritten
+        sqlx::query!(
+            "SELECT id FROM torrents WHERE edition_group_id = ANY($1) ORDER BY id FOR UPDATE",
+            edition_group_ids
+        )
+        .fetch_all(&mut *connection)
+        .await?;
+
         let torrents = sqlx::query!(
             r#"
             SELECT

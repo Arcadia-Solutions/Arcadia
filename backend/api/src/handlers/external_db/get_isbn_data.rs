@@ -22,7 +22,9 @@ use arcadia_storage::{
     redis::RedisPoolInterface,
 };
 use chrono::{DateTime, NaiveDate};
-use serde::Deserialize;
+use futures::future::try_join_all;
+use serde::{Deserialize, de::DeserializeOwned};
+use serde_json::Value;
 
 #[derive(Debug, Deserialize)]
 #[serde(untagged)]
@@ -57,44 +59,80 @@ struct Work {
     title: String,
     description: Option<Description>,
     first_publish_date: Option<String>,
+    #[serde(default)]
+    authors: Vec<WorkAuthor>,
+    #[serde(default)]
+    covers: Vec<i64>,
 }
 
 #[derive(Debug, Deserialize)]
-struct WorkLink {
-    key: String,
+struct WorkAuthor {
+    author: Link,
 }
 
-#[derive(Debug, Deserialize, Clone)]
-struct AuthorBio {
-    value: String,
+#[derive(Debug, Deserialize)]
+struct Link {
+    key: String,
 }
 
 #[derive(Debug, Deserialize)]
 struct Author {
     name: String,
-    bio: Option<AuthorBio>,
+    bio: Option<Description>,
 }
 
-#[derive(Debug, Deserialize)]
-struct AuthorLink {
-    key: String,
-}
-
+/// Every field but `works` is missing from some editions
 #[derive(Debug, Deserialize)]
 struct Book {
-    works: Vec<WorkLink>,
-    authors: Vec<AuthorLink>,
-    #[serde(rename = "covers")]
-    cover_ids: Option<Vec<i64>>,
-    isbn_13: Option<Vec<String>>,
-    isbn_10: Option<Vec<String>>,
+    #[serde(default)]
+    works: Vec<Link>,
+    #[serde(default)]
+    authors: Vec<Link>,
+    #[serde(default)]
+    covers: Vec<i64>,
 }
 
+const OPENLIBRARY_URL: &str = "https://openlibrary.org";
+
+/// Merged records are left behind as redirects, which can themselves point to a later redirect
+const MAX_REDIRECTS: usize = 5;
+
+/// Fetches the record at `key` (e.g. `/works/OL1W`), following redirect records, and returns it
+/// along with its canonical key
+async fn fetch_record<T: DeserializeOwned>(
+    client: &reqwest::Client,
+    key: &str,
+) -> Result<(String, T)> {
+    let mut key = key.to_owned();
+    for _ in 0..=MAX_REDIRECTS {
+        let record = client
+            .get(format!("{OPENLIBRARY_URL}{key}.json"))
+            .send()
+            .await?
+            .error_for_status()?
+            .json::<Value>()
+            .await?;
+        match record.pointer("/type/key").and_then(Value::as_str) {
+            Some("/type/redirect") => {
+                key = record
+                    .get("location")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| Error::ExternalSourcePluginError("openlibrary".to_owned()))?
+                    .to_owned();
+            }
+            _ => return Ok((key, serde_json::from_value(record)?)),
+        }
+    }
+    Err(Error::ExternalSourcePluginError("openlibrary".to_owned()))
+}
+
+/// OpenLibrary dates are free text, only the common forms are parsed
 fn parse_date(date: &str) -> Option<NaiveDate> {
     date.parse::<i32>()
         .ok()
         .and_then(|y| NaiveDate::from_ymd_opt(y, 1, 1))
         .or_else(|| NaiveDate::parse_from_str(date, "%B %d, %Y").ok())
+        .or_else(|| NaiveDate::parse_from_str(&format!("1 {date}"), "%d %B %Y").ok())
 }
 
 /// `isbn` is the isbn of the book: every external source is called with the same query parameter,
@@ -109,30 +147,32 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     if !lazy_regex::regex_is_match!(r"^(?:\d{9}[\dXx]|\d{13})$", &isbn) {
         return Err(Error::InvalidIsbn);
     }
-    let book_url = format!("https://openlibrary.org/isbn/{isbn}.json");
-    let book = arc
+    // the queried isbn is the one of this exact edition, the ones the edition lists can belong to
+    // other bindings
+    let isbn_13 = if isbn.len() == 13 {
+        isbn.clone()
+    } else {
+        isbn_10_to_13(&isbn)?
+    };
+
+    let response = arc
         .http_client
-        .get(&book_url)
+        .get(format!("{OPENLIBRARY_URL}/isbn/{isbn}.json"))
         .send()
-        .await?
-        .json::<Book>()
         .await?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND {
+        return Err(Error::IsbnNotFound);
+    }
+    let book = response.error_for_status()?.json::<Book>().await?;
+
     // there usually is only 1 work for an isbn (and there should only be 1 in theory as well)
-    let work_path = &book
+    let work_key = &book
         .works
         .first()
         .ok_or_else(|| Error::ExternalSourcePluginError("openlibrary".to_owned()))?
         .key;
-    let work_url = format!("https://openlibrary.org/{work_path}.json");
-    let work = arc
-        .http_client
-        .get(&work_url)
-        .send()
-        .await?
-        .json::<Work>()
-        .await?;
-
-    let work_group_url = format!("https://openlibrary.org{}", work_path);
+    let (work_key, work) = fetch_record::<Work>(&arc.http_client, work_key).await?;
+    let work_group_url = format!("{OPENLIBRARY_URL}{work_key}");
 
     if let Some(response) =
         check_if_existing_title_group_with_link_exists(&arc.pool, &work_group_url).await?
@@ -140,63 +180,54 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Ok(response);
     }
 
-    let original_release_date = work.first_publish_date.as_ref().and_then(|d| parse_date(d));
-
-    let description = work
-        .description
-        .map(String::from)
-        .unwrap_or_else(|| "".to_string());
-
-    let mut authors: Vec<(Author, String)> = vec![];
-
-    for link in book.authors {
-        let author = arc
-            .http_client
-            .get(format!("https://openlibrary.org{}.json", link.key))
-            .send()
-            .await?
-            .json::<Author>()
-            .await?;
-        authors.push((author, format!("https://openlibrary.org{}", link.key)));
-    }
+    // many editions only list their authors on the work
+    let author_keys = if book.authors.is_empty() {
+        work.authors
+            .into_iter()
+            .map(|author| author.author)
+            .collect()
+    } else {
+        book.authors
+    };
+    let authors = try_join_all(
+        author_keys
+            .iter()
+            .map(|link| fetch_record::<Author>(&arc.http_client, &link.key)),
+    )
+    .await?;
 
     let artists = arc
         .pool
         .create_artists(
             &authors
-                .iter()
-                .map(|(author, author_link)| UserCreatedArtist {
-                    name: author.name.clone(),
+                .into_iter()
+                .map(|(key, author)| UserCreatedArtist {
+                    name: author.name,
                     aliases: vec![],
-                    description: author
-                        .bio
-                        .clone()
-                        .unwrap_or(AuthorBio {
-                            value: "".to_string(),
-                        })
-                        .value,
+                    description: author.bio.map(String::from).unwrap_or_default(),
                     pictures: vec![],
-                    external_links: vec![author_link.clone()],
+                    external_links: vec![format!("{OPENLIBRARY_URL}{key}")],
                 })
                 .collect::<Vec<UserCreatedArtist>>(),
             user.sub,
         )
         .await?;
 
-    let covers = if let Some(cover_id) = book.cover_ids.unwrap_or(vec![]).first() {
-        vec![format!(
-            "https://covers.openlibrary.org/b/id/{}-L.jpg",
-            cover_id
-        )]
-    } else {
-        vec![]
-    };
+    // deleted covers are left as -1, the edition cover is preferred over the work ones
+    let covers = book
+        .covers
+        .iter()
+        .chain(&work.covers)
+        .find(|cover_id| **cover_id > 0)
+        .map(|cover_id| format!("https://covers.openlibrary.org/b/id/{cover_id}-L.jpg"))
+        .into_iter()
+        .collect();
 
     let title_group = UserCreatedTitleGroup {
         name: work.title,
-        description,
+        description: work.description.map(String::from).unwrap_or_default(),
         external_links: vec![work_group_url],
-        original_release_date,
+        original_release_date: work.first_publish_date.as_deref().and_then(parse_date),
         covers,
         content_type: ContentType::Book,
         affiliated_artists: artists
@@ -211,19 +242,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         ..create_default_title_group()
     };
 
-    // the queried isbn is the fallback when the book lists no isbn-10, unless it is an isbn-13
-    let isbn_13 = match book.isbn_13.and_then(|isbn_13| isbn_13.into_iter().next()) {
-        Some(isbn_13) => Some(isbn_13),
-        None => book
-            .isbn_10
-            .and_then(|isbn_10| isbn_10.into_iter().next())
-            .or_else(|| (isbn.len() == 10).then_some(isbn))
-            .map(|isbn_10| isbn_10_to_13(&isbn_10))
-            .transpose()?,
-    };
     let edition_group = UserCreatedEditionGroup {
         attributes: EditionGroupAttributes {
-            isbn_13,
+            isbn_13: Some(isbn_13),
             ..EditionGroupAttributes::default()
         },
         ..create_default_edition_group()
@@ -305,5 +326,8 @@ mod tests {
 
         let date2 = parse_date("February 19, 1994").unwrap();
         assert_eq!((date2.year(), date2.month(), date2.day()), (1994, 2, 19));
+
+        let date3 = parse_date("April 1993").unwrap();
+        assert_eq!((date3.year(), date3.month(), date3.day()), (1993, 4, 1));
     }
 }

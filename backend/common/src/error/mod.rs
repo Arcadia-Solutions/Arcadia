@@ -658,6 +658,9 @@ pub enum Error {
     #[error("invalid isbn")]
     InvalidIsbn,
 
+    #[error("no book found for this isbn")]
+    IsbnNotFound,
+
     #[error("the format of a book is required")]
     BookFormatRequired,
 
@@ -1065,6 +1068,7 @@ impl actix_web::ResponseError for Error {
             | Error::AdventCalendarDoorNotFound
             | Error::RelatedForumThreadNotFound
             | Error::ExternalSourceNotFound(_)
+            | Error::IsbnNotFound
             | Error::EmojiNotFound
             | Error::TitleGroupRatingNotFound
             | Error::EmojiOrForumPostNotFound => StatusCode::NOT_FOUND,

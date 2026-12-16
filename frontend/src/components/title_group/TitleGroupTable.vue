@@ -328,7 +328,6 @@ const reportTorrent = (id: number) => {
 const editTorrent = (torrent: TorrentHierarchyLite) => {
   torrentBeingEdited.value = torrent
   useEditionGroupStore().details = getEditionGroupById(torrent.edition_group_id).details
-  useEditionGroupStore().source = getEditionGroupById(torrent.edition_group_id).source
   editTorrentDialogVisible.value = true
 }
 const isEditionGroupHierarchy = (eg: EditionGroupHierarchyLite | EditionGroupHierarchy): eg is EditionGroupHierarchy => 'created_by_id' in eg
@@ -513,6 +512,9 @@ const groupBy = computed(() => {
       return undefined
   }
 })
+// sortBy is a free-form string naming a field of the torrent or of its media, the placeholder rows of empty edition groups have no media
+const getSortValue = (torrent: TorrentHierarchyLite, field: string): string | number | boolean | null | undefined =>
+  torrent.media && field in torrent.media ? Reflect.get(torrent.media, field) : Reflect.get(torrent, field)
 const sortedTorrents = computed(() => {
   // `sortBy` is a user facing option, the field of the torrent or of its media it sorts by
   const sortField = sortBy === 'edition' ? 'edition_group_id' : sortBy
@@ -535,10 +537,8 @@ const sortedTorrents = computed(() => {
   const enumOrder = orderedEnums[sortField]
   const direction = descendingSortFields.has(sortField) ? -1 : 1
   const compareBySortField = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number => {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- sortBy is a free-form string prop naming a torrent field
-    const field = sortField as keyof TorrentHierarchyLite
-    const aVal = { ...a, ...a.media }[field]
-    const bVal = { ...b, ...b.media }[field]
+    const aVal = getSortValue(a, sortField)
+    const bVal = getSortValue(b, sortField)
     if (enumOrder) return enumOrder.indexOf(String(aVal)) - enumOrder.indexOf(String(bVal))
     if (aVal == null && bVal == null) return 0
     if (aVal == null) return 1

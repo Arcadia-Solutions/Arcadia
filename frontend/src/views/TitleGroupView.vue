@@ -214,7 +214,12 @@
       v-model:visible="missingAttributesDialogVisible"
       @hide="titleGroupIdToCheckForMissingAttributes = null"
     >
-      <CompleteMissingAttributesDialog :editionGroups="titleGroupAndAssociatedData.edition_groups" @completed="fetchTitleGroup" />
+      <CompleteMissingAttributesDialog
+        v-if="torrentMissingAttributes"
+        :torrent="torrentMissingAttributes.torrent"
+        :editionGroupDetails="torrentMissingAttributes.editionGroupDetails"
+        @completed="fetchTitleGroup"
+      />
     </Dialog>
     <Dialog modal :header="t('collage.add_collage_to_entry', 2)" v-model:visible="addCollagesDialogVisible">
       <AddCollagesToEntryDialog :titleGroupId="titleGroupAndAssociatedData.title_group.id" @addedEntries="onCollagesAdded" />
@@ -251,7 +256,7 @@ import LoadingImage from '@/components/LoadingImage.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { config, isRatableLink } from '@/config'
-import { defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/user'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import TitleGroupComments from '@/components/title_group/TitleGroupComments.vue'
@@ -350,6 +355,16 @@ const onCollagesAdded = (addedTo: TitleGroupCollage[]) => {
 // after a change of content type or media kind, the user is asked for the attributes it made required in the title group it changed
 const titleGroupIdToCheckForMissingAttributes = ref<number | null>(null)
 const missingAttributesDialogVisible = ref(false)
+// only the torrents the current user can edit are completed
+const torrentMissingAttributes = computed(() => {
+  for (const editionGroup of titleGroupAndAssociatedData.value?.edition_groups ?? []) {
+    const torrent = editionGroup.torrents.find(
+      (torrent) => (torrent.created_by?.id === userStore.id || userStore.permissions.includes('edit_torrent')) && isTorrentMissingAttributes(torrent),
+    )
+    if (torrent) return { torrent, editionGroupDetails: editionGroup.details }
+  }
+  return undefined
+})
 const refreshAndCompleteMissingAttributes = () => {
   titleGroupIdToCheckForMissingAttributes.value = parseInt(route.params.id.toString())
   fetchTitleGroup()
@@ -358,9 +373,7 @@ const refreshAndCompleteMissingAttributes = () => {
 const fetchTitleGroup = () => {
   getTitleGroup(parseInt(route.params.id.toString())).then((data) => {
     titleGroupAndAssociatedData.value = data
-    missingAttributesDialogVisible.value =
-      titleGroupIdToCheckForMissingAttributes.value === data.title_group.id &&
-      data.edition_groups.some((editionGroup) => editionGroup.torrents.some(isTorrentMissingAttributes))
+    missingAttributesDialogVisible.value = titleGroupIdToCheckForMissingAttributes.value === data.title_group.id && torrentMissingAttributes.value !== undefined
 
     // the torrents can be sorted by the media attributes they have
     const torrents = data.edition_groups.flatMap((editionGroup) => editionGroup.torrents)

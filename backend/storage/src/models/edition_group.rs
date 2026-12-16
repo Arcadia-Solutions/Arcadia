@@ -41,9 +41,13 @@ pub fn require_book_format(
 
 impl EditionGroupAttributes {
     /// Requires the format of books and removes the hyphens and spaces of the isbn-13, an empty
-    /// isbn-13 clears it
+    /// isbn-13 clears it. The isbn-13 of the other content types is dropped without validation, the
+    /// database would clear it anyway
     pub fn validated(mut self, content_type: &ContentType) -> Result<Self> {
         require_book_format(content_type, self.book_format)?;
+        if *content_type != ContentType::Book {
+            self.isbn_13 = None;
+        }
         self.isbn_13 = match self.isbn_13.as_deref().map(|isbn_13| {
             isbn_13
                 .chars()

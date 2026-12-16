@@ -1146,21 +1146,34 @@ LANGUAGE SQL STABLE AS $$
     FROM title_groups tg
     WHERE tg.id = eg.title_group_id
 $$;
+-- torrent_media() and torrent_request_media() only return the keys of the media kind, as some callers serialize
+-- them without TorrentMedia or TorrentRequestMedia
 CREATE FUNCTION torrent_media(t torrents) RETURNS JSONB
 LANGUAGE SQL STABLE AS $$
-    SELECT jsonb_build_object(
-        'media_kind', media_kind(tg.content_type, eg.book_format),
-        'languages', t.languages, 'subtitle_languages', t.subtitle_languages,
-        'video_codec', t.video_codec, 'video_resolution', t.video_resolution,
-        'video_resolution_other_x', t.video_resolution_other_x, 'video_resolution_other_y', t.video_resolution_other_y,
-        'audio_codec', t.audio_codec, 'audio_channels', t.audio_channels, 'audio_bitrate_sampling', t.audio_bitrate_sampling,
-        'audio_bitrate', t.audio_bitrate, 'duration', t.duration, 'version', t.version
-    )
+    SELECT jsonb_build_object('media_kind', kind) || CASE kind
+        WHEN 'video' THEN jsonb_build_object(
+            'languages', t.languages, 'subtitle_languages', t.subtitle_languages,
+            'video_codec', t.video_codec, 'video_resolution', t.video_resolution,
+            'video_resolution_other_x', t.video_resolution_other_x, 'video_resolution_other_y', t.video_resolution_other_y,
+            'audio_codec', t.audio_codec, 'audio_channels', t.audio_channels, 'audio_bitrate_sampling', t.audio_bitrate_sampling,
+            'audio_bitrate', t.audio_bitrate, 'duration', t.duration
+        )
+        WHEN 'music' THEN jsonb_build_object(
+            'audio_codec', t.audio_codec, 'audio_bitrate_sampling', t.audio_bitrate_sampling,
+            'audio_bitrate', t.audio_bitrate, 'duration', t.duration
+        )
+        WHEN 'spoken_audio' THEN jsonb_build_object(
+            'languages', t.languages, 'audio_codec', t.audio_codec, 'audio_bitrate_sampling', t.audio_bitrate_sampling,
+            'audio_bitrate', t.audio_bitrate, 'duration', t.duration
+        )
+        WHEN 'software' THEN jsonb_build_object('languages', t.languages, 'version', t.version)
+        ELSE jsonb_build_object('languages', t.languages)
+    END
     FROM edition_groups eg
-    JOIN title_groups tg ON tg.id = eg.title_group_id
+    JOIN title_groups tg ON tg.id = eg.title_group_id,
+    media_kind(tg.content_type, eg.book_format) kind
     WHERE eg.id = t.edition_group_id
 $$;
--- only the keys of the request's media kind are returned, as some callers serialize it without TorrentRequestMedia
 CREATE FUNCTION torrent_request_media(tr torrent_requests) RETURNS JSONB
 LANGUAGE SQL STABLE AS $$
     SELECT jsonb_build_object('media_kind', kind) || CASE kind

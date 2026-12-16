@@ -103,6 +103,7 @@
               size="small"
               input-id="contentTypeSelect"
               class="multiselect"
+              @change="clearUnavailableBookFormatFilter"
             />
             <label for="contentTypeSelect">{{ t('title_group.content_type.content_type') }}</label>
           </FloatLabel>
@@ -273,11 +274,11 @@ const bookFormatFilterAvailable = computed(() => {
   const contentTypes = searchForm.value.title_group_content_type ?? []
   return contentTypes.length === 1 && contentTypes[0] === ContentType.Book
 })
-// a hidden format filter would still exclude every non-book result. a form loaded from the url keeps its
-// format filter, it is only cleared when the content types of the current form change
-watch([searchForm, () => searchForm.value.title_group_content_type], ([form], [previousForm]) => {
-  if (!bookFormatFilterAvailable.value && form === previousForm) form.edition_group_book_format = []
-})
+// a hidden format filter would still exclude every non-book result, so it is cleared when the user changes the
+// content types. a form loaded from the url keeps its format filter
+const clearUnavailableBookFormatFilter = () => {
+  if (!bookFormatFilterAvailable.value) searchForm.value.edition_group_book_format = []
+}
 
 // the tag query supports boolean operators, so the autocompletion only completes the tag under the cursor
 const tagSeparators = '&|!() \t\n'

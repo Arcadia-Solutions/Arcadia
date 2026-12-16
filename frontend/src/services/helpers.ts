@@ -29,7 +29,6 @@ import {
 import type { LocationQueryValue } from 'vue-router'
 import { config } from '@/config'
 import { referrerPolicyFor } from './referrerPolicy'
-import { useUserStore } from '@/stores/user'
 
 export type MediaKind = TorrentMedia['media_kind']
 // same as media_kind() in the database, the upload and request forms need it before the torrent or request exists
@@ -69,11 +68,9 @@ export const getEditionGroupForm = (editionGroup: EditionGroupHierarchy): UserCr
   distributor: editionGroup.distributor,
   ...getEditionGroupAttributes(editionGroup.details),
 })
-// a torrent moved to another media kind can miss the attributes it requires, same requirements as the torrent form, extras have none,
-// only the torrents the current user can edit are considered
+// a torrent moved to another media kind can miss the attributes it requires, same requirements as the torrent form, extras have none
 export const isTorrentMissingAttributes = (torrent: TorrentHierarchy): boolean => {
-  const userStore = useUserStore()
-  if (torrent.extras.length > 0 || (torrent.created_by?.id !== userStore.id && !userStore.permissions.includes('edit_torrent'))) return false
+  if (torrent.extras.length > 0) return false
   const { media } = torrent
   return (
     ('languages' in media && media.languages.length === 0) ||
@@ -82,34 +79,30 @@ export const isTorrentMissingAttributes = (torrent: TorrentHierarchy): boolean =
   )
 }
 type MediaAttribute<Kind extends MediaKind> = Exclude<keyof Extract<TorrentMedia, { media_kind: Kind }>, 'media_kind'>
-// the attributes of each media kind, checked against TorrentMedia (the attributes of TorrentRequestMedia are a subset of them)
-const mediaKindAttributes = {
-  video: [
-    'languages',
-    'subtitle_languages',
-    'video_codec',
-    'video_resolution',
-    'video_resolution_other_x',
-    'video_resolution_other_y',
-    'audio_codec',
-    'audio_channels',
-    'audio_bitrate_sampling',
-    'audio_bitrate',
-    'duration',
-  ],
-  music: ['audio_codec', 'audio_bitrate_sampling', 'audio_bitrate', 'duration'],
-  spoken_audio: ['languages', 'audio_codec', 'audio_bitrate_sampling', 'audio_bitrate', 'duration'],
-  ebook: ['languages'],
-  software: ['languages', 'version'],
-} as const satisfies { [Kind in MediaKind]: readonly MediaAttribute<Kind>[] }
-type MissingMediaKindAttribute = { [Kind in MediaKind]: Exclude<MediaAttribute<Kind>, (typeof mediaKindAttributes)[Kind][number]> }[MediaKind]
-// fails the type check with the name of the TorrentMedia attribute missing from mediaKindAttributes
-type NoMissingMediaKindAttribute<Missing extends never> = Missing
-// oxlint-disable-next-line no-unused-vars -- only declared for the type check above
-type AllMediaKindAttributesListed = NoMissingMediaKindAttribute<MissingMediaKindAttribute>
+// the attributes of each media kind, a missing or extra TorrentMedia attribute fails the type check (the attributes of
+// TorrentRequestMedia are a subset of them)
+const mediaKindAttributes: { [Kind in MediaKind]: Record<MediaAttribute<Kind>, true> } = {
+  video: {
+    languages: true,
+    subtitle_languages: true,
+    video_codec: true,
+    video_resolution: true,
+    video_resolution_other_x: true,
+    video_resolution_other_y: true,
+    audio_codec: true,
+    audio_channels: true,
+    audio_bitrate_sampling: true,
+    audio_bitrate: true,
+    duration: true,
+  },
+  music: { audio_codec: true, audio_bitrate_sampling: true, audio_bitrate: true, duration: true },
+  spoken_audio: { languages: true, audio_codec: true, audio_bitrate_sampling: true, audio_bitrate: true, duration: true },
+  ebook: { languages: true },
+  software: { languages: true, version: true },
+}
 export const isAttributeUsed = (attribute: keyof TorrentMediaAttributes | 'mediainfo', mediaKind: MediaKind): boolean =>
   // only software has no mediainfo, same as the clearing trigger of the torrents
-  attribute === 'mediainfo' ? mediaKind !== 'software' : mediaKindAttributes[mediaKind].some((listedAttribute) => listedAttribute === attribute)
+  attribute === 'mediainfo' ? mediaKind !== 'software' : attribute in mediaKindAttributes[mediaKind]
 
 export const siteHighlightLink = (itemType: SiteHighlightItemType, id: number): string => {
   switch (itemType) {

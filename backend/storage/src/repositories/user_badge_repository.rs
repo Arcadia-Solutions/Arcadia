@@ -486,6 +486,7 @@ impl ConnectionPool {
               AND (CARDINALITY($10::title_group_category_enum[]) = 0 OR tg.category = ANY($10))
               AND (CARDINALITY($11::source_enum[]) = 0 OR eg.source = ANY($11))
               AND (CARDINALITY($20::book_format_enum[]) = 0 OR eg.book_format = ANY($20))
+              AND ($21::TEXT IS NULL OR eg.isbn_13 = $21)
               AND (CARDINALITY($12::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($12))
               AND (CARDINALITY($13::language_enum[]) = 0 OR t.languages && $13)
               AND (
@@ -549,6 +550,7 @@ impl ConnectionPool {
             rating_range.map(|(minimum_rating, _)| minimum_rating),
             rating_range.map(|(_, maximum_rating)| maximum_rating),
             form.edition_group_book_format.as_slice() as &[BookFormat],
+            form.isbn_13_filter(),
         )
         .fetch_all(&self.pool)
         .await

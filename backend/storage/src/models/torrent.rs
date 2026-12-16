@@ -752,6 +752,8 @@ pub struct TorrentSearch {
     pub edition_group_source: Vec<Source>,
     #[serde(default)]
     pub edition_group_book_format: Vec<BookFormat>,
+    /// hyphens and spaces are ignored
+    pub edition_group_isbn_13: Option<String>,
     // torrent fields
     #[serde(default)]
     pub torrent_video_resolution: Vec<VideoResolution>,
@@ -778,6 +780,16 @@ pub struct TorrentSearch {
     pub order_by_direction: OrderByDirection,
     /// the domain of the website whose ratings are sorted by with `title_group_public_rating` or `title_group_public_rating_votes`, ignored otherwise
     pub order_by_public_rating_domain: Option<String>,
+}
+
+impl TorrentSearch {
+    /// The searched isbn-13 in the form it is stored in, `None` when there is none
+    pub fn isbn_13_filter(&self) -> Option<String> {
+        self.edition_group_isbn_13
+            .as_deref()
+            .map(|isbn_13| isbn_13.replace(['-', ' '], ""))
+            .filter(|isbn_13| !isbn_13.is_empty())
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, ToSchema)]

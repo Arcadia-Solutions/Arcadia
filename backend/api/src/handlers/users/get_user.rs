@@ -64,6 +64,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         title_group_category: Vec::new(),
         edition_group_source: Vec::new(),
         edition_group_book_format: Vec::new(),
+        edition_group_isbn_13: None,
         torrent_video_resolution: Vec::new(),
         torrent_language: Vec::new(),
         torrent_reported: None,

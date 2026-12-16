@@ -131,6 +131,10 @@
             />
             <label for="bookFormatSelect">{{ t('edition_group.format') }}</label>
           </FloatLabel>
+          <FloatLabel v-if="bookFormatFilterAvailable || searchForm.edition_group_isbn_13">
+            <InputText size="small" v-model="searchForm.edition_group_isbn_13" name="edition_group_isbn_13" @input="selectEbookFormat" />
+            <label for="edition_group_isbn_13">isbn-13</label>
+          </FloatLabel>
           <FloatLabel>
             <MultiSelect
               v-model="searchForm.torrent_video_resolution"
@@ -256,6 +260,7 @@ const searchForm = ref<TorrentSearch>({
   title_group_category: [],
   edition_group_source: [],
   edition_group_book_format: [],
+  edition_group_isbn_13: null,
   torrent_created_by_username: null,
   torrent_snatched_by_username: null,
   torrent_staff_checked: false,
@@ -277,7 +282,14 @@ const bookFormatFilterAvailable = computed(() => {
 // a hidden format filter would still exclude every non-book result, so it is cleared when the user changes the
 // content types. a form loaded from the url keeps its format filter
 const clearUnavailableBookFormatFilter = () => {
-  if (!bookFormatFilterAvailable.value) searchForm.value.edition_group_book_format = []
+  if (!bookFormatFilterAvailable.value) {
+    searchForm.value.edition_group_book_format = []
+    searchForm.value.edition_group_isbn_13 = null
+  }
+}
+// searching by isbn-13 is meant for ebooks, so typing one selects that format
+const selectEbookFormat = () => {
+  if (searchForm.value.edition_group_isbn_13) searchForm.value.edition_group_book_format = [BookFormat.Ebook]
 }
 
 // the tag query supports boolean operators, so the autocompletion only completes the tag under the cursor
@@ -410,6 +422,7 @@ const advancedFields: (keyof TorrentSearch)[] = [
   'title_group_category',
   'edition_group_source',
   'edition_group_book_format',
+  'edition_group_isbn_13',
   'torrent_video_resolution',
   'torrent_language',
   'torrent_staff_checked',

@@ -457,6 +457,7 @@ async fn test_find_torrents_by_external_link(pool: PgPool) {
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -516,6 +517,7 @@ async fn test_find_torrents_by_external_link_with_trailing_slash(pool: PgPool) {
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -575,6 +577,7 @@ async fn test_find_torrents_by_name(pool: PgPool) {
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -634,6 +637,7 @@ async fn test_find_torrents_no_link_or_name_provided(pool: PgPool) {
         title_group_include_empty_groups: true,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -703,6 +707,7 @@ async fn test_sort_torrents_by_the_public_rating_of_a_website(pool: PgPool) {
             title_group_include_empty_groups: true,
             edition_group_source: vec![],
             edition_group_book_format: vec![],
+            edition_group_isbn_13: None,
             torrent_video_resolution: vec![],
             torrent_language: vec![],
             torrent_reported: None,
@@ -1260,6 +1265,7 @@ async fn test_search_torrents_by_own_bookmarks(pool: PgPool) {
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1322,6 +1328,7 @@ async fn test_create_bookmark_then_search(pool: PgPool) {
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1415,6 +1422,7 @@ async fn test_search_torrents_by_other_user_bookmarks_forbidden(pool: PgPool) {
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1471,6 +1479,7 @@ async fn test_search_torrents_ordered_by_bonus_points_snatch_cost(pool: PgPool) 
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -1556,6 +1565,7 @@ async fn test_search_torrents_by_trumpable(pool: PgPool) {
         title_group_include_empty_groups: false,
         edition_group_source: vec![],
         edition_group_book_format: vec![],
+        edition_group_isbn_13: None,
         torrent_video_resolution: vec![],
         torrent_language: vec![],
         torrent_reported: None,
@@ -2300,15 +2310,17 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_stats"))]
-async fn test_search_torrents_by_book_format(pool: PgPool) {
+async fn test_search_torrents_by_book_format_and_isbn_13(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (service, user) =
         common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
-    // title group 23 only has an audiobook edition
-    for (book_format, expected_title_group_ids) in [
-        (BookFormat::Audiobook, vec![23]),
-        (BookFormat::Ebook, vec![]),
+    // title group 23 only has an audiobook edition, with the isbn-13 9780000000002
+    for (book_format, isbn_13, expected_title_group_ids) in [
+        (BookFormat::Audiobook, None, vec![23]),
+        (BookFormat::Ebook, None, vec![]),
+        (BookFormat::Audiobook, Some("978-0-00-000000-2"), vec![23]),
+        (BookFormat::Audiobook, Some("9780000000001"), vec![]),
     ] {
         let query = TorrentSearch {
             title_group_name: None,
@@ -2318,6 +2330,7 @@ async fn test_search_torrents_by_book_format(pool: PgPool) {
             title_group_include_empty_groups: true,
             edition_group_source: vec![],
             edition_group_book_format: vec![book_format],
+            edition_group_isbn_13: isbn_13.map(String::from),
             torrent_video_resolution: vec![],
             torrent_language: vec![],
             torrent_reported: None,

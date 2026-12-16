@@ -5213,6 +5213,10 @@ export interface TorrentSearch {
     'artist_id'?: number | null;
     'collage_id'?: number | null;
     'edition_group_book_format'?: Array<BookFormat>;
+    /**
+     * hyphens and spaces are ignored
+     */
+    'edition_group_isbn_13'?: string | null;
     'edition_group_source'?: Array<Source>;
     'order_by_column': TorrentSearchOrderByColumn;
     'order_by_direction': OrderByDirection;
@@ -8231,6 +8235,7 @@ export interface SearchTorrentsRequest {
     'title_group_tags'?: string | null;
     'edition_group_source'?: Array<Source> | null;
     'edition_group_book_format'?: Array<BookFormat> | null;
+    'edition_group_isbn_13'?: string | null;
     'torrent_video_resolution'?: Array<VideoResolution> | null;
     'torrent_language'?: Array<Language> | null;
     'torrent_reported'?: boolean | null;
@@ -8253,7 +8258,7 @@ export const searchTorrents = async (request: SearchTorrentsRequest, options?: R
     const response = await globalAxios.request<SearchTorrents200Response>({
         url: `/api/search/torrents/lite`,
         method: 'GET',
-        params: { 'title_group_name': request['title_group_name'], 'title_group_content_type': request['title_group_content_type'], 'title_group_category': request['title_group_category'], 'title_group_tags': request['title_group_tags'], 'title_group_include_empty_groups': request['title_group_include_empty_groups'], 'edition_group_source': request['edition_group_source'], 'edition_group_book_format': request['edition_group_book_format'], 'torrent_video_resolution': request['torrent_video_resolution'], 'torrent_language': request['torrent_language'], 'torrent_reported': request['torrent_reported'], 'torrent_staff_checked': request['torrent_staff_checked'], 'torrent_trumpable': request['torrent_trumpable'], 'torrent_created_by_id': request['torrent_created_by_id'], 'torrent_snatched_by_id': request['torrent_snatched_by_id'], 'torrent_created_by_username': request['torrent_created_by_username'], 'torrent_snatched_by_username': request['torrent_snatched_by_username'], 'artist_id': request['artist_id'], 'collage_id': request['collage_id'], 'series_id': request['series_id'], 'user_id_bookmarks': request['user_id_bookmarks'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'order_by_public_rating_domain': request['order_by_public_rating_domain'] },
+        params: { 'title_group_name': request['title_group_name'], 'title_group_content_type': request['title_group_content_type'], 'title_group_category': request['title_group_category'], 'title_group_tags': request['title_group_tags'], 'title_group_include_empty_groups': request['title_group_include_empty_groups'], 'edition_group_source': request['edition_group_source'], 'edition_group_book_format': request['edition_group_book_format'], 'edition_group_isbn_13': request['edition_group_isbn_13'], 'torrent_video_resolution': request['torrent_video_resolution'], 'torrent_language': request['torrent_language'], 'torrent_reported': request['torrent_reported'], 'torrent_staff_checked': request['torrent_staff_checked'], 'torrent_trumpable': request['torrent_trumpable'], 'torrent_created_by_id': request['torrent_created_by_id'], 'torrent_snatched_by_id': request['torrent_snatched_by_id'], 'torrent_created_by_username': request['torrent_created_by_username'], 'torrent_snatched_by_username': request['torrent_snatched_by_username'], 'artist_id': request['artist_id'], 'collage_id': request['collage_id'], 'series_id': request['series_id'], 'user_id_bookmarks': request['user_id_bookmarks'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'order_by_public_rating_domain': request['order_by_public_rating_domain'] },
         ...options
     });
     return response.data.data;

@@ -101,8 +101,8 @@ const mediaKindAttributes: { [Kind in MediaKind]: Record<MediaAttribute<Kind>, t
   software: { languages: true, version: true },
 }
 export const isAttributeUsed = (attribute: keyof TorrentMediaAttributes | 'mediainfo', mediaKind: MediaKind): boolean =>
-  // only software has no mediainfo, same as the clearing trigger of the torrents
-  attribute === 'mediainfo' ? mediaKind !== 'software' : attribute in mediaKindAttributes[mediaKind]
+  // ebooks and software have no mediainfo, same as MediaKind::clear_torrent_attributes in the backend
+  attribute === 'mediainfo' ? mediaKind !== 'ebook' && mediaKind !== 'software' : attribute in mediaKindAttributes[mediaKind]
 
 export const siteHighlightLink = (itemType: SiteHighlightItemType, id: number): string => {
   switch (itemType) {

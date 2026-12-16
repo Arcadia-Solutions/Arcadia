@@ -360,7 +360,7 @@ impl MediaKind {
     ) {
         *media = TorrentMedia::new(self, std::mem::take(media)).into();
         self.retain_features(features);
-        if self == Self::Software {
+        if matches!(self, Self::Ebook | Self::Software) {
             *mediainfo = None;
         }
     }

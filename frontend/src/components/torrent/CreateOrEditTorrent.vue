@@ -174,7 +174,7 @@
             <FloatLabel>
               <Select
                 v-model="torrentForm.audio_bitrate_sampling"
-                inputId="audio_coded"
+                inputId="audio_codec"
                 :options="getSelectableAudioBitrateSamplings()"
                 class="select"
                 size="small"

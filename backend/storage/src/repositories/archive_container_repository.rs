@@ -374,18 +374,12 @@ impl ConnectionPool {
             });
             let mut space_left = container.space_left;
             let mut assigned_torrent_ids = Vec::new();
-            for candidate in &mut candidates {
-                if candidate.keepers <= maximum_seeders
-                    && candidate.size <= space_left
-                    && !excluded_torrent_ids.contains(&candidate.id)
-                {
+            for candidate in &candidates {
+                if candidate.size <= space_left && !excluded_torrent_ids.contains(&candidate.id) {
                     space_left -= candidate.size;
-                    candidate.keepers += 1;
-                    candidate.archivists += 1;
                     assigned_torrent_ids.push(candidate.id);
                 }
             }
-            candidates.retain(|candidate| candidate.keepers <= maximum_seeders);
             if assigned_torrent_ids.is_empty() {
                 continue;
             }
@@ -405,7 +399,19 @@ impl ConnectionPool {
             )
             .execute(&self.pool)
             .await?;
+            if inserted.rows_affected() == 0 {
+                continue;
+            }
             assigned_amount += inserted.rows_affected();
+            // counted only once persisted, so the next containers see the new keepers
+            let assigned_torrent_ids: HashSet<i32> = assigned_torrent_ids.into_iter().collect();
+            for candidate in &mut candidates {
+                if assigned_torrent_ids.contains(&candidate.id) {
+                    candidate.keepers += 1;
+                    candidate.archivists += 1;
+                }
+            }
+            candidates.retain(|candidate| candidate.keepers <= maximum_seeders);
         }
         Ok(assigned_amount)
     }

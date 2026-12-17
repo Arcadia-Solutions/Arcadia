@@ -28,7 +28,7 @@
       </Column>
       <Column :header="t('torrent.seeders')" field="seeders" style="width: 6em" />
       <Column :header="t('torrent.status')" style="width: 7em">
-        <template #body="{ data }">{{ data.seeding ? t('torrent.seeding') : t('torrent.leeching') }}</template>
+        <template #body="{ data }">{{ data.seeding ? t('torrent.seeding') : t('archive.not_seeding') }}</template>
       </Column>
       <Column :header="t('archive.assigned')" style="width: 8em">
         <template #body="{ data }"><TimeAgo :date="data.assigned_at" /></template>
@@ -66,12 +66,11 @@
       <li>qBittorrent</li>
       <li>Transmission 4.0+</li>
     </ul>
-    <p>{{ t('archive.how_it_works.agent_setup') }}</p>
-    <ol>
-      <li>{{ t('archive.how_it_works.agent_api_key') }}</li>
-      <li>{{ t('archive.how_it_works.agent_compose') }}</li>
-      <li>{{ t('archive.how_it_works.agent_start') }}</li>
-    </ol>
+    <I18nT keypath="archive.how_it_works.agent_setup" tag="p">
+      <template #link>
+        <a href="https://github.com/Arcadia-Solutions/arcadia-archiver" target="_blank" rel="noopener">arcadia-archiver</a>
+      </template>
+    </I18nT>
     <p>{{ t('archive.how_it_works.agent_sync') }}</p>
     <div class="bold mt-4">{{ t('archive.how_it_works.good_practices_title') }}</div>
     <ul>
@@ -114,7 +113,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { I18nT, useI18n } from 'vue-i18n'
 import { Button, Column, DataTable, Dialog, FloatLabel, InputNumber, InputText, ProgressSpinner } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
@@ -142,13 +141,18 @@ const saving = ref(false)
 const editedContainerId = ref<number | null>(null)
 const form = ref<{ name: string; maxSizeInGibibytes: number | null }>({ name: '', maxSizeInGibibytes: 500 })
 const containerToDelete = ref<ArchiveContainer | null>(null)
+// the edited container's capacity as opened in the form, kept as is if the shown value isn't changed
+let openedMaxSize: { bytes: number; shownGibibytes: number } | null = null
+// only the latest refresh may update the list, as an older one can resolve after it
+let fetchGeneration = 0
 
 const usedSize = (torrents: ArchivedTorrent[]) => torrents.reduce((total, torrent) => total + torrent.size, 0)
 
 const fetchContainers = () => {
+  const generation = ++fetchGeneration
   getArchiveContainers()
     .then((result) => {
-      containers.value = result
+      if (generation === fetchGeneration) containers.value = result
     })
     .finally(() => {
       loading.value = false
@@ -157,13 +161,23 @@ const fetchContainers = () => {
 
 const openForm = (container: ArchiveContainer | null) => {
   editedContainerId.value = container?.id ?? null
-  form.value = container ? { name: container.name, maxSizeInGibibytes: container.max_size / BYTES_PER_GIBIBYTE } : { name: '', maxSizeInGibibytes: 500 }
+  if (container) {
+    // rounded like the input shows it, since leaving the input writes the shown value back
+    openedMaxSize = { bytes: container.max_size, shownGibibytes: Math.round((container.max_size / BYTES_PER_GIBIBYTE) * 100) / 100 }
+    form.value = { name: container.name, maxSizeInGibibytes: openedMaxSize.shownGibibytes }
+  } else {
+    openedMaxSize = null
+    form.value = { name: '', maxSizeInGibibytes: 500 }
+  }
   formVisible.value = true
 }
 
 const save = () => {
   const name = form.value.name.trim()
-  const maxSize = Math.round((form.value.maxSizeInGibibytes ?? 0) * BYTES_PER_GIBIBYTE)
+  const maxSize =
+    openedMaxSize && form.value.maxSizeInGibibytes === openedMaxSize.shownGibibytes
+      ? openedMaxSize.bytes
+      : Math.round((form.value.maxSizeInGibibytes ?? 0) * BYTES_PER_GIBIBYTE)
   saving.value = true
   const request =
     editedContainerId.value === null

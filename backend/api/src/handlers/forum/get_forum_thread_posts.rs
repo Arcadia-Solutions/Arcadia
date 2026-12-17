@@ -14,7 +14,7 @@ use arcadia_storage::{
 
 #[utoipa::path(
     get,
-    operation_id = "Get forum thread's posts",
+    operation_id = "Get forum thread posts",
     tag = "Forum",
     path = "/api/forum/thread/posts",
     params(GetForumThreadPostsQuery),

@@ -28,7 +28,7 @@ pub struct DownloadUserTorrentsQuery {
 
 #[utoipa::path(
     get,
-    operation_id = "Download the current user's torrents as a zip archive",
+    operation_id = "Download user torrents",
     tag = "User",
     path = "/api/users/me/torrents-archive",
     params (DownloadUserTorrentsQuery),

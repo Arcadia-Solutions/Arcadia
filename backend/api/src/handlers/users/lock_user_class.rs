@@ -12,7 +12,7 @@ use serde_json::json;
 
 #[utoipa::path(
     put,
-    operation_id = "Lock/unlock user class",
+    operation_id = "Lock user class",
     tag = "User",
     path = "/api/users/{id}/lock-class",
     security(("http" = ["Bearer"])),

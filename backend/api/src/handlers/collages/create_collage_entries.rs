@@ -15,7 +15,7 @@ use arcadia_storage::{
 #[utoipa::path(
     post,
     operation_id = "Inserts entries into a collage",
-    tag = "Collages",
+    tag = "Collage",
     path = "/api/collages/entries",
     security(
       ("http" = ["Bearer"])

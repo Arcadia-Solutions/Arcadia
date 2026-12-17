@@ -109,7 +109,7 @@
     <DeleteDialog
       v-if="removeWarningDialogVisible && user"
       :message="user.banned ? t('user.confirm_remove_ban') : t('user.confirm_remove_warning')"
-      :action="() => removeUserWarningsAndBans(user!.id)"
+      :action="() => removeUserWarnings(user!.id)"
       :successMessage="user.banned ? t('user.ban_removed_success') : t('user.warning_removed_success')"
       :label="user.banned ? t('user.remove_ban') : t('user.remove_warning')"
       @deleted="warningRemoved"
@@ -172,7 +172,7 @@ import UserRegistrationIp from '@/components/user/UserRegistrationIp.vue'
 import {
   getMe,
   getUser,
-  removeUserWarningsAndBans,
+  removeUserWarnings,
   type EditedUser,
   type PublicUser,
   type TitleGroupHierarchyLite,

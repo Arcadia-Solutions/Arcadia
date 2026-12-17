@@ -13,7 +13,7 @@ use crate::middlewares::auth_middleware::Authdata;
 
 #[utoipa::path(
     get,
-    operation_id = "Get torrent stats.",
+    operation_id = "Get torrent stats",
     tag = "Stats",
     path = "/api/stats/torrents",
     params(TorrentStatsQuery),

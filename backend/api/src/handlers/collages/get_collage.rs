@@ -16,7 +16,7 @@ pub struct GetCollageQuery {
 #[utoipa::path(
     get,
     operation_id = "Get collage",
-    tag = "Collages",
+    tag = "Collage",
     path = "/api/collages",
     params(GetCollageQuery),
     security(

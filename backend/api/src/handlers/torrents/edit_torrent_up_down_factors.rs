@@ -22,7 +22,7 @@ pub struct EditTorrentUpDownFactors {
 
 #[utoipa::path(
     put,
-    operation_id = "Edit torrent upload/download factors",
+    operation_id = "Edit torrent factors",
     tag = "Torrent",
     path = "/api/torrents/up-down-factors",
     security(

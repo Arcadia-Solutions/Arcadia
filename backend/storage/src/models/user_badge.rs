@@ -48,6 +48,7 @@ pub struct UserBadge {
     pub badge_type: UserBadgeType,
     pub is_secret: bool,
     pub revoke_when_criteria_unmet: bool,
+    #[schema(value_type = Option<UserBadgeCriteria>)]
     pub criteria: Option<serde_json::Value>,
     pub sort_order: i16,
     #[schema(value_type = String, format = DateTime)]
@@ -64,6 +65,7 @@ pub struct UserCreatedUserBadge {
     pub badge_type: UserBadgeType,
     pub is_secret: bool,
     pub revoke_when_criteria_unmet: bool,
+    #[schema(value_type = Option<UserBadgeCriteria>)]
     pub criteria: Option<serde_json::Value>,
 }
 
@@ -77,6 +79,7 @@ pub struct EditedUserBadge {
     pub badge_type: UserBadgeType,
     pub is_secret: bool,
     pub revoke_when_criteria_unmet: bool,
+    #[schema(value_type = Option<UserBadgeCriteria>)]
     pub criteria: Option<serde_json::Value>,
 }
 

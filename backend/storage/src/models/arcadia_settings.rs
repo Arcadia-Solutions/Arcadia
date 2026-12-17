@@ -106,8 +106,10 @@ pub struct ArcadiaSettings {
     pub torrent_bonus_points_cost_min: i64,
     pub torrent_bonus_points_cost_max: i64,
     pub shop_upload_base_price_per_gb: i64,
+    #[schema(value_type = Vec<super::shop::UploadDiscountTier>)]
     pub shop_upload_discount_tiers: serde_json::Value,
     pub shop_freeleech_token_base_price: i64,
+    #[schema(value_type = Vec<super::shop::FreeleechTokenDiscountTier>)]
     pub shop_freeleech_token_discount_tiers: serde_json::Value,
     pub bonus_points_alias: String,
     pub bonus_points_decimal_places: i16,

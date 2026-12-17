@@ -136,8 +136,8 @@ import {
   deleteForumThread,
   editForumPost,
   getForumThread,
-  getForumThreadsPosts,
-  pinUnpinForumThread,
+  getForumThreadPosts,
+  pinForumThread,
   removeForumThreadPostsSubscription,
   type EditedForumPost,
   type ForumPostHierarchy,
@@ -174,7 +174,7 @@ const siteName = config.site_name
 const pinThread = async () => {
   if (!forumThread.value) return
   pinningThread.value = true
-  pinUnpinForumThread({ pin: !forumThread.value.pinned, thread_id: forumThread.value.id })
+  pinForumThread({ pin: !forumThread.value.pinned, thread_id: forumThread.value.id })
     .then(() => {
       forumThread.value!.pinned = !forumThread.value!.pinned
       showToast('', t(`forum.thread_${forumThread.value!.pinned ? '' : 'un'}pin_success`), 'success', 2000)
@@ -210,7 +210,7 @@ const fetchForumThreadPostsFromUrl = () => {
     page = null
   }
   const post_id = route.query.post_id ? parseInt(routeValue(route.query.post_id)) : null
-  return getForumThreadsPosts({
+  return getForumThreadPosts({
     thread_id: parseInt(routeValue(route.params.id)),
     page: page,
     page_size: pageSize.value,

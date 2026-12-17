@@ -13,6 +13,13 @@ pub struct NewUserEditChangeLog {
     pub edits: serde_json::Value,
 }
 
+/// The values of an edited field before and after the edit, only documents the entries of `edits`
+#[derive(ToSchema)]
+pub struct FieldEdit {
+    pub old: serde_json::Value,
+    pub new: serde_json::Value,
+}
+
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct UserEditChangeLogResult {
     pub id: i64,
@@ -20,6 +27,7 @@ pub struct UserEditChangeLogResult {
     pub item_id: i64,
     #[schema(value_type = String, format = DateTime)]
     pub edited_at: DateTime<Utc>,
+    #[schema(value_type = std::collections::HashMap<String, FieldEdit>)]
     pub edits: serde_json::Value,
     pub edited_by: UserLiteAvatar,
 }

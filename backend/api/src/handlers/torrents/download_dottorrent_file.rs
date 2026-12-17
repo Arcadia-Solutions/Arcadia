@@ -27,7 +27,7 @@ pub struct DownloadTorrentQuery {
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully downloaded the torrent file"),
+        (status = 200, description = "Successfully downloaded the torrent file", content_type = "application/octet-stream"),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(

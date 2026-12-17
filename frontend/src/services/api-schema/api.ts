@@ -297,9 +297,9 @@ export interface ArcadiaSettings {
      */
     'reward_bonus_points_per_seeding_client': boolean;
     'shop_freeleech_token_base_price': number;
-    'shop_freeleech_token_discount_tiers': any;
+    'shop_freeleech_token_discount_tiers': Array<FreeleechTokenDiscountTier>;
     'shop_upload_base_price_per_gb': number;
-    'shop_upload_discount_tiers': any;
+    'shop_upload_discount_tiers': Array<UploadDiscountTier>;
     'snatched_torrent_bonus_points_transferred_to'?: SnatchedTorrentBonusPointsTransferredTo | null;
     /**
      * When enabled, a user can only rate a title group after snatching or seeding one of its torrents.
@@ -1296,7 +1296,7 @@ export interface EditedUser {
 export interface EditedUserBadge {
     'badge_type': UserBadgeType;
     'category_id': number;
-    'criteria'?: any;
+    'criteria'?: UserBadgeCriteria | null;
     'description': string;
     'id': number;
     'image_url': string;
@@ -1616,6 +1616,13 @@ export interface FetchMissingPublicRatingsResponse {
      * the (external link, provider) rows created or reassigned to another provider, the provider never having been asked about the link
      */
     'created_ratings_amount': number;
+}
+/**
+ * The values of an edited field before and after the edit, only documents the entries of `edits`
+ */
+export interface FieldEdit {
+    'new': any;
+    'old': any;
 }
 export interface FillTorrentRequest200Response {
     'data': TorrentRequestFillResponse;
@@ -2086,6 +2093,10 @@ export interface GetForumThread200Response {
     'data': ForumThreadEnrichedHierarchy;
     'side_effects': Array<SideEffect>;
 }
+export interface GetForumThreadPosts200Response {
+    'data': PaginatedResultsForumPostHierarchy;
+    'side_effects': Array<SideEffect>;
+}
 export interface GetForumThreadPostsQuery {
     'page'?: number | null;
     'page_size': number;
@@ -2094,10 +2105,6 @@ export interface GetForumThreadPostsQuery {
 }
 export interface GetForumThreadPostsSubscriptions200Response {
     'data': PaginatedResultsForumThreadSubscription;
-    'side_effects': Array<SideEffect>;
-}
-export interface GetForumThreadSPosts200Response {
-    'data': PaginatedResultsForumPostHierarchy;
     'side_effects': Array<SideEffect>;
 }
 export interface GetHomeData200Response {
@@ -3307,7 +3314,7 @@ export interface PaginatedResultsUserEditChangeLogResult {
 export interface PaginatedResultsUserEditChangeLogResultResultsInner {
     'edited_at': string;
     'edited_by': UserLiteAvatar;
-    'edits': any;
+    'edits': { [key: string]: FieldEdit; };
     'id': number;
     'item_id': number;
     'item_type': string;
@@ -5520,7 +5527,7 @@ export interface UserBadge {
     'category_id': number;
     'created_at': string;
     'created_by_id': number;
-    'criteria'?: any;
+    'criteria'?: UserBadgeCriteria | null;
     'description': string;
     'id': number;
     'image_url': string;
@@ -5955,7 +5962,7 @@ export interface UserCreatedUserApplication {
 export interface UserCreatedUserBadge {
     'badge_type': UserBadgeType;
     'category_id': number;
-    'criteria'?: any;
+    'criteria'?: UserBadgeCriteria | null;
     'description': string;
     'image_url': string;
     'is_secret': boolean;
@@ -6029,7 +6036,7 @@ export interface UserEarnedBadges {
 export interface UserEditChangeLogResult {
     'edited_at': string;
     'edited_by': UserLiteAvatar;
-    'edits': any;
+    'edits': { [key: string]: FieldEdit; };
     'id': number;
     'item_id': number;
     'item_type': string;
@@ -6815,6 +6822,19 @@ export const removeTitleGroupBookmark = async (id: number, options?: RawAxiosReq
 
 
 
+export const createCollage = async (userCreatedCollage: UserCreatedCollage, options?: RawAxiosRequestConfig): Promise<EditCollage200Response['data']> => {
+    const response = await globalAxios.request<EditCollage200Response>({
+        url: '/api/collages',
+        method: 'POST',
+        data: userCreatedCollage,
+        ...options
+    });
+    return response.data.data;
+};
+
+
+
+
 export const deleteCollage = async (collageId: number, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: '/api/collages',
@@ -6851,20 +6871,6 @@ export const editCollage = async (editedCollage: EditedCollage, options?: RawAxi
         url: '/api/collages',
         method: 'PUT',
         data: editedCollage,
-        ...options
-    });
-    return response.data.data;
-};
-
-
-
-
-
-export const createCollage = async (userCreatedCollage: UserCreatedCollage, options?: RawAxiosRequestConfig): Promise<EditCollage200Response['data']> => {
-    const response = await globalAxios.request<EditCollage200Response>({
-        url: '/api/collages',
-        method: 'POST',
-        data: userCreatedCollage,
         ...options
     });
     return response.data.data;
@@ -7561,7 +7567,7 @@ export const getForumThread = async (id: number, options?: RawAxiosRequestConfig
 
 
 
-export interface GetForumThreadsPostsRequest {
+export interface GetForumThreadPostsRequest {
     'thread_id': number;
     'page_size': number;
     'page'?: number | null;
@@ -7570,8 +7576,8 @@ export interface GetForumThreadsPostsRequest {
 
 
 
-export const getForumThreadsPosts = async (request: GetForumThreadsPostsRequest, options?: RawAxiosRequestConfig): Promise<GetForumThreadSPosts200Response['data']> => {
-    const response = await globalAxios.request<GetForumThreadSPosts200Response>({
+export const getForumThreadPosts = async (request: GetForumThreadPostsRequest, options?: RawAxiosRequestConfig): Promise<GetForumThreadPosts200Response['data']> => {
+    const response = await globalAxios.request<GetForumThreadPosts200Response>({
         url: `/api/forum/thread/posts`,
         method: 'GET',
         params: { 'thread_id': request['thread_id'], 'page': request['page'], 'page_size': request['page_size'], 'post_id': request['post_id'] },
@@ -7582,7 +7588,7 @@ export const getForumThreadsPosts = async (request: GetForumThreadsPostsRequest,
 
 
 
-export const pinUnpinForumThread = async (pinForumThread: PinForumThread, options?: RawAxiosRequestConfig): Promise<void> => {
+export const pinForumThread = async (pinForumThread: PinForumThread, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: '/api/forum/thread/pin',
         method: 'PUT',
@@ -9433,7 +9439,7 @@ export const editTorrent = async (editedTorrent: EditedTorrent, options?: RawAxi
 
 
 
-export const editTorrentUploadDownloadFactors = async (editTorrentUpDownFactors: EditTorrentUpDownFactors, options?: RawAxiosRequestConfig): Promise<void> => {
+export const editTorrentFactors = async (editTorrentUpDownFactors: EditTorrentUpDownFactors, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: '/api/torrents/up-down-factors',
         method: 'PUT',
@@ -9816,7 +9822,7 @@ export const deleteUserStaffNote = async (request: DeleteUserStaffNoteRequest, o
 
 
 
-export const downloadTheCurrentUsersTorrentsAsAZipArchive = async (type: UserTorrentsArchiveKind, options?: RawAxiosRequestConfig): Promise<void> => {
+export const downloadUserTorrents = async (type: UserTorrentsArchiveKind, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: '/api/users/me/torrents-archive',
         method: 'GET',
@@ -10001,14 +10007,14 @@ export const getUserTorrentActivities = async (request: GetUserTorrentActivities
 };
 
 
-export interface LockUnlockUserClassRequest {
+export interface LockUserClassRequest {
     'id': number;
     'UserClassLockStatus': UserClassLockStatus;
 }
 
 
 
-export const lockUnlockUserClass = async (request: LockUnlockUserClassRequest, options?: RawAxiosRequestConfig): Promise<void> => {
+export const lockUserClass = async (request: LockUserClassRequest, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: `/api/users/{id}/lock-class`.replace('{' + 'id' + '}', String(request['id'])),
         method: 'PUT',
@@ -10020,7 +10026,7 @@ export const lockUnlockUserClass = async (request: LockUnlockUserClassRequest, o
 
 
 
-export const removeUserWarningsAndBans = async (id: number, options?: RawAxiosRequestConfig): Promise<void> => {
+export const removeUserWarnings = async (id: number, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: `/api/users/{id}/warnings`.replace('{' + 'id' + '}', String(id)),
         method: 'DELETE',

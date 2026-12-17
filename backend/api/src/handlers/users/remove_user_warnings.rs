@@ -8,7 +8,7 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
 
 #[utoipa::path(
     delete,
-    operation_id = "Remove user warnings (and bans)",
+    operation_id = "Remove user warnings",
     tag = "User",
     path = "/api/users/{id}/warnings",
     security(("http" = ["Bearer"])),

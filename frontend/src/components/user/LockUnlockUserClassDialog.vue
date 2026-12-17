@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 import { showToast } from '@/main'
-import { lockUnlockUserClass, type UserClassLockStatus } from '@/services/api-schema'
+import { lockUserClass, type UserClassLockStatus } from '@/services/api-schema'
 import Button from 'primevue/button'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -30,7 +30,7 @@ const toggleLock = () => {
   const lockStatus: UserClassLockStatus = {
     class_locked: !props.classLocked,
   }
-  lockUnlockUserClass({
+  lockUserClass({
     id: props.userId,
     UserClassLockStatus: lockStatus,
   }).then(() => {

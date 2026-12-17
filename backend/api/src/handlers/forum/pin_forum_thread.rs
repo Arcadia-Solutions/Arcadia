@@ -11,7 +11,7 @@ use arcadia_storage::{
 
 #[utoipa::path(
     put,
-    operation_id = "Pin/Unpin forum thread",
+    operation_id = "Pin forum thread",
     tag = "Forum",
     path = "/api/forum/thread/pin",
     security(

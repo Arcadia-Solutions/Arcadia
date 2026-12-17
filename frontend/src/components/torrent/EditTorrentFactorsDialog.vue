@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { editTorrentUploadDownloadFactors } from '@/services/api-schema'
+import { editTorrentFactors } from '@/services/api-schema'
 import FloatLabel from 'primevue/floatlabel'
 import InputNumber from 'primevue/inputnumber'
 import Button from 'primevue/button'
@@ -38,7 +38,7 @@ const emit = defineEmits<{
 
 const sendEdits = () => {
   loading.value = true
-  editTorrentUploadDownloadFactors({
+  editTorrentFactors({
     torrent_id: props.torrentId,
     upload_factor: uploadFactor.value,
     download_factor: downloadFactor.value,

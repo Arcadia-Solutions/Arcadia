@@ -1,0 +1,32 @@
+name: SDK
+
+# Asks arcadia-sdk to regenerate its API clients, on its main branch for pushes to main, and as a
+# tag named after the release for releases.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/**"
+      - "shared/**"
+      - "Cargo.lock"
+      - "!**.md"
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    # forks shouldn't be able to push there, and don't have the token anyway
+    if: github.repository == 'Arcadia-Solutions/arcadia'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch arcadia-updated to arcadia-sdk
+        env:
+          GH_TOKEN: ${{ secrets.SDK_DISPATCH_TOKEN }}
+          RELEASE: ${{ github.event.release.tag_name }}
+        run: |
+          jq -n --arg ref "$GITHUB_SHA" --arg release "$RELEASE" \
+            '{event_type: "arcadia-updated", client_payload: {ref: $ref, release: $release}}' \
+            | gh api repos/Arcadia-Solutions/arcadia-sdk/dispatches --input -

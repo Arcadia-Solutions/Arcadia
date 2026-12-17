@@ -1,13 +1,13 @@
 <template>
   <div>
     <span v-if="titleGroup.platform">
-      <RouterLink :class="{ prefix: true, bold }" :to="`/platform?name=${titleGroup.platform}`">
+      <component :is="linkTag" v-bind="linkProps(`/platform?name=${titleGroup.platform}`)" :class="{ prefix: true, bold }">
         {{ $t('title_group.platforms.' + titleGroup.platform) }}
-      </RouterLink>
+      </component>
       -
     </span>
     <span v-if="series && series?.id && titleGroup.content_type !== 'movie' && !hideSeriesName">
-      <RouterLink :class="{ prefix: true, bold }" :to="`/series/${series.id}`">{{ series.name }} </RouterLink>
+      <component :is="linkTag" v-bind="linkProps(`/series/${series.id}`)" :class="{ prefix: true, bold }">{{ series.name }} </component>
       -
     </span>
     <template v-if="titleGroup.content_type !== 'tv_show'">
@@ -18,9 +18,9 @@
       </span>
       <span v-else-if="affiliatedArtists.length > 0">
         <template v-for="(artist, index) in affiliatedArtists" :key="artist.artist_id">
-          <RouterLink :class="{ prefix: true, bold }" :to="`/artist/${artist.artist_id}`">
+          <component :is="linkTag" v-bind="linkProps(`/artist/${artist.artist_id}`)" :class="{ prefix: true, bold }">
             {{ artist.name }}
-          </RouterLink>
+          </component>
           <span v-if="index === 0 && affiliatedArtists.length === 2"> & </span>
         </template>
         -
@@ -34,16 +34,22 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { AffiliatedArtistLite, SeriesLite, TitleGroup, TitleGroupHierarchyLite, TitleGroupLite } from '@/services/api-schema'
+import { RouterLink } from 'vue-router'
+import type { AffiliatedArtistLite, SeriesLite, TitleGroup, TitleGroupHeader, TitleGroupHierarchyLite, TitleGroupLite } from '@/services/api-schema'
 
-defineProps<{
-  titleGroup: TitleGroup | TitleGroupLite | TitleGroupHierarchyLite
+const props = defineProps<{
+  titleGroup: TitleGroup | TitleGroupLite | TitleGroupHierarchyLite | TitleGroupHeader
   series?: SeriesLite | null
   affiliatedArtists: AffiliatedArtistLite[]
   nameLink?: boolean
   bold?: boolean
   hideSeriesName?: boolean
+  // renders the platform, series and artists as text, for a header that is itself inside a link
+  plain?: boolean
 }>()
+
+const linkTag = props.plain ? 'span' : RouterLink
+const linkProps = (to: string) => (props.plain ? {} : { to })
 </script>
 <style scoped>
 .title-group-name {

@@ -356,6 +356,14 @@ const router = createRouter({
       component: () => import('../views/SubscriptionsView.vue'),
     },
     {
+      path: '/archive',
+      name: 'Archive',
+      meta: {
+        documentTitle: 'Archive',
+      },
+      component: () => import('../views/ArchiveView.vue'),
+    },
+    {
       path: '/user-settings',
       name: 'UserSettings',
       meta: {

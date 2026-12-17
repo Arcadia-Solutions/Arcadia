@@ -38,6 +38,8 @@ pub struct PublicPeer {
     pub left: i64,
     pub seeder: bool,
     pub agent: String,
+    /// whether the peer seeds the torrent as part of one of its archive containers
+    pub archivist: bool,
 }
 
 #[derive(Debug, PartialEq, Serialize, Deserialize, ToSchema)]

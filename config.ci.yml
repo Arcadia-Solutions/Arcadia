@@ -39,6 +39,10 @@ periodic_tasks:
   announce_errors_cleanup_seconds: 900
   announce_errors_retention_seconds: 86400
   reseed_request_cleanup_seconds: 900
+  archive_update_seconds: 10800
+  archive_maximum_seeders: 2
+  archive_release_seeders: 4
+  archive_seeders_last_announce_seconds: 4500
   public_ratings_fetch_seconds: 600
   public_ratings_retry_seconds: 86400
   public_ratings_batch_size: 50

@@ -65,6 +65,7 @@ const SCOPE_OF_PATH_PREFIX: &[(&str, APIKeyScope)] = &[
     ("/api/users", APIKeyScope::User),
     // torrents
     ("/api/affiliated-artists", APIKeyScope::Torrents),
+    ("/api/archive", APIKeyScope::Torrents),
     ("/api/artists", APIKeyScope::Torrents),
     ("/api/collages", APIKeyScope::Torrents),
     ("/api/edition-groups", APIKeyScope::Torrents),

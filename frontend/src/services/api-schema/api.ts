@@ -32,7 +32,7 @@ export const APIKeyScope = {
     Torrents: 'torrents',
     Requests: 'requests',
     Forum: 'forum',
-    Wiki: 'wiki'
+    Wiki: 'wiki',
 } as const;
 
 export type APIKeyScope = typeof APIKeyScope[keyof typeof APIKeyScope];
@@ -125,7 +125,7 @@ export const AdventCalendarDoorOpenerOrderByColumn = {
     DownloadRemoved: 'download_removed',
     FreeleechTokens: 'freeleech_tokens',
     Invitations: 'invitations',
-    BonusPoints: 'bonus_points'
+    BonusPoints: 'bonus_points',
 } as const;
 
 export type AdventCalendarDoorOpenerOrderByColumn = typeof AdventCalendarDoorOpenerOrderByColumn[keyof typeof AdventCalendarDoorOpenerOrderByColumn];
@@ -157,7 +157,7 @@ export const AdventCalendarDoorState = {
     Locked: 'locked',
     Openable: 'openable',
     Opened: 'opened',
-    Missed: 'missed'
+    Missed: 'missed',
 } as const;
 
 export type AdventCalendarDoorState = typeof AdventCalendarDoorState[keyof typeof AdventCalendarDoorState];
@@ -175,7 +175,7 @@ export interface AdventCalendarDoorStats {
 export const AdventCalendarLateOpeningPolicy = {
     DuringDoorWindow: 'during_door_window',
     GracePeriod: 'grace_period',
-    UntilEventEnd: 'until_event_end'
+    UntilEventEnd: 'until_event_end',
 } as const;
 
 export type AdventCalendarLateOpeningPolicy = typeof AdventCalendarLateOpeningPolicy[keyof typeof AdventCalendarLateOpeningPolicy];
@@ -193,7 +193,7 @@ export interface AdventCalendarLite {
 export const AdventCalendarRewardDistribution = {
     Linear: 'linear',
     Gaussian: 'gaussian',
-    Logarithmic: 'logarithmic'
+    Logarithmic: 'logarithmic',
 } as const;
 
 export type AdventCalendarRewardDistribution = typeof AdventCalendarRewardDistribution[keyof typeof AdventCalendarRewardDistribution];
@@ -232,7 +232,7 @@ export const AnnounceErrorCode = {
     TorrentIsDeleted: 'torrent_is_deleted',
     PeersPerTorrentPerUserLimit: 'peers_per_torrent_per_user_limit',
     SnatchLimitReached: 'snatch_limit_reached',
-    InsufficientBonusPoints: 'insufficient_bonus_points'
+    InsufficientBonusPoints: 'insufficient_bonus_points',
 } as const;
 
 export type AnnounceErrorCode = typeof AnnounceErrorCode[keyof typeof AnnounceErrorCode];
@@ -326,6 +326,39 @@ export interface ArcadiaSettings {
 }
 
 
+export interface ArchiveContainer {
+    'created_at': string;
+    'id': number;
+    /**
+     * in bytes
+     */
+    'max_size': number;
+    'name': string;
+}
+/**
+ * What an archivist\'s agent keeps in its torrent client for this container
+ */
+export interface ArchiveContainerWithTorrents {
+    'container': ArchiveContainer;
+    'torrents': Array<ArchivedTorrent>;
+}
+export interface ArchivedTorrent {
+    'affiliated_artists': Array<AffiliatedArtistLite>;
+    'assigned_at': string;
+    /**
+     * hex encoded
+     */
+    'info_hash': string;
+    'seeders': number;
+    /**
+     * whether the owner of the container is currently seeding the torrent
+     */
+    'seeding': boolean;
+    'series'?: SeriesLite | null;
+    'size': number;
+    'title_group': TitleGroupHeader;
+    'torrent_id': number;
+}
 export interface Artist {
     'aliases': Array<string>;
     'created_at': string;
@@ -381,7 +414,7 @@ export const ArtistRole = {
     Presenter: 'presenter',
     Contributor: 'contributor',
     Narrator: 'narrator',
-    Translator: 'translator'
+    Translator: 'translator',
 } as const;
 
 export type ArtistRole = typeof ArtistRole[keyof typeof ArtistRole];
@@ -391,7 +424,7 @@ export type ArtistRole = typeof ArtistRole[keyof typeof ArtistRole];
 export const ArtistSearchOrderByColumn = {
     Name: 'name',
     CreatedAt: 'created_at',
-    TitleGroupsAmount: 'title_groups_amount'
+    TitleGroupsAmount: 'title_groups_amount',
 } as const;
 
 export type ArtistSearchOrderByColumn = typeof ArtistSearchOrderByColumn[keyof typeof ArtistSearchOrderByColumn];
@@ -431,7 +464,7 @@ export const AudioBitrateSampling = {
     Dsd128: 'DSD128',
     Dsd256: 'DSD256',
     Dsd512: 'DSD512',
-    Other: 'Other'
+    Other: 'Other',
 } as const;
 
 export type AudioBitrateSampling = typeof AudioBitrateSampling[keyof typeof AudioBitrateSampling];
@@ -444,7 +477,7 @@ export const AudioChannels = {
     _21: '2.1',
     _50: '5.0',
     _51: '5.1',
-    _71: '7.1'
+    _71: '7.1',
 } as const;
 
 export type AudioChannels = typeof AudioChannels[keyof typeof AudioChannels];
@@ -463,7 +496,7 @@ export const AudioCodec = {
     Opus: 'opus',
     Dsd: 'dsd',
     Cook: 'cook',
-    Wma: 'wma'
+    Wma: 'wma',
 } as const;
 
 export type AudioCodec = typeof AudioCodec[keyof typeof AudioCodec];
@@ -473,7 +506,7 @@ export type AudioCodec = typeof AudioCodec[keyof typeof AudioCodec];
 export const AvailableShopItem = {
     UploadAmount: 'upload_amount',
     FreeleechTokens: 'freeleech_tokens',
-    UserClassPromotion: 'user_class_promotion'
+    UserClassPromotion: 'user_class_promotion',
 } as const;
 
 export type AvailableShopItem = typeof AvailableShopItem[keyof typeof AvailableShopItem];
@@ -518,7 +551,7 @@ export const BonusPointsLogAction = {
     ShopPurchaseUpload: 'shop_purchase_upload',
     ShopPurchaseFreeleechTokens: 'shop_purchase_freeleech_tokens',
     ShopPurchasePromotion: 'shop_purchase_promotion',
-    AdventCalendarDoorReward: 'advent_calendar_door_reward'
+    AdventCalendarDoorReward: 'advent_calendar_door_reward',
 } as const;
 
 export type BonusPointsLogAction = typeof BonusPointsLogAction[keyof typeof BonusPointsLogAction];
@@ -528,7 +561,7 @@ export type BonusPointsLogAction = typeof BonusPointsLogAction[keyof typeof Bonu
 export const BonusPointsLogOrderByColumn = {
     CreatedAt: 'created_at',
     Amount: 'amount',
-    Action: 'action'
+    Action: 'action',
 } as const;
 
 export type BonusPointsLogOrderByColumn = typeof BonusPointsLogOrderByColumn[keyof typeof BonusPointsLogOrderByColumn];
@@ -537,7 +570,7 @@ export type BonusPointsLogOrderByColumn = typeof BonusPointsLogOrderByColumn[key
 
 export const BookFormat = {
     Ebook: 'ebook',
-    Audiobook: 'audiobook'
+    Audiobook: 'audiobook',
 } as const;
 
 export type BookFormat = typeof BookFormat[keyof typeof BookFormat];
@@ -577,7 +610,7 @@ export const CollageCategory = {
     Personal: 'Personal',
     StaffPicks: 'Staff Picks',
     External: 'External',
-    Theme: 'Theme'
+    Theme: 'Theme',
 } as const;
 
 export type CollageCategory = typeof CollageCategory[keyof typeof CollageCategory];
@@ -600,7 +633,7 @@ export const CollageSearchOrderByColumn = {
     EntriesAmount: 'entries_amount',
     CreatedBy: 'created_by',
     CreatedAt: 'created_at',
-    LastEntryAt: 'last_entry_at'
+    LastEntryAt: 'last_entry_at',
 } as const;
 
 export type CollageSearchOrderByColumn = typeof CollageSearchOrderByColumn[keyof typeof CollageSearchOrderByColumn];
@@ -648,7 +681,7 @@ export const ContentType = {
     Software: 'software',
     Book: 'book',
     LivePerformance: 'live_performance',
-    Collection: 'collection'
+    Collection: 'collection',
 } as const;
 
 export type ContentType = typeof ContentType[keyof typeof ContentType];
@@ -693,7 +726,7 @@ export const ConversationSearchOrderByColumn = {
     CreatedAt: 'created_at',
     LastMessage: 'last_message',
     MessagesAmount: 'messages_amount',
-    Subject: 'subject'
+    Subject: 'subject',
 } as const;
 
 export type ConversationSearchOrderByColumn = typeof ConversationSearchOrderByColumn[keyof typeof ConversationSearchOrderByColumn];
@@ -984,7 +1017,7 @@ export const DisplayableUserStats = {
     CurrentStreak: 'current_streak',
     HighestStreak: 'highest_streak',
     JoinedAt: 'joined_at',
-    LastSeen: 'last_seen'
+    LastSeen: 'last_seen',
 } as const;
 
 export type DisplayableUserStats = typeof DisplayableUserStats[keyof typeof DisplayableUserStats];
@@ -1003,7 +1036,7 @@ export const DisplayedTopBarStats = {
     AverageSeedingTime: 'average_seeding_time',
     BonusPoints: 'bonus_points',
     FreeleechTokens: 'freeleech_tokens',
-    CurrentStreak: 'current_streak'
+    CurrentStreak: 'current_streak',
 } as const;
 
 export type DisplayedTopBarStats = typeof DisplayedTopBarStats[keyof typeof DisplayedTopBarStats];
@@ -1022,7 +1055,7 @@ export interface Donation {
 export const DonationOrderBy = {
     DonatedAt: 'donated_at',
     CreatedAt: 'created_at',
-    Amount: 'amount'
+    Amount: 'amount',
 } as const;
 
 export type DonationOrderBy = typeof DonationOrderBy[keyof typeof DonationOrderBy];
@@ -1038,6 +1071,10 @@ export interface DonationSearchResult {
     'donated_by_id': number;
     'id': number;
     'note'?: string | null;
+}
+export interface EditArchiveContainer200Response {
+    'data': ArchiveContainer;
+    'side_effects': Array<SideEffect>;
 }
 export interface EditArtist200Response {
     'data': Artist;
@@ -1119,6 +1156,14 @@ export interface EditWikiArticle200Response {
     'data': WikiArticle;
     'side_effects': Array<SideEffect>;
 }
+export interface EditedArchiveContainer {
+    'id': number;
+    /**
+     * in bytes
+     */
+    'max_size': number;
+    'name': string;
+}
 export interface EditedArtist {
     'aliases': Array<string>;
     'description': string;
@@ -1151,11 +1196,11 @@ export interface EditedDonation {
     'note'?: string | null;
 }
 export interface EditedEditionGroup {
-    'book_format'?: BookFormat;
-    'catalogue_number'?: string;
-    'isbn_13'?: string;
-    'location'?: string;
-    'record_label'?: string;
+    'book_format'?: BookFormat | null;
+    'catalogue_number'?: string | null;
+    'isbn_13'?: string | null;
+    'location'?: string | null;
+    'record_label'?: string | null;
     'covers': Array<string>;
     'description'?: string | null;
     'distributor'?: string | null;
@@ -1253,21 +1298,21 @@ export interface EditedTorrent {
     /**
      * in kb/s
      */
-    'audio_bitrate'?: number;
-    'audio_bitrate_sampling'?: AudioBitrateSampling;
-    'audio_channels'?: AudioChannels;
-    'audio_codec'?: AudioCodec;
+    'audio_bitrate'?: number | null;
+    'audio_bitrate_sampling'?: AudioBitrateSampling | null;
+    'audio_channels'?: AudioChannels | null;
+    'audio_codec'?: AudioCodec | null;
     /**
      * in seconds
      */
-    'duration'?: number;
+    'duration'?: number | null;
     'languages': Array<Language>;
     'subtitle_languages': Array<Language>;
-    'version'?: string;
-    'video_codec'?: VideoCodec;
-    'video_resolution'?: VideoResolution;
-    'video_resolution_other_x'?: number;
-    'video_resolution_other_y'?: number;
+    'version'?: string | null;
+    'video_codec'?: VideoCodec | null;
+    'video_resolution'?: VideoResolution | null;
+    'video_resolution_other_x'?: number | null;
+    'video_resolution_other_y'?: number | null;
     'bonus_points_snatch_cost': number;
     'container': string;
     'description'?: string | null;
@@ -1380,7 +1425,7 @@ export interface EditionGroupDetailsOneOf {
 }
 
 export const EditionGroupDetailsOneOfContentTypeEnum = {
-    Movie: 'movie'
+    Movie: 'movie',
 } as const;
 
 export type EditionGroupDetailsOneOfContentTypeEnum = typeof EditionGroupDetailsOneOfContentTypeEnum[keyof typeof EditionGroupDetailsOneOfContentTypeEnum];
@@ -1390,7 +1435,7 @@ export interface EditionGroupDetailsOneOf1 {
 }
 
 export const EditionGroupDetailsOneOf1ContentTypeEnum = {
-    Video: 'video'
+    Video: 'video',
 } as const;
 
 export type EditionGroupDetailsOneOf1ContentTypeEnum = typeof EditionGroupDetailsOneOf1ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf1ContentTypeEnum];
@@ -1400,7 +1445,7 @@ export interface EditionGroupDetailsOneOf2 {
 }
 
 export const EditionGroupDetailsOneOf2ContentTypeEnum = {
-    TvShow: 'tv_show'
+    TvShow: 'tv_show',
 } as const;
 
 export type EditionGroupDetailsOneOf2ContentTypeEnum = typeof EditionGroupDetailsOneOf2ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf2ContentTypeEnum];
@@ -1412,7 +1457,7 @@ export interface EditionGroupDetailsOneOf3 {
 }
 
 export const EditionGroupDetailsOneOf3ContentTypeEnum = {
-    Music: 'music'
+    Music: 'music',
 } as const;
 
 export type EditionGroupDetailsOneOf3ContentTypeEnum = typeof EditionGroupDetailsOneOf3ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf3ContentTypeEnum];
@@ -1422,7 +1467,7 @@ export interface EditionGroupDetailsOneOf4 {
 }
 
 export const EditionGroupDetailsOneOf4ContentTypeEnum = {
-    Podcast: 'podcast'
+    Podcast: 'podcast',
 } as const;
 
 export type EditionGroupDetailsOneOf4ContentTypeEnum = typeof EditionGroupDetailsOneOf4ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf4ContentTypeEnum];
@@ -1432,7 +1477,7 @@ export interface EditionGroupDetailsOneOf5 {
 }
 
 export const EditionGroupDetailsOneOf5ContentTypeEnum = {
-    Software: 'software'
+    Software: 'software',
 } as const;
 
 export type EditionGroupDetailsOneOf5ContentTypeEnum = typeof EditionGroupDetailsOneOf5ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf5ContentTypeEnum];
@@ -1444,7 +1489,7 @@ export interface EditionGroupDetailsOneOf6 {
 }
 
 export const EditionGroupDetailsOneOf6ContentTypeEnum = {
-    Book: 'book'
+    Book: 'book',
 } as const;
 
 export type EditionGroupDetailsOneOf6ContentTypeEnum = typeof EditionGroupDetailsOneOf6ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf6ContentTypeEnum];
@@ -1455,7 +1500,7 @@ export interface EditionGroupDetailsOneOf7 {
 }
 
 export const EditionGroupDetailsOneOf7ContentTypeEnum = {
-    LivePerformance: 'live_performance'
+    LivePerformance: 'live_performance',
 } as const;
 
 export type EditionGroupDetailsOneOf7ContentTypeEnum = typeof EditionGroupDetailsOneOf7ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf7ContentTypeEnum];
@@ -1465,7 +1510,7 @@ export interface EditionGroupDetailsOneOf8 {
 }
 
 export const EditionGroupDetailsOneOf8ContentTypeEnum = {
-    Collection: 'collection'
+    Collection: 'collection',
 } as const;
 
 export type EditionGroupDetailsOneOf8ContentTypeEnum = typeof EditionGroupDetailsOneOf8ContentTypeEnum[keyof typeof EditionGroupDetailsOneOf8ContentTypeEnum];
@@ -1557,7 +1602,7 @@ export const EntityRole = {
     Developer: 'developer',
     Designer: 'designer',
     Label: 'label',
-    Network: 'network'
+    Network: 'network',
 } as const;
 
 export type EntityRole = typeof EntityRole[keyof typeof EntityRole];
@@ -1585,7 +1630,7 @@ export const Extras = {
     DeletedScenes: 'deleted_scenes',
     Featurette: 'featurette',
     Trailer: 'trailer',
-    Other: 'other'
+    Other: 'other',
 } as const;
 
 export type Extras = typeof Extras[keyof typeof Extras];
@@ -1601,7 +1646,7 @@ export const Features = {
     Remux: 'Remux',
     _3D: '3D',
     Ocr: 'OCR',
-    Cue: 'Cue'
+    Cue: 'Cue',
 } as const;
 
 export type Features = typeof Features[keyof typeof Features];
@@ -1649,7 +1694,7 @@ export interface ForumCategoryEnriched {
     /**
      * only users of this class or of a class promoted from it see the category, every class when null
      */
-    'minimum_user_class_name'?: string;
+    'minimum_user_class_name'?: string | null;
     'name': string;
     'sort_order': number;
     'allowed_users': Array<UserLite>;
@@ -1798,7 +1843,7 @@ export const ForumStatsGroupBy = {
     SubCategory: 'sub_category',
     Thread: 'thread',
     User: 'user',
-    UserClass: 'user_class'
+    UserClass: 'user_class',
 } as const;
 
 export type ForumStatsGroupBy = typeof ForumStatsGroupBy[keyof typeof ForumStatsGroupBy];
@@ -1807,7 +1852,7 @@ export type ForumStatsGroupBy = typeof ForumStatsGroupBy[keyof typeof ForumStats
 
 export const ForumStatsMetric = {
     Threads: 'threads',
-    Posts: 'posts'
+    Posts: 'posts',
 } as const;
 
 export type ForumStatsMetric = typeof ForumStatsMetric[keyof typeof ForumStatsMetric];
@@ -1881,7 +1926,7 @@ export const ForumSubCategoryThreadsOrderByColumn = {
     CreatedAt: 'created_at',
     LatestPost: 'latest_post',
     PostsAmount: 'posts_amount',
-    ViewsCount: 'views_count'
+    ViewsCount: 'views_count',
 } as const;
 
 export type ForumSubCategoryThreadsOrderByColumn = typeof ForumSubCategoryThreadsOrderByColumn[keyof typeof ForumSubCategoryThreadsOrderByColumn];
@@ -1961,7 +2006,7 @@ export const ForumThreadSortBy = {
     CreatedAt: 'created_at',
     Name: 'name',
     PostsAmount: 'posts_amount',
-    ViewsCount: 'views_count'
+    ViewsCount: 'views_count',
 } as const;
 
 export type ForumThreadSortBy = typeof ForumThreadSortBy[keyof typeof ForumThreadSortBy];
@@ -1973,7 +2018,7 @@ export type ForumThreadSortBy = typeof ForumThreadSortBy[keyof typeof ForumThrea
 
 export const ForumThreadSortDirection = {
     Ascending: 'ascending',
-    Descending: 'descending'
+    Descending: 'descending',
 } as const;
 
 export type ForumThreadSortDirection = typeof ForumThreadSortDirection[keyof typeof ForumThreadSortDirection];
@@ -2016,6 +2061,10 @@ export interface GetAllUserClasses200Response {
 }
 export interface GetArcadiaSettings200Response {
     'data': ArcadiaSettings;
+    'side_effects': Array<SideEffect>;
+}
+export interface GetArchiveContainers200Response {
+    'data': Array<ArchiveContainerWithTorrents>;
     'side_effects': Array<SideEffect>;
 }
 export interface GetArtist200Response {
@@ -2249,7 +2298,7 @@ export const HideableUserList = {
     ForumPosts: 'forum_posts',
     TitleGroupComments: 'title_group_comments',
     RequestComments: 'request_comments',
-    TitleGroupRatings: 'title_group_ratings'
+    TitleGroupRatings: 'title_group_ratings',
 } as const;
 
 export type HideableUserList = typeof HideableUserList[keyof typeof HideableUserList];
@@ -2292,7 +2341,7 @@ export const HttpMethod = {
     Post: 'POST',
     Put: 'PUT',
     Patch: 'PATCH',
-    Delete: 'DELETE'
+    Delete: 'DELETE',
 } as const;
 
 export type HttpMethod = typeof HttpMethod[keyof typeof HttpMethod];
@@ -2338,7 +2387,7 @@ export const InvitationSearchOrderByColumn = {
     ReceiverEmail: 'receiver_email',
     InviterUsername: 'inviter_username',
     InviterNotes: 'inviter_notes',
-    ExpiresAt: 'expires_at'
+    ExpiresAt: 'expires_at',
 } as const;
 
 export type InvitationSearchOrderByColumn = typeof InvitationSearchOrderByColumn[keyof typeof InvitationSearchOrderByColumn];
@@ -2445,7 +2494,7 @@ export const Language = {
     Ukrainian: 'Ukrainian',
     Vietnamese: 'Vietnamese',
     Wolof: 'Wolof',
-    Other: 'Other'
+    Other: 'Other',
 } as const;
 
 export type Language = typeof Language[keyof typeof Language];
@@ -2621,7 +2670,7 @@ export const NotificationKind = {
     ArtistTitleGroups: 'artist_title_groups',
     Collages: 'collages',
     TorrentRequestComments: 'torrent_request_comments',
-    TorrentDeletions: 'torrent_deletions'
+    TorrentDeletions: 'torrent_deletions',
 } as const;
 
 export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
@@ -2753,7 +2802,7 @@ export interface OpenAdventCalendarDoor200Response {
 
 export const OrderByDirection = {
     Asc: 'asc',
-    Desc: 'desc'
+    Desc: 'desc',
 } as const;
 
 export type OrderByDirection = typeof OrderByDirection[keyof typeof OrderByDirection];
@@ -3034,18 +3083,18 @@ export interface PaginatedResultsTitleGroupCommentWithLocation {
  * A title group comment displayed outside of its title group: it carries the title group it was written on.
  */
 export interface PaginatedResultsTitleGroupCommentWithLocationResultsInner {
-    'answers_to_comment_id'?: number;
+    'answers_to_comment_id'?: number | null;
     /**
      * the rating the author gave to the title group, if they rated it
      */
-    'author_rating'?: number;
+    'author_rating'?: number | null;
     'content': string;
     'created_at': string;
     'created_by': UserLiteAvatar;
     'created_by_id': number;
     'id': number;
     'locked': boolean;
-    'refers_to_torrent_id'?: number;
+    'refers_to_torrent_id'?: number | null;
     'title_group_id': number;
     'updated_at': string;
     'title_group_name': string;
@@ -3118,22 +3167,22 @@ export interface PaginatedResultsTitleGroupSubscription {
 }
 export interface PaginatedResultsTitleGroupSubscriptionResultsInner {
     'affiliated_artists': Array<AffiliatedArtistLite>;
-    'category'?: TitleGroupCategory;
+    'category'?: TitleGroupCategory | null;
     'content_type': ContentType;
     'covers': Array<string>;
     'edition_groups': Array<EditionGroupHierarchyLite>;
     'id': number;
     'name': string;
-    'original_release_date': string;
+    'original_release_date': string | null;
     'original_release_date_only_year_known': boolean;
-    'platform'?: Platform;
+    'platform'?: Platform | null;
     /**
      * the collected ratings of the title group on external websites
      */
     'public_ratings': Array<PublicRating>;
-    'series'?: SeriesLite;
+    'series'?: SeriesLite | null;
     'tags': Array<string>;
-    'user_rating_average'?: number;
+    'user_rating_average'?: number | null;
     'user_rating_count': number;
     'subscribed_at': string;
 }
@@ -3366,7 +3415,7 @@ export const PeerStatus = {
     Seeding: 'seeding',
     Leeching: 'leeching',
     Snatched: 'snatched',
-    Grabbed: 'grabbed'
+    Grabbed: 'grabbed',
 } as const;
 
 export type PeerStatus = typeof PeerStatus[keyof typeof PeerStatus];
@@ -3433,7 +3482,7 @@ export const Platform = {
     CommodoreAmiga: 'CommodoreAmiga',
     AmigaCd32: 'AmigaCD32',
     CommodorePlus4: 'CommodorePlus4',
-    CommodoreVic20: 'CommodoreVIC20'
+    CommodoreVic20: 'CommodoreVIC20',
 } as const;
 
 export type Platform = typeof Platform[keyof typeof Platform];
@@ -3483,6 +3532,10 @@ export interface PublicArcadiaSettings {
 }
 export interface PublicPeer {
     'agent': string;
+    /**
+     * whether the peer seeds the torrent as part of one of its archive containers
+     */
+    'archivist': boolean;
     'downloaded': number;
     'ip'?: string | null;
     'left': number;
@@ -4043,7 +4096,7 @@ export const SeedersPerTorrent = {
     _150Percent: '150_percent',
     _200Percent: '200_percent',
     _300Percent: '300_percent',
-    _500Percent: '500_percent'
+    _500Percent: '500_percent',
 } as const;
 
 export type SeedersPerTorrent = typeof SeedersPerTorrent[keyof typeof SeedersPerTorrent];
@@ -4078,7 +4131,7 @@ export interface SeriesLite {
 
 export const SeriesSearchOrderByColumn = {
     Name: 'name',
-    TitleGroupsAmount: 'title_groups_amount'
+    TitleGroupsAmount: 'title_groups_amount',
 } as const;
 
 export type SeriesSearchOrderByColumn = typeof SeriesSearchOrderByColumn[keyof typeof SeriesSearchOrderByColumn];
@@ -4115,7 +4168,7 @@ export interface SideEffect {
 }
 
 export const SideEffectTypeEnum = {
-    BonusPoints: 'bonus_points'
+    BonusPoints: 'bonus_points',
 } as const;
 
 export type SideEffectTypeEnum = typeof SideEffectTypeEnum[keyof typeof SideEffectTypeEnum];
@@ -4168,7 +4221,7 @@ export interface SiteHighlightForHome {
 export const SiteHighlightItemType = {
     TitleGroup: 'title_group',
     Series: 'series',
-    Artist: 'artist'
+    Artist: 'artist',
 } as const;
 
 export type SiteHighlightItemType = typeof SiteHighlightItemType[keyof typeof SiteHighlightItemType];
@@ -4192,7 +4245,7 @@ export interface SiteWideTitleGroupRatingSearchQuery {
 
 export const SnatchedTorrentBonusPointsTransferredTo = {
     Uploader: 'uploader',
-    CurrentSeeders: 'current_seeders'
+    CurrentSeeders: 'current_seeders',
 } as const;
 
 export type SnatchedTorrentBonusPointsTransferredTo = typeof SnatchedTorrentBonusPointsTransferredTo[keyof typeof SnatchedTorrentBonusPointsTransferredTo];
@@ -4217,7 +4270,7 @@ export const Source = {
     Mixed: 'Mixed',
     PhysicalBook: 'Physical Book',
     Dvd: 'DVD',
-    Unknown: 'Unknown'
+    Unknown: 'Unknown',
 } as const;
 
 export type Source = typeof Source[keyof typeof Source];
@@ -4269,7 +4322,7 @@ export const StatsInterval = {
     Day: 'day',
     Week: 'week',
     Month: 'month',
-    Year: 'year'
+    Year: 'year',
 } as const;
 
 export type StatsInterval = typeof StatsInterval[keyof typeof StatsInterval];
@@ -4281,7 +4334,7 @@ export type StatsInterval = typeof StatsInterval[keyof typeof StatsInterval];
 
 export const SubscriptionOrderByColumn = {
     Name: 'name',
-    SubscribedAt: 'subscribed_at'
+    SubscribedAt: 'subscribed_at',
 } as const;
 
 export type SubscriptionOrderByColumn = typeof SubscriptionOrderByColumn[keyof typeof SubscriptionOrderByColumn];
@@ -4364,7 +4417,7 @@ export const TitleGroupAppliedTagOrderByColumn = {
     CreatedAt: 'created_at',
     TitleGroupTagsAmount: 'title_group_tags_amount',
     ContentType: 'content_type',
-    UserAppliedTagsAmount: 'user_applied_tags_amount'
+    UserAppliedTagsAmount: 'user_applied_tags_amount',
 } as const;
 
 export type TitleGroupAppliedTagOrderByColumn = typeof TitleGroupAppliedTagOrderByColumn[keyof typeof TitleGroupAppliedTagOrderByColumn];
@@ -4406,7 +4459,7 @@ export const TitleGroupCategory = {
     Book: 'Book',
     Article: 'Article',
     Manual: 'Manual',
-    Other: 'Other'
+    Other: 'Other',
 } as const;
 
 export type TitleGroupCategory = typeof TitleGroupCategory[keyof typeof TitleGroupCategory];
@@ -4473,22 +4526,34 @@ export interface TitleGroupCommentSearchResult {
  * A title group comment displayed outside of its title group: it carries the title group it was written on.
  */
 export interface TitleGroupCommentWithLocation {
-    'answers_to_comment_id'?: number;
+    'answers_to_comment_id'?: number | null;
     /**
      * the rating the author gave to the title group, if they rated it
      */
-    'author_rating'?: number;
+    'author_rating'?: number | null;
     'content': string;
     'created_at': string;
     'created_by': UserLiteAvatar;
     'created_by_id': number;
     'id': number;
     'locked': boolean;
-    'refers_to_torrent_id'?: number;
+    'refers_to_torrent_id'?: number | null;
     'title_group_id': number;
     'updated_at': string;
     'title_group_name': string;
 }
+/**
+ * What the title group header shows, without its series and artists
+ */
+export interface TitleGroupHeader {
+    'content_type': ContentType;
+    'id': number;
+    'name': string;
+    'original_release_date': string | null;
+    'platform'?: Platform | null;
+}
+
+
 export interface TitleGroupHierarchyLite {
     'affiliated_artists': Array<AffiliatedArtistLite>;
     'category'?: TitleGroupCategory | null;
@@ -4547,7 +4612,7 @@ export interface TitleGroupRatingHierarchy {
 
 export const TitleGroupRatingSearchOrderByColumn = {
     CreatedAt: 'created_at',
-    Rating: 'rating'
+    Rating: 'rating',
 } as const;
 
 export type TitleGroupRatingSearchOrderByColumn = typeof TitleGroupRatingSearchOrderByColumn[keyof typeof TitleGroupRatingSearchOrderByColumn];
@@ -4589,22 +4654,22 @@ export interface TitleGroupStatsResponse {
 }
 export interface TitleGroupSubscription {
     'affiliated_artists': Array<AffiliatedArtistLite>;
-    'category'?: TitleGroupCategory;
+    'category'?: TitleGroupCategory | null;
     'content_type': ContentType;
     'covers': Array<string>;
     'edition_groups': Array<EditionGroupHierarchyLite>;
     'id': number;
     'name': string;
-    'original_release_date': string;
+    'original_release_date': string | null;
     'original_release_date_only_year_known': boolean;
-    'platform'?: Platform;
+    'platform'?: Platform | null;
     /**
      * the collected ratings of the title group on external websites
      */
     'public_ratings': Array<PublicRating>;
-    'series'?: SeriesLite;
+    'series'?: SeriesLite | null;
     'tags': Array<string>;
-    'user_rating_average'?: number;
+    'user_rating_average'?: number | null;
     'user_rating_count': number;
     'subscribed_at': string;
 }
@@ -4640,7 +4705,7 @@ export const TitleGroupTagSearchOrderByColumn = {
     Name: 'name',
     CreatedBy: 'created_by',
     DeletedAt: 'deleted_at',
-    DeletedBy: 'deleted_by'
+    DeletedBy: 'deleted_by',
 } as const;
 
 export type TitleGroupTagSearchOrderByColumn = typeof TitleGroupTagSearchOrderByColumn[keyof typeof TitleGroupTagSearchOrderByColumn];
@@ -4739,7 +4804,7 @@ export const TorrentActivityOfTorrentOrderByColumn = {
     GrabbedAt: 'grabbed_at',
     CompletedAt: 'completed_at',
     FirstSeenSeedingAt: 'first_seen_seeding_at',
-    LastSeenSeedingAt: 'last_seen_seeding_at'
+    LastSeenSeedingAt: 'last_seen_seeding_at',
 } as const;
 
 export type TorrentActivityOfTorrentOrderByColumn = typeof TorrentActivityOfTorrentOrderByColumn[keyof typeof TorrentActivityOfTorrentOrderByColumn];
@@ -4754,7 +4819,7 @@ export const TorrentActivityOrderByColumn = {
     TorrentSize: 'torrent_size',
     TorrentSeeders: 'torrent_seeders',
     BonusPoints: 'bonus_points',
-    BonusPointsPerDay: 'bonus_points_per_day'
+    BonusPointsPerDay: 'bonus_points_per_day',
 } as const;
 
 export type TorrentActivityOrderByColumn = typeof TorrentActivityOrderByColumn[keyof typeof TorrentActivityOrderByColumn];
@@ -4777,7 +4842,7 @@ export interface TorrentClientStatsDataPoint {
 export const TorrentDeletionReason = {
     Trumped: 'trumped',
     Duplicate: 'duplicate',
-    Other: 'other'
+    Other: 'other',
 } as const;
 
 export type TorrentDeletionReason = typeof TorrentDeletionReason[keyof typeof TorrentDeletionReason];
@@ -4920,7 +4985,7 @@ export interface TorrentMediaOneOf {
 }
 
 export const TorrentMediaOneOfMediaKindEnum = {
-    Video: 'video'
+    Video: 'video',
 } as const;
 
 export type TorrentMediaOneOfMediaKindEnum = typeof TorrentMediaOneOfMediaKindEnum[keyof typeof TorrentMediaOneOfMediaKindEnum];
@@ -4934,7 +4999,7 @@ export interface TorrentMediaOneOf1 {
 }
 
 export const TorrentMediaOneOf1MediaKindEnum = {
-    Music: 'music'
+    Music: 'music',
 } as const;
 
 export type TorrentMediaOneOf1MediaKindEnum = typeof TorrentMediaOneOf1MediaKindEnum[keyof typeof TorrentMediaOneOf1MediaKindEnum];
@@ -4952,7 +5017,7 @@ export interface TorrentMediaOneOf2 {
 }
 
 export const TorrentMediaOneOf2MediaKindEnum = {
-    SpokenAudio: 'spoken_audio'
+    SpokenAudio: 'spoken_audio',
 } as const;
 
 export type TorrentMediaOneOf2MediaKindEnum = typeof TorrentMediaOneOf2MediaKindEnum[keyof typeof TorrentMediaOneOf2MediaKindEnum];
@@ -4963,7 +5028,7 @@ export interface TorrentMediaOneOf3 {
 }
 
 export const TorrentMediaOneOf3MediaKindEnum = {
-    Ebook: 'ebook'
+    Ebook: 'ebook',
 } as const;
 
 export type TorrentMediaOneOf3MediaKindEnum = typeof TorrentMediaOneOf3MediaKindEnum[keyof typeof TorrentMediaOneOf3MediaKindEnum];
@@ -4975,7 +5040,7 @@ export interface TorrentMediaOneOf4 {
 }
 
 export const TorrentMediaOneOf4MediaKindEnum = {
-    Software: 'software'
+    Software: 'software',
 } as const;
 
 export type TorrentMediaOneOf4MediaKindEnum = typeof TorrentMediaOneOf4MediaKindEnum[keyof typeof TorrentMediaOneOf4MediaKindEnum];
@@ -5107,7 +5172,7 @@ export interface TorrentRequestMediaOneOf {
 }
 
 export const TorrentRequestMediaOneOfMediaKindEnum = {
-    Video: 'video'
+    Video: 'video',
 } as const;
 
 export type TorrentRequestMediaOneOfMediaKindEnum = typeof TorrentRequestMediaOneOfMediaKindEnum[keyof typeof TorrentRequestMediaOneOfMediaKindEnum];
@@ -5119,7 +5184,7 @@ export interface TorrentRequestMediaOneOf1 {
 }
 
 export const TorrentRequestMediaOneOf1MediaKindEnum = {
-    Music: 'music'
+    Music: 'music',
 } as const;
 
 export type TorrentRequestMediaOneOf1MediaKindEnum = typeof TorrentRequestMediaOneOf1MediaKindEnum[keyof typeof TorrentRequestMediaOneOf1MediaKindEnum];
@@ -5132,7 +5197,7 @@ export interface TorrentRequestMediaOneOf2 {
 }
 
 export const TorrentRequestMediaOneOf2MediaKindEnum = {
-    SpokenAudio: 'spoken_audio'
+    SpokenAudio: 'spoken_audio',
 } as const;
 
 export type TorrentRequestMediaOneOf2MediaKindEnum = typeof TorrentRequestMediaOneOf2MediaKindEnum[keyof typeof TorrentRequestMediaOneOf2MediaKindEnum];
@@ -5143,7 +5208,7 @@ export interface TorrentRequestMediaOneOf3 {
 }
 
 export const TorrentRequestMediaOneOf3MediaKindEnum = {
-    Software: 'software'
+    Software: 'software',
 } as const;
 
 export type TorrentRequestMediaOneOf3MediaKindEnum = typeof TorrentRequestMediaOneOf3MediaKindEnum[keyof typeof TorrentRequestMediaOneOf3MediaKindEnum];
@@ -5156,7 +5221,7 @@ export const TorrentRequestSearchOrderBy = {
     CreatedAt: 'created_at',
     RequestedBy: 'requested_by',
     FilledAt: 'filled_at',
-    FilledBy: 'filled_by'
+    FilledBy: 'filled_by',
 } as const;
 
 export type TorrentRequestSearchOrderBy = typeof TorrentRequestSearchOrderBy[keyof typeof TorrentRequestSearchOrderBy];
@@ -5197,7 +5262,7 @@ export interface TorrentRequestVote {
 
 export const TorrentRequestVoteCurrency = {
     Upload: 'upload',
-    BonusPoints: 'bonus_points'
+    BonusPoints: 'bonus_points',
 } as const;
 
 export type TorrentRequestVoteCurrency = typeof TorrentRequestVoteCurrency[keyof typeof TorrentRequestVoteCurrency];
@@ -5277,7 +5342,7 @@ export const TorrentSearchOrderByColumn = {
     TitleGroupUserRatingAverage: 'title_group_user_rating_average',
     TitleGroupUserRatingCount: 'title_group_user_rating_count',
     TitleGroupPublicRating: 'title_group_public_rating',
-    TitleGroupPublicRatingVotes: 'title_group_public_rating_votes'
+    TitleGroupPublicRatingVotes: 'title_group_public_rating_votes',
 } as const;
 
 export type TorrentSearchOrderByColumn = typeof TorrentSearchOrderByColumn[keyof typeof TorrentSearchOrderByColumn];
@@ -5312,7 +5377,7 @@ export const TorrentStatsGroupBy = {
     Category: 'category',
     Platform: 'platform',
     OriginalLanguage: 'original_language',
-    CountryFrom: 'country_from'
+    CountryFrom: 'country_from',
 } as const;
 
 export type TorrentStatsGroupBy = typeof TorrentStatsGroupBy[keyof typeof TorrentStatsGroupBy];
@@ -5353,7 +5418,7 @@ export const UnauthorizedAccessSortByColumn = {
     CreatedAt: 'created_at',
     MissingPermission: 'missing_permission',
     Username: 'username',
-    Path: 'path'
+    Path: 'path',
 } as const;
 
 export type UnauthorizedAccessSortByColumn = typeof UnauthorizedAccessSortByColumn[keyof typeof UnauthorizedAccessSortByColumn];
@@ -5516,7 +5581,7 @@ export interface UserApplicationHierarchy {
 export const UserApplicationStatus = {
     Pending: 'pending',
     Accepted: 'accepted',
-    Rejected: 'rejected'
+    Rejected: 'rejected',
 } as const;
 
 export type UserApplicationStatus = typeof UserApplicationStatus[keyof typeof UserApplicationStatus];
@@ -5556,7 +5621,7 @@ export interface UserBadgeCriteriaOneOf {
 }
 
 export const UserBadgeCriteriaOneOfTypeEnum = {
-    TorrentsUploaded: 'torrents_uploaded'
+    TorrentsUploaded: 'torrents_uploaded',
 } as const;
 
 export type UserBadgeCriteriaOneOfTypeEnum = typeof UserBadgeCriteriaOneOfTypeEnum[keyof typeof UserBadgeCriteriaOneOfTypeEnum];
@@ -5569,7 +5634,7 @@ export interface UserBadgeCriteriaOneOf1 {
 }
 
 export const UserBadgeCriteriaOneOf1TypeEnum = {
-    ForumPosts: 'forum_posts'
+    ForumPosts: 'forum_posts',
 } as const;
 
 export type UserBadgeCriteriaOneOf1TypeEnum = typeof UserBadgeCriteriaOneOf1TypeEnum[keyof typeof UserBadgeCriteriaOneOf1TypeEnum];
@@ -5582,7 +5647,7 @@ export interface UserBadgeCriteriaOneOf2 {
 }
 
 export const UserBadgeCriteriaOneOf2TypeEnum = {
-    ForumThreads: 'forum_threads'
+    ForumThreads: 'forum_threads',
 } as const;
 
 export type UserBadgeCriteriaOneOf2TypeEnum = typeof UserBadgeCriteriaOneOf2TypeEnum[keyof typeof UserBadgeCriteriaOneOf2TypeEnum];
@@ -5598,7 +5663,7 @@ export interface UserBadgeCriteriaOneOf3 {
 }
 
 export const UserBadgeCriteriaOneOf3TypeEnum = {
-    AdventCalendarDoors: 'advent_calendar_doors'
+    AdventCalendarDoors: 'advent_calendar_doors',
 } as const;
 
 export type UserBadgeCriteriaOneOf3TypeEnum = typeof UserBadgeCriteriaOneOf3TypeEnum[keyof typeof UserBadgeCriteriaOneOf3TypeEnum];
@@ -5609,7 +5674,7 @@ export interface UserBadgeCriteriaOneOf4 {
 }
 
 export const UserBadgeCriteriaOneOf4TypeEnum = {
-    AccountAge: 'account_age'
+    AccountAge: 'account_age',
 } as const;
 
 export type UserBadgeCriteriaOneOf4TypeEnum = typeof UserBadgeCriteriaOneOf4TypeEnum[keyof typeof UserBadgeCriteriaOneOf4TypeEnum];
@@ -5626,7 +5691,7 @@ export interface UserBadgeCriteriaOneOf5 {
 }
 
 export const UserBadgeCriteriaOneOf5TypeEnum = {
-    TitleGroupRatings: 'title_group_ratings'
+    TitleGroupRatings: 'title_group_ratings',
 } as const;
 
 export type UserBadgeCriteriaOneOf5TypeEnum = typeof UserBadgeCriteriaOneOf5TypeEnum[keyof typeof UserBadgeCriteriaOneOf5TypeEnum];
@@ -5653,7 +5718,7 @@ export const UserBadgeType = {
     ForumThreads: 'forum_threads',
     AdventCalendarDoors: 'advent_calendar_doors',
     AccountAge: 'account_age',
-    TitleGroupRatings: 'title_group_ratings'
+    TitleGroupRatings: 'title_group_ratings',
 } as const;
 
 export type UserBadgeType = typeof UserBadgeType[keyof typeof UserBadgeType];
@@ -5750,6 +5815,13 @@ export interface UserCreatedAffiliatedArtist {
     'roles': Array<ArtistRole>;
     'title_group_id': number;
 }
+export interface UserCreatedArchiveContainer {
+    /**
+     * in bytes
+     */
+    'max_size': number;
+    'name': string;
+}
 export interface UserCreatedArtist {
     'aliases': Array<string>;
     'description': string;
@@ -5792,11 +5864,11 @@ export interface UserCreatedDonation {
     'note'?: string | null;
 }
 export interface UserCreatedEditionGroup {
-    'book_format'?: BookFormat;
-    'catalogue_number'?: string;
-    'isbn_13'?: string;
-    'location'?: string;
-    'record_label'?: string;
+    'book_format'?: BookFormat | null;
+    'catalogue_number'?: string | null;
+    'isbn_13'?: string | null;
+    'location'?: string | null;
+    'record_label'?: string | null;
     'covers': Array<string>;
     'description'?: string | null;
     'distributor'?: string | null;
@@ -5928,8 +6000,8 @@ export interface UserCreatedTorrentRequest {
     'subtitle_languages': Array<Language>;
     'video_codec': Array<VideoCodec>;
     'video_resolution': Array<VideoResolution>;
-    'video_resolution_other_x'?: number;
-    'video_resolution_other_y'?: number;
+    'video_resolution_other_x'?: number | null;
+    'video_resolution_other_y'?: number | null;
     /**
      * required for books and cleared for the other content types, it decides if the request is for an ebook or an audiobook
      */
@@ -6045,7 +6117,7 @@ export interface UserEditChangeLogResult {
 export const UserEditChangeLogSortByColumn = {
     EditedAt: 'edited_at',
     EditedBy: 'edited_by',
-    ItemType: 'item_type'
+    ItemType: 'item_type',
 } as const;
 
 export type UserEditChangeLogSortByColumn = typeof UserEditChangeLogSortByColumn[keyof typeof UserEditChangeLogSortByColumn];
@@ -6178,7 +6250,7 @@ export const UserPermission = {
     ManageAdventCalendars: 'manage_advent_calendars',
     ManageUnfilledRequests: 'manage_unfilled_requests',
     RateTitleGroups: 'rate_title_groups',
-    DeleteTitleGroupRating: 'delete_title_group_rating'
+    DeleteTitleGroupRating: 'delete_title_group_rating',
 } as const;
 
 export type UserPermission = typeof UserPermission[keyof typeof UserPermission];
@@ -6190,7 +6262,7 @@ export type UserPermission = typeof UserPermission[keyof typeof UserPermission];
 
 export const UserPermissionMatchMode = {
     Any: 'any',
-    All: 'all'
+    All: 'all',
 } as const;
 
 export type UserPermissionMatchMode = typeof UserPermissionMatchMode[keyof typeof UserPermissionMatchMode];
@@ -6235,7 +6307,7 @@ export const UserSearchOrderBy = {
     Seeding: 'seeding',
     LastSeen: 'last_seen',
     TitleGroupTagsApplied: 'title_group_tags_applied',
-    Class: 'class'
+    Class: 'class',
 } as const;
 
 export type UserSearchOrderBy = typeof UserSearchOrderBy[keyof typeof UserSearchOrderBy];
@@ -6342,7 +6414,7 @@ export interface UserTorrentRequestCommentSearchQuery {
 
 export const UserTorrentsArchiveKind = {
     Uploaded: 'uploaded',
-    Snatched: 'snatched'
+    Snatched: 'snatched',
 } as const;
 
 export type UserTorrentsArchiveKind = typeof UserTorrentsArchiveKind[keyof typeof UserTorrentsArchiveKind];
@@ -6377,7 +6449,7 @@ export const VideoCodec = {
     Vp6: 'VP6',
     Rv40: 'RV40',
     Wmv2: 'WMV2',
-    Wmv1: 'WMV1'
+    Wmv1: 'WMV1',
 } as const;
 
 export type VideoCodec = typeof VideoCodec[keyof typeof VideoCodec];
@@ -6398,7 +6470,7 @@ export const VideoResolution = {
     _1080i: '1080i',
     _1440p: '1440p',
     _2160p: '2160p',
-    _4320p: '4320p'
+    _4320p: '4320p',
 } as const;
 
 export type VideoResolution = typeof VideoResolution[keyof typeof VideoResolution];
@@ -6431,7 +6503,7 @@ export interface WikiArticleHierarchy {
 export const WikiSearchOrderByColumn = {
     Title: 'title',
     CreatedAt: 'created_at',
-    UpdatedAt: 'updated_at'
+    UpdatedAt: 'updated_at',
 } as const;
 
 export type WikiSearchOrderByColumn = typeof WikiSearchOrderByColumn[keyof typeof WikiSearchOrderByColumn];
@@ -6636,6 +6708,57 @@ export const updateArcadiaSettings = async (arcadiaSettings: ArcadiaSettings, op
 };
 
 
+
+
+
+export const createArchiveContainer = async (userCreatedArchiveContainer: UserCreatedArchiveContainer, options?: RawAxiosRequestConfig): Promise<EditArchiveContainer200Response['data']> => {
+    const response = await globalAxios.request<EditArchiveContainer200Response>({
+        url: '/api/archive/containers',
+        method: 'POST',
+        data: userCreatedArchiveContainer,
+        ...options
+    });
+    return response.data.data;
+};
+
+
+
+
+export const deleteArchiveContainer = async (id: number, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/archive/containers',
+        method: 'DELETE',
+        params: { 'id': id },
+        ...options
+    });
+    return response.data;
+};
+
+
+
+
+export const editArchiveContainer = async (editedArchiveContainer: EditedArchiveContainer, options?: RawAxiosRequestConfig): Promise<EditArchiveContainer200Response['data']> => {
+    const response = await globalAxios.request<EditArchiveContainer200Response>({
+        url: '/api/archive/containers',
+        method: 'PUT',
+        data: editedArchiveContainer,
+        ...options
+    });
+    return response.data.data;
+};
+
+
+
+
+
+export const getArchiveContainers = async (options?: RawAxiosRequestConfig): Promise<GetArchiveContainers200Response['data']> => {
+    const response = await globalAxios.request<GetArchiveContainers200Response>({
+        url: '/api/archive/containers',
+        method: 'GET',
+        ...options
+    });
+    return response.data.data;
+};
 
 
 
@@ -9413,8 +9536,8 @@ export const deleteTorrentReport = async (torrentReportId: number, options?: Raw
 
 
 
-export const downloadTorrentFile = async (id: number, options?: RawAxiosRequestConfig): Promise<void> => {
-    const response = await globalAxios.request<void>({
+export const downloadTorrentFile = async (id: number, options?: RawAxiosRequestConfig): Promise<File> => {
+    const response = await globalAxios.request<File>({
         url: '/api/torrents',
         method: 'GET',
         params: { 'id': id },

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                INSERT INTO archive_container_torrents (container_id, torrent_id, assigned_at)\n                -- a microsecond apart, so that shrinking the container releases the last ones first\n                SELECT ac.id, assigned.torrent_id, NOW() + assigned.position * INTERVAL '1 microsecond'\n                FROM archive_containers ac,\n                    UNNEST($2::INT[]) WITH ORDINALITY AS assigned(torrent_id, position)\n                -- the container may have been deleted since the run started\n                WHERE ac.id = $1\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "52894a8279e06f88fe9134f46461517b5ebc1710da66397cf2e3e02980c5c3ef"
+}

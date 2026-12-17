@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                ac.id,\n                ac.user_id,\n                (ac.max_size - COALESCE(SUM(t.size), 0))::BIGINT AS \"space_left!\"\n            FROM archive_containers ac\n            LEFT JOIN archive_container_torrents act ON act.container_id = ac.id\n            LEFT JOIN torrents t ON t.id = act.torrent_id\n            GROUP BY ac.id\n            ORDER BY ac.id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "archive_containers",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "archive_containers",
+            "name": "user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "space_left!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "1d0109341b31d1fc2fa7782550a350802f21aa1181a6cb1fe3d0323c6c41db10"
+}

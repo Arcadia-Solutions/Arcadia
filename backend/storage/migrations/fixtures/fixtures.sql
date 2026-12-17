@@ -14748,6 +14748,40 @@ WHERE completed_at IS NOT NULL AND random() < 0.3
 ON CONFLICT DO NOTHING;
 
 --
+-- Data for Name: archive_containers; Type: TABLE DATA; Schema: public; Owner: arcadia
+--
+
+INSERT INTO public.archive_containers (id, user_id, name, max_size, created_at) VALUES
+    (1, 3, 'ssd', 53687091200, '2026-10-02 18:12:00+00'),
+    (2, 3, 'nas', 214748364800, '2026-10-05 09:40:00+00');
+
+SELECT pg_catalog.setval('public.archive_containers_id_seq', 2, true);
+
+INSERT INTO public.archive_container_torrents (container_id, torrent_id, assigned_at) VALUES
+    (1, 1919, '2026-10-02 21:00:00+00'),
+    (1, 1958, '2026-10-02 21:00:00.000001+00'),
+    (1, 1672, '2026-10-02 21:00:00.000002+00'),
+    (1, 1757, '2026-10-02 21:00:00.000003+00'),
+    (1, 1780, '2026-10-02 21:00:00.000004+00'),
+    (1, 1834, '2026-11-14 03:00:00+00'),
+    (1, 2249, '2026-12-16 06:00:00+00'),
+    (2, 1688, '2026-10-05 12:00:00+00'),
+    (2, 1791, '2026-10-05 12:00:00.000001+00'),
+    (2, 1814, '2026-10-05 12:00:00.000002+00'),
+    (2, 1679, '2026-10-05 12:00:00.000003+00'),
+    (2, 1690, '2026-11-14 03:00:00+00'),
+    (2, 1773, '2026-11-14 03:00:00.000001+00'),
+    (2, 2247, '2026-12-16 06:00:00+00');
+
+-- picolo seeds some of the torrents archived above, and still downloads one of them
+INSERT INTO public.peers (peer_id, ip, port, agent, uploaded, downloaded, "left", seeder, created_at, updated_at, torrent_id, user_id, active) VALUES
+    ('\x000000000000000000000000000000000000001f', '192.168.1.1', 6881, '-qB4610-000000000001', 1200000000, 2529165312, 0, true, '2026-10-02 21:10:00', NOW() AT TIME ZONE 'UTC', 1919, 3, true),
+    ('\x0000000000000000000000000000000000000020', '192.168.1.1', 6881, '-qB4610-000000000001', 800000000, 5438182400, 0, true, '2026-10-02 21:10:00', NOW() AT TIME ZONE 'UTC', 1958, 3, true),
+    ('\x0000000000000000000000000000000000000021', '192.168.1.1', 6881, '-qB4610-000000000001', 3500000000, 25769803776, 0, true, '2026-10-05 12:10:00', NOW() AT TIME ZONE 'UTC', 1688, 3, true),
+    ('\x0000000000000000000000000000000000000022', '192.168.1.1', 6881, '-qB4610-000000000001', 0, 20000000000, 20000000000, false, '2026-10-05 12:10:00', NOW() AT TIME ZONE 'UTC', 1679, 3, true)
+ON CONFLICT DO NOTHING;
+
+--
 -- Data for Name: torrent_reports; Type: TABLE DATA; Schema: public; Owner: arcadia
 --
 

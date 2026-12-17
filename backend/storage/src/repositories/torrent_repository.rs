@@ -1513,7 +1513,12 @@ impl ConnectionPool {
                 p.downloaded,
                 p.left,
                 p.seeder,
-                p.agent
+                p.agent,
+                EXISTS (
+                    SELECT 1 FROM archive_container_torrents act
+                    JOIN archive_containers ac ON ac.id = act.container_id
+                    WHERE act.torrent_id = p.torrent_id AND ac.user_id = p.user_id
+                ) AS "archivist!"
             FROM peers p
             JOIN users u ON p.user_id = u.id
             WHERE p.torrent_id = $1 AND p.active = true
@@ -1542,6 +1547,7 @@ impl ConnectionPool {
                     left: row.left,
                     seeder: row.seeder,
                     agent: row.agent,
+                    archivist: row.archivist,
                 }
             })
             .collect();

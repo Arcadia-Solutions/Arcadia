@@ -1202,6 +1202,29 @@ CREATE TABLE torrent_activities (
     UNIQUE (torrent_id, user_id)
 );
 CREATE INDEX torrent_activities_user_id_completed_at_index ON torrent_activities (user_id, completed_at DESC);
+-- space an archivist sets aside to keep the torrents with too few seeders alive. The archive
+-- periodic task fills it, and the archivist's agent syncs its torrent client with it
+CREATE TABLE archive_containers (
+    id SERIAL PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    max_size BIGINT NOT NULL CHECK (max_size > 0),
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+
+    UNIQUE (user_id, name)
+);
+CREATE TABLE archive_container_torrents (
+    container_id INT NOT NULL,
+    torrent_id INT NOT NULL,
+    assigned_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+
+    PRIMARY KEY (container_id, torrent_id),
+    FOREIGN KEY (torrent_id) REFERENCES torrents(id) ON DELETE CASCADE,
+    FOREIGN KEY (container_id) REFERENCES archive_containers(id) ON DELETE CASCADE
+);
+CREATE INDEX archive_container_torrents_torrent_id_index ON archive_container_torrents (torrent_id);
 CREATE TABLE entities (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,

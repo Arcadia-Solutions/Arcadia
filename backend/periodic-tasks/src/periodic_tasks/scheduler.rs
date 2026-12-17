@@ -1,6 +1,7 @@
 use std::future::Future;
 use std::sync::Arc;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tokio_cron_scheduler::{Job, JobScheduler, JobSchedulerError};
 
@@ -172,6 +173,50 @@ pub async fn run_periodic_tasks(
             config.reseed_request_cleanup_seconds,
             "reseed_request_cleanup",
             |pool| async move { pool.remove_resolved_reseed_requests().await },
+        )?)
+        .await?;
+
+    let archive_maximum_seeders = config.archive_maximum_seeders;
+    let archive_release_seeders = config.archive_release_seeders;
+    let archive_seeders_last_announce_seconds = config.archive_seeders_last_announce_seconds;
+    if archive_release_seeders <= archive_maximum_seeders {
+        return Err("archive_release_seeders must be above archive_maximum_seeders".into());
+    }
+    // a run reads the space left of the containers before assigning, so two overlapping runs
+    // could overfill them: a run starting while the previous one is still going is skipped
+    let archive_update_running = Arc::new(AtomicBool::new(false));
+    scheduler
+        .add(repeated_job(
+            &pool,
+            config.archive_update_seconds,
+            "archive_update",
+            move |pool| {
+                let running = Arc::clone(&archive_update_running);
+                async move {
+                    if running.swap(true, Ordering::AcqRel) {
+                        return Ok(0);
+                    }
+                    let result = async {
+                        // released first, so the space they free can be filled in the same run
+                        let released_amount = pool
+                            .release_archived_torrents(
+                                archive_release_seeders,
+                                archive_seeders_last_announce_seconds,
+                            )
+                            .await?;
+                        let assigned_amount = pool
+                            .assign_torrents_to_archive_containers(
+                                archive_maximum_seeders,
+                                archive_seeders_last_announce_seconds,
+                            )
+                            .await?;
+                        Ok::<u64, arcadia_common::error::Error>(released_amount + assigned_amount)
+                    }
+                    .await;
+                    running.store(false, Ordering::Release);
+                    result
+                }
+            },
         )?)
         .await?;
 

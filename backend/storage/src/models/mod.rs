@@ -1,5 +1,6 @@
 pub mod advent_calendar;
 pub mod arcadia_settings;
+pub mod archive_container;
 pub mod artist;
 pub mod bonus_points_log;
 pub mod collage;

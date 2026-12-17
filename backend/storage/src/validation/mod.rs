@@ -4,6 +4,7 @@
 
 pub mod advent_calendar;
 pub mod arcadia_settings;
+pub mod archive_container;
 pub mod auth;
 pub mod forum;
 pub mod shop;

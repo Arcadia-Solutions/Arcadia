@@ -883,6 +883,15 @@ pub enum Error {
     InvalidSiteHighlight(String),
 
     #[error("{0}")]
+    InvalidArchiveContainer(String),
+
+    #[error("an archive container with this name already exists")]
+    ArchiveContainerNameAlreadyExists,
+
+    #[error("archive container not found")]
+    ArchiveContainerNotFound,
+
+    #[error("{0}")]
     InvalidAdventCalendar(String),
 
     #[error("advent calendar not found")]
@@ -994,6 +1003,8 @@ impl actix_web::ResponseError for Error {
             | Error::WikiArticleCannotBeLinkedToItself
             | Error::TitleGroupCannotBeLinkedToItself
             | Error::InvalidSiteHighlight(_)
+            | Error::InvalidArchiveContainer(_)
+            | Error::ArchiveContainerNameAlreadyExists
             | Error::InvalidAdventCalendar(_)
             | Error::TooManyAPIKeys(_)
             | Error::EmojiImageTooLarge
@@ -1038,6 +1049,7 @@ impl actix_web::ResponseError for Error {
 
             // 404 Not Found
             Error::IrcAccountNotFound
+            | Error::ArchiveContainerNotFound
             | Error::APIKeyNotFound
             | Error::UserNotFound(_)
             | Error::UserWithIdNotFound(_)

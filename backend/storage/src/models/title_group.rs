@@ -260,6 +260,17 @@ pub struct TitleGroupInfoLite {
     pub content_type: ContentType,
 }
 
+/// What the title group header shows, without its series and artists
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct TitleGroupHeader {
+    pub id: i32,
+    pub name: String,
+    pub content_type: ContentType,
+    pub platform: Option<Platform>,
+    #[schema(value_type = String, format = Date, nullable = true)]
+    pub original_release_date: Option<NaiveDate>,
+}
+
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct MasterGroupEntry {
     pub id: i32,

@@ -38,6 +38,19 @@ pub struct PeriodicTasksConfig {
     pub public_ratings_retry_seconds: NonZeroU64,
     /// Maximum amount of ratings asked for at each fetch. Non zero, or a fetch would never end.
     pub public_ratings_batch_size: NonZeroI64,
+    /// Interval for releasing the healthy and deleted torrents of the archive containers, and the
+    /// ones that no longer fit, then filling the space left in each of them, in seconds.
+    pub archive_update_seconds: u64,
+    /// Torrents with at least one seeder and at most this many users keeping them, counting their
+    /// seeders and their archivists, are assigned to archive containers.
+    pub archive_maximum_seeders: i64,
+    /// Archived torrents are released once more than this many users who don't archive them seed
+    /// them. Must be above `archive_maximum_seeders`, so that a torrent whose seeders come and go
+    /// around it isn't released and downloaded again by another archivist each time.
+    pub archive_release_seeders: i64,
+    /// Only the peers that announced within this delay are counted when assigning and releasing
+    /// archived torrents, in seconds. Must be longer than the tracker's `announce_max`.
+    pub archive_seeders_last_announce_seconds: i64,
     /// Interval for removing the reseed requests of torrents that are healthy again, in seconds.
     #[serde(default = "default_reseed_request_cleanup_seconds")]
     pub reseed_request_cleanup_seconds: u64,

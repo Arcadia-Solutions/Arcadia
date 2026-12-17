@@ -1,6 +1,7 @@
 pub mod advent_calendars;
 pub mod affiliated_artists;
 pub mod arcadia_settings;
+pub mod archive;
 pub mod artists;
 pub mod auth;
 pub mod collages;

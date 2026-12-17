@@ -1,5 +1,6 @@
 pub mod advent_calendar_repository;
 pub mod arcadia_settings_repository;
+pub mod archive_container_repository;
 pub mod artist_repository;
 pub mod auth_repository;
 pub mod bonus_points_log_repository;

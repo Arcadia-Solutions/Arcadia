@@ -257,6 +257,19 @@ periodic_tasks:
   announce_errors_retention_seconds: 86400
   # Removing the reseed requests of torrents that have seeders again and no waiting leecher.
   reseed_request_cleanup_seconds: 900
+  # Releasing the healthy and deleted torrents of the archive containers, and the ones that no
+  # longer fit, then filling the space left in each of them.
+  archive_update_seconds: 10800
+  # Torrents with at least one seeder and at most this many users keeping them, counting their
+  # seeders and their archivists, are assigned to archive containers.
+  archive_maximum_seeders: 2
+  # Archived torrents are released once more than this many users who don't archive them seed them.
+  # Must be above archive_maximum_seeders, so that a torrent whose seeders come and go around it
+  # isn't released and downloaded again by another archivist each time.
+  archive_release_seeders: 4
+  # Only the peers that announced within this delay are counted when assigning and releasing
+  # archived torrents. Must be longer than the tracker's announce_max.
+  archive_seeders_last_announce_seconds: 4500
   # Asking the providers (TMDB and the scraper plugins) for the ratings due.
   public_ratings_fetch_seconds: 600
   # A rating is asked for again this long after the last attempt, whatever its outcome.

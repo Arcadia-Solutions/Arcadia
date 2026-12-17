@@ -17,6 +17,15 @@ pub struct DownloadTorrentQuery {
     id: i32,
 }
 
+/// The bencoded .torrent file
+#[derive(ToSchema)]
+#[schema(value_type = String, format = Binary)]
+#[expect(
+    dead_code,
+    reason = "never built, only documents the served file as binary so the generated clients return its raw bytes"
+)]
+pub struct DottorrentFile(Vec<u8>);
+
 #[utoipa::path(
     get,
     operation_id = "Download torrent file",
@@ -27,7 +36,7 @@ pub struct DownloadTorrentQuery {
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully downloaded the torrent file", content_type = "application/octet-stream"),
+        (status = 200, description = "Successfully downloaded the torrent file", content_type = "application/octet-stream", body = DottorrentFile),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(

@@ -175,6 +175,36 @@ pub async fn run_periodic_tasks(
         )?)
         .await?;
 
+    let archive_maximum_seeders = config.archive_maximum_seeders;
+    let archive_release_seeders = config.archive_release_seeders;
+    let archive_seeders_last_announce_seconds = config.archive_seeders_last_announce_seconds;
+    if archive_release_seeders <= archive_maximum_seeders {
+        return Err("archive_release_seeders must be above archive_maximum_seeders".into());
+    }
+    scheduler
+        .add(repeated_job(
+            &pool,
+            config.archive_update_seconds,
+            "archive_update",
+            move |pool| async move {
+                // released first, so the space they free can be filled in the same run
+                let released_amount = pool
+                    .release_archived_torrents(
+                        archive_release_seeders,
+                        archive_seeders_last_announce_seconds,
+                    )
+                    .await?;
+                let assigned_amount = pool
+                    .assign_torrents_to_archive_containers(
+                        archive_maximum_seeders,
+                        archive_seeders_last_announce_seconds,
+                    )
+                    .await?;
+                Ok::<u64, arcadia_common::error::Error>(released_amount + assigned_amount)
+            },
+        )?)
+        .await?;
+
     scheduler.start().await?;
 
     Ok(scheduler)

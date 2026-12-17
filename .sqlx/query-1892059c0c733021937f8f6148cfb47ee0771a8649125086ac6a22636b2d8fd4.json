@@ -1,0 +1,255 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                act.container_id,\n                t.id AS torrent_id,\n                tg.id AS title_group_id,\n                tg.name AS title_group_name,\n                tg.content_type AS \"content_type: ContentType\",\n                tg.platform AS \"platform: Platform\",\n                tg.original_release_date,\n                s.id AS \"series_id?\",\n                s.name AS \"series_name?\",\n                encode(t.info_hash, 'hex') AS \"info_hash!\",\n                t.size,\n                t.seeders,\n                EXISTS (\n                    SELECT 1 FROM peers p\n                    WHERE p.torrent_id = t.id\n                      AND p.user_id = ac.user_id\n                      AND p.seeder\n                      AND p.active\n                ) AS \"seeding!\",\n                act.assigned_at\n            FROM archive_container_torrents act\n            JOIN archive_containers ac ON ac.id = act.container_id\n            JOIN torrents t ON t.id = act.torrent_id\n            JOIN edition_groups eg ON eg.id = t.edition_group_id\n            JOIN title_groups tg ON tg.id = eg.title_group_id\n            LEFT JOIN series s ON s.id = tg.series_id\n            WHERE ac.user_id = $1\n            ORDER BY act.assigned_at\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "container_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "archive_container_torrents",
+            "name": "container_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "torrent_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title_group_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "title_group_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "content_type: ContentType",
+        "type_info": {
+          "Custom": {
+            "name": "content_type_enum",
+            "kind": {
+              "Enum": [
+                "movie",
+                "video",
+                "tv_show",
+                "music",
+                "podcast",
+                "software",
+                "book",
+                "live_performance",
+                "collection"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "content_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "platform: Platform",
+        "type_info": {
+          "Custom": {
+            "name": "platform_enum",
+            "kind": {
+              "Enum": [
+                "Linux",
+                "MacOS",
+                "IOS",
+                "AppleBandaiPippin",
+                "AppleII",
+                "Android",
+                "Windows",
+                "DOS",
+                "Xbox",
+                "Xbox360",
+                "XboxOne",
+                "XboxSeriesXS",
+                "Playstation",
+                "Playstation2",
+                "Playstation3",
+                "Playstation4",
+                "Playstation5",
+                "PlaystationPortable",
+                "PlaystationVita",
+                "GameBoy",
+                "GameBoyAdvance",
+                "GameBoyColor",
+                "NES",
+                "SNES",
+                "N64",
+                "ThreeDS",
+                "New3DS",
+                "DS",
+                "VirtualBoy",
+                "GameCube",
+                "Wii",
+                "WiiU",
+                "Switch",
+                "Switch2",
+                "Dreamcast",
+                "GameGear",
+                "MasterSystem",
+                "MegaDrive",
+                "Pico",
+                "Saturn",
+                "SG1000",
+                "Atari2600",
+                "Atari5200",
+                "Atari7800",
+                "AtariJaguar",
+                "AtariLynx",
+                "AtariST",
+                "AmstradCPC",
+                "BandaiWonderSwan",
+                "BandaiWonderSwanColor",
+                "Commodore64",
+                "Commodore128",
+                "CommodoreAmiga",
+                "AmigaCD32",
+                "CommodorePlus4",
+                "CommodoreVIC20"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "platform"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "original_release_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "original_release_date"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "series_id?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "series",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "series_name?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "series",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "info_hash!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "size",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "size"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "seeders",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "seeders"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "seeding!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "assigned_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "archive_container_torrents",
+            "name": "assigned_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "1892059c0c733021937f8f6148cfb47ee0771a8649125086ac6a22636b2d8fd4"
+}

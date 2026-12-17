@@ -13,6 +13,7 @@ mod test_announce_errors;
 mod test_api_keys;
 mod test_approved_image_hosts;
 mod test_arcadia_settings;
+mod test_archive_containers;
 mod test_artist;
 mod test_artist_peer_stats;
 mod test_auth;

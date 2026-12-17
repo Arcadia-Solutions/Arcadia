@@ -45,6 +45,12 @@
             <small class="font-medium">{{ t('general.bookmarks') }}</small>
           </div>
         </RouterLink>
+        <RouterLink to="/archive">
+          <div class="user-action flex gap-2 px-2">
+            <i class="pi pi-box" />
+            <small class="font-medium">{{ t('archive.archive') }}</small>
+          </div>
+        </RouterLink>
         <RouterLink to="/user-settings">
           <div class="user-action flex gap-2 px-2">
             <i class="pi pi-cog" />

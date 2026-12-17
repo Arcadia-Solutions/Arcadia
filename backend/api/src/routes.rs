@@ -45,6 +45,7 @@ pub fn init<R: RedisPoolInterface + 'static>(cfg: &mut web::ServiceConfig) {
             .service(scope("/user-edit-change-logs").configure(user_edit_change_logs::config::<R>))
             .service(scope("/artists").configure(artists::config::<R>))
             .service(scope("/affiliated-artists").configure(affiliated_artists::config::<R>))
+            .service(scope("/archive").configure(archive::config::<R>))
             .service(scope("/conversations").configure(conversations::config::<R>))
             .service(scope("/subscriptions").configure(subscriptions::config::<R>))
             .service(scope("/notifications").configure(notifications::config::<R>))

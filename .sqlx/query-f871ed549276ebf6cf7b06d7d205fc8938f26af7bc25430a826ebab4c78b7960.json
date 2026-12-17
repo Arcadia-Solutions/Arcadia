@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                u.id AS user_id,\n                u.username,\n                u.warned,\n                u.banned,\n                p.ip,\n                p.port,\n                p.uploaded,\n                p.downloaded,\n                p.left,\n                p.seeder,\n                p.agent\n            FROM peers p\n            JOIN users u ON p.user_id = u.id\n            WHERE p.torrent_id = $1 AND p.active = true\n            ORDER BY p.seeder DESC, p.uploaded DESC\n            ",
+  "query": "\n            SELECT\n                u.id AS user_id,\n                u.username,\n                u.warned,\n                u.banned,\n                p.ip,\n                p.port,\n                p.uploaded,\n                p.downloaded,\n                p.left,\n                p.seeder,\n                p.agent,\n                EXISTS (\n                    SELECT 1 FROM archive_container_torrents act\n                    JOIN archive_containers ac ON ac.id = act.container_id\n                    WHERE act.torrent_id = p.torrent_id AND ac.user_id = p.user_id\n                ) AS \"archivist!\"\n            FROM peers p\n            JOIN users u ON p.user_id = u.id\n            WHERE p.torrent_id = $1 AND p.active = true\n            ORDER BY p.seeder DESC, p.uploaded DESC\n            ",
   "describe": {
     "columns": [
       {
@@ -123,6 +123,12 @@
             "name": "agent"
           }
         }
+      },
+      {
+        "ordinal": 11,
+        "name": "archivist!",
+        "type_info": "Bool",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -141,8 +147,9 @@
       false,
       false,
       false,
-      false
+      false,
+      null
     ]
   },
-  "hash": "36450a9bf9528362547bb0d9a6b9b7f154e3745cf437e8af6152ab702b64abbb"
+  "hash": "f871ed549276ebf6cf7b06d7d205fc8938f26af7bc25430a826ebab4c78b7960"
 }

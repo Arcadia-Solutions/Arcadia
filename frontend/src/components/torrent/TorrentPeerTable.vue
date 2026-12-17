@@ -17,9 +17,10 @@
         <UsernameEnriched :user="slotProps.data.user" />
       </template>
     </Column>
-    <Column field="seeder" sortable :header="t('torrent.status')" style="width: 7em">
+    <Column field="seeder" sortable :header="t('torrent.status')" style="width: 11em">
       <template #body="slotProps">
         {{ slotProps.data.seeder ? t('torrent.seeding') : t('torrent.leeching') }}
+        <span v-if="slotProps.data.archivist">({{ t('archive.archivist') }})</span>
       </template>
     </Column>
     <Column field="uploaded" sortable :header="t('torrent.uploaded_session')" style="width: 8em">

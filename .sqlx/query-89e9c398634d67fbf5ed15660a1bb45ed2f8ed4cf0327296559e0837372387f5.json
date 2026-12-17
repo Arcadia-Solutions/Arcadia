@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                SELECT act.torrent_id AS \"torrent_id!\"\n                FROM archive_container_torrents act\n                JOIN archive_containers ac ON ac.id = act.container_id\n                WHERE ac.user_id = $1\n                UNION\n                SELECT torrent_id\n                FROM torrent_activities\n                WHERE user_id = $1 AND last_seen_seeding_at > NOW() - INTERVAL '20 days'\n                ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "torrent_id!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "89e9c398634d67fbf5ed15660a1bb45ed2f8ed4cf0327296559e0837372387f5"
+}

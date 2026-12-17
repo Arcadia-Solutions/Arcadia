@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            DELETE FROM archive_container_torrents act\n            USING torrents t\n            WHERE t.id = act.torrent_id\n              AND (\n                t.deleted_at IS NOT NULL\n                OR (\n                    t.seeders > $1\n                    AND (\n                        SELECT COUNT(DISTINCT p.user_id) FROM peers p\n                        WHERE p.torrent_id = t.id\n                          AND p.seeder\n                          AND p.active\n                          -- peers.updated_at is stored in UTC without time zone\n                          AND p.updated_at >= (NOW() AT TIME ZONE 'UTC') - $2 * INTERVAL '1 second'\n                          AND NOT EXISTS (\n                            SELECT 1 FROM archive_container_torrents archived\n                            JOIN archive_containers ac ON ac.id = archived.container_id\n                            WHERE archived.torrent_id = t.id AND ac.user_id = p.user_id\n                          )\n                    ) > $1\n                )\n              )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "066f3cc0a27546ae2372a4e0eafb8c0c53ff84a2342548051f43eef741ba2a65"
+}

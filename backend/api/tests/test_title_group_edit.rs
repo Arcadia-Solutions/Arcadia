@@ -1,13 +1,17 @@
 use crate::common::{
-    TestUser, authenticated_request, create_test_app, create_test_app_and_login, login_as,
+    TestUser, authenticated_request, create_test_app, create_test_app_and_login,
+    create_test_app_with_config, login_as,
 };
 use crate::mocks::mock_redis::MockRedisPool;
 use actix_web::http::{Method, StatusCode};
 use actix_web::test;
+use arcadia_api::config::Config;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::{
     edition_group::{BookFormat, EditionGroupDetails},
-    title_group::{ContentType, EditedTitleGroup},
+    title_group::{
+        ContentType, EditedTitleGroup, UserCreatedTitleGroup, create_default_title_group,
+    },
     torrent::TorrentMedia,
 };
 use serde_json::{Value, json};
@@ -140,4 +144,58 @@ async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_me
         pool.find_torrent(11).await.unwrap().media,
         TorrentMedia::Ebook { .. }
     ));
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
+async fn test_only_the_enabled_content_types_can_be_given_to_a_title_group(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let mut config = arcadia_shared::config::load::<Config>();
+    config.content_types = vec![ContentType::Book];
+    let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
+    let uploader = login_as(&service, TestUser::Standard).await;
+    let editor = login_as(&service, TestUser::EditTitleGroup).await;
+
+    let movie = UserCreatedTitleGroup {
+        content_type: ContentType::Movie,
+        covers: vec![],
+        external_links: vec![],
+        trailers: vec![],
+        ..create_default_title_group()
+    };
+    let request = authenticated_request(
+        Method::POST,
+        "/api/title-groups",
+        &uploader.token,
+        Some(json!(movie)),
+    );
+    let response = test::call_service(&service, request).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let body = test::read_body(response).await;
+    let body = String::from_utf8_lossy(&body);
+    assert!(body.contains("content type is not enabled"), "{body}");
+
+    // the music title group of the fixture stays editable, but can not become software
+    let request = authenticated_request(
+        Method::PUT,
+        "/api/title-groups",
+        &editor.token,
+        edited_title_group("edited"),
+    );
+    assert_eq!(
+        test::call_service(&service, request).await.status(),
+        StatusCode::OK
+    );
+
+    let mut software = edited_title_group("edited").unwrap();
+    software["content_type"] = json!("software");
+    let request = authenticated_request(
+        Method::PUT,
+        "/api/title-groups",
+        &editor.token,
+        Some(software),
+    );
+    assert_eq!(
+        test::call_service(&service, request).await.status(),
+        StatusCode::BAD_REQUEST
+    );
 }

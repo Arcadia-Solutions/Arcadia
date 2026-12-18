@@ -1,3 +1,5 @@
+import type { ContentType } from '@/services/api-schema'
+
 /**
  * `frontend` section of the config.yml file at the root of the repository, inlined at build
  * time by vite.config.ts. Changing it requires rebuilding the frontend.
@@ -53,3 +55,11 @@ export const publicRatingWebsite = (link: string): Pick<PublicRatingWebsite, 'na
 
 /** Whether the link is on a known rating website, so a provider can be asked for its rating. */
 export const isRatableLink = (link: string) => publicRatingWebsite(link).domain !== undefined
+
+declare const __CONTENT_TYPES__: ContentType[]
+
+/** The content types title groups can be created with, from the `content_types` key of config.yml. */
+export const enabledContentTypes: ContentType[] = __CONTENT_TYPES__
+
+/** Set when a single content type is enabled, its selectors are then hidden. */
+export const singleContentType: ContentType | undefined = enabledContentTypes.length === 1 ? enabledContentTypes[0] : undefined

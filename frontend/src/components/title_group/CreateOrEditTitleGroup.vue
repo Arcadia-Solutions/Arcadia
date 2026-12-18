@@ -12,13 +12,13 @@
     validateOnMount
     ref="formRef"
   >
-    <FloatLabel class="mt-0">
+    <FloatLabel v-if="!singleContentType" class="mt-0">
       <Select
         v-model="titleGroupForm.content_type"
         @update:model-value="(content_type) => (titleGroupStore.content_type = content_type)"
         inputId="content_type"
         name="content_type"
-        :options="getSelectableContentTypes()"
+        :options="enabledContentTypes"
         class="select"
         size="small"
       >
@@ -37,7 +37,7 @@
       {{ $form.content_type.error?.message }}
     </Message>
     <div class="name">
-      <FloatLabel>
+      <FloatLabel :class="{ 'mt-0': singleContentType }">
         <InputText size="small" v-model="titleGroupForm.name" name="name" class="name-input" />
         <label for="name">{{ t('general.name') }}</label>
       </FloatLabel>
@@ -259,7 +259,6 @@ import Message from 'primevue/message'
 import { InputNumber, Checkbox } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import {
-  getSelectableContentTypes,
   getLanguages,
   getPlatforms,
   isValidUrl,
@@ -270,6 +269,7 @@ import {
   onFormKeydown,
   selectableCategories,
 } from '@/services/helpers'
+import { enabledContentTypes, singleContentType } from '@/config'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import type { VNodeRef } from 'vue'
@@ -320,7 +320,7 @@ const titleGroupForm = ref<UserCreatedTitleGroupForm>({
   master_group_id: null,
   platform: null,
   trailers: [''],
-  content_type: null,
+  content_type: singleContentType ?? null,
 })
 const customFormErrors = ref<Record<string, string>>({})
 const formRef = ref<VNodeRef | null>(null)

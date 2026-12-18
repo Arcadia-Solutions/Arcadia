@@ -25,8 +25,9 @@
         />
         <InputText v-model="titleGroupName" size="small" :placeholder="t('general.title')" @keyup.enter="search" />
         <Select
+          v-if="!singleContentType"
           v-model="contentType"
-          :options="getSelectableContentTypes().map((value) => ({ label: t(`title_group.content_type.${value}`), value }))"
+          :options="enabledContentTypes.map((value) => ({ label: t(`title_group.content_type.${value}`), value }))"
           optionLabel="label"
           optionValue="value"
           :placeholder="t('title_group.content_type.content_type')"
@@ -128,7 +129,7 @@ import TimeAgo from '@/components/TimeAgo.vue'
 import TitleGroupSlimHeader from '@/components/title_group/TitleGroupSlimHeader.vue'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
-import { getSelectableContentTypes } from '@/services/helpers'
+import { enabledContentTypes, singleContentType } from '@/config'
 import { showToast } from '@/main'
 import {
   OrderByDirection,

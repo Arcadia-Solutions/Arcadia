@@ -52,6 +52,13 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Err(Error::from(UserPermission::EditTitleGroup));
     }
 
+    // a title group of a disabled content type stays editable as long as it keeps it
+    if form.content_type != title_group.content_type
+        && !arc.content_types.contains(&form.content_type)
+    {
+        return Err(Error::ContentTypeNotEnabled);
+    }
+
     if let Some(edits) = compute_diff(&title_group, &form, &["id"]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {

@@ -1,11 +1,11 @@
 <template>
   <template v-if="action === 'select'">
-    <FloatLabel class="input select-content-type">
+    <FloatLabel v-if="!singleContentType" class="input select-content-type">
       <Select
         v-model="titleGroupForm.content_type"
         @update:model-value="(content_type) => (titleGroupStore.content_type = content_type)"
         inputId="content_type"
-        :options="getSelectableContentTypes()"
+        :options="enabledContentTypes"
         class="select"
         size="small"
       >
@@ -66,7 +66,7 @@ import { RouterLink } from 'vue-router'
 import ExternalDBSearchBar from './ExternalDBSearchBar.vue'
 import { Select, FloatLabel, Dialog } from 'primevue'
 import { useTitleGroupStore } from '@/stores/titleGroup'
-import { getSelectableContentTypes } from '@/services/helpers'
+import { enabledContentTypes, singleContentType } from '@/config'
 import { nextTick } from 'vue'
 import {
   type AffiliatedArtistHierarchy,
@@ -127,7 +127,7 @@ const titleGroupForm = ref<UserCreatedTitleGroupForm>({
   master_group_id: null,
   platform: null,
   trailers: [''],
-  content_type: null,
+  content_type: singleContentType ?? null,
 })
 
 const availableExternalSources = computed(() => {

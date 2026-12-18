@@ -44,6 +44,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     if arc.settings.lock().uploads_disabled {
         return Err(Error::UploadsDisabled);
     }
+    if !arc.content_types.contains(&form.content_type) {
+        return Err(Error::ContentTypeNotEnabled);
+    }
     arc.validate_image_urls(form.covers.iter().chain(&form.screenshots))?;
 
     let created_title_group = arc.pool.create_title_group(&form, user.sub).await?;

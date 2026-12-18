@@ -338,6 +338,20 @@ frontend:
   # elysia_public_urls:
   #   - https://images.example.com
 
+# The content types title groups can be created with, at least one.
+# Read by the backend at startup and by the frontend at build time. The existing title groups of the
+# other content types are still displayed and editable.
+content_types:
+  - movie
+  - video
+  - tv_show
+  - music
+  - podcast
+  - software
+  - book
+  - live_performance
+  - collection
+
 # Optional: external sources (scrapers) provided by plugins running as separate services.
 # The `id` must not clash with a built in source (tmdb, musicbrainz, isbn, comic-vine), and is
 # used in the route /api/external-sources/<id>. `timeout_seconds` defaults to 30.

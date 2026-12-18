@@ -8,7 +8,7 @@
       <div v-else-if="!releaseYearChartOptions" class="caption">{{ t('stats.no_data') }}</div>
     </ContentContainer>
     <!-- in general series have a single content type, so its pie would be flat -->
-    <ContentContainer :containerTitle="t('stats.group_by_content_type')">
+    <ContentContainer v-if="!singleContentType" :containerTitle="t('stats.group_by_content_type')">
       <Chart v-if="contentTypeChartOptions" class="pie-chart" :options="contentTypeChartOptions" />
       <div v-else class="caption">{{ t('stats.no_data') }}</div>
     </ContentContainer>
@@ -22,6 +22,7 @@ import { computed } from 'vue'
 import { type TitleGroupStatsResponse } from '@/services/api-schema'
 import { attributePieChartOptions, Chart, titleGroupsPerReleaseYearBarChartOptions } from '@/services/charts'
 import { formatNumber } from '@/services/helpers'
+import { singleContentType } from '@/config'
 
 const { t } = useI18n()
 

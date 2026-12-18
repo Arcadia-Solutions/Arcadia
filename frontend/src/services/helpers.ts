@@ -202,19 +202,6 @@ export const getLanguages = (): Language[] => {
 export const getPlatforms = (): Platform[] => {
   return Object.values(Platform)
 }
-export const getSelectableContentTypes = (): ContentType[] => {
-  return [
-    ContentType.Movie,
-    ContentType.Video,
-    ContentType.TvShow,
-    ContentType.Music,
-    ContentType.Podcast,
-    ContentType.Software,
-    ContentType.Book,
-    ContentType.LivePerformance,
-    ContentType.Collection,
-  ]
-}
 export const selectableCategories: Record<ContentType, TitleGroupCategory[]> = {
   book: ['Illustrated', 'Periodical', 'Book', 'Article', 'Manual'],
   music: ['Single', 'Album', 'Ep', 'Soundtrack', 'Anthology', 'Compilation', 'Remix', 'Bootleg', 'Mixtape', 'ConcertRecording', 'DjMix'],

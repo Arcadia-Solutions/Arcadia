@@ -49,3 +49,14 @@ frontend:
   enable_custom_front_page: false
   apply_input_message: Why should we let you in
   application_sent_message: "Application sent!"
+
+content_types:
+  - movie
+  - video
+  - tv_show
+  - music
+  - podcast
+  - software
+  - book
+  - live_performance
+  - collection

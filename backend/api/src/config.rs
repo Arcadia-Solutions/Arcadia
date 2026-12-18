@@ -29,6 +29,10 @@ pub struct Config {
     pub ergo: ErgoConfig,
     #[serde(default)]
     pub telemetry: TelemetryConfig,
+    /// The content types title groups can be created with. Existing title groups of the other
+    /// ones are still displayed and editable.
+    #[serde(deserialize_with = "deserialize_content_types")]
+    pub content_types: Vec<ContentType>,
     /// External sources provided by plugins, declared by the instance administrator.
     #[serde(default)]
     pub scrapers: Vec<ExternalSourcePlugin>,
@@ -47,6 +51,28 @@ impl Config {
     pub fn emails_enabled(&self) -> bool {
         self.smtp.is_enabled() && !self.api.demo_mode
     }
+}
+
+fn deserialize_content_types<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<ContentType>, D::Error> {
+    let content_types = Vec::<ContentType>::deserialize(deserializer)?;
+    if content_types.is_empty() {
+        return Err(serde::de::Error::custom(
+            "content_types must list at least one content type",
+        ));
+    }
+    if let Some((_, duplicate)) = content_types.iter().enumerate().find(|(i, content_type)| {
+        content_types
+            .iter()
+            .take(*i)
+            .any(|other| other == *content_type)
+    }) {
+        return Err(serde::de::Error::custom(format!(
+            "content_types lists {duplicate:?} more than once"
+        )));
+    }
+    Ok(content_types)
 }
 
 /// The only part of the frontend section the API needs.

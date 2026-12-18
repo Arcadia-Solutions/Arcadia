@@ -101,6 +101,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { getTorrentStats, StatsInterval, TorrentStatsGroupBy, type TorrentStatsDataPoint, type TorrentStatsResponse } from '@/services/api-schema'
 import { baseChartOptions, CHART_COLORS, groupedAttributePieChartOptions, textColor, titleGroupsPerReleaseYearChartOptions, Chart } from '@/services/charts'
 import { bytesToReadable, formatDateToLocalString, formatDateTimeLabel, formatNumber } from '@/services/helpers'
+import { singleContentType } from '@/config'
 
 const { t } = useI18n()
 
@@ -108,7 +109,9 @@ type TimeRange = 'this_week' | 'this_month' | 'this_year' | 'all_time'
 
 const timeRange = ref<TimeRange>('this_year')
 const interval = ref<StatsInterval>(StatsInterval.Month)
-const selectedGroupBys = ref<TorrentStatsGroupBy[]>([TorrentStatsGroupBy.ContentType, TorrentStatsGroupBy.Source])
+const selectedGroupBys = ref<TorrentStatsGroupBy[]>(
+  singleContentType ? [TorrentStatsGroupBy.Source] : [TorrentStatsGroupBy.ContentType, TorrentStatsGroupBy.Source],
+)
 
 const timeRangeOptions = [
   { label: t('stats.this_week'), value: 'this_week' },
@@ -148,7 +151,7 @@ const intervalOptions = [
 ]
 
 const groupByOptions = [
-  { label: t('stats.group_by_content_type'), value: TorrentStatsGroupBy.ContentType },
+  ...(singleContentType ? [] : [{ label: t('stats.group_by_content_type'), value: TorrentStatsGroupBy.ContentType }]),
   { label: t('stats.group_by_source'), value: TorrentStatsGroupBy.Source },
   { label: t('stats.group_by_video_resolution'), value: TorrentStatsGroupBy.VideoResolution },
   { label: t('stats.group_by_video_codec'), value: TorrentStatsGroupBy.VideoCodec },

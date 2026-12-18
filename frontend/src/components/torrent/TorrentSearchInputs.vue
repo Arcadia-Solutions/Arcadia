@@ -94,7 +94,7 @@
               <label>{{ t('torrent.uploaded_by_username') }}</label>
             </FloatLabel>
           </template>
-          <FloatLabel>
+          <FloatLabel v-if="!singleContentType">
             <MultiSelect
               v-model="searchForm.title_group_content_type"
               :options="contentTypeOptions"
@@ -118,7 +118,7 @@
             <label for="categorySelect">{{ t('general.category') }}</label>
           </FloatLabel>
           <FloatLabel>
-            <MultiSelect v-model="searchForm.edition_group_source" :options="getSelectableSources()" size="small" input-id="sourceSelect" class="multiselect" />
+            <MultiSelect v-model="searchForm.edition_group_source" :options="sourceOptions" size="small" input-id="sourceSelect" class="multiselect" />
             <label for="sourceSelect">{{ t('edition_group.source') }}</label>
           </FloatLabel>
           <FloatLabel v-if="bookFormatFilterAvailable || searchForm.edition_group_book_format?.length">
@@ -222,22 +222,24 @@ import { Checkbox, Dropdown, Listbox, MultiSelect, SelectButton, Textarea } from
 import { useRouter } from 'vue-router'
 import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch, type UserLite } from '@/services/api-schema'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
-import { getOrderByDirectionOptions, getSelectableContentTypes, getSelectableVideoResolutions, getLanguages, selectableCategories } from '@/services/helpers'
-import { BookFormat, ContentType, Source, TitleGroupCategory } from '@/services/api-schema'
+import { getOrderByDirectionOptions, getSelectableVideoResolutions, getSources, getLanguages, selectableCategories } from '@/services/helpers'
+import { BookFormat, ContentType, Source, type TitleGroupCategory } from '@/services/api-schema'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
-import { publicRatingWebsites } from '@/config'
+import { enabledContentTypes, publicRatingWebsites, singleContentType } from '@/config'
 
 const { t } = useI18n()
 const router = useRouter()
 const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 
-const contentTypeOptions = computed(() => getSelectableContentTypes().map((ct) => ({ label: t(`title_group.content_type.${ct}`), value: ct })))
-const getSelectableSources = () => Object.values(Source)
-// no content type selected means all of them, so every category stays available
-const titleGroupCategoryOptions = computed<TitleGroupCategory[]>(() => {
-  const contentTypes = searchForm.value.title_group_content_type ?? []
-  return contentTypes.length === 0 ? Object.values(TitleGroupCategory) : [...new Set(contentTypes.flatMap((ct) => selectableCategories[ct]))]
-})
+const contentTypeOptions = computed(() => enabledContentTypes.map((ct) => ({ label: t(`title_group.content_type.${ct}`), value: ct })))
+// no content type selected means all the enabled ones
+const searchedContentTypes = computed(() =>
+  searchForm.value.title_group_content_type?.length ? searchForm.value.title_group_content_type : enabledContentTypes,
+)
+const titleGroupCategoryOptions = computed<TitleGroupCategory[]>(() => [...new Set(searchedContentTypes.value.flatMap((ct) => selectableCategories[ct]))])
+const sourceOptions = computed(() =>
+  Object.values(Source).filter((source) => searchedContentTypes.value.some((contentType) => getSources(contentType).includes(source))),
+)
 
 const props = defineProps<{
   loading: boolean
@@ -275,10 +277,7 @@ const searchForm = ref<TorrentSearch>({
   order_by_public_rating_domain: null,
 })
 // only books have a format, so it is only offered when searching for books alone
-const bookFormatFilterAvailable = computed(() => {
-  const contentTypes = searchForm.value.title_group_content_type ?? []
-  return contentTypes.length === 1 && contentTypes[0] === ContentType.Book
-})
+const bookFormatFilterAvailable = computed(() => searchedContentTypes.value.length === 1 && searchedContentTypes.value[0] === ContentType.Book)
 // a hidden format filter would still exclude every non-book result, so it is cleared when the user changes the
 // content types. a form loaded from the url keeps its format filter
 const clearUnavailableBookFormatFilter = () => {
@@ -496,6 +495,9 @@ watch(
 
 watch(titleGroupCategoryOptions, (options) => {
   searchForm.value.title_group_category = searchForm.value.title_group_category?.filter((category) => options.includes(category))
+})
+watch(sourceOptions, (options) => {
+  searchForm.value.edition_group_source = searchForm.value.edition_group_source?.filter((source) => options.includes(source))
 })
 
 watch(

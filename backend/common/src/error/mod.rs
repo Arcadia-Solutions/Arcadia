@@ -765,6 +765,9 @@ pub enum Error {
     #[error("uploads are temporarily disabled")]
     UploadsDisabled,
 
+    #[error("this content type is not enabled on this site")]
+    ContentTypeNotEnabled,
+
     #[error("could not create user badge category")]
     CouldNotCreateUserBadgeCategory(#[source] sqlx::Error),
 
@@ -964,6 +967,7 @@ impl actix_web::ResponseError for Error {
             | Error::EditionGroupHasUndeletedTorrents
             | Error::CannotMergeTitleGroupIntoItself
             | Error::CannotMergeTitleGroupsWithDifferentContentTypes
+            | Error::ContentTypeNotEnabled
             | Error::InvalidUserClassName
             | Error::ImageHostNotApproved { .. }
             | Error::ImageHostNotConfigured

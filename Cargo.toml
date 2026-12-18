@@ -79,6 +79,7 @@ subtle = "2"
 thiserror = { version = "2.0.18", default-features = false }
 # reqwest 0.13 support is not released on crates.io yet (latest is 1.0.0-alpha.5), switch back once it is
 tmdb-api = { git = "https://github.com/jdrouet/tmdb-api", rev = "6a5060d6a84045e307e65052e612dec141999453" }
+totp-rs = { version = "6.0.0", default-features = false, features = ["std", "gen_secret", "otpauth"] }
 tokio = { version = "1.52.3", default-features = false }
 tokio-cron-scheduler = "0.15"
 tracing = "0.1"

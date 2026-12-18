@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE users\n            SET two_factor_authentication_last_used_step = $2\n            WHERE id = $1\n              AND (two_factor_authentication_last_used_step IS NULL\n                   OR two_factor_authentication_last_used_step < $2)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2a0072af9a59550bb006596d7c1e33a2e58aa93ae061a6908d31b778a7ad16a5"
+}

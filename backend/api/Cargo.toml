@@ -49,6 +49,7 @@ serde_qs.workspace = true
 url = { workspace = true, features = ["serde"] }
 sha2.workspace = true
 parking_lot.workspace = true
+totp-rs.workspace = true
 
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }

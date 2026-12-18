@@ -2,7 +2,7 @@
   <PageProgressBar />
   <div id="app-container" v-if="isAppReady">
     <Toast position="top-right" group="tr" :pt="toastPt" @mouse-enter="stopToastTimer" @mouse-leave="startToastTimer" />
-    <div class="navbars-container" v-if="isRouteProtected(route.path)">
+    <div class="navbars-container" v-if="isRouteProtected(route.path) && !route.meta.hideNavigation">
       <TopBar />
       <MenuBar class="menu-bar" />
       <SearchBars class="search-bars" />
@@ -52,9 +52,20 @@ const route = useRoute()
 const router = useRouter()
 const siteName = config.site_name
 
+const TWO_FACTOR_AUTHENTICATION_SETUP_PATH = '/two-factor-authentication-setup'
+// the site can only be used once two factor authentication is enabled when it is required
+const isTwoFactorAuthenticationSetupNeeded = (path: string) =>
+  isRouteProtected(path) &&
+  path !== TWO_FACTOR_AUTHENTICATION_SETUP_PATH &&
+  usePublicArcadiaSettingsStore().two_factor_authentication_required &&
+  !useUserStore().two_factor_authentication_enabled
+
 router.beforeEach((to, from, next) => {
   const ready = from.path === '/login' && isRouteProtected(to.path) ? getAppReady(true) : Promise.resolve()
   return ready.then(() => {
+    if (isTwoFactorAuthenticationSetupNeeded(to.path)) {
+      return next(TWO_FACTOR_AUTHENTICATION_SETUP_PATH)
+    }
     if (to.meta.dynamicDocumentTitle) {
       /*
         The View for this route handles it's own
@@ -138,6 +149,11 @@ const getAppReady = async (forceGetUser: boolean = false) => {
             script.id = 'arcadia-custom-js'
             script.textContent = publicArcadiaSettings.custom_js_code
             head.append(script)
+          }
+
+          // on a page load, the navigation guard runs before the user and settings are fetched
+          if (isTwoFactorAuthenticationSetupNeeded(route.path)) {
+            router.replace(TWO_FACTOR_AUTHENTICATION_SETUP_PATH)
           }
 
           return setLoggedInCookie(true).then(() => {

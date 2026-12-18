@@ -49,6 +49,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         uploads_disabled_message: settings.uploads_disabled_message,
         rating_icons: settings.rating_icons,
         user_rating_label: settings.user_rating_label,
+        two_factor_authentication_required: settings.two_factor_authentication_required,
         running_advent_calendar_button_text,
     }))
 }

@@ -28,7 +28,10 @@ pub const MAXIMUM_API_KEYS_PER_USER: i64 = 15;
 
 const API_KEY_LENGTH: usize = 40;
 
-/// API keys and password reset tokens are never stored as is, only their sha256 hash is.
+const TWO_FACTOR_AUTHENTICATION_RECOVERY_CODES_AMOUNT: usize = 10;
+const TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE_LENGTH: usize = 16;
+
+/// API keys, password reset tokens and recovery codes are never stored as is, only their sha256 hash is.
 fn hash_secret(secret: &str) -> [u8; 32] {
     Sha256::digest(secret.as_bytes()).into()
 }
@@ -95,7 +98,8 @@ impl ConnectionPool {
                           average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                           warned, banned, passkey, css_sheet_name, current_streak,
                           highest_streak, custom_title, max_snatches_per_day,
-                          irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons
+                          irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
+                          two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
             "#,
             &user.username,
             &user.email,
@@ -158,7 +162,8 @@ impl ConnectionPool {
                        snatched, seeding_size, requests_filled, collages_started, requests_voted,
                        average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                        warned, banned, passkey, css_sheet_name, current_streak,
-                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons
+                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
+                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
                 FROM users
                 WHERE username = $1
             "#,
@@ -262,7 +267,8 @@ impl ConnectionPool {
                        snatched, seeding_size, requests_filled, collages_started, requests_voted,
                        average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                        warned, banned, passkey, css_sheet_name, current_streak,
-                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons
+                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
+                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
                 FROM users
                 WHERE id = $1
             "#,
@@ -462,6 +468,133 @@ impl ConnectionPool {
         Ok(())
     }
 
+    pub async fn find_user_two_factor_authentication_secret(
+        &self,
+        user_id: i32,
+    ) -> Result<Option<String>> {
+        let secret = sqlx::query_scalar!(
+            r#"
+            SELECT two_factor_authentication_secret FROM users WHERE id = $1
+            "#,
+            user_id
+        )
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(secret)
+    }
+
+    /// Enables two factor authentication with the given secret and returns new recovery codes.
+    /// `last_used_step` is the step of the code that confirmed the secret, so it cannot be
+    /// replayed to log in.
+    pub async fn enable_user_two_factor_authentication(
+        &self,
+        user_id: i32,
+        secret: &str,
+        last_used_step: i64,
+    ) -> Result<Vec<String>> {
+        let recovery_codes: Vec<String> = (0..TWO_FACTOR_AUTHENTICATION_RECOVERY_CODES_AMOUNT)
+            .map(|_| {
+                Alphanumeric
+                    .sample_string(&mut rng(), TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE_LENGTH)
+            })
+            .collect();
+        let recovery_code_hashes: Vec<Vec<u8>> = recovery_codes
+            .iter()
+            .map(|code| hash_secret(code).to_vec())
+            .collect();
+
+        let result = sqlx::query!(
+            r#"
+            UPDATE users
+            SET two_factor_authentication_secret = $2,
+                two_factor_authentication_last_used_step = $3,
+                two_factor_authentication_recovery_code_hashes = $4
+            WHERE id = $1 AND two_factor_authentication_secret IS NULL
+            "#,
+            user_id,
+            secret,
+            last_used_step,
+            &recovery_code_hashes
+        )
+        .execute(&self.pool)
+        .await?;
+
+        if result.rows_affected() == 0 {
+            return Err(Error::TwoFactorAuthenticationAlreadyEnabled);
+        }
+
+        Ok(recovery_codes)
+    }
+
+    pub async fn disable_user_two_factor_authentication(&self, user_id: i32) -> Result<()> {
+        let result = sqlx::query!(
+            r#"
+            UPDATE users
+            SET two_factor_authentication_secret = NULL,
+                two_factor_authentication_last_used_step = NULL,
+                two_factor_authentication_recovery_code_hashes = '{}'
+            WHERE id = $1 AND two_factor_authentication_secret IS NOT NULL
+            "#,
+            user_id
+        )
+        .execute(&self.pool)
+        .await?;
+
+        if result.rows_affected() == 0 {
+            return Err(Error::TwoFactorAuthenticationNotEnabled);
+        }
+
+        Ok(())
+    }
+
+    /// Consumes a recovery code. Returns `false` when the user has no such code left.
+    pub async fn use_two_factor_authentication_recovery_code(
+        &self,
+        user_id: i32,
+        recovery_code: &str,
+    ) -> Result<bool> {
+        let recovery_code_hash = hash_secret(recovery_code);
+        let result = sqlx::query!(
+            r#"
+            UPDATE users
+            SET two_factor_authentication_recovery_code_hashes =
+                array_remove(two_factor_authentication_recovery_code_hashes, $2)
+            WHERE id = $1 AND $2 = ANY(two_factor_authentication_recovery_code_hashes)
+            "#,
+            user_id,
+            &recovery_code_hash[..]
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(result.rows_affected() == 1)
+    }
+
+    /// Marks the TOTP step of a code as used. Returns `false` when a code of this step or of a
+    /// later one was already accepted, so each code only works once.
+    pub async fn use_two_factor_authentication_step(
+        &self,
+        user_id: i32,
+        step: i64,
+    ) -> Result<bool> {
+        let result = sqlx::query!(
+            r#"
+            UPDATE users
+            SET two_factor_authentication_last_used_step = $2
+            WHERE id = $1
+              AND (two_factor_authentication_last_used_step IS NULL
+                   OR two_factor_authentication_last_used_step < $2)
+            "#,
+            user_id,
+            step
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(result.rows_affected() == 1)
+    }
+
     /// Creates a single use token allowing an unauthenticated user to set a new password,
     /// and returns it along with the moment it expires. A user only ever has one valid token,
     /// so creating a new one revokes the previous one.
@@ -597,7 +730,8 @@ impl ConnectionPool {
                        snatched, seeding_size, requests_filled, collages_started, requests_voted,
                        average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                        warned, banned, passkey, css_sheet_name, current_streak,
-                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons
+                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
+                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
                 FROM users
                 WHERE username = $1
             "#,

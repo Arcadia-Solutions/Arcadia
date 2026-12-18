@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE users\n            SET two_factor_authentication_secret = NULL,\n                two_factor_authentication_last_used_step = NULL,\n                two_factor_authentication_recovery_code_hashes = '{}'\n            WHERE id = $1 AND two_factor_authentication_secret IS NOT NULL\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b4052fa6716997c83c428b1b7baf9a8c9d426e3321ea64e609d39a8c9e40d8ed"
+}

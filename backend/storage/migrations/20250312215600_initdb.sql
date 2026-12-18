@@ -53,6 +53,7 @@ CREATE TYPE user_permissions_enum AS ENUM (
     'remove_user_warning',
     'edit_user',
     'generate_reset_password_token',
+    'disable_user_two_factor_authentication',
     'create_wiki_article',
     'edit_wiki_article',
     'link_similar_wiki_articles',
@@ -259,6 +260,12 @@ CREATE TABLE users (
     -- paranoia settings: information the user does not want other users to see
     paranoia_hidden_stats displayable_user_stats_enum[] NOT NULL DEFAULT '{}',
     paranoia_hidden_lists displayable_user_lists_enum[] NOT NULL DEFAULT '{}',
+    -- base32 secret shared with the TOTP app, NULL when two factor authentication is disabled
+    two_factor_authentication_secret TEXT,
+    -- TOTP time step of the last accepted code, a code is only ever accepted once
+    two_factor_authentication_last_used_step BIGINT,
+    -- sha256 hashes of the single use codes logging in without the TOTP app
+    two_factor_authentication_recovery_code_hashes BYTEA[] NOT NULL DEFAULT '{}',
 
     UNIQUE(passkey)
 );
@@ -382,7 +389,9 @@ CREATE TABLE arcadia_settings (
     rating_icons rating_icon[] NOT NULL DEFAULT '{}',
     -- shown before the user rating of a title group in the torrent search, e.g. "ACV: 47%"
     -- here ACV stands for Arcadia Vault as an example
-    user_rating_label TEXT NOT NULL DEFAULT 'ACV'
+    user_rating_label TEXT NOT NULL DEFAULT 'ACV',
+    -- users without two factor authentication are sent to its setup page until they enable it
+    two_factor_authentication_required BOOLEAN NOT NULL DEFAULT FALSE
 );
 INSERT INTO arcadia_settings (user_class_name_on_signup, default_css_sheet_name, open_signups, global_upload_factor, global_download_factor, bonus_points_given_on_upload, allow_uploader_set_torrent_bonus_points_cost, default_torrent_bonus_points_cost, automated_message_on_signup, automated_message_on_signup_sender_id, automated_message_on_signup_locked, automated_message_on_signup_conversation_name, automated_message_on_torrent_marked_trumpable)
 VALUES ('newbie', 'arcadia', TRUE, 100, 100, 100, FALSE, 0, 'Welcome to the site, {username}!', 1, FALSE, 'Welcome', 'You can fix your upload if you want to, but you are not obliged to.');

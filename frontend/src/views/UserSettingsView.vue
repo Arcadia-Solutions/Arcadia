@@ -30,6 +30,20 @@
         {{ t('user_settings.api_keys') }}:
         <Button :label="t('user_settings.manage_api_keys')" size="small" class="ml-1" @click="apiKeysDialogVisible = true" />
       </div>
+      <div v-if="!(userStore.two_factor_authentication_enabled && publicSettings.two_factor_authentication_required)" class="line mt-2">
+        {{ t('user_settings.two_factor_authentication') }}:
+        <Button
+          :label="
+            userStore.two_factor_authentication_enabled
+              ? t('user_settings.disable_two_factor_authentication')
+              : t('user_settings.enable_two_factor_authentication')
+          "
+          size="small"
+          :severity="userStore.two_factor_authentication_enabled ? 'warn' : undefined"
+          class="ml-1"
+          @click="twoFactorAuthenticationDialogVisible = true"
+        />
+      </div>
       <div class="line mt-2">
         {{ t('user_settings.passkey') }}:
         <Button :label="t('user_settings.reset_passkey')" size="small" severity="warn" class="ml-1" @click="resetPasskeyDialogVisible = true" />
@@ -131,6 +145,21 @@
       <Button :label="t('general.confirm')" severity="warn" size="small" :loading="resettingPasskey" @click="confirmResetPasskey" />
     </template>
   </Dialog>
+  <!-- the recovery codes are only shown once, so the dialog can only be left with its confirm button while they are -->
+  <Dialog
+    :closeOnEscape="!showingRecoveryCodes"
+    :closable="!showingRecoveryCodes"
+    modal
+    :header="t('user_settings.two_factor_authentication')"
+    v-model:visible="twoFactorAuthenticationDialogVisible"
+  >
+    <TwoFactorAuthenticationDialog
+      v-if="twoFactorAuthenticationDialogVisible"
+      :enabled="userStore.two_factor_authentication_enabled"
+      @saved="twoFactorAuthenticationSaved"
+      @close="closeTwoFactorAuthenticationDialog"
+    />
+  </Dialog>
   <Dialog closeOnEscape modal :header="t('user_settings.api_keys')" v-model:visible="apiKeysDialogVisible">
     <ApiKeysDialog v-if="apiKeysDialogVisible" />
   </Dialog>
@@ -145,6 +174,7 @@ import CssSheetList from '@/components/CssSheetList.vue'
 import IrcAccountDialog from '@/components/user/IrcAccountDialog.vue'
 import ChangePasswordDialog from '@/components/user/ChangePasswordDialog.vue'
 import ApiKeysDialog from '@/components/user/ApiKeysDialog.vue'
+import TwoFactorAuthenticationDialog from '@/components/user/TwoFactorAuthenticationDialog.vue'
 import ParanoiaSettingsTable from '@/components/user/ParanoiaSettingsTable.vue'
 import { showToast } from '@/main'
 import { useRouter, useRoute } from 'vue-router'
@@ -161,7 +191,7 @@ const publicSettings = usePublicArcadiaSettingsStore()
 
 const initialSettings = ref<UserSettings>()
 const updatedSettings = ref<UserSettings>()
-// those amounts are only read, they are not saved with the settings
+// those values are only read, they are not saved with the settings
 const anonymousUploadedTorrents = ref(0)
 const nonAnonymousUploadedTorrents = ref(0)
 // anonymity awaiting the user's confirmation, `null` when the warning dialog is closed
@@ -172,6 +202,8 @@ const ircDialogVisible = ref(false)
 const ircPasswordVisible = ref(false)
 const changePasswordDialogVisible = ref(false)
 const apiKeysDialogVisible = ref(false)
+const twoFactorAuthenticationDialogVisible = ref(false)
+const showingRecoveryCodes = ref(false)
 const resetPasskeyDialogVisible = ref(false)
 const resettingPasskey = ref(false)
 
@@ -241,6 +273,17 @@ const saveSettings = () => {
       showToast('', t('user_settings.saved'), 'success', 3000)
     }
   })
+}
+
+// enabling two factor authentication is followed by the recovery codes step
+const twoFactorAuthenticationSaved = (enabled: boolean) => {
+  userStore.two_factor_authentication_enabled = enabled
+  showingRecoveryCodes.value = enabled
+}
+
+const closeTwoFactorAuthenticationDialog = () => {
+  twoFactorAuthenticationDialogVisible.value = false
+  showingRecoveryCodes.value = false
 }
 
 onMounted(() => {

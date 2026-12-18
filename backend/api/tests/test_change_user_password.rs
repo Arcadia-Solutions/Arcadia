@@ -22,6 +22,7 @@ fn login_request(username: &str, password: &str) -> actix_http::Request {
             username: username.into(),
             password: password.into(),
             remember_me: true,
+            two_factor_authentication: None,
         })
         .to_request()
 }

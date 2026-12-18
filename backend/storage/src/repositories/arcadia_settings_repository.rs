@@ -67,7 +67,8 @@ impl ConnectionPool {
                     uploads_disabled_message,
                     title_group_rating_requires_snatch_or_seeding,
                     rating_icons as "rating_icons: Vec<RatingIcon>",
-                    user_rating_label
+                    user_rating_label,
+                    two_factor_authentication_required
                 FROM arcadia_settings
                 LIMIT 1
             "#,
@@ -139,7 +140,8 @@ impl ConnectionPool {
                     uploads_disabled_message = $50,
                     title_group_rating_requires_snatch_or_seeding = $51,
                     rating_icons = $52,
-                    user_rating_label = $53
+                    user_rating_label = $53,
+                    two_factor_authentication_required = $54
                 RETURNING
                     user_class_name_on_signup,
                     default_css_sheet_name,
@@ -193,7 +195,8 @@ impl ConnectionPool {
                     uploads_disabled_message,
                     title_group_rating_requires_snatch_or_seeding,
                     rating_icons as "rating_icons: Vec<RatingIcon>",
-                    user_rating_label
+                    user_rating_label,
+                    two_factor_authentication_required
             "#,
             settings.user_class_name_on_signup,
             settings.default_css_sheet_name,
@@ -250,6 +253,7 @@ impl ConnectionPool {
             settings.title_group_rating_requires_snatch_or_seeding,
             &settings.rating_icons as &[RatingIcon],
             settings.user_rating_label,
+            settings.two_factor_authentication_required,
         )
         .fetch_one(&self.pool)
         .await

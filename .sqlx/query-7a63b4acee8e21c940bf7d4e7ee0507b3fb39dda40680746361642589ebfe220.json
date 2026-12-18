@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                INSERT INTO users (username, email, password_hash, registered_from_ip, passkey, class_name, css_sheet_name, permissions, max_snatches_per_day, uploaded, downloaded, bonus_points, freeleech_tokens)\n                SELECT $1, $2, $3, $4, $5, $6, $7, uc.new_permissions, uc.max_snatches_per_day, $8, $9, $10, $11\n                FROM user_classes uc\n                WHERE uc.name = $6::VARCHAR(30)\n                RETURNING id, username, avatar, email, password_hash, registered_from_ip, created_at,\n                          description, uploaded, real_uploaded, downloaded, real_downloaded, last_seen,\n                          class_name, class_locked, permissions as \"permissions: Vec<UserPermission>\",\n                          title_groups, edition_groups, torrents, forum_posts, forum_threads,\n                          title_group_comments, title_group_ratings, request_comments, artist_comments, seeding, leeching,\n                          snatched, seeding_size, requests_filled, collages_started, requests_voted,\n                          average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,\n                          warned, banned, passkey, css_sheet_name, current_streak,\n                          highest_streak, custom_title, max_snatches_per_day,\n                          irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons\n            ",
+  "query": "\n                INSERT INTO users (username, email, password_hash, registered_from_ip, passkey, class_name, css_sheet_name, permissions, max_snatches_per_day, uploaded, downloaded, bonus_points, freeleech_tokens)\n                SELECT $1, $2, $3, $4, $5, $6, $7, uc.new_permissions, uc.max_snatches_per_day, $8, $9, $10, $11\n                FROM user_classes uc\n                WHERE uc.name = $6::VARCHAR(30)\n                RETURNING id, username, avatar, email, password_hash, registered_from_ip, created_at,\n                          description, uploaded, real_uploaded, downloaded, real_downloaded, last_seen,\n                          class_name, class_locked, permissions as \"permissions: Vec<UserPermission>\",\n                          title_groups, edition_groups, torrents, forum_posts, forum_threads,\n                          title_group_comments, title_group_ratings, request_comments, artist_comments, seeding, leeching,\n                          snatched, seeding_size, requests_filled, collages_started, requests_voted,\n                          average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,\n                          warned, banned, passkey, css_sheet_name, current_streak,\n                          highest_streak, custom_title, max_snatches_per_day,\n                          irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,\n                          two_factor_authentication_secret IS NOT NULL AS \"two_factor_authentication_enabled!\"\n            ",
   "describe": {
     "columns": [
       {
@@ -668,6 +668,12 @@
             "name": "show_slug_icons"
           }
         }
+      },
+      {
+        "ordinal": 49,
+        "name": "two_factor_authentication_enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -734,8 +740,9 @@
       true,
       false,
       false,
-      false
+      false,
+      null
     ]
   },
-  "hash": "f6871d33cf1fefe8d591aeae403ad5a3e16c43df3ca83a5f8cd2a8b3a76036e0"
+  "hash": "7a63b4acee8e21c940bf7d4e7ee0507b3fb39dda40680746361642589ebfe220"
 }

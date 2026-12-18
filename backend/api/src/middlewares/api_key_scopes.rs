@@ -124,10 +124,14 @@ const ENDPOINTS_ALLOWED_FOR_EVERY_SCOPE: &[(Method, &str)] = &[
 ];
 
 /// Endpoints that no API key can reach, whatever its scopes are, as managing API keys would
-/// let a key grant itself more scopes, and authorizing OAuth2 clients would let a stolen key
-/// log into the external services (e.g. Elysia) as the owner of the key.
-const PATH_PREFIXES_FORBIDDEN_FOR_EVERY_SCOPE: &[&str] =
-    &["/api/users/api-keys", "/api/auth/oauth-authorize"];
+/// let a key grant itself more scopes, authorizing OAuth2 clients would let a stolen key
+/// log into the external services (e.g. Elysia) as the owner of the key, and managing two
+/// factor authentication would let a stolen key lock the owner out of the account.
+const PATH_PREFIXES_FORBIDDEN_FOR_EVERY_SCOPE: &[&str] = &[
+    "/api/users/api-keys",
+    "/api/auth/oauth-authorize",
+    "/api/users/two-factor-authentication",
+];
 
 /// Individual endpoints that no API key can reach, whatever its scopes are. Unlike the
 /// prefixes above, both the method and the whole path must match, so the rest of the route
@@ -143,11 +147,15 @@ const PATH_PREFIXES_FORBIDDEN_FOR_EVERY_SCOPE: &[&str] =
 /// permission, including the one needed by the password reset token endpoint above.
 ///
 /// `PUT /api/users/passkey` invalidates the passkey of every torrent the user is seeding.
+///
+/// `DELETE /api/users/{id}/two-factor-authentication` removes the second factor protecting
+/// another account, leaving only its password between an attacker and the account.
 const ENDPOINTS_FORBIDDEN_FOR_EVERY_SCOPE: &[(Method, &str)] = &[
     (Method::PUT, "/api/users"),
     (Method::POST, "/api/users/{id}/password-reset-token"),
     (Method::PUT, "/api/users/{id}/permissions"),
     (Method::PUT, "/api/users/passkey"),
+    (Method::DELETE, "/api/users/{id}/two-factor-authentication"),
 ];
 
 /// The paths above are matched with the router of actix, so they support the same dynamic

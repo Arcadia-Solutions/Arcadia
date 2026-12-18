@@ -1,4 +1,9 @@
-import { refreshToken as callRefreshToken } from '@/services/api-schema'
+import { refreshToken as callRefreshToken, type LoginResponse } from '@/services/api-schema'
+
+export function storeTokens(tokens: LoginResponse) {
+  localStorage.setItem('arcadia_token', tokens.token)
+  localStorage.setItem('arcadia_refreshToken', tokens.refresh_token)
+}
 
 export function isTokenExpired(token: string): boolean {
   try {
@@ -18,8 +23,7 @@ export async function refreshAccessToken(): Promise<string> {
   if (!refresh) return Promise.reject(new Error('no refresh token'))
   pendingRefresh ??= callRefreshToken({ refresh_token: refresh })
     .then((tokens) => {
-      localStorage.setItem('arcadia_token', tokens.token)
-      localStorage.setItem('arcadia_refreshToken', tokens.refresh_token)
+      storeTokens(tokens)
       return tokens.token
     })
     .finally(() => {

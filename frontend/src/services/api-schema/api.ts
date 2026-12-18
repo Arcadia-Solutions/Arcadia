@@ -309,6 +309,10 @@ export interface ArcadiaSettings {
     'torrent_bonus_points_cost_min': number;
     'torrent_max_release_date_allowed'?: string | null;
     'torrent_request_vote_currencies': Array<TorrentRequestVoteCurrency>;
+    /**
+     * When enabled, users without two factor authentication are sent to its setup page until they enable it, and cannot disable it anymore.
+     */
+    'two_factor_authentication_required': boolean;
     'upload_page_top_text'?: string | null;
     /**
      * When enabled, creating new title groups, edition groups and torrents is rejected.
@@ -851,6 +855,10 @@ export interface CreateTorrentRequestVote200Response {
     'data': TorrentRequestVote;
     'side_effects': Array<SideEffect>;
 }
+export interface CreateTwoFactorAuthenticationSecret200Response {
+    'data': TwoFactorAuthenticationSecret;
+    'side_effects': Array<SideEffect>;
+}
 export interface CreateUserApplication201Response {
     'data': UserApplication;
     'side_effects': Array<SideEffect>;
@@ -952,6 +960,10 @@ export interface DeleteUserEditChangeLogQuery {
 }
 export interface DeletedDonation {
     'id': number;
+}
+export interface DisableTwoFactorAuthentication {
+    'password': string;
+    'two_factor_authentication': TwoFactorAuthenticationCode;
 }
 
 export const DisplayableUserStats = {
@@ -1542,6 +1554,30 @@ export interface EmojiUsage {
 export interface EmptyTitleGroupsResponse {
     'amount': number;
     'title_groups': Array<TitleGroupHierarchyLite>;
+}
+export interface EnableTwoFactorAuthentication {
+    /**
+     * current code of the TOTP app, proving it was set up with the secret
+     */
+    'code': string;
+    /**
+     * secret returned by the creation endpoint
+     */
+    'secret': string;
+}
+export interface EnableTwoFactorAuthentication200Response {
+    'data': EnabledTwoFactorAuthentication;
+    'side_effects': Array<SideEffect>;
+}
+export interface EnabledTwoFactorAuthentication {
+    /**
+     * single use codes replacing the TOTP app when it is lost, only shown once
+     */
+    'recovery_codes': Array<string>;
+    /**
+     * tokens keeping the current session open, as every other session is closed
+     */
+    'tokens': LoginResponse;
 }
 export interface Entity {
     'created_at': string;
@@ -2478,6 +2514,10 @@ export interface ListUserEarnedBadges200Response {
 export interface Login {
     'password': string;
     'remember_me': boolean;
+    /**
+     * Required when the user enabled two factor authentication, ignored otherwise
+     */
+    'two_factor_authentication'?: TwoFactorAuthenticationCode | null;
     'username': string;
 }
 export interface Login200Response {
@@ -3477,6 +3517,7 @@ export interface PublicArcadiaSettings {
      */
     'running_advent_calendar_button_text'?: string | null;
     'torrent_request_vote_currencies': Array<TorrentRequestVoteCurrency>;
+    'two_factor_authentication_required': boolean;
     'uploads_disabled': boolean;
     'uploads_disabled_message'?: string | null;
     'user_rating_label': string;
@@ -5340,6 +5381,23 @@ export interface TorrentToDelete {
 }
 
 
+export interface TwoFactorAuthenticationCode {
+    /**
+     * current code of the TOTP app, or one of the recovery codes
+     */
+    'code': string;
+    'is_recovery_code': boolean;
+}
+export interface TwoFactorAuthenticationSecret {
+    /**
+     * otpauth URL of the secret, shown as a QR code for the TOTP apps to scan
+     */
+    'otpauth_url': string;
+    /**
+     * base32 secret, for the TOTP apps that cannot scan the QR code
+     */
+    'secret': string;
+}
 export interface UnauthorizedAccess {
     'created_at': string;
     'id': number;
@@ -5485,6 +5543,7 @@ export interface User {
     'title_group_ratings': number;
     'title_groups': number;
     'torrents': number;
+    'two_factor_authentication_enabled': boolean;
     'uploaded': number;
     'username': string;
     'warned': boolean;
@@ -6123,6 +6182,7 @@ export const UserPermission = {
     RemoveUserWarning: 'remove_user_warning',
     EditUser: 'edit_user',
     GenerateResetPasswordToken: 'generate_reset_password_token',
+    DisableUserTwoFactorAuthentication: 'disable_user_two_factor_authentication',
     CreateWikiArticle: 'create_wiki_article',
     EditWikiArticle: 'edit_wiki_article',
     LinkSimilarWikiArticles: 'link_similar_wiki_articles',
@@ -9779,6 +9839,17 @@ export const createPasswordResetToken = async (id: number, options?: RawAxiosReq
 
 
 
+
+
+export const createTwoFactorAuthenticationSecret = async (options?: RawAxiosRequestConfig): Promise<CreateTwoFactorAuthenticationSecret200Response['data']> => {
+    const response = await globalAxios.request<CreateTwoFactorAuthenticationSecret200Response>({
+        url: '/api/users/two-factor-authentication',
+        method: 'POST',
+        ...options
+    });
+    return response.data.data;
+};
+
 export interface CreateUserStaffNoteRequest {
     'id': number;
     'UserCreatedStaffNote': UserCreatedStaffNote;
@@ -9824,6 +9895,31 @@ export const deleteUserStaffNote = async (request: DeleteUserStaffNoteRequest, o
     });
     return response.data;
 };
+
+
+
+export const disableTwoFactorAuthentication = async (disableTwoFactorAuthentication: DisableTwoFactorAuthentication, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/users/two-factor-authentication',
+        method: 'DELETE',
+        data: disableTwoFactorAuthentication,
+        ...options
+    });
+    return response.data;
+};
+
+
+
+
+export const disableUserTwoFactorAuthentication = async (id: number, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: `/api/users/{id}/two-factor-authentication`.replace('{' + 'id' + '}', String(id)),
+        method: 'DELETE',
+        ...options
+    });
+    return response.data;
+};
+
 
 
 
@@ -9887,6 +9983,19 @@ export const editUserStaffNote = async (request: EditUserStaffNoteRequest, optio
     });
     return response.data;
 };
+
+
+
+export const enableTwoFactorAuthentication = async (enableTwoFactorAuthentication: EnableTwoFactorAuthentication, options?: RawAxiosRequestConfig): Promise<EnableTwoFactorAuthentication200Response['data']> => {
+    const response = await globalAxios.request<EnableTwoFactorAuthentication200Response>({
+        url: '/api/users/two-factor-authentication',
+        method: 'PUT',
+        data: enableTwoFactorAuthentication,
+        ...options
+    });
+    return response.data.data;
+};
+
 
 
 

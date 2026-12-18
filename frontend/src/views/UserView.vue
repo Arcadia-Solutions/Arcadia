@@ -47,6 +47,13 @@
           <template v-if="userStore.id !== user.id && userStore.permissions.includes('generate_reset_password_token')">
             <i v-tooltip.top="t('user.generate_password_reset_link')" class="cursor-pointer pi pi-lock" @click="passwordResetLinkDialogVisible = true" />
           </template>
+          <template v-if="userStore.id !== user.id && userStore.permissions.includes('disable_user_two_factor_authentication')">
+            <i
+              v-tooltip.top="t('user.disable_two_factor_authentication')"
+              class="cursor-pointer pi pi-shield"
+              @click="disableTwoFactorAuthenticationDialogVisible = true"
+            />
+          </template>
         </div>
       </div>
       <ContentContainer :containerTitle="t('general.description')">
@@ -138,6 +145,16 @@
   <Dialog closeOnEscape modal :header="t('user.gift.send_gift', [user?.username])" v-model:visible="sendGiftDialogVisible">
     <SendGiftDialog :receiverId="user!.id" @sent="sendGiftDialogVisible = false" v-if="sendGiftDialogVisible && user" />
   </Dialog>
+  <Dialog closeOnEscape modal :header="t('user.disable_two_factor_authentication')" v-model:visible="disableTwoFactorAuthenticationDialogVisible">
+    <DeleteDialog
+      v-if="disableTwoFactorAuthenticationDialogVisible && user"
+      :message="t('user.confirm_disable_two_factor_authentication')"
+      :action="() => disableUserTwoFactorAuthentication(user!.id)"
+      :successMessage="t('user.two_factor_authentication_disabled')"
+      :label="t('user.disable_two_factor_authentication')"
+      @deleted="disableTwoFactorAuthenticationDialogVisible = false"
+    />
+  </Dialog>
   <Dialog closeOnEscape modal :header="t('user.generate_password_reset_link')" v-model:visible="passwordResetLinkDialogVisible">
     <PasswordResetLinkDialog :userId="user!.id" v-if="passwordResetLinkDialogVisible && user" />
   </Dialog>
@@ -170,6 +187,7 @@ import PasswordResetLinkDialog from '@/components/user/PasswordResetLinkDialog.v
 import UserStaffNotes from '@/components/user/UserStaffNotes.vue'
 import UserRegistrationIp from '@/components/user/UserRegistrationIp.vue'
 import {
+  disableUserTwoFactorAuthentication,
   getMe,
   getUser,
   removeUserWarnings,
@@ -229,6 +247,7 @@ const lockUnlockClassDialogVisible = ref(false)
 const setCustomTitleDialogVisible = ref(false)
 const sendGiftDialogVisible = ref(false)
 const passwordResetLinkDialogVisible = ref(false)
+const disableTwoFactorAuthenticationDialogVisible = ref(false)
 
 const userEdited = (userEdited: EditedUser) => {
   if (user.value) {

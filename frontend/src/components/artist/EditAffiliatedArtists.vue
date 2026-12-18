@@ -5,8 +5,8 @@
         :placeholder="t('artist.name')"
         :clearInputOnSelect="false"
         v-model="affiliated_artists_names[index]"
-        @artistSelected="(event) => artistSelected(event, index)"
-        :disabled="disableInputsExistingArtists && 'id' in affiliated_artists[index]"
+        @update:modelValue="affiliated_artists[index].artist_id = 0"
+        @artistSelected="(artist) => (affiliated_artists[index].artist_id = artist.id)"
       />
       <InputText
         size="small"
@@ -15,7 +15,6 @@
         class="artist"
         v-tooltip.top="t('artist.nickname_explanation')"
         v-if="['movie', 'tv_show'].includes(contentType)"
-        :disabled="disableInputsExistingArtists && 'id' in affiliated_artists[index]"
       />
       <MultiSelect
         v-model="affiliated_artists[index].roles"
@@ -23,17 +22,9 @@
         size="small"
         class="select"
         :placeholder="t('artist.role.role', 2)"
-        :disabled="disableInputsExistingArtists && 'id' in affiliated_artists[index]"
       />
-      <!-- <span v-if="titleGroupForm.affiliated_artists[index].artist_id !== 0" class="artist-creation-hint existing">
-            {{ t('artist.existing_artist') }}
-          </span> -->
-      <!-- <span v-else-if="affiliated_artists_names[index] !== ''" class="artist-creation-hint new">{{ t('artist.new_artist') }}</span> -->
       <Button v-if="index == 0" @click="addAffiliatedArtist" icon="pi pi-plus" size="small" />
       <Button v-if="index != 0 || affiliated_artists_names.length > 1" @click="removeAffiliatedArtist(index)" icon="pi pi-minus" size="small" />
-      <!-- <Message v-if="($form.affiliated_artists as unknown as FormFieldState[])?.[index]?.invalid" severity="error" size="small" variant="simple">
-      {{ ($form.affiliated_artists as unknown as FormFieldState[])[index].error?.message }}
-    </Message> -->
     </div>
   </div>
 </template>
@@ -47,7 +38,6 @@ import { onMounted } from 'vue'
 import {
   createArtists,
   type AffiliatedArtistHierarchy,
-  type ArtistLite,
   type ContentType,
   type UserCreatedAffiliatedArtist,
   type UserCreatedArtist,
@@ -62,14 +52,10 @@ const removedExistingAffiliatedArtistsIds: number[] = []
 const props = defineProps<{
   contentType: ContentType
   initialArtistsAffiliations?: AffiliatedArtistHierarchy[] | UserCreatedAffiliatedArtist[]
-  disableInputsExistingArtists?: boolean
 }>()
 
 const componentReady = ref(false)
 
-const artistSelected = (artist: ArtistLite, index: number) => {
-  affiliated_artists.value[index].artist_id = artist.id
-}
 const addAffiliatedArtist = () => {
   affiliated_artists_names.value.push('')
   affiliated_artists.value.push({
@@ -136,12 +122,6 @@ onMounted(() => {
 <style scoped>
 .artist {
   width: 230px;
-}
-.artist-creation-hint {
-  margin-right: 0.25rem;
-  &.new {
-    color: var(--p-green-400);
-  }
 }
 .select {
   width: 200px;

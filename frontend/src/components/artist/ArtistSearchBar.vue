@@ -68,16 +68,11 @@ watch(
 
 const foundArtists = ref<ArtistLite[]>([])
 
+// artistSelected is emitted last so parents can reset their selection on update:modelValue
 const artistSelected = (artist: ArtistLite) => {
-  const selectedArtistName = artist.name
+  name.value = props.clearInputOnSelect ? '' : artist.name
+  emit('update:modelValue', name.value)
   emit('artistSelected', artist)
-  if (props.clearInputOnSelect) {
-    name.value = ''
-    emit('update:modelValue', '')
-  } else {
-    name.value = selectedArtistName
-    emit('update:modelValue', selectedArtistName)
-  }
 }
 
 const onInput = () => {

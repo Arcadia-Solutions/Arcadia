@@ -1,10 +1,5 @@
 <template>
-  <EditAffiliatedArtists
-    ref="editAffiliatedArtistsRef"
-    :initialArtistsAffiliations="artistsAffiliations"
-    :contentType
-    :disable-inputs-existing-artists="true"
-  />
+  <EditAffiliatedArtists ref="editAffiliatedArtistsRef" :initialArtistsAffiliations="artistsAffiliations" :contentType />
   <div class="wrapper-center">
     <Button :label="t('title_group.update_artists')" @click="sendEdits" :loading size="small" />
     <Button :label="t('general.cancel')" @click="emit('cancelled')" size="small" />
@@ -28,7 +23,7 @@ const { t } = useI18n()
 const editAffiliatedArtistsRef = ref<VNodeRef | null>(null)
 
 const props = defineProps<{
-  artistsAffiliations?: AffiliatedArtistHierarchy[] | UserCreatedAffiliatedArtist[]
+  artistsAffiliations: (AffiliatedArtistHierarchy | UserCreatedAffiliatedArtist)[]
   contentType: ContentType
   titleGroupId: number
 }>()
@@ -40,29 +35,34 @@ const emit = defineEmits<{
 
 const loading = ref<boolean>(false)
 
+// there is no update endpoint, so edited existing affiliations are deleted and recreated
+const isUnchanged = (aa: UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy) => {
+  const original = props.artistsAffiliations.find((o) => 'id' in aa && 'id' in o && o.id === aa.id)
+  return (
+    original !== undefined &&
+    original.artist_id === aa.artist_id &&
+    (original.nickname || null) === (aa.nickname || null) &&
+    JSON.stringify(original.roles) === JSON.stringify(aa.roles)
+  )
+}
+
 const sendEdits = () => {
   loading.value = true
+  let deletedIds: number[] = []
+  let toRecreate: (UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy)[] = []
   editAffiliatedArtistsRef.value
     .createInexistingArtists()
     .then(() => {
-      if (editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds.length > 0) {
-        return deleteArtistAffiliation({
-          affiliation_ids: editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds,
-        })
-      }
+      toRecreate = editAffiliatedArtistsRef.value.affiliated_artists.filter((aa: UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy) => !isUnchanged(aa))
+      deletedIds = [...editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds, ...toRecreate.flatMap((aa) => ('id' in aa ? [aa.id] : []))]
+      if (deletedIds.length > 0) return deleteArtistAffiliation({ affiliation_ids: deletedIds })
     })
-    .then((): AffiliatedArtistHierarchy[] | Promise<AffiliatedArtistHierarchy[]> => {
-      const affiliationsToCreate = editAffiliatedArtistsRef.value.affiliated_artists
-        .filter((aa: UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy) => !('id' in aa))
-        .map((aa: UserCreatedAffiliatedArtist) => {
-          aa.title_group_id = props.titleGroupId
-          return aa
-        })
-      return affiliationsToCreate.length !== 0 ? createArtistAffiliation(affiliationsToCreate) : []
-    })
-    .then((newAffiliatedArtists: AffiliatedArtistHierarchy[]) => {
-      emit('done', newAffiliatedArtists, editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds)
-    })
+    .then(() =>
+      toRecreate.length > 0
+        ? createArtistAffiliation(toRecreate.map(({ artist_id, nickname, roles }) => ({ artist_id, nickname, roles, title_group_id: props.titleGroupId })))
+        : [],
+    )
+    .then((created: AffiliatedArtistHierarchy[]) => emit('done', created, deletedIds))
     .finally(() => (loading.value = false))
 }
 </script>

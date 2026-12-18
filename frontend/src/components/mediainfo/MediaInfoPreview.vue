@@ -3,10 +3,10 @@
     <div class="wrapper-center mb-2 -mt-2">
       <Button :label="t('torrent.toggle_mediainfo')" @click="toggleMediaInfo" size="small" />
     </div>
-    <ContentContainer>
+    <div class="inset-block">
       <MediaInfoSummary v-if="showMediaInfoPreview" :source="parsed" />
       <MediaInfoFullTable v-else :mediainfo="mediainfo" />
-    </ContentContainer>
+    </div>
   </div>
 </template>
 
@@ -17,7 +17,6 @@ import MediaInfoSummary from './MediaInfoSummary.vue'
 import MediaInfoFullTable from './MediaInfoFullTable.vue'
 import { Button } from 'primevue'
 import { useI18n } from 'vue-i18n'
-import ContentContainer from '../ContentContainer.vue'
 
 const { t } = useI18n()
 

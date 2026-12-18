@@ -34,6 +34,10 @@ defineProps<{
   background-color: var(--color-background-secondary);
   display: block !important;
 }
+/* dialogs are already lighter than containers */
+.p-component:not(.p-dialog) .content-container {
+  background-color: var(--color-background-inset);
+}
 .content-body {
   padding: 10px;
   padding-top: 0;

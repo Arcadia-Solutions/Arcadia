@@ -57,6 +57,10 @@ const CustomThemePreset = definePreset(Aura, {
           900: '#1d1d1d',
           950: '#121212',
         },
+        // Aura's default zinc 900, kept so accordions, tabs, tables... stay distinct from the 900 containers inside them
+        content: {
+          background: '{zinc.900}',
+        },
         // Aura's dialogs are 900 like the containers they hold, 800 keeps those visible
         overlay: {
           modal: {

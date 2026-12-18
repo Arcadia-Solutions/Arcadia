@@ -5,6 +5,8 @@
   --color-secondary: rgb(135, 110, 208);
   --color-background-primary: var(--p-surface-800);
   --color-background-secondary: var(--p-surface-900);
+  /* for blocks inside primevue components, which share the secondary background */
+  --color-background-inset: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));
   --color-border: var(--p-content-border-color);
 }
 
@@ -122,6 +124,13 @@ a {
   font-family: monospace !important;
   white-space: pre-wrap !important;
   overflow-wrap: break-word !important;
+}
+
+/* text shown inside accordion content */
+.inset-block {
+  background-color: var(--color-background-inset);
+  border-radius: 7px;
+  padding: 0.5rem;
 }
 
 .bold {

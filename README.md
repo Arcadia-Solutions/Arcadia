@@ -22,6 +22,19 @@ The backend is built with Rust for speed and safety. The frontend is built with 
 
 For setting up arcadia and/or contributing, have a look at [the docs](https://arcadia-solutions.github.io/Arcadia/)!
 
+## Highlighted features
+
+- **Structured catalog**: torrents are organized into titles, editions and series, with affiliated artists, tags, collages, bookmarks, ratings and comments
+- **Metadata scraping**: upload forms can be filled from various integrated sources, and from any other through [plugins](https://arcadia-solutions.github.io/Arcadia/plugins.html), which can also collect ratings
+- **Community**: forum with per-class access, wiki, torrent requests with bounties, DMs, staff PMs, notifications and subscriptions
+- **Economy**: bonus points, a shop, gifts, upload/download factors, snatch costs (buy torrents with bonus points), badges and donations
+- **User management**: user classes with fine grained permissions, invitations, applications, user edit history and IP checks against [configurable providers](https://arcadia-solutions.github.io/Arcadia/ip-check-providers.html)
+- **API**: documented with OpenAPI, usable with scoped API keys, and fully-typed clients are provided by the [Arcadia SDK](https://github.com/Arcadia-Solutions/arcadia-sdk)
+- **Single sign-on**: Arcadia can act as an OAuth/OpenID Connect provider for other services
+- **Customization**: in-depth customization of the arcadia's features, custom landing page, branding, icons, user stylesheets
+- **Optional integrations**: IRC server with embedded web client, [Elysia](https://github.com/Arcadia-Solutions/Elysia) image host, monitoring with OpenTelemetry and pre-built Grafana dashboards
+- **Operations**: Docker Compose or bare-metal deployment, backups and maintenance tools
+
 ## Screenshots
 
 Here are some examples of what type of content can be hosted with Arcadia, and how it can look like.

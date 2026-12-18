@@ -8,6 +8,8 @@ Arcadia is a comprehensive torrent site framework designed to be:
 
 The backend is built with Rust for speed and safety. The frontend is built with Typescript and VueJS, rendered client-side.
 
+Its API can also be used by scripts and other services, with the typed clients of the [Arcadia SDK](https://github.com/Arcadia-Solutions/arcadia-sdk), see [Using the API from other programs](architecture.md#using-the-api-from-other-programs).
+
 ## What Arcadia Supports
 
 Arcadia supports a wide variety of content types including:

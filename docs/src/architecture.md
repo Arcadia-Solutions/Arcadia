@@ -14,6 +14,12 @@ API calls are forwarded to `handlers`, database requests are done by `repositori
 
 A swagger for the API is available at `/api/swagger-ui/` and one for the tracker at `/announce/swagger-ui/`, their specs are served at `/api/openapi.json` and `/announce/openapi.json`
 
+### Using the API from other programs
+
+Scripts and other services can authenticate with an API key, created by users in their settings and limited to the scopes picked at creation.
+
+Typed clients of the API, generated from its OpenAPI spec, are provided by the [Arcadia SDK](https://github.com/Arcadia-Solutions/arcadia-sdk). Each Arcadia release is published there under the same name, use the one matching the version of the instance you talk to. Pushes to `main` and releases regenerate it automatically (see the `SDK` workflow).
+
 ## Frontend
 
 Arcadia's frontend is a [SPA](https://developer.mozilla.org/en-US/docs/Glossary/SPA) written in [TypeScript](https://www.typescriptlang.org/) and uses the [Vue.js](https://vuejs.org/) framework with [PrimeVue](https://primevue.org/) components, [Vite](https://vite.dev/) builds it.

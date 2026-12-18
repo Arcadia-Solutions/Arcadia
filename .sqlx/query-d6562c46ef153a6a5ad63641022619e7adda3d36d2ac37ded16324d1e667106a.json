@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                SELECT\n                    css_sheet_name,\n                    irc_site_embed_enabled,\n                    show_upload_method,\n                    paranoia_hidden_stats AS \"paranoia_hidden_stats: Vec<DisplayableUserStats>\",\n                    paranoia_hidden_lists AS \"paranoia_hidden_lists: Vec<HideableUserList>\",\n                    uploaded_torrents.anonymous AS \"anonymous_uploaded_torrents!\",\n                    uploaded_torrents.non_anonymous AS \"non_anonymous_uploaded_torrents!\"\n                FROM users\n                LEFT JOIN LATERAL (\n                    SELECT\n                        COUNT(*) FILTER (WHERE uploaded_as_anonymous) AS anonymous,\n                        COUNT(*) FILTER (WHERE NOT uploaded_as_anonymous) AS non_anonymous\n                    FROM torrents\n                    WHERE created_by_id = users.id\n                ) AS uploaded_torrents ON TRUE\n                WHERE users.id = $1\n            ",
+  "query": "\n                SELECT\n                    css_sheet_name,\n                    irc_site_embed_enabled,\n                    show_upload_method,\n                    show_slug_icons,\n                    paranoia_hidden_stats AS \"paranoia_hidden_stats: Vec<DisplayableUserStats>\",\n                    paranoia_hidden_lists AS \"paranoia_hidden_lists: Vec<HideableUserList>\",\n                    uploaded_torrents.anonymous AS \"anonymous_uploaded_torrents!\",\n                    uploaded_torrents.non_anonymous AS \"non_anonymous_uploaded_torrents!\"\n                FROM users\n                LEFT JOIN LATERAL (\n                    SELECT\n                        COUNT(*) FILTER (WHERE uploaded_as_anonymous) AS anonymous,\n                        COUNT(*) FILTER (WHERE NOT uploaded_as_anonymous) AS non_anonymous\n                    FROM torrents\n                    WHERE created_by_id = users.id\n                ) AS uploaded_torrents ON TRUE\n                WHERE users.id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,17 @@
       },
       {
         "ordinal": 3,
+        "name": "show_slug_icons",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "show_slug_icons"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
         "name": "paranoia_hidden_stats: Vec<DisplayableUserStats>",
         "type_info": {
           "Custom": {
@@ -93,7 +104,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "paranoia_hidden_lists: Vec<HideableUserList>",
         "type_info": {
           "Custom": {
@@ -125,13 +136,13 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "anonymous_uploaded_torrents!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "non_anonymous_uploaded_torrents!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -148,9 +159,10 @@
       false,
       false,
       false,
+      false,
       null,
       null
     ]
   },
-  "hash": "ef325a4a82b5959d0627d7c86ea5d106a402fcc8ec6d82585c08fff56e0af110"
+  "hash": "d6562c46ef153a6a5ad63641022619e7adda3d36d2ac37ded16324d1e667106a"
 }

@@ -112,7 +112,7 @@
         </div>
         <div v-for="edition_group in titleGroupAndAssociatedData.edition_groups" :key="edition_group.id">
           <div v-if="edition_group.description" class="edition-description">
-            <div class="edition-group-slug">{{ getEditionGroupSlug(edition_group) }}</div>
+            <div class="edition-group-slug"><EditionGroupSlug :editionGroup="edition_group" /></div>
             <BBCodeRenderer :content="edition_group.description" />
           </div>
         </div>
@@ -275,7 +275,8 @@ import FloatLabel from 'primevue/floatlabel'
 import Select from 'primevue/select'
 const CustomGalleria = defineAsyncComponent(() => import('@/components/CustomGalleria.vue'))
 import { useRoute, useRouter } from 'vue-router'
-import { getEditionGroupSlug, isTorrentMissingAttributes } from '@/services/helpers'
+import { isTorrentMissingAttributes } from '@/services/helpers'
+import EditionGroupSlug from '@/components/edition_group/EditionGroupSlug.vue'
 import { useI18n } from 'vue-i18n'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import { showToast } from '@/main'

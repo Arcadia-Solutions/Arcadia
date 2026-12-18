@@ -147,6 +147,7 @@ impl ConnectionPool {
                     css_sheet_name,
                     irc_site_embed_enabled,
                     show_upload_method,
+                    show_slug_icons,
                     paranoia_hidden_stats AS "paranoia_hidden_stats: Vec<DisplayableUserStats>",
                     paranoia_hidden_lists AS "paranoia_hidden_lists: Vec<HideableUserList>",
                     uploaded_torrents.anonymous AS "anonymous_uploaded_torrents!",
@@ -172,6 +173,7 @@ impl ConnectionPool {
                 css_sheet_name: user_settings.css_sheet_name,
                 irc_site_embed_enabled: user_settings.irc_site_embed_enabled,
                 show_upload_method: user_settings.show_upload_method,
+                show_slug_icons: user_settings.show_slug_icons,
                 paranoia_hidden_stats: user_settings.paranoia_hidden_stats,
                 paranoia_hidden_lists: user_settings.paranoia_hidden_lists,
             },
@@ -188,14 +190,16 @@ impl ConnectionPool {
                     css_sheet_name = $2,
                     irc_site_embed_enabled = $3,
                     show_upload_method = $4,
-                    paranoia_hidden_stats = $5,
-                    paranoia_hidden_lists = $6
+                    show_slug_icons = $5,
+                    paranoia_hidden_stats = $6,
+                    paranoia_hidden_lists = $7
                 WHERE id = $1
             "#,
             user_id,
             settings.css_sheet_name,
             settings.irc_site_embed_enabled,
             settings.show_upload_method,
+            settings.show_slug_icons,
             &settings.paranoia_hidden_stats as &[DisplayableUserStats],
             &settings.paranoia_hidden_lists as &[HideableUserList]
         )

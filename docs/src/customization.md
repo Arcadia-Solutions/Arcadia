@@ -46,7 +46,7 @@ The favicon is replaced by adding `frontend/public/favicon.ico`.
 
 ## Custom Icons (SVG Overrides)
 
-Arcadia allows overriding any PrimeIcon across the frontend with a custom SVG file.
+Arcadia allows overriding any PrimeIcon across the frontend with a custom SVG file. The icons Arcadia bundles in addition to PrimeIcons (in `frontend/src/assets/icons/`, such as `cd` or `vinyl` for the edition sources) are overridden the same way.
 
 To replace an icon, place your `.svg` file into `frontend/src/assets/custom-icons/` matching the PrimeIcon name without the `pi-` prefix:
 

@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 
 import { defineConfig, type Plugin } from 'vite'
 import { primeTrimPlugin } from './vite-plugins/prime-trim'
@@ -51,15 +51,20 @@ const publicRatingWebsites = [
 
 const customIconsPlugin = (): Plugin => {
   const virtualModuleId = 'virtual:custom-icons.css'
-  const customIconsDir = resolve(__dirname, 'src/assets/custom-icons')
+  // icons shipped with Arcadia, the instance's custom icons come after them to override them
+  const iconsDirs = [resolve(__dirname, 'src/assets/icons'), resolve(__dirname, 'src/assets/custom-icons')]
 
-  const generateCss = (): string => {
-    if (!existsSync(customIconsDir)) return ''
-    const files = readdirSync(customIconsDir).filter((f) => f.endsWith('.svg'))
-    return files
-      .map((file) => {
-        const name = file.replace(/\.svg$/, '')
-        const svgContent = readFileSync(resolve(customIconsDir, file), 'utf8')
+  const generateCss = (): string =>
+    iconsDirs
+      .filter((dir) => existsSync(dir))
+      .flatMap((dir) =>
+        readdirSync(dir)
+          .filter((f) => f.endsWith('.svg'))
+          .map((file) => resolve(dir, file)),
+      )
+      .map((path) => {
+        const name = basename(path, '.svg')
+        const svgContent = readFileSync(path, 'utf8')
         const dataUri = `data:image/svg+xml;utf8,${encodeURIComponent(svgContent)}`
         return `
 .pi.pi-${name}:before,
@@ -75,7 +80,6 @@ const customIconsPlugin = (): Plugin => {
 }`
       })
       .join('\n')
-  }
 
   return {
     name: 'arcadia-custom-icons',
@@ -87,9 +91,9 @@ const customIconsPlugin = (): Plugin => {
       if (id === virtualModuleId) return generateCss() || '/* no custom icons */'
     },
     configureServer(server) {
-      server.watcher.add(customIconsDir)
+      server.watcher.add(iconsDirs)
       server.watcher.on('all', (_event, path) => {
-        if (path.startsWith(customIconsDir)) {
+        if (iconsDirs.some((dir) => path.startsWith(dir))) {
           const mod = server.moduleGraph.getModuleById(virtualModuleId)
           if (mod) server.moduleGraph.invalidateModule(mod)
         }

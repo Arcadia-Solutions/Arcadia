@@ -48,6 +48,7 @@ const initialState: User = {
   highest_streak: 0,
   irc_site_embed_enabled: true,
   show_upload_method: false,
+  show_slug_icons: true,
   irc_password: null,
 }
 

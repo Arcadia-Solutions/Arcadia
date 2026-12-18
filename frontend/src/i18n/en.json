@@ -895,6 +895,7 @@
     "css_sheet": "CSS Sheet",
     "change_css_sheet": "Change CSS Sheet",
     "show_upload_method": "Show upload method in torrent details",
+    "show_slug_icons": "Show the source and format of editions as icons instead of text",
     "edit_css_sheet": "Edit CSS Sheet",
     "save": "Save settings",
     "saved": "Settings saved",

@@ -254,6 +254,8 @@ CREATE TABLE users (
     irc_password VARCHAR(255),
     irc_site_embed_enabled BOOLEAN NOT NULL DEFAULT TRUE,
     show_upload_method BOOLEAN NOT NULL DEFAULT FALSE,
+    -- shows the source and format of the editions as icons in their slugs, as colored text otherwise
+    show_slug_icons BOOLEAN NOT NULL DEFAULT TRUE,
     -- paranoia settings: information the user does not want other users to see
     paranoia_hidden_stats displayable_user_stats_enum[] NOT NULL DEFAULT '{}',
     paranoia_hidden_lists displayable_user_lists_enum[] NOT NULL DEFAULT '{}',

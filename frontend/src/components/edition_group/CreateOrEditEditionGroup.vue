@@ -56,14 +56,7 @@
       </div>
       <div v-if="titleGroup.content_type == 'book'">
         <FloatLabel>
-          <Select
-            v-model="editionGroupForm.book_format"
-            inputId="book_format"
-            :options="['ebook', 'audiobook']"
-            size="small"
-            name="book_format"
-            class="select"
-          />
+          <BookFormatSelect v-model="editionGroupForm.book_format" inputId="book_format" name="book_format" class="select" />
           <label for="book_format">{{ t('edition_group.format') }}</label>
         </FloatLabel>
         <Message v-if="$form.book_format?.invalid" severity="error" size="small" variant="simple">
@@ -72,7 +65,7 @@
       </div>
       <div>
         <FloatLabel>
-          <Select v-model="editionGroupForm.source" inputId="source" :options="getSources(titleGroup.content_type)" class="select" size="small" name="source" />
+          <SourceSelect v-model="editionGroupForm.source" inputId="source" :options="getSources(titleGroup.content_type)" class="select" name="source" />
           <label for="source">{{ t('edition_group.source') }}</label>
         </FloatLabel>
         <Message v-if="$form.source?.invalid" severity="error" size="small" variant="simple">
@@ -146,7 +139,8 @@ import { onMounted, ref, computed, nextTick } from 'vue'
 import FloatLabel from 'primevue/floatlabel'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
-import Select from 'primevue/select'
+import SourceSelect from './SourceSelect.vue'
+import BookFormatSelect from './BookFormatSelect.vue'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import Message from 'primevue/message'

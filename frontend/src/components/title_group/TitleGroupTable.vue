@@ -35,7 +35,7 @@
     <template #groupheader="slotProps" v-if="groupBy !== undefined">
       <div class="edition-group-header">
         <template v-if="groupBy === 'edition_group_id'">
-          {{ getEditionGroupSlugById(slotProps.data.edition_group_id) }}
+          <EditionGroupSlug :editionGroup="getEditionGroupById(slotProps.data.edition_group_id)" />
           <i
             v-if="
               showActionBtns &&
@@ -194,7 +194,8 @@ import DeleteTorrentDialog from '../torrent/DeleteTorrentDialog.vue'
 import Dialog from 'primevue/dialog'
 import { downloadTorrent } from '@/services/api/torrentService'
 import { useRoute } from 'vue-router'
-import { bytesToReadable, getEditionGroupForm, getEditionGroupSlug } from '@/services/helpers'
+import { bytesToReadable, getEditionGroupForm } from '@/services/helpers'
+import EditionGroupSlug from '@/components/edition_group/EditionGroupSlug.vue'
 import { useI18n } from 'vue-i18n'
 import CreateOrEditTorrent from '../torrent/CreateOrEditTorrent.vue'
 import CreateOrEditEditionGroup from '../edition_group/CreateOrEditEditionGroup.vue'
@@ -426,10 +427,6 @@ const getEditionGroupById = (editionGroupId: number): EditionGroupInfoLite => {
 const getEditionGroupCreatorIdById = (editionGroupId: number): number | undefined => {
   const editionGroup = editionGroupMap.value.get(editionGroupId)
   return editionGroup && isEditionGroupHierarchy(editionGroup) ? editionGroup.created_by_id : undefined
-}
-const getEditionGroupSlugById = (editionGroupId: number): string => {
-  const editionGroup = getEditionGroupById(editionGroupId)
-  return editionGroup ? getEditionGroupSlug(editionGroup) : ''
 }
 
 onMounted(() => {

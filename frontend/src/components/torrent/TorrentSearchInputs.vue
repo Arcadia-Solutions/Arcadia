@@ -122,17 +122,11 @@
             <label for="edition_group_name">{{ t('edition_group.name') }}</label>
           </FloatLabel>
           <FloatLabel>
-            <MultiSelect v-model="searchForm.edition_group_source" :options="sourceOptions" size="small" input-id="sourceSelect" class="multiselect" />
+            <SourceSelect multiple v-model="searchForm.edition_group_source" :options="sourceOptions" input-id="sourceSelect" class="multiselect" />
             <label for="sourceSelect">{{ t('edition_group.source') }}</label>
           </FloatLabel>
           <FloatLabel v-if="bookFormatFilterAvailable || searchForm.edition_group_book_format?.length">
-            <MultiSelect
-              v-model="searchForm.edition_group_book_format"
-              :options="Object.values(BookFormat)"
-              size="small"
-              input-id="bookFormatSelect"
-              class="multiselect"
-            />
+            <BookFormatSelect multiple v-model="searchForm.edition_group_book_format" input-id="bookFormatSelect" class="multiselect" />
             <label for="bookFormatSelect">{{ t('edition_group.format') }}</label>
           </FloatLabel>
           <FloatLabel v-if="bookFormatFilterAvailable || searchForm.edition_group_isbn_13">
@@ -227,6 +221,8 @@ import { useRouter } from 'vue-router'
 import { searchTitleGroupTagsLite, TorrentSearchOrderByColumn, type TitleGroupTagLite, type TorrentSearch, type UserLite } from '@/services/api-schema'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
 import { getOrderByDirectionOptions, getSelectableVideoResolutions, getSources, getLanguages, selectableCategories } from '@/services/helpers'
+import SourceSelect from '@/components/edition_group/SourceSelect.vue'
+import BookFormatSelect from '@/components/edition_group/BookFormatSelect.vue'
 import { BookFormat, ContentType, Source, type TitleGroupCategory } from '@/services/api-schema'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { enabledContentTypes, publicRatingWebsites, singleContentType } from '@/config'

@@ -1,9 +1,7 @@
 <template>
-  <span v-if="sortedBy !== 'edition'">
-    <span v-for="(item, itemIndex) in [editionGroup.source, editionGroup.name].filter((property) => property !== null)" :key="itemIndex">
-      <span class="slash" v-if="itemIndex > 0"> / </span>
-      <span>{{ item }}</span>
-    </span>
+  <span v-if="sortedBy !== 'edition'" class="inline-flex align-items-center gap-1">
+    <EditionGroupIcons :editionGroup :followedByText="!!editionGroup.name" />
+    <span v-if="editionGroup.name">{{ editionGroup.name }}</span>
     <span class="m-2">|</span>
   </span>
 
@@ -64,6 +62,7 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
+import EditionGroupIcons from '@/components/edition_group/EditionGroupIcons.vue'
 import type { EditionGroupInfoLite, TorrentHierarchyLite } from '@/services/api-schema'
 
 const { t } = useI18n()

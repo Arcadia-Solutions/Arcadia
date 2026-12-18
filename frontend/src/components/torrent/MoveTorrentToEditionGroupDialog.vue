@@ -4,12 +4,16 @@
       <Select
         v-model="selectedEditionGroupId"
         :options="availableEditionGroups"
-        optionLabel="label"
-        optionValue="value"
+        optionValue="id"
         inputId="target-edition-group"
         size="small"
         class="select-edition-group"
-      />
+      >
+        <template #value="slotProps">
+          <EditionGroupSlug v-if="slotProps.value" :editionGroup="availableEditionGroups.find((eg) => eg.id === slotProps.value)!" />
+        </template>
+        <template #option="slotProps"><EditionGroupSlug :editionGroup="slotProps.option" /></template>
+      </Select>
       <label for="target-edition-group">{{ t('torrent.target_edition_group') }}</label>
     </FloatLabel>
     <Button :label="t('general.confirm')" size="small" :loading="loading" :disabled="!selectedEditionGroupId" @click="moveTorrent()" />
@@ -18,7 +22,7 @@
 
 <script setup lang="ts">
 import { moveTorrentToEditionGroup } from '@/services/api-schema'
-import { getEditionGroupSlug } from '@/services/helpers'
+import EditionGroupSlug from '@/components/edition_group/EditionGroupSlug.vue'
 import FloatLabel from 'primevue/floatlabel'
 import Select from 'primevue/select'
 import Button from 'primevue/button'
@@ -41,14 +45,7 @@ const emit = defineEmits<{
 const selectedEditionGroupId = ref<number | null>(null)
 const loading = ref(false)
 
-const availableEditionGroups = computed(() =>
-  props.editionGroups
-    .filter((eg) => eg.id !== props.currentEditionGroupId)
-    .map((eg) => ({
-      label: getEditionGroupSlug(eg),
-      value: eg.id,
-    })),
-)
+const availableEditionGroups = computed(() => props.editionGroups.filter((eg) => eg.id !== props.currentEditionGroupId))
 
 const moveTorrent = () => {
   if (!selectedEditionGroupId.value) return

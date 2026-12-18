@@ -65,6 +65,7 @@ pub struct User {
     pub irc_password: Option<String>,
     pub irc_site_embed_enabled: bool,
     pub show_upload_method: bool,
+    pub show_slug_icons: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::Type, ToSchema, PartialEq, Eq)]
@@ -553,6 +554,7 @@ pub struct UserSettings {
     pub css_sheet_name: String,
     pub irc_site_embed_enabled: bool,
     pub show_upload_method: bool,
+    pub show_slug_icons: bool,
     pub paranoia_hidden_stats: Vec<DisplayableUserStats>,
     pub paranoia_hidden_lists: Vec<HideableUserList>,
 }

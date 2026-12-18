@@ -10,9 +10,9 @@
         class="select-existing-edition"
       >
         <template #value="slotProps">
-          <span v-if="slotProps.value">{{ getEditionGroupSlug(slotProps.value) }}</span>
+          <EditionGroupSlug v-if="slotProps.value" :editionGroup="slotProps.value" />
         </template>
-        <template #option="slotProps">{{ getEditionGroupSlug(slotProps.option) }}</template>
+        <template #option="slotProps"><EditionGroupSlug :editionGroup="slotProps.option" /></template>
       </Select>
       <label for="edition_group">{{ t('torrent.edition') }}</label>
     </FloatLabel>
@@ -36,7 +36,7 @@ import Select from 'primevue/select'
 import Button from 'primevue/button'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import CreateOrEditEditionGroup from './CreateOrEditEditionGroup.vue'
-import { getEditionGroupSlug } from '@/services/helpers'
+import EditionGroupSlug from './EditionGroupSlug.vue'
 import { useI18n } from 'vue-i18n'
 import { createEditionGroup, type EditionGroup, type EditionGroupInfoLite, type UserCreatedEditionGroup } from '@/services/api-schema'
 

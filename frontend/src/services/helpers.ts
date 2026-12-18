@@ -9,7 +9,6 @@ import {
   type EditionGroupHierarchy,
   type TorrentHierarchy,
   type UserCreatedEditionGroup,
-  type EditionGroupInfoLite,
   type RatingIcon,
   Extras,
   Features,
@@ -153,35 +152,6 @@ export const getOrderByDirectionOptions = (t: (key: string) => string) => [
   { label: t('general.ascending'), value: OrderByDirection.Asc },
   { label: t('general.descending'), value: OrderByDirection.Desc },
 ]
-export const getEditionGroupSlug = (editionGroup: EditionGroupInfoLite): string => {
-  const attributes: (string | null)[] = []
-
-  const formatReleaseDate = (date: string, onlyYearKnown: boolean): string => {
-    if (onlyYearKnown) {
-      return date.substring(0, 4)
-    }
-    return date
-  }
-
-  attributes.push(editionGroup.release_date ? formatReleaseDate(editionGroup.release_date, editionGroup.release_date_only_year_known) : null)
-  if (editionGroup.name) {
-    attributes.push(editionGroup.name)
-  }
-  const { book_format, record_label, catalogue_number, isbn_13, location } = getEditionGroupAttributes(editionGroup.details)
-  for (const attribute of [book_format, record_label, catalogue_number, isbn_13, editionGroup.source, location]) {
-    if (attribute) {
-      attributes.push(attribute)
-    }
-  }
-  if (editionGroup.distributor) {
-    attributes.push(editionGroup.distributor)
-  }
-
-  const first = attributes[0]
-  const rest = attributes.slice(1).join(' / ')
-  // release_date isn't always mandatory
-  return `${first ? first + ' - ' : ''}${rest}`
-}
 // same as MediaKind::retain_features in the backend
 export const getFeatures = (mediaKind: MediaKind): Features[] => {
   switch (mediaKind) {
@@ -216,6 +186,32 @@ export const selectableCategories: Record<ContentType, TitleGroupCategory[]> = {
 export const getCollageCategories = (): CollageCategory[] => {
   return [CollageCategory.External, CollageCategory.Personal, CollageCategory.StaffPicks, CollageCategory.Theme]
 }
+// the icons are in src/assets/icons, each one has its own color to tell them apart at a glance
+export const sourceIcons: Record<Source, { icon: string; color: string }> = {
+  CD: { icon: 'pi-cd', color: 'var(--p-cyan-400)' },
+  SACD: { icon: 'pi-sacd', color: 'var(--p-teal-400)' },
+  DVD: { icon: 'pi-dvd', color: 'var(--p-purple-400)' },
+  'Blu-Ray': { icon: 'pi-bluray', color: 'var(--p-blue-600)' },
+  'HD-DVD': { icon: 'pi-hd-dvd', color: 'var(--p-red-400)' },
+  LaserDisc: { icon: 'pi-laserdisc', color: 'var(--p-amber-400)' },
+  Vinyl: { icon: 'pi-vinyl', color: 'var(--p-pink-400)' },
+  Cassette: { icon: 'pi-cassette', color: 'var(--p-orange-400)' },
+  DAT: { icon: 'pi-dat', color: 'var(--p-yellow-400)' },
+  VHS: { icon: 'pi-vhs', color: 'var(--p-rose-400)' },
+  Web: { icon: 'pi-world', color: 'var(--p-sky-300)' },
+  Soundboard: { icon: 'pi-soundboard', color: 'var(--p-lime-400)' },
+  HDTV: { icon: 'pi-tv', color: 'var(--p-indigo-400)' },
+  PDTV: { icon: 'pi-tv-old', color: 'var(--p-violet-400)' },
+  TV: { icon: 'pi-tv-old', color: 'var(--p-fuchsia-400)' },
+  Mixed: { icon: 'pi-stack', color: 'var(--p-zinc-400)' },
+  'Physical Book': { icon: 'pi-physical-book', color: 'var(--p-emerald-400)' },
+  Unknown: { icon: 'pi-help-circle', color: 'var(--p-slate-400)' },
+}
+export const bookFormatIcons: Record<BookFormat, { icon: string; color: string }> = {
+  ebook: { icon: 'pi-ebook', color: 'var(--p-green-400)' },
+  audiobook: { icon: 'pi-audiobook', color: 'var(--p-rose-400)' },
+}
+export const iconAttributes = ({ icon, color }: { icon: string; color: string }) => ({ class: `pi ${icon}`, style: { color } })
 export const getSources = (contentType: ContentType): Source[] => {
   const sources: Source[] = [Source.Web]
   switch (contentType) {

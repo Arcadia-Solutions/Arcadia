@@ -63,6 +63,7 @@
                 "remove_user_warning",
                 "edit_user",
                 "generate_reset_password_token",
+                "disable_user_two_factor_authentication",
                 "create_wiki_article",
                 "edit_wiki_article",
                 "link_similar_wiki_articles",

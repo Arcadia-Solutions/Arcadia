@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                INSERT INTO users (username, email, password_hash, registered_from_ip, passkey, class_name, css_sheet_name, permissions, max_snatches_per_day, uploaded, downloaded, bonus_points, freeleech_tokens)\n                SELECT $1, $2, $3, $4, $5, $6, $7, uc.new_permissions, uc.max_snatches_per_day, $8, $9, $10, $11\n                FROM user_classes uc\n                WHERE uc.name = $6::VARCHAR(30)\n                RETURNING id, username, avatar, email, password_hash, registered_from_ip, created_at,\n                          description, uploaded, real_uploaded, downloaded, real_downloaded, last_seen,\n                          class_name, class_locked, permissions as \"permissions: Vec<UserPermission>\",\n                          title_groups, edition_groups, torrents, forum_posts, forum_threads,\n                          title_group_comments, title_group_ratings, request_comments, artist_comments, seeding, leeching,\n                          snatched, seeding_size, requests_filled, collages_started, requests_voted,\n                          average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,\n                          warned, banned, passkey, css_sheet_name, current_streak,\n                          highest_streak, custom_title, max_snatches_per_day,\n                          irc_password, irc_site_embed_enabled, show_upload_method\n            ",
+  "query": "\n                SELECT id, username, avatar, email, password_hash, registered_from_ip, created_at,\n                       description, uploaded, real_uploaded, downloaded, real_downloaded, last_seen,\n                       class_name, class_locked, permissions as \"permissions: Vec<UserPermission>\",\n                       title_groups, edition_groups, torrents, forum_posts, forum_threads,\n                       title_group_comments, title_group_ratings, request_comments, artist_comments, seeding, leeching,\n                       snatched, seeding_size, requests_filled, collages_started, requests_voted,\n                       average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,\n                       warned, banned, passkey, css_sheet_name, current_streak,\n                       highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons\n                FROM users\n                WHERE username = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -232,6 +232,7 @@
                       "remove_user_warning",
                       "edit_user",
                       "generate_reset_password_token",
+                      "disable_user_two_factor_authentication",
                       "create_wiki_article",
                       "edit_wiki_article",
                       "link_similar_wiki_articles",
@@ -656,21 +657,22 @@
             "name": "show_upload_method"
           }
         }
+      },
+      {
+        "ordinal": 48,
+        "name": "show_slug_icons",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "show_slug_icons"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
-        "Varchar",
-        "Varchar",
-        "Varchar",
-        "Inet",
-        "Varchar",
-        "Varchar",
-        "Varchar",
-        "Int8",
-        "Int8",
-        "Int8",
-        "Int4"
+        "Text"
       ]
     },
     "nullable": [
@@ -721,8 +723,9 @@
       true,
       true,
       false,
+      false,
       false
     ]
   },
-  "hash": "97c22b08f632d5687c8758057d2adbe1776c08847ee8318b38abe54c36cac289"
+  "hash": "a73bf89a082f273e5b3022756265ec1348324a5908436436166e17f9f4fa17c1"
 }

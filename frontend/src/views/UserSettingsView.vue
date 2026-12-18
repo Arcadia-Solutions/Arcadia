@@ -16,6 +16,10 @@
         <Checkbox v-model="updatedSettings.show_upload_method" name="show_upload_method" :binary="true" inputId="show_upload_method" class="mr-1" />
         <label for="show_upload_method">{{ t('user_settings.show_upload_method') }}</label>
       </div>
+      <div class="line mt-2">
+        <Checkbox v-model="updatedSettings.show_slug_icons" name="show_slug_icons" :binary="true" inputId="show_slug_icons" class="mr-1" />
+        <label for="show_slug_icons">{{ t('user_settings.show_slug_icons') }}</label>
+      </div>
     </ContentContainer>
     <ContentContainer :container-title="t('user_settings.security')">
       <div class="line">
@@ -228,6 +232,7 @@ const saveSettings = () => {
     // the settings that are also part of the user are read from the user store everywhere else
     userStore.irc_site_embed_enabled = savedSettings.irc_site_embed_enabled
     userStore.show_upload_method = savedSettings.show_upload_method
+    userStore.show_slug_icons = savedSettings.show_slug_icons
     if (cssSheetChanged) {
       router.push({ query: { saved: 'true' } }).then(() => {
         router.go(0)

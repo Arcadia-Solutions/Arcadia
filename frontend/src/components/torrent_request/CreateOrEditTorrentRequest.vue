@@ -24,12 +24,12 @@
           </div>
           <div>
             <FloatLabel>
-              <MultiSelect
+              <SourceSelect
+                multiple
                 v-model="torrentRequestForm.source"
                 inputId="source"
                 :options="getSources(titleGroupStore.content_type)"
                 class="select"
-                size="small"
                 display="chip"
                 filter
                 name="source"
@@ -42,14 +42,7 @@
           </div>
           <div v-if="titleGroupStore.content_type === ContentType.Book">
             <FloatLabel>
-              <Select
-                v-model="torrentRequestForm.book_format"
-                inputId="book_format"
-                :options="['ebook', 'audiobook']"
-                size="small"
-                name="book_format"
-                class="select"
-              />
+              <BookFormatSelect v-model="torrentRequestForm.book_format" inputId="book_format" name="book_format" class="select" />
               <label for="book_format">{{ t('edition_group.format') }}</label>
             </FloatLabel>
             <Message v-if="$form.book_format?.invalid" severity="error" size="small" variant="simple">
@@ -275,7 +268,8 @@ import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
 import Button from 'primevue/button'
 import MultiSelect from 'primevue/multiselect'
-import Select from 'primevue/select'
+import SourceSelect from '@/components/edition_group/SourceSelect.vue'
+import BookFormatSelect from '@/components/edition_group/BookFormatSelect.vue'
 import Message from 'primevue/message'
 import { type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import { Form } from '@primevue/forms'

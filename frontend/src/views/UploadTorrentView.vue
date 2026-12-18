@@ -48,7 +48,7 @@
         <AccordionPanel value="0" :disabled="editionGroupDisabled || !titleGroupDisabled">
           <AccordionHeader>
             <span>
-              {{ t('torrent.edition') }}<span v-if="editionGroup" class="bold">: {{ getEditionGroupSlug(editionGroup) }}</span>
+              {{ t('torrent.edition') }}<span v-if="editionGroup" class="bold">: <EditionGroupSlug :editionGroup="editionGroup" /></span>
             </span>
           </AccordionHeader>
           <AccordionContent>
@@ -91,7 +91,8 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import TitleGroupSlimHeader from '@/components/title_group/TitleGroupSlimHeader.vue'
 import { onMounted } from 'vue'
-import { getEditionGroupSlug, formatBp } from '@/services/helpers'
+import { formatBp } from '@/services/helpers'
+import EditionGroupSlug from '@/components/edition_group/EditionGroupSlug.vue'
 import CreateOrSelectTitleGroup from '@/components/title_group/CreateOrSelectTitleGroup.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import ContentContainer from '@/components/ContentContainer.vue'

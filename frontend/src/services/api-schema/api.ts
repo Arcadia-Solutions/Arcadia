@@ -5478,6 +5478,7 @@ export interface User {
     'requests_voted': number;
     'seeding': number;
     'seeding_size': number;
+    'show_slug_icons': boolean;
     'show_upload_method': boolean;
     'snatched': number;
     'title_group_comments': number;
@@ -6271,6 +6272,7 @@ export interface UserSettings {
     'irc_site_embed_enabled': boolean;
     'paranoia_hidden_lists': Array<HideableUserList>;
     'paranoia_hidden_stats': Array<DisplayableUserStats>;
+    'show_slug_icons': boolean;
     'show_upload_method': boolean;
 }
 /**
@@ -6281,6 +6283,7 @@ export interface UserSettingsResponse {
     'irc_site_embed_enabled': boolean;
     'paranoia_hidden_lists': Array<HideableUserList>;
     'paranoia_hidden_stats': Array<DisplayableUserStats>;
+    'show_slug_icons': boolean;
     'show_upload_method': boolean;
     /**
      * Amount of torrents the user uploaded anonymously. The anonymity of the uploaded torrents is changed with the dedicated endpoint.

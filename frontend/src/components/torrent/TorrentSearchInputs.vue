@@ -118,6 +118,10 @@
             <label for="categorySelect">{{ t('general.category') }}</label>
           </FloatLabel>
           <FloatLabel>
+            <InputText size="small" v-model="searchForm.edition_group_name" name="edition_group_name" />
+            <label for="edition_group_name">{{ t('edition_group.name') }}</label>
+          </FloatLabel>
+          <FloatLabel>
             <MultiSelect v-model="searchForm.edition_group_source" :options="sourceOptions" size="small" input-id="sourceSelect" class="multiselect" />
             <label for="sourceSelect">{{ t('edition_group.source') }}</label>
           </FloatLabel>
@@ -260,6 +264,7 @@ const searchForm = ref<TorrentSearch>({
   title_group_include_empty_groups: false,
   title_group_content_type: [],
   title_group_category: [],
+  edition_group_name: null,
   edition_group_source: [],
   edition_group_book_format: [],
   edition_group_isbn_13: null,
@@ -419,6 +424,7 @@ const advancedFields: (keyof TorrentSearch)[] = [
   'torrent_created_by_username',
   'title_group_content_type',
   'title_group_category',
+  'edition_group_name',
   'edition_group_source',
   'edition_group_book_format',
   'edition_group_isbn_13',

@@ -41,6 +41,7 @@ const parseBoolParam = (param: LocationQueryValue | LocationQueryValue[] | undef
 export const torrentSearchFromQuery = (query: LocationQuery, defaults: Pick<TorrentSearch, 'page_size' | 'order_by_column'>): TorrentSearch => ({
   title_group_name: query.title_group_name?.toString() ?? '',
   title_group_tags: query.title_group_tags?.toString() || null,
+  edition_group_name: query.edition_group_name?.toString() || null,
   edition_group_isbn_13: query.edition_group_isbn_13?.toString() || null,
   page: query.page ? parseInt(routeValue(query.page)) : 1,
   page_size: query.page_size ? parseInt(routeValue(query.page_size)) : defaults.page_size,

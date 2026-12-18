@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id,\n                title_group_id,\n                name,\n                release_date,\n                release_date_only_year_known,\n                distributor,\n                covers,\n                source AS \"source: _\",\n                (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)\n                    AS \"details!: EditionGroupDetails\",\n                '[]'::jsonb AS \"torrents!: _\"\n            FROM edition_groups\n            WHERE title_group_id = ANY($1)\n            AND (CARDINALITY($2::source_enum[]) = 0 OR source = ANY($2))\n            AND (CARDINALITY($3::book_format_enum[]) = 0 OR book_format = ANY($3))\n            AND ($4::TEXT IS NULL OR isbn_13 = $4)\n            ",
+  "query": "\n            SELECT\n                id,\n                title_group_id,\n                name,\n                release_date,\n                release_date_only_year_known,\n                distributor,\n                covers,\n                source AS \"source: _\",\n                (SELECT to_jsonb(c) FROM edition_group_details_columns c WHERE c.id = edition_groups.id)\n                    AS \"details!: EditionGroupDetails\",\n                '[]'::jsonb AS \"torrents!: _\"\n            FROM edition_groups\n            WHERE title_group_id = ANY($1)\n            AND (CARDINALITY($2::source_enum[]) = 0 OR source = ANY($2))\n            AND (CARDINALITY($3::book_format_enum[]) = 0 OR book_format = ANY($3))\n            AND ($4::TEXT IS NULL OR isbn_13 = $4)\n            AND ($5::TEXT IS NULL OR name ILIKE '%' || $5 || '%' ESCAPE '\\')\n            ",
   "describe": {
     "columns": [
       {
@@ -185,6 +185,7 @@
             }
           }
         },
+        "Text",
         "Text"
       ]
     },
@@ -201,5 +202,5 @@
       null
     ]
   },
-  "hash": "a49449954181ee4a1b38d6c8319c6ba85eaca76f99b1c60362e63df9e61ae1c2"
+  "hash": "7d2327345c81bea206245b0c56b1efc00bb0e06407fe67db9686cc85f4277077"
 }

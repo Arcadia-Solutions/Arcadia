@@ -748,6 +748,7 @@ pub struct TorrentSearch {
     pub title_group_tags: Option<String>,
     pub title_group_include_empty_groups: bool,
     // edition group fields
+    pub edition_group_name: Option<String>,
     #[serde(default)]
     pub edition_group_source: Vec<Source>,
     #[serde(default)]
@@ -783,6 +784,14 @@ pub struct TorrentSearch {
 }
 
 impl TorrentSearch {
+    /// The trimmed searched edition group name, `None` when there is none
+    pub fn edition_group_name_filter(&self) -> Option<&str> {
+        self.edition_group_name
+            .as_deref()
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+    }
+
     /// The searched isbn-13 in the form it is stored in, `None` when there is none
     pub fn isbn_13_filter(&self) -> Option<String> {
         self.edition_group_isbn_13

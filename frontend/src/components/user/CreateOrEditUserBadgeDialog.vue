@@ -199,6 +199,7 @@ const defaultTorrentSearch = (): TorrentSearch => ({
   title_group_include_empty_groups: false,
   title_group_content_type: [],
   title_group_category: [],
+  edition_group_name: null,
   edition_group_source: [],
   edition_group_book_format: [],
   edition_group_isbn_13: null,

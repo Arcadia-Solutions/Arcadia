@@ -62,6 +62,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         title_group_include_empty_groups: false,
         title_group_content_type: Vec::new(),
         title_group_category: Vec::new(),
+        edition_group_name: None,
         edition_group_source: Vec::new(),
         edition_group_book_format: Vec::new(),
         edition_group_isbn_13: None,

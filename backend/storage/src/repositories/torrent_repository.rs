@@ -914,6 +914,7 @@ impl ConnectionPool {
                 AND (CARDINALITY($17::source_enum[]) = 0 OR eg.source = ANY($17))
                 AND (CARDINALITY($26::book_format_enum[]) = 0 OR eg.book_format = ANY($26))
                 AND ($27::TEXT IS NULL OR eg.isbn_13 = $27)
+                AND ($28::TEXT IS NULL OR eg.name ILIKE '%' || $28 || '%' ESCAPE '\')
                 AND (CARDINALITY($18::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($18))
                 AND (CARDINALITY($19::language_enum[]) = 0 OR t.languages && $19)
                 AND ($20::INT IS NULL OR EXISTS (
@@ -967,7 +968,8 @@ impl ConnectionPool {
             form.torrent_trumpable,
             form.order_by_public_rating_domain,
             form.edition_group_book_format.as_slice() as &[BookFormat],
-            form.isbn_13_filter()
+            form.isbn_13_filter(),
+            form.edition_group_name_filter()
         )
         .fetch_one(&self.pool)
         .await
@@ -1118,6 +1120,7 @@ impl ConnectionPool {
             title_group_include_empty_groups: false,
             title_group_content_type: Vec::new(),
             title_group_category: Vec::new(),
+            edition_group_name: None,
             edition_group_source: Vec::new(),
             edition_group_book_format: Vec::new(),
             edition_group_isbn_13: None,
@@ -1178,11 +1181,13 @@ impl ConnectionPool {
             AND (CARDINALITY($2::source_enum[]) = 0 OR source = ANY($2))
             AND (CARDINALITY($3::book_format_enum[]) = 0 OR book_format = ANY($3))
             AND ($4::TEXT IS NULL OR isbn_13 = $4)
+            AND ($5::TEXT IS NULL OR name ILIKE '%' || $5 || '%' ESCAPE '\')
             "#,
             &title_group_ids,
             form.edition_group_source.as_slice() as &[Source],
             form.edition_group_book_format.as_slice() as &[BookFormat],
-            form.isbn_13_filter()
+            form.isbn_13_filter(),
+            form.edition_group_name_filter()
         )
         .fetch_all(&self.pool)
         .await?;

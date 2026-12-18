@@ -555,6 +555,7 @@
   "edition_group": {
     "edition_group": "Edition group | Edition groups",
     "new_edition": "New edition",
+    "name": "Edition name",
     "name_hint": "e.g. \"deluxe edition\", \"director's cut\"",
     "distributor": "Distributor",
     "label": "Label",

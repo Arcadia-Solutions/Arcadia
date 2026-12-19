@@ -31,6 +31,22 @@
         <Button :label="t('user_settings.manage_api_keys')" size="small" class="ml-1" @click="apiKeysDialogVisible = true" />
       </div>
       <div class="line mt-2">
+        {{ t('user_settings.two_factor_authentication') }}:
+        <Button
+          :label="
+            !userStore.two_factor_authentication_enabled
+              ? t('user_settings.enable_two_factor_authentication')
+              : publicSettings.two_factor_authentication_required
+                ? t('user_settings.reset_two_factor_authentication')
+                : t('user_settings.disable_two_factor_authentication')
+          "
+          size="small"
+          :severity="userStore.two_factor_authentication_enabled ? 'warn' : undefined"
+          class="ml-1"
+          @click="userStore.two_factor_authentication_enabled ? (twoFactorAuthenticationDialogVisible = true) : goToTwoFactorAuthenticationSetup()"
+        />
+      </div>
+      <div class="line mt-2">
         {{ t('user_settings.passkey') }}:
         <Button :label="t('user_settings.reset_passkey')" size="small" severity="warn" class="ml-1" @click="resetPasskeyDialogVisible = true" />
       </div>
@@ -131,6 +147,19 @@
       <Button :label="t('general.confirm')" severity="warn" size="small" :loading="resettingPasskey" @click="confirmResetPasskey" />
     </template>
   </Dialog>
+  <Dialog
+    :closeOnEscape="!disablingTwoFactorAuthentication"
+    :closable="!disablingTwoFactorAuthentication"
+    modal
+    :header="t('user_settings.two_factor_authentication')"
+    v-model:visible="twoFactorAuthenticationDialogVisible"
+  >
+    <DisableTwoFactorAuthenticationDialog
+      v-if="twoFactorAuthenticationDialogVisible"
+      v-model:loading="disablingTwoFactorAuthentication"
+      @disabled="twoFactorAuthenticationDisabled"
+    />
+  </Dialog>
   <Dialog closeOnEscape modal :header="t('user_settings.api_keys')" v-model:visible="apiKeysDialogVisible">
     <ApiKeysDialog v-if="apiKeysDialogVisible" />
   </Dialog>
@@ -145,6 +174,7 @@ import CssSheetList from '@/components/CssSheetList.vue'
 import IrcAccountDialog from '@/components/user/IrcAccountDialog.vue'
 import ChangePasswordDialog from '@/components/user/ChangePasswordDialog.vue'
 import ApiKeysDialog from '@/components/user/ApiKeysDialog.vue'
+import DisableTwoFactorAuthenticationDialog from '@/components/user/DisableTwoFactorAuthenticationDialog.vue'
 import ParanoiaSettingsTable from '@/components/user/ParanoiaSettingsTable.vue'
 import { showToast } from '@/main'
 import { useRouter, useRoute } from 'vue-router'
@@ -161,7 +191,7 @@ const publicSettings = usePublicArcadiaSettingsStore()
 
 const initialSettings = ref<UserSettings>()
 const updatedSettings = ref<UserSettings>()
-// those amounts are only read, they are not saved with the settings
+// those values are only read, they are not saved with the settings
 const anonymousUploadedTorrents = ref(0)
 const nonAnonymousUploadedTorrents = ref(0)
 // anonymity awaiting the user's confirmation, `null` when the warning dialog is closed
@@ -172,6 +202,8 @@ const ircDialogVisible = ref(false)
 const ircPasswordVisible = ref(false)
 const changePasswordDialogVisible = ref(false)
 const apiKeysDialogVisible = ref(false)
+const twoFactorAuthenticationDialogVisible = ref(false)
+const disablingTwoFactorAuthentication = ref(false)
 const resetPasskeyDialogVisible = ref(false)
 const resettingPasskey = ref(false)
 
@@ -241,6 +273,17 @@ const saveSettings = () => {
       showToast('', t('user_settings.saved'), 'success', 3000)
     }
   })
+}
+
+const goToTwoFactorAuthenticationSetup = () => router.push({ path: '/two-factor-authentication-setup', query: { redirect: route.fullPath } })
+
+// when two factor authentication is required, disabling it resets it: the user has to set it up again
+const twoFactorAuthenticationDisabled = () => {
+  twoFactorAuthenticationDialogVisible.value = false
+  userStore.two_factor_authentication_enabled = false
+  if (publicSettings.two_factor_authentication_required) {
+    goToTwoFactorAuthenticationSetup()
+  }
 }
 
 onMounted(() => {

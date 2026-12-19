@@ -155,6 +155,9 @@ pub struct ArcadiaSettings {
     pub rating_icons: Vec<RatingIcon>,
     /// Shown before the user rating of a title group in the torrent search, e.g. "ACV: 47%".
     pub user_rating_label: String,
+    /// When enabled, users without two factor authentication are sent to its setup page until
+    /// they enable it, and cannot disable it anymore.
+    pub two_factor_authentication_required: bool,
 }
 
 /// The icon displayed next to the ratings greater than or equal to `minimum_rating`, up to the
@@ -210,6 +213,7 @@ pub struct PublicArcadiaSettings {
     pub uploads_disabled_message: Option<String>,
     pub rating_icons: Vec<RatingIcon>,
     pub user_rating_label: String,
+    pub two_factor_authentication_required: bool,
     /// set when an advent calendar is published and currently running
     pub running_advent_calendar_button_text: Option<String>,
 }

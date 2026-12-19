@@ -50,6 +50,7 @@ const initialState: User = {
   show_upload_method: false,
   show_slug_icons: true,
   irc_password: null,
+  two_factor_authentication_enabled: false,
 }
 
 export const useUserStore = defineStore('user', {

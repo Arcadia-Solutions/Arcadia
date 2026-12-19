@@ -66,6 +66,7 @@ pub struct User {
     pub irc_site_embed_enabled: bool,
     pub show_upload_method: bool,
     pub show_slug_icons: bool,
+    pub two_factor_authentication_enabled: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::Type, ToSchema, PartialEq, Eq)]
@@ -125,6 +126,7 @@ pub enum UserPermission {
     RemoveUserWarning,
     EditUser,
     GenerateResetPasswordToken,
+    DisableUserTwoFactorAuthentication,
     CreateWikiArticle,
     EditWikiArticle,
     LinkSimilarWikiArticles,
@@ -254,6 +256,15 @@ pub struct Login {
     pub username: String,
     pub password: String,
     pub remember_me: bool,
+    /// Required when the user enabled two factor authentication, ignored otherwise
+    pub two_factor_authentication: Option<TwoFactorAuthenticationCode>,
+}
+
+#[derive(Serialize, Deserialize, Debug, ToSchema)]
+pub struct TwoFactorAuthenticationCode {
+    /// current code of the TOTP app, or one of the recovery codes
+    pub code: String,
+    pub is_recovery_code: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, ToSchema)]

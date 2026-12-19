@@ -25,6 +25,7 @@ const initialState: PublicArcadiaSettings = {
   custom_footer: null,
   uploads_disabled: false,
   uploads_disabled_message: null,
+  two_factor_authentication_required: false,
   running_advent_calendar_button_text: null,
 }
 

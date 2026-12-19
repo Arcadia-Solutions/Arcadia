@@ -129,6 +129,7 @@ pub enum TestUser {
     DeleteUserEditChangeLog,
     LinkSimilarWikiArticles,
     GenerateResetPasswordToken,
+    DisableUserTwoFactorAuthentication,
     CreateUserBadge,
     DeleteUserBadge,
     EditUserBadge,
@@ -220,6 +221,7 @@ impl TestUser {
             TestUser::DeleteUserEditChangeLog => "user_del_edlog",
             TestUser::LinkSimilarWikiArticles => "user_link_wiki",
             TestUser::GenerateResetPasswordToken => "user_pwd_chg",
+            TestUser::DisableUserTwoFactorAuthentication => "user_2fa_off",
             TestUser::CreateUserBadge => "user_badge_crt",
             TestUser::DeleteUserBadge => "user_badge_del",
             TestUser::EditUserBadge => "user_badge_edt",
@@ -257,6 +259,7 @@ impl TestUser {
             username: username.into(),
             password: "test_password".into(),
             remember_me: true,
+            two_factor_authentication: None,
         }
     }
 }

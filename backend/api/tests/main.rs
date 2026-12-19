@@ -86,6 +86,7 @@ mod test_torrent_clients;
 mod test_torrent_report;
 mod test_torrent_request;
 mod test_torrent_stats;
+mod test_two_factor_authentication;
 mod test_unauthorized_access;
 mod test_user;
 mod test_user_applications;

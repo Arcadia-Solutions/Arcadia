@@ -356,6 +356,15 @@ const router = createRouter({
       component: () => import('../views/SubscriptionsView.vue'),
     },
     {
+      path: '/two-factor-authentication-setup',
+      name: 'TwoFactorAuthenticationSetup',
+      meta: {
+        documentTitle: 'Two factor authentication setup',
+        hideNavigation: true,
+      },
+      component: () => import('../views/TwoFactorAuthenticationSetupView.vue'),
+    },
+    {
       path: '/user-settings',
       name: 'UserSettings',
       meta: {

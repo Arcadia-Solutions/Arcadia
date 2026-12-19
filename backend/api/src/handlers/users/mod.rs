@@ -4,13 +4,17 @@ pub mod check_user_registration_ip;
 pub mod create_api_key;
 pub mod create_irc_account;
 pub mod create_password_reset_token;
+pub mod create_two_factor_authentication_secret;
 pub mod create_user_staff_note;
 pub mod delete_api_key;
 pub mod delete_user_staff_note;
+pub mod disable_two_factor_authentication;
+pub mod disable_user_two_factor_authentication;
 pub mod download_user_torrents;
 pub mod edit_user;
 pub mod edit_user_permissions;
 pub mod edit_user_staff_note;
+pub mod enable_two_factor_authentication;
 pub mod get_api_keys;
 pub mod get_me;
 pub mod get_user;
@@ -78,6 +82,12 @@ pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
     cfg.service(resource("/passkey").route(put().to(self::reset_passkey::exec::<R>)));
     cfg.service(resource("/password").route(put().to(self::change_user_password::exec::<R>)));
     cfg.service(
+        resource("/two-factor-authentication")
+            .route(post().to(self::create_two_factor_authentication_secret::exec::<R>))
+            .route(put().to(self::enable_two_factor_authentication::exec::<R>))
+            .route(delete().to(self::disable_two_factor_authentication::exec::<R>)),
+    );
+    cfg.service(
         resource("/uploaded-torrents-anonymity")
             .route(put().to(self::update_uploaded_torrents_anonymity::exec::<R>)),
     );
@@ -91,6 +101,10 @@ pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
     cfg.service(
         resource("/{id}/password-reset-token")
             .route(post().to(self::create_password_reset_token::exec::<R>)),
+    );
+    cfg.service(
+        resource("/{id}/two-factor-authentication")
+            .route(delete().to(self::disable_user_two_factor_authentication::exec::<R>)),
     );
     cfg.service(
         resource("/{id}/custom-title").route(put().to(self::set_user_custom_title::exec::<R>)),

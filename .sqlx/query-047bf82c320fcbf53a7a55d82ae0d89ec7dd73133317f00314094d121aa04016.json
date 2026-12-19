@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE users\n            SET two_factor_authentication_recovery_code_hashes =\n                array_remove(two_factor_authentication_recovery_code_hashes, $2)\n            WHERE id = $1 AND $2 = ANY(two_factor_authentication_recovery_code_hashes)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "047bf82c320fcbf53a7a55d82ae0d89ec7dd73133317f00314094d121aa04016"
+}

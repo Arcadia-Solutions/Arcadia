@@ -33,6 +33,7 @@
 import { showToast } from '@/main'
 import { changeUserPassword, type UserChangedPassword } from '@/services/api-schema'
 import { validatePasswordStrength } from '@/services/helpers'
+import { storeTokens } from '@/services/api/tokenRefresh'
 import { FloatLabel, Message, Password } from 'primevue'
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import Button from 'primevue/button'
@@ -83,8 +84,7 @@ const submit = ({ valid }: FormSubmitEvent) => {
   })
     .then((tokens) => {
       // changing the password closes every session, the returned tokens keep this one open
-      localStorage.setItem('arcadia_token', tokens.token)
-      localStorage.setItem('arcadia_refreshToken', tokens.refresh_token)
+      storeTokens(tokens)
       showToast('Success', t('user.password_changed_success'), 'success', 4000)
       emit('saved')
     })

@@ -334,8 +334,21 @@
       </ContentContainer>
 
       <ContentContainer class="settings-section" :containerTitle="t('arcadia_settings.signup_settings')">
-        <Checkbox v-model="settings.open_signups" name="open_signups" :binary="true" inputId="open_signups" class="mr-1" />
-        <label for="open_signups">{{ t('arcadia_settings.open_signups') }}</label>
+        <div>
+          <Checkbox v-model="settings.open_signups" name="open_signups" :binary="true" inputId="open_signups" class="mr-1" />
+          <label for="open_signups">{{ t('arcadia_settings.open_signups') }}</label>
+        </div>
+
+        <div>
+          <Checkbox
+            v-model="settings.two_factor_authentication_required"
+            name="two_factor_authentication_required"
+            :binary="true"
+            inputId="two_factor_authentication_required"
+            class="mr-1"
+          />
+          <label for="two_factor_authentication_required">{{ t('arcadia_settings.two_factor_authentication_required') }}</label>
+        </div>
 
         <FloatLabel>
           <InputNumber v-model="settings.invitation_expiration_days" name="invitation_expiration_days" :min="1" :step="1" size="small" showButtons />

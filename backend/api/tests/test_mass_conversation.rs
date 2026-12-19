@@ -84,6 +84,7 @@ async fn test_mass_conversation_replaces_username_placeholder(pool: PgPool) {
             username: "alice_smith".into(),
             password: "test_password".into(),
             remember_me: true,
+            two_factor_authentication: None,
         })
         .to_request();
     let recipient: LoginResponse = call_and_read_body_json(&service, login).await;

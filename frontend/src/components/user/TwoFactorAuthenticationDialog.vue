@@ -19,7 +19,7 @@
         </template>
       </template>
       <FloatLabel v-if="enabled" class="mt-4">
-        <Password inputId="two-factor-authentication-password" v-model="password" size="small" :feedback="false" toggleMask />
+        <Password inputId="two-factor-authentication-password" v-model="password" size="small" :feedback="false" toggleMask fluid />
         <label for="two-factor-authentication-password">{{ t('user.password') }}</label>
       </FloatLabel>
       <FloatLabel class="mt-4">
@@ -27,6 +27,7 @@
           id="two-factor-authentication-code"
           v-model="twoFactorAuthentication.code"
           size="small"
+          fluid
           :autocomplete="twoFactorAuthentication.is_recovery_code ? 'off' : 'one-time-code'"
         />
         <label for="two-factor-authentication-code">
@@ -131,6 +132,7 @@ onMounted(() => {
 <style scoped>
 .two-factor-authentication {
   max-width: 30em;
+  margin: 0 auto;
 }
 .qr-code {
   width: 200px;

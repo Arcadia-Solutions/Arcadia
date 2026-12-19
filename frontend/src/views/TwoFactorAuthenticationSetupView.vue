@@ -1,6 +1,6 @@
 <template>
-  <div class="wrapper-center">
-    <ContentContainer :containerTitle="t('user_settings.two_factor_authentication')">
+  <div class="two-factor-authentication-setup flex justify-content-center align-items-center wrapper-center">
+    <ContentContainer class="container" :containerTitle="t('user_settings.two_factor_authentication')">
       <p>{{ t('user_settings.two_factor_authentication_setup_required') }}</p>
       <TwoFactorAuthenticationDialog v-if="!alreadyEnabled" :enabled="false" @saved="userStore.two_factor_authentication_enabled = true" @close="leave" />
     </ContentContainer>
@@ -31,3 +31,12 @@ if (alreadyEnabled) {
   leave()
 }
 </script>
+
+<style scoped>
+.two-factor-authentication-setup {
+  min-height: 100vh;
+}
+.container {
+  width: 80vw;
+}
+</style>

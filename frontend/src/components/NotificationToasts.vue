@@ -5,7 +5,7 @@
         {{ slotProps.message.detail }}
         <div class="actions">
           <RouterLink :to="viewRoutes[slotProps.message.summary!]"><i v-tooltip.top="t('general.view')" class="pi pi-eye" /></RouterLink>
-          <i v-tooltip.top="t('notification.hide_until_page_reload')" class="pi pi-times cursor-pointer" @click="dismiss" />
+          <i v-tooltip.top="t('notification.hide_until_page_reload')" class="pi pi-times cursor-pointer" @click="dismiss(slotProps.message)" />
         </div>
       </div>
     </template>
@@ -14,24 +14,28 @@
 
 <script setup lang="ts">
 import { removeToastGroup, showToast } from '@/main'
-import { stopNotificationPolling } from '@/services/notificationPolling'
 import { useNotificationsStore } from '@/stores/notifications'
 import { useUserStore } from '@/stores/user'
-import { Toast } from 'primevue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { Toast, useToast } from 'primevue'
+import type { ToastMessageOptions } from 'primevue/toast'
+import { computed, nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
 const notificationsStore = useNotificationsStore()
 const userStore = useUserStore()
 const { t } = useI18n()
-// the counts still change when notifications are read, so the toasts must stay hidden on their own
-const isDismissed = ref(false)
+const toast = useToast()
+// categories (toast summaries) hidden until the page is reloaded, the counts keep being polled
+const dismissedCategories = new Set<string>()
 
-const dismiss = () => {
-  isDismissed.value = true
-  removeToastGroup('bottom-right')
-  stopNotificationPolling()
+const dismiss = (message: ToastMessageOptions) => {
+  dismissedCategories.add(message.summary!)
+  toast.remove(message)
+}
+
+const show = (category: string, detail: string, severity: string = 'info') => {
+  if (!dismissedCategories.has(category)) showToast(category, detail, severity, undefined, false, 'bottom-right')
 }
 
 const viewRoutes = computed<Record<string, string>>(() => ({
@@ -84,63 +88,62 @@ watch(
     newAnnounceErrors,
     newMentions,
   ]) => {
-    if (isDismissed.value) return
     removeToastGroup('bottom-right')
     nextTick().then(() => {
       if (newAnnouncements > 0) {
-        showToast('announcement', t('user.announcements', [newAnnouncements]), 'info', undefined, false, 'bottom-right')
+        show('announcement', t('user.announcements', [newAnnouncements]))
       }
 
       if (newConversations > 0) {
-        showToast('conversation', t('user.conversations', [newConversations]), 'info', undefined, false, 'bottom-right')
+        show('conversation', t('user.conversations', [newConversations]))
       }
 
       if (newForumSubCategoryThreads > 0) {
-        showToast('forum_sub_category_thread', t('user.forum_sub_category_threads', [newForumSubCategoryThreads]), 'info', undefined, false, 'bottom-right')
+        show('forum_sub_category_thread', t('user.forum_sub_category_threads', [newForumSubCategoryThreads]))
       }
 
       if (newForumThreadPosts > 0) {
-        showToast('forum_thread_post', t('user.forum_thread_posts', [newForumThreadPosts]), 'info', undefined, false, 'bottom-right')
+        show('forum_thread_post', t('user.forum_thread_posts', [newForumThreadPosts]))
       }
 
       if (newTitleGroupComments > 0) {
-        showToast('title_group_comment', t('user.title_group_comments', [newTitleGroupComments]), 'info', undefined, false, 'bottom-right')
+        show('title_group_comment', t('user.title_group_comments', [newTitleGroupComments]))
       }
 
       if (newTitleGroupTorrents > 0) {
-        showToast('title_group_torrent', t('user.title_group_torrents', [newTitleGroupTorrents]), 'info', undefined, false, 'bottom-right')
+        show('title_group_torrent', t('user.title_group_torrents', [newTitleGroupTorrents]))
       }
 
       if (newReseedRequests > 0) {
-        showToast('reseed_request', t('user.reseed_requests', [newReseedRequests]), 'info', undefined, false, 'bottom-right')
+        show('reseed_request', t('user.reseed_requests', [newReseedRequests]))
       }
 
       if (newArtistTitleGroups > 0) {
-        showToast('artist_title_group', t('user.artist_title_groups', [newArtistTitleGroups]), 'info', undefined, false, 'bottom-right')
+        show('artist_title_group', t('user.artist_title_groups', [newArtistTitleGroups]))
       }
 
       if (newCollages > 0) {
-        showToast('collage', t('user.collages', [newCollages]), 'info', undefined, false, 'bottom-right')
+        show('collage', t('user.collages', [newCollages]))
       }
 
       if (newTorrentRequestComments > 0) {
-        showToast('torrent_request_comment', t('user.torrent_request_comments', [newTorrentRequestComments]), 'info', undefined, false, 'bottom-right')
+        show('torrent_request_comment', t('user.torrent_request_comments', [newTorrentRequestComments]))
       }
 
       if (newStaffPms > 0) {
-        showToast('staff_pm', t('user.staff_pm_messages', [newStaffPms]), 'info', undefined, false, 'bottom-right')
+        show('staff_pm', t('user.staff_pm_messages', [newStaffPms]))
       }
 
       if (newTorrentDeletions > 0) {
-        showToast('torrent_deletion', t('user.torrent_deletions', [newTorrentDeletions]), 'info', undefined, false, 'bottom-right')
+        show('torrent_deletion', t('user.torrent_deletions', [newTorrentDeletions]))
       }
 
       if (newMentions > 0) {
-        showToast('mention', t('user.mentions', [newMentions], newMentions), 'info', undefined, false, 'bottom-right')
+        show('mention', t('user.mentions', [newMentions], newMentions))
       }
 
       if (newAnnounceErrors > 0) {
-        showToast('announce_error', t('user.announce_errors', [newAnnounceErrors], newAnnounceErrors), 'warn', undefined, false, 'bottom-right')
+        show('announce_error', t('user.announce_errors', [newAnnounceErrors], newAnnounceErrors), 'warn')
       }
     })
   },
@@ -155,6 +158,7 @@ watch(
 }
 .actions {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 1rem;
   margin-top: 0.25rem;

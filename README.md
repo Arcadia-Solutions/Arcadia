@@ -84,6 +84,9 @@ A demo instance is available so you can see Arcadia in action and provide feedba
 - Are there any pre-built docker images?
 > No, for 2 reasons: the build process uses your custom configuration, and you are responsible of what you do with Arcadia thus you should be able to build it yourself.
 
+- I want to do xyz with arcadia and it's not possible, should I just fork it and have my custom version of it?
+> This is highly advised against. Arcadia is built from the ground up to be highly customizable, especially to avoid having to fork it (and having issues staying up to date with upstream, having private features that don't benefit others, etc.). Instead, see the next question.
+
 - Can you add feature xyz?
 > Maybe! Open a [github issue](https://github.com/Arcadia-Solutions/Arcadia/issues) explaining what you want and let's discuss it.
 

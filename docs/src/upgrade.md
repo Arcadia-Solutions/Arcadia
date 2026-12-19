@@ -77,11 +77,11 @@ git fetch --tags && git checkout v1.0.0
 
 ### Step 3: Recreate the Database and Apply the Schema
 
-Drop and recreate the database, then start the backend once so that it applies the migrations, and stop it again before restoring the data:
+Drop and recreate the database, then start the backend once so that it applies the migrations, and stop it again before restoring the data. Until the restore is done, the new database holds the seeded administrator account (`admin` / `arcadia`), so the frontend and any reverse proxy in front of the backend stay stopped until step 6:
 
 **Docker:**
 ```bash
-docker compose stop backend tracker
+docker compose stop frontend backend tracker
 docker compose exec -T db dropdb -U arcadia arcadia
 docker compose exec -T db createdb -U arcadia arcadia
 docker compose up -d --build --wait backend
@@ -89,7 +89,7 @@ docker compose stop backend
 ```
 
 **Bare-Metal:**
-Stop the backend and tracker services, then:
+Stop the reverse proxy serving the frontend and the API, the backend and the tracker, then:
 ```bash
 dropdb -U arcadia arcadia
 createdb -U arcadia arcadia
@@ -143,4 +143,4 @@ docker compose up -d --build
 SQLX_OFFLINE=true cargo build -p arcadia_tracker --release
 cd frontend && npm install && npm run build && cd ..
 ```
-Start the backend, then the tracker.
+Start the backend, then the tracker and the reverse proxy.

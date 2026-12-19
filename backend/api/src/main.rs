@@ -34,7 +34,7 @@ async fn main() -> std::io::Result<()> {
         writeln!(std::io::stdout(), "{}", ApiDoc::openapi().to_pretty_json()?)?;
         return Ok(());
     }
-    let config = arcadia_shared::config::load::<Config>();
+    let config = Config::load();
 
     arcadia_shared::telemetry::init_telemetry(
         &config.telemetry,
@@ -49,7 +49,6 @@ async fn main() -> std::io::Result<()> {
     }
 
     let server_url = format!("{}:{}", config.api.host, config.api.port);
-    log::info!("Server running at http://{server_url}");
 
     if config.api.tmdb_api_key.is_none() {
         log::warn!("api.tmdb_api_key is not set. TMDB data fetching won't be available");
@@ -92,6 +91,10 @@ async fn main() -> std::io::Result<()> {
             .await
             .expect("db connection"),
     );
+
+    pool.run_migrations()
+        .await
+        .expect("failed to apply the database migrations");
 
     let redis_pool = Arc::new(RedisPool::new(
         &config.redis.host,
@@ -187,6 +190,11 @@ async fn main() -> std::io::Result<()> {
     } else {
         log::info!("Rate limiting not configured - no request is rate limited");
     }
+
+    log::info!(
+        "{OTEL_SERVICE_NAME} {} running at http://{server_url}",
+        env!("CARGO_PKG_VERSION")
+    );
 
     let server = HttpServer::new(move || {
         let cors = Cors::permissive();

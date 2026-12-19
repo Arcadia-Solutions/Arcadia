@@ -1,6 +1,6 @@
 [package]
 name = "arcadia-api"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 license = "AGPL-3.0"
 # every file in tests/ is a module of the single `it` binary, so the app is linked once
@@ -53,9 +53,12 @@ totp-rs.workspace = true
 
 [build-dependencies]
 serde = { workspace = true, features = ["derive"] }
+serde_ignored.workspace = true
+serde_path_to_error.workspace = true
 yaml_serde.workspace = true
 
 [dev-dependencies]
+arcadia-shared = { workspace = true, features = ["test-helpers"] }
 actix-multipart-rfc7578.workspace = true
 bytes.workspace = true
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork"] }

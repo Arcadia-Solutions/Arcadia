@@ -149,7 +149,7 @@ async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_me
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_only_the_enabled_content_types_can_be_given_to_a_title_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.content_types = vec![ContentType::Book];
     let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
     let uploader = login_as(&service, TestUser::Standard).await;

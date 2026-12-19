@@ -33,7 +33,7 @@ pub async fn create_test_app<R: RedisPoolInterface + 'static>(
     pool: Arc<ConnectionPool>,
     redis_pool: R,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
-    create_test_app_with_config(pool, redis_pool, arcadia_shared::config::load::<Config>()).await
+    create_test_app_with_config(pool, redis_pool, Config::load()).await
 }
 
 /// The test requests carry no peer address, so the address of an anonymous client can only come
@@ -43,7 +43,7 @@ pub async fn create_test_app_with_rate_limits<R: RedisPoolInterface + 'static>(
     redis_pool: R,
     rate_limits: RateLimitsConfig,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.api.reverse_proxy_client_ip_header_name = Some("X-Forwarded-For".to_owned());
     config.rate_limits = Some(rate_limits);
     create_test_app_with_config(pool, redis_pool, config).await
@@ -450,7 +450,7 @@ pub async fn arcadia_with_plugin(
     pool: Arc<ConnectionPool>,
     plugin: ExternalSourcePlugin,
 ) -> web::Data<Arcadia<MockRedisPool>> {
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.scrapers = vec![plugin];
     let settings = pool
         .get_arcadia_settings()

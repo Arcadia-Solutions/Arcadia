@@ -1,13 +1,19 @@
 [package]
 name = "arcadia-shared"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 
 [lints]
 workspace = true
 
+[features]
+# helpers for the tests of the services
+test-helpers = []
+
 [dependencies]
 serde = { workspace = true, features = ["derive"] }
+serde_ignored.workspace = true
+serde_path_to_error.workspace = true
 yaml_serde.workspace = true
 indexmap = { workspace = true, features = ["std", "serde"] }
 anyhow = { workspace = true, features = ["std"] }
@@ -15,7 +21,6 @@ sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "i
 thiserror.workspace = true
 chrono = { workspace = true, features = ["serde"] }
 ringmap = { workspace = true, features = ["serde"] }
-actix-web.workspace = true
 log.workspace = true
 tracing.workspace = true
 opentelemetry.workspace = true

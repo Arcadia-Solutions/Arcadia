@@ -48,7 +48,7 @@ async fn test_user_moderation_requires_permission(pool: PgPool) {
 }
 
 fn config_with_irc_enabled(ergo_api_url: &str) -> Config {
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.ergo.api_url = Some(ergo_api_url.to_string());
     config.ergo.api_bearer_token = Some("test_ergo_api_token".to_string());
     config

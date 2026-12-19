@@ -21,7 +21,7 @@ For development tool installation instructions, see the [Developer Setup](dev-se
    git clone --recurse-submodules https://github.com/Arcadia-Solutions/arcadia.git
    cd arcadia
    ```
-2. Set up PostgreSQL database and run migrations
+2. Set up PostgreSQL database
 3. Set up Redis server
 4. Configure `config.yml` (uncomment `database` and `redis`, adapt internal URLs)
 5. Configure and run the backend (`arcadia-api`)
@@ -76,31 +76,10 @@ GRANT ALL PRIVILEGES ON DATABASE arcadia TO arcadia;
 \q
 ```
 
-### 3. Run Database Migrations
-
-Install `sqlx-cli` and run migrations:
-
-```bash
-# Install sqlx-cli
-cargo install sqlx-cli --no-default-features --features native-tls,postgres
-
-# Navigate to storage directory
-cd backend/storage
-
-# Run migrations
-sqlx migrate run --database-url postgresql://arcadia:your_secure_password@localhost:5432/arcadia
-
-# Return to repository root
-cd ../..
-```
-
-`sqlx-cli` only reads `--database-url` or `DATABASE_URL`, it does not know about `config.yml`.
-Use the credentials matching your PostgreSQL setup.
-
-*(If you get a "Could not find directory of OpenSSL installation" error, install `pkg-config` and `libssl-dev` / `openssl-devel`).*
+The backend creates the schema on its first start, and applies the new migrations on every following one, so it has to be started before the tracker.
 
 #### Optional: Seed Development Fixtures
-If you want to populate sample categories, users, and torrents for testing:
+If you want to populate sample categories, users, and torrents for testing, once the backend has started and created the schema (see [Backend Setup](#backend-setup)):
 
 ```bash
 psql -U arcadia -d arcadia -f backend/storage/migrations/fixtures/fixtures.sql
@@ -164,8 +143,10 @@ cp config.example.yml config.yml
 From the repository root:
 
 ```bash
-cargo run -p arcadia-api --release
+SQLX_OFFLINE=true cargo run -p arcadia-api --release
 ```
+
+`SQLX_OFFLINE=true` checks the queries against the committed `.sqlx` cache instead of a database, which has no schema yet.
 
 The backend server (including the integrated periodic task scheduler) will start and listen on port `8080` (`http://localhost:8080`).
 
@@ -190,7 +171,7 @@ The frontend will be accessible at `http://localhost:5173`. Vite proxies `/api/`
 From the repository root in a separate terminal:
 
 ```bash
-cargo run -p arcadia_tracker --release
+SQLX_OFFLINE=true cargo run -p arcadia_tracker --release
 ```
 
 The BitTorrent tracker will start listening on port `8081`.
@@ -201,19 +182,7 @@ The database schema comes with an `admin` user having all permissions, its passw
 
 ## Upgrading
 
-For routine updates that do not alter the database schema:
-
-```bash
-git fetch && git pull
-cargo build -p arcadia-api --release
-cargo build -p arcadia_tracker --release
-cd frontend && npm install && npm run build && cd ..
-```
-
-Restart your backend and tracker services.
-
-> [!WARNING]
-> If upstream commits modify database schema migrations (`initdb.sql`), follow the [Schema Migration Upgrade Guide](upgrade.md#2-upgrading-across-schema-changes) for the data dump and schema migration procedure.
+See the [Upgrading guide](upgrade.md).
 
 ## Troubleshooting
 
@@ -251,7 +220,7 @@ brew services start postgresql
 **Backend API won't start:**
 - Check the database connection
 - Verify the values in `config.yml`
-- Ensure migrations have been run
+- Look for a failed database migration in its logs
 
 **Frontend can't connect to backend API:**
 - Verify the backend is running on the correct port

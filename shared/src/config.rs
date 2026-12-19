@@ -86,8 +86,9 @@ pub fn merge_env_vars(
 
 /// Reads and parses the configuration file, overlaid with environment variables.
 ///
-/// Every service deserializes only the sections it needs; other sections are ignored.
-pub fn load<T: DeserializeOwned>() -> T {
+/// Every service deserializes only the sections it needs, see [`from_value`] for the keys it
+/// reports as unknown.
+pub fn load<T: DeserializeOwned>(other_services_keys: &[&str]) -> T {
     let mut root: yaml_serde::Value = match find_configuration_file() {
         Some(path) => {
             let contents = std::fs::read_to_string(&path).unwrap_or_else(|error| {
@@ -108,13 +109,53 @@ pub fn load<T: DeserializeOwned>() -> T {
 
     merge_env_vars(&mut root, std::env::vars());
 
-    yaml_serde::from_value(root).unwrap_or_else(|error| {
+    let (config, unknown_keys) = from_value(root, other_services_keys).unwrap_or_else(|error| {
         panic!(
             "cannot load configuration: {error}. \
              Ensure '{CONFIGURATION_FILE_NAME}' exists or provide required settings via \
              'ARCADIA_<SECTION>__<KEY>' environment variables."
         )
-    })
+    });
+    for key in unknown_keys {
+        #[expect(
+            clippy::print_stderr,
+            reason = "the logger is configured by this very configuration, it is not set up yet"
+        )]
+        {
+            eprintln!(
+                "WARN unknown configuration key '{key}', it is ignored (renamed or removed?)"
+            );
+        }
+    }
+    config
+}
+
+/// Deserializes the configuration, returning it with the keys of the sections it reads that it
+/// does not know, which are most likely misspelled or were renamed. The sections it does not read
+/// at all belong to the other services, as do `other_services_keys`, sections or keys (with all
+/// the keys below them) of the sections it shares with another service. Errors name the key they
+/// come from.
+pub fn from_value<T: DeserializeOwned>(
+    root: yaml_serde::Value,
+    other_services_keys: &[&str],
+) -> Result<(T, Vec<String>), serde_path_to_error::Error<yaml_serde::Error>> {
+    let mut unknown_keys = Vec::new();
+    let mut collect_unknown_key = |path: serde_ignored::Path<'_>| {
+        // `?` marks the inside of an Option
+        let key = path.to_string().replace(".?", "");
+        let read_by_another_service = other_services_keys.iter().any(|other_service_key| {
+            key.strip_prefix(other_service_key)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+        });
+        if key.contains('.') && !read_by_another_service {
+            unknown_keys.push(key);
+        }
+    };
+    let config = serde_path_to_error::deserialize(serde_ignored::Deserializer::new(
+        root,
+        &mut collect_unknown_key,
+    ))?;
+    Ok((config, unknown_keys))
 }
 
 #[derive(Clone, Deserialize)]
@@ -279,14 +320,50 @@ api:
 
         // Missing file
         unsafe { std::env::set_var(CONFIGURATION_PATH_VARIABLE, &missing) };
-        assert!(std::panic::catch_unwind(load::<TestConfig>).is_err());
+        assert!(std::panic::catch_unwind(|| load::<TestConfig>(&[])).is_err());
 
         // Directory
         unsafe { std::env::set_var(CONFIGURATION_PATH_VARIABLE, &dir) };
-        assert!(std::panic::catch_unwind(load::<TestConfig>).is_err());
+        assert!(std::panic::catch_unwind(|| load::<TestConfig>(&[])).is_err());
 
         // Cleanup
         unsafe { std::env::remove_var(CONFIGURATION_PATH_VARIABLE) };
+    }
+
+    #[test]
+    fn test_from_value_reports_the_unknown_keys_and_names_the_failing_one() {
+        let yaml = r#"
+database:
+  host: localhost
+  port: 5432
+  user: arcadia
+  password: password
+  name: arcadia
+  max_connections: 20
+  acquire_timeout_seconds: 30
+  max_connection: 10
+api:
+  port: 8080
+  host: 127.0.0.1
+  debug: false
+  read_by_another_service: true
+backup:
+  mode: docker
+"#;
+        let root: yaml_serde::Value = yaml_serde::from_str(yaml).unwrap();
+        let (_, unknown_keys) =
+            from_value::<TestConfig>(root.clone(), &["api.read_by_another_service"]).unwrap();
+        assert_eq!(unknown_keys, ["database.max_connection"]);
+        let (_, unknown_keys) = from_value::<TestConfig>(root, &[]).unwrap();
+        assert_eq!(
+            unknown_keys,
+            ["database.max_connection", "api.read_by_another_service"]
+        );
+
+        let root: yaml_serde::Value =
+            yaml_serde::from_str(&yaml.replace("  port: 5432\n", "")).unwrap();
+        let error = from_value::<TestConfig>(root, &[]).err().unwrap();
+        assert_eq!(error.to_string(), "database: missing field `port`");
     }
 
     #[test]

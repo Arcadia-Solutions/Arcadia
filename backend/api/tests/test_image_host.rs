@@ -26,7 +26,7 @@ async fn test_uploading_an_image_to_elysia_keeps_the_uploader(pool: PgPool) {
         "200 OK",
         serde_json::json!({ "url": ELYSIA_IMAGE_URL }).to_string(),
     );
-    let mut config = arcadia_shared::config::load::<Config>();
+    let mut config = Config::load();
     config.image_host.elysia_url = Some(elysia_url);
     config.oidc = Some(OidcConfig {
         issuer: "http://localhost:8080/api/oauth".parse().unwrap(),

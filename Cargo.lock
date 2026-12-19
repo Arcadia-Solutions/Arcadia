@@ -346,7 +346,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-api"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-cors",
  "actix-http",
@@ -379,7 +379,9 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_bencode",
+ "serde_ignored",
  "serde_json",
+ "serde_path_to_error",
  "serde_qs",
  "serde_urlencoded",
  "sha2 0.11.3",
@@ -400,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-common"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-web",
  "jsonwebtoken",
@@ -416,7 +418,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-periodic-tasks"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "arcadia-common",
  "arcadia-shared",
@@ -430,9 +432,8 @@ dependencies = [
 
 [[package]]
 name = "arcadia-shared"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
- "actix-web",
  "anyhow",
  "chrono 0.4.45",
  "indexmap",
@@ -444,6 +445,8 @@ dependencies = [
  "parking_lot 0.13.0",
  "ringmap",
  "serde",
+ "serde_ignored",
+ "serde_path_to_error",
  "sqlx",
  "thiserror 2.0.21",
  "tracing",
@@ -455,7 +458,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia-storage"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-multipart",
  "actix-web",
@@ -488,7 +491,7 @@ dependencies = [
 
 [[package]]
 name = "arcadia_tracker"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "actix-http",
  "actix-web",
@@ -4277,6 +4280,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_ignored"
+version = "0.1.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "115dffd5f3853e06e746965a20dcbae6ee747ae30b543d91b0e089668bb07798"
+dependencies = [
+ "serde",
+ "serde_core",
+]
+
+[[package]]
 name = "serde_json"
 version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4289,6 +4302,17 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
+]
+
+[[package]]
+name = "serde_path_to_error"
+version = "0.1.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457"
+dependencies = [
+ "itoa",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]

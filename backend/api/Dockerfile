@@ -17,18 +17,6 @@ COPY Cargo.toml Cargo.lock ./
 # Creates the manifest for dependencies
 RUN cargo chef prepare --recipe-path recipe.json
 
-# sqlx-cli is only used by the `init_db` service. It lives in its own stage because compiling
-# it from source takes minutes, and having it in `builder` made every backend image build wait
-# for it.
-FROM base AS initdb
-
-WORKDIR /app
-
-RUN --mount=type=cache,id=arcadia-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
-    cargo install sqlx-cli --no-default-features --features native-tls,postgres
-
-COPY ./backend/storage/migrations/ migrations/
-
 FROM base AS builder
 
 WORKDIR /app

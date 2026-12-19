@@ -20,3 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: scripts/check_fixmes.sh
+
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # a pull request is compared to its target branch, a push to the commit it was pushed on
+      - run: scripts/check_migrations.sh "${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}"

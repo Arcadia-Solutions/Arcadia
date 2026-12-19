@@ -47,6 +47,14 @@ pub struct Config {
 }
 
 impl Config {
+    /// The tracker reads the rest of the `tracker` section, and vite the rest of the `frontend`
+    /// and `scrapers` ones.
+    pub const OTHER_SERVICES_KEYS: &[&str] = &["tracker", "frontend", "scrapers"];
+
+    pub fn load() -> Self {
+        arcadia_shared::config::load(Self::OTHER_SERVICES_KEYS)
+    }
+
     /// Emails are not sent in demo mode, whatever the smtp section holds.
     pub fn emails_enabled(&self) -> bool {
         self.smtp.is_enabled() && !self.api.demo_mode

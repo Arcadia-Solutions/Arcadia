@@ -1,6 +1,6 @@
 [package]
 name = "arcadia_tracker"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 
 [lints]
@@ -29,5 +29,6 @@ chrono = { workspace = true, features = ["serde"] }
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork"] }
 
 [dev-dependencies]
+arcadia-shared = { workspace = true, features = ["test-helpers"] }
 actix-http.workspace = true
 yaml_serde.workspace = true

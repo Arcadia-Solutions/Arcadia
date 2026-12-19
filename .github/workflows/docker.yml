@@ -20,7 +20,7 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      services: ${{ github.event_name == 'workflow_dispatch' && '["backend","init_db","tracker","frontend","backup_cron"]' || steps.filter.outputs.changes }}
+      services: ${{ github.event_name == 'workflow_dispatch' && '["backend","tracker","frontend","backup_cron"]' || steps.filter.outputs.changes }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -30,16 +30,13 @@ jobs:
             backend:
               - &common [.github/workflows/docker.yml, .dockerignore, compose.yml, config.ci.yml]
               - &workspace [Cargo.toml, Cargo.lock, rust-toolchain, .sqlx/**, shared/**, backend/**/Cargo.toml, backend/api/vendored/**]
-              - backend/**
+              - &backend backend/**
               - tracker/arcadia_tracker/**
-            init_db:
-              - *common
-              - &init_db [backend/api/Dockerfile, backend/storage/migrations/**]
             tracker:
               - *common
               - *workspace
-              # its smoke test runs the init_db image
-              - *init_db
+              # its smoke test runs the backend image, which applies the migrations
+              - *backend
               - tracker/arcadia_tracker/**
             frontend:
               - *common
@@ -79,8 +76,9 @@ jobs:
           # the local checkout rather than the git context, which lacks config.yml
           source: .
           files: compose.yml
-          # the smoke test runs the migrations, so it needs the init_db image too
-          targets: ${{ matrix.service }}${{ env.SMOKE == 'true' && ',init_db' || '' }}
+          # the tracker waits for the backend, which applies the migrations, so its smoke test
+          # needs the backend image too
+          targets: ${{ matrix.service }}${{ matrix.service == 'tracker' && ',backend' || '' }}
           load: ${{ env.SMOKE == 'true' }}
           # tags match compose's own image names for the arcadia-ci project, so `up --no-build`
           # runs the images built here
@@ -88,8 +86,8 @@ jobs:
             ${{ matrix.service }}.tags=arcadia-ci-${{ matrix.service }}
             ${{ matrix.service }}.cache-from=type=gha,scope=${{ matrix.service }}
             ${{ matrix.service }}.cache-to=type=gha,scope=${{ matrix.service }},mode=max
-            init_db.tags=arcadia-ci-init_db
-            init_db.cache-from=type=gha,scope=init_db
+            backend.tags=arcadia-ci-backend
+            backend.cache-from=type=gha,scope=backend
             *.args.TARGET_CPU=x86-64-v2
 
       # starts the service with its database and checks it answers, which catches a runtime image

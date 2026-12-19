@@ -3,10 +3,7 @@ use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, types::ipnetwork::IpNetwork};
 
-use crate::{
-    error::Error,
-    tracker::models::{Flushable, Mergeable, Queue, peer_id::PeerId},
-};
+use crate::tracker::models::{Flushable, Mergeable, Queue, peer_id::PeerId};
 
 // Fields must be in same order as database primary key
 #[derive(Debug, Clone, Serialize, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord)]
@@ -99,7 +96,7 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
         let mut real_uploaded_deltas: Vec<i64> = Vec::with_capacity(updates.len());
         let mut real_downloaded_deltas: Vec<i64> = Vec::with_capacity(updates.len());
 
-        for (index, update) in updates {
+        for (index, update) in &updates {
             user_ids.push(index.user_id as i32);
             torrent_ids.push(index.torrent_id as i32);
             peer_ids.push(index.peer_id.to_vec());
@@ -121,7 +118,10 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
             real_downloaded_deltas.push(update.real_downloaded_delta as i64);
         }
 
-        let result = sqlx::query!(
+        // in one transaction, so that requeuing a failed flush does not count its deltas twice
+        let result: Result<u64, sqlx::Error> = async {
+            let mut tx = db.begin().await?;
+            let peers_rows_affected = sqlx::query!(
             r#"
                 INSERT INTO peers (
                     peer_id,
@@ -209,23 +209,11 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
             &torrent_ids,
             &user_ids
         )
-        .execute(db)
-        .await
-        .map_err(|e| Error::DatabaseError(e.to_string()));
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
 
-        let peers_rows_affected = match result {
-            Ok(query_result) => {
-                log::info!("Inserted {amount_of_updates} peer updates");
-                query_result.rows_affected()
-            }
-            Err(error) => {
-                // TODO: reinsert the updates that failed and retry
-                log::error!("Failed to insert peer updates: {error}");
-                0
-            }
-        };
-
-        let torrent_activities_result = sqlx::query!(
+        let torrent_activities_rows_affected = sqlx::query!(
             r#"
                 INSERT INTO torrent_activities (
                     torrent_id,
@@ -304,18 +292,25 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
             &seeders,
             &updated_ats
         )
-        .execute(db)
-        .await
-        .map_err(|e| Error::DatabaseError(e.to_string()));
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
 
-        let torrent_activities_rows_affected = match torrent_activities_result {
-            Ok(query_result) => query_result.rows_affected(),
+            tx.commit().await?;
+            Ok(peers_rows_affected + torrent_activities_rows_affected)
+        }
+        .await;
+
+        match result {
+            Ok(rows_affected) => {
+                log::info!("Inserted {amount_of_updates} peer updates");
+                rows_affected
+            }
             Err(error) => {
-                log::error!("Failed to update torrent_activities: {error}");
+                log::error!("Failed to insert peer updates: {error}");
+                self.lock().requeue(updates, &error);
                 0
             }
-        };
-
-        peers_rows_affected + torrent_activities_rows_affected
+        }
     }
 }

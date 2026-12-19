@@ -1,6 +1,6 @@
 use arcadia_shared::config::DatabaseConfig;
 use serde::Serialize;
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use sqlx::{Connection, PgPool, migrate::MigrateError, postgres::PgPoolOptions};
 use std::{borrow::Borrow, time::Duration};
 use url::Url;
 
@@ -33,6 +33,32 @@ impl ConnectionPool {
             tracker_config,
             internal_http_client,
         })
+    }
+
+    /// Applies the pending migrations.
+    ///
+    /// Until the first release, the initial migration was edited in place, so a database created
+    /// before then has a checksum for it that no longer matches. Its schema is then kept as is, and
+    /// only the migrations that came after it are applied.
+    pub async fn run_migrations(&self) -> Result<(), MigrateError> {
+        let mut migrator = sqlx::migrate!("./migrations");
+        let initial_version = migrator.iter().next().map(|migration| migration.version);
+        // a failed run returns without releasing its advisory lock, which is held by the session:
+        // closing this connection at the end releases it instead of leaving it in the pool
+        let mut connection = self.pool.acquire().await?.detach();
+        let result = match migrator.run(&mut connection).await {
+            Err(MigrateError::VersionMismatch(version)) if Some(version) == initial_version => {
+                log::warn!(
+                    "the initial migration ({version}) applied to the database differs from the \
+                     released one, keeping the current schema and applying the migrations after it"
+                );
+                migrator.migrations = migrator.iter().skip(1).cloned().collect();
+                migrator.set_ignore_missing(true).run(&mut connection).await
+            }
+            result => result,
+        };
+        let closed = connection.close().await;
+        result.and(closed.map_err(MigrateError::from))
     }
 
     pub async fn ping(&self) -> Result<(), sqlx::Error> {

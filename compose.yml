@@ -15,23 +15,6 @@ services:
       timeout: 5s
       retries: 5
 
-  init_db:
-    build:
-      context: ./
-      dockerfile: backend/api/Dockerfile
-      # Stage with sqlx-cli and the migrations only, so this does not depend on the backend
-      # binary being compiled first.
-      target: initdb
-    command: sh -c "/init_db.sh"
-    working_dir: /app
-    volumes:
-      - ./backend/storage/scripts/init_db.sh:/init_db.sh
-    environment:
-      DATABASE_URL: postgresql://${ARCADIA_DATABASE__USER:-arcadia}:${ARCADIA_DATABASE__PASSWORD:-password}@db:5432/${ARCADIA_DATABASE__NAME:-arcadia}
-    depends_on:
-      db:
-        condition: service_healthy
-
   redis:
     image: redis
     restart: always
@@ -68,8 +51,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      init_db:
-        condition: service_completed_successfully
       redis:
         condition: service_started
       otel-lgtm:
@@ -107,8 +88,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      init_db:
-        condition: service_completed_successfully
+      # the backend applies the database migrations on startup
+      backend:
+        condition: service_healthy
       otel-lgtm:
         condition: service_started
         required: false

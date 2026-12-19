@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import ContentContainer from '@/components/ContentContainer.vue'
+import { useUnsavedChangesGuard } from '@/composables/useUnsavedChangesGuard'
 import { showToast } from '@/main'
 import { createTwoFactorAuthenticationSecret, enableTwoFactorAuthentication, type TwoFactorAuthenticationSecret } from '@/services/api-schema'
 import { storeTokens } from '@/services/api/tokenRefresh'
@@ -56,11 +57,15 @@ const code = ref('')
 // shown once two factor authentication is enabled, they are never shown again
 const recoveryCodes = ref<string[]>()
 const loading = ref(false)
+let recoveryCodesConfirmed = false
+// the recovery codes would be lost by leaving before confirming they were saved
+useUnsavedChangesGuard(() => recoveryCodes.value !== undefined && !recoveryCodesConfirmed)
 
 const qrCodeSource = computed(() => (secret.value ? `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG(secret.value.otpauth_url))}` : ''))
 
 // resumes the page the user came from, e.g. an SSO authorization when the setup was required
 const leave = () => {
+  recoveryCodesConfirmed = true
   const redirect = route.query.redirect
   router.replace(typeof redirect === 'string' ? redirect : '/')
 }

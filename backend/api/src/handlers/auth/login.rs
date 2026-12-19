@@ -21,6 +21,9 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: web::Data<Arcadia<R>>,
     user_login: web::Json<Login>,
 ) -> Result<HttpResponse> {
+    // taken before the checks, so a 2FA change invalidating the sessions while they run also
+    // invalidates this one
+    let issued_at = Utc::now();
     let user = arc.pool.find_user_with_password(&user_login).await?;
 
     if user.banned {
@@ -46,7 +49,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             user.id,
             &arc.api.jwt_secret,
             user_login.remember_me,
-            Utc::now(),
+            issued_at,
         )
         .await?;
 

@@ -54,7 +54,8 @@ const emit = defineEmits<{
 
 const password = ref('')
 const twoFactorAuthentication = ref<TwoFactorAuthenticationCode>({ code: '', is_recovery_code: false })
-const loading = ref(false)
+// lets the parent keep the dialog open until the request settles, the result would be lost otherwise
+const loading = defineModel<boolean>('loading', { default: false })
 
 const submit = () => {
   loading.value = true

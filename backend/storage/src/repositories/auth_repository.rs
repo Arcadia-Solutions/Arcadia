@@ -572,21 +572,25 @@ impl ConnectionPool {
     }
 
     /// Marks the TOTP step of a code as used. Returns `false` when a code of this step or of a
-    /// later one was already accepted, so each code only works once.
+    /// later one was already accepted, so each code only works once, or when the secret the code
+    /// was checked against was replaced in the meantime.
     pub async fn use_two_factor_authentication_step(
         &self,
         user_id: i32,
+        secret: &str,
         step: i64,
     ) -> Result<bool> {
         let result = sqlx::query!(
             r#"
             UPDATE users
-            SET two_factor_authentication_last_used_step = $2
+            SET two_factor_authentication_last_used_step = $3
             WHERE id = $1
+              AND two_factor_authentication_secret = $2
               AND (two_factor_authentication_last_used_step IS NULL
-                   OR two_factor_authentication_last_used_step < $2)
+                   OR two_factor_authentication_last_used_step < $3)
             "#,
             user_id,
+            secret,
             step
         )
         .execute(&self.pool)

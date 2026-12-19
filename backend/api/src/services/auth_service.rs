@@ -44,7 +44,7 @@ pub async fn verify_two_factor_authentication_code(
             .await?
     } else {
         let step = check_two_factor_authentication_code(secret, &code.code)?;
-        pool.use_two_factor_authentication_step(user_id, step)
+        pool.use_two_factor_authentication_step(user_id, secret, step)
             .await?
     };
     if !accepted {

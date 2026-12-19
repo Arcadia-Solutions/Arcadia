@@ -147,8 +147,18 @@
       <Button :label="t('general.confirm')" severity="warn" size="small" :loading="resettingPasskey" @click="confirmResetPasskey" />
     </template>
   </Dialog>
-  <Dialog closeOnEscape modal :header="t('user_settings.two_factor_authentication')" v-model:visible="twoFactorAuthenticationDialogVisible">
-    <DisableTwoFactorAuthenticationDialog v-if="twoFactorAuthenticationDialogVisible" @disabled="twoFactorAuthenticationDisabled" />
+  <Dialog
+    :closeOnEscape="!disablingTwoFactorAuthentication"
+    :closable="!disablingTwoFactorAuthentication"
+    modal
+    :header="t('user_settings.two_factor_authentication')"
+    v-model:visible="twoFactorAuthenticationDialogVisible"
+  >
+    <DisableTwoFactorAuthenticationDialog
+      v-if="twoFactorAuthenticationDialogVisible"
+      v-model:loading="disablingTwoFactorAuthentication"
+      @disabled="twoFactorAuthenticationDisabled"
+    />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user_settings.api_keys')" v-model:visible="apiKeysDialogVisible">
     <ApiKeysDialog v-if="apiKeysDialogVisible" />
@@ -193,6 +203,7 @@ const ircPasswordVisible = ref(false)
 const changePasswordDialogVisible = ref(false)
 const apiKeysDialogVisible = ref(false)
 const twoFactorAuthenticationDialogVisible = ref(false)
+const disablingTwoFactorAuthentication = ref(false)
 const resetPasskeyDialogVisible = ref(false)
 const resettingPasskey = ref(false)
 

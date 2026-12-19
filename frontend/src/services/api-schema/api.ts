@@ -1288,6 +1288,7 @@ export interface EditedTorrent {
     'extras': Array<Extras>;
     'features': Array<Features>;
     'id': number;
+    'logs': Array<string>;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -2511,6 +2512,23 @@ export interface ListUserEarnedBadges200Response {
     'data': UserEarnedBadges;
     'side_effects': Array<SideEffect>;
 }
+
+export const LogChecksum = {
+    Valid: 'valid',
+    Invalid: 'invalid',
+    Missing: 'missing'
+} as const;
+
+export type LogChecksum = typeof LogChecksum[keyof typeof LogChecksum];
+
+
+/**
+ * A deduction of a rip log score, `points` being the amount removed
+ */
+export interface LogDeduction {
+    'points': number;
+    'reason': string;
+}
 export interface Login {
     'password': string;
     'remember_me': boolean;
@@ -3256,6 +3274,8 @@ export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
     'grabbed': number;
     'id': number;
     'leechers': number;
+    'log_checksum'?: LogChecksum | null;
+    'log_score'?: number | null;
     'media': TorrentMedia;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
@@ -4713,6 +4733,10 @@ export interface Torrent {
     'id': number;
     'info_hash': Array<number>;
     'leechers': number;
+    'log_checksum'?: LogChecksum | null;
+    'log_deductions'?: Array<LogDeduction> | null;
+    'log_score'?: number | null;
+    'logs': Array<string>;
     'media': TorrentMedia;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
@@ -4727,6 +4751,8 @@ export interface Torrent {
     'upload_method': string;
     'uploaded_as_anonymous': boolean;
 }
+
+
 export interface TorrentActivitiesOverview {
     'bonus_points_formula': string;
     'bonus_points_per_day': number;
@@ -4860,6 +4886,10 @@ export interface TorrentHierarchy {
      */
     'last_seeded_at'?: string | null;
     'leechers': number;
+    'log_checksum'?: LogChecksum | null;
+    'log_deductions'?: Array<LogDeduction> | null;
+    'log_score'?: number | null;
+    'logs': Array<string>;
     'media': TorrentMedia;
     'mediainfo'?: string | null;
     'peer_status'?: PeerStatus | null;
@@ -4895,6 +4925,8 @@ export interface TorrentHierarchyLite {
     'grabbed': number;
     'id': number;
     'leechers': number;
+    'log_checksum'?: LogChecksum | null;
+    'log_score'?: number | null;
     'media': TorrentMedia;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
@@ -5128,6 +5160,10 @@ export interface TorrentRequestMediaAttributes {
     'audio_channels': Array<AudioChannels>;
     'audio_codec': Array<AudioCodec>;
     'languages': Array<Language>;
+    /**
+     * lowest score a rip log of the torrent must have (0 to 100), no log is required when missing
+     */
+    'minimum_log_score'?: number | null;
     'subtitle_languages': Array<Language>;
     'video_codec': Array<VideoCodec>;
     'video_resolution': Array<VideoResolution>;
@@ -5157,6 +5193,7 @@ export interface TorrentRequestMediaOneOf1 {
     'audio_bitrate_sampling': Array<AudioBitrateSampling>;
     'audio_codec': Array<AudioCodec>;
     'media_kind': TorrentRequestMediaOneOf1MediaKindEnum;
+    'minimum_log_score'?: number | null;
 }
 
 export const TorrentRequestMediaOneOf1MediaKindEnum = {
@@ -5481,6 +5518,10 @@ export interface UploadedTorrent {
     'extras': string;
     'features': string;
     'languages': string;
+    /**
+     * one rip log per disc
+     */
+    'logs': Array<string>;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name': string;
@@ -5986,6 +6027,10 @@ export interface UserCreatedTorrentRequest {
     'audio_channels': Array<AudioChannels>;
     'audio_codec': Array<AudioCodec>;
     'languages': Array<Language>;
+    /**
+     * lowest score a rip log of the torrent must have (0 to 100), no log is required when missing
+     */
+    'minimum_log_score'?: number;
     'subtitle_languages': Array<Language>;
     'video_codec': Array<VideoCodec>;
     'video_resolution': Array<VideoResolution>;
@@ -9405,6 +9450,7 @@ export interface CreateTorrentRequest {
     'extras': string;
     'features': string;
     'languages': string;
+    'logs': Array<string>;
     'release_name': string;
     'subtitle_languages': string;
     'torrent_file': File;

@@ -231,6 +231,16 @@
             {{ $form.release_group.error?.message }}
           </Message>
         </div>
+        <div v-if="mediaKind === 'music'" class="line align-items-center mt-4">
+          <div class="flex align-items-center gap-1 mr-3">
+            <Checkbox v-model="isLogRequired" binary inputId="is_log_required" />
+            <label for="is_log_required">{{ t('torrent_request.require_log') }}</label>
+          </div>
+          <FloatLabel v-if="isLogRequired" class="mt-0">
+            <InputNumber v-model="torrentRequestForm.minimum_log_score" inputId="minimum_log_score" :min="0" :max="100" size="small" />
+            <label for="minimum_log_score">{{ t('torrent_request.minimum_log_score') }}</label>
+          </FloatLabel>
+        </div>
         <div>
           <FloatLabel>
             <Textarea v-model="torrentRequestForm.description" name="description" class="textarea" autoResize rows="5" />
@@ -266,6 +276,7 @@ import FloatLabel from 'primevue/floatlabel'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import InputNumber from 'primevue/inputnumber'
+import Checkbox from 'primevue/checkbox'
 import Button from 'primevue/button'
 import MultiSelect from 'primevue/multiselect'
 import SourceSelect from '@/components/edition_group/SourceSelect.vue'
@@ -320,7 +331,9 @@ const torrentRequestForm = ref<UserCreatedTorrentRequest>({
   video_resolution: [],
   video_resolution_other_x: undefined,
   video_resolution_other_y: undefined,
+  minimum_log_score: undefined,
 })
+const isLogRequired = ref(false)
 
 const creatingTorrentRequest = ref(false)
 const titleGroupStore = ref(useTitleGroupStore())
@@ -383,6 +396,8 @@ const submitTorrentRequest = () => {
   }
   creatingTorrentRequest.value = true
   torrentRequestForm.value.title_group_id = titleGroupStore.value.id
+  // a required log without a minimum score accepts any score
+  torrentRequestForm.value.minimum_log_score = isLogRequired.value ? (torrentRequestForm.value.minimum_log_score ?? 0) : undefined
 
   createTorrentRequest(torrentRequestForm.value)
     .then((data) => {
@@ -403,6 +418,7 @@ const validateButtonDisabled = computed(() => {
 onMounted(() => {
   if (props.initialTorrentRequest) {
     Object.assign(torrentRequestForm.value, pick(props.initialTorrentRequest, Object.keys(torrentRequestForm.value)))
+    isLogRequired.value = torrentRequestForm.value.minimum_log_score != null
     nextTick().then(() => {
       Object.entries(torrentRequestForm.value).forEach(([key, value]) => {
         try {

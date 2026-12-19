@@ -94,6 +94,21 @@
             <MediaInfoPreview :mediainfo="slotProps.data.mediainfo" />
           </AccordionContent>
         </AccordionPanel>
+        <AccordionPanel value="8" v-if="slotProps.data.logs?.length">
+          <AccordionHeader>{{ t('torrent.rip_log_score', [slotProps.data.log_score]) }}</AccordionHeader>
+          <AccordionContent>
+            <div v-if="slotProps.data.log_checksum !== 'valid'" class="warning">{{ t(`torrent.rip_log_checksum_${slotProps.data.log_checksum}`) }}</div>
+            <ul v-if="slotProps.data.log_deductions.length > 0" class="mb-3">
+              <li v-for="(deduction, index) in slotProps.data.log_deductions" :key="index">
+                {{ deduction.reason }} (<span class="danger">-{{ deduction.points }} points</span>)
+              </li>
+            </ul>
+            <template v-for="number in slotProps.data.logs.length" :key="number">
+              <div v-if="slotProps.data.logs.length > 1" class="bold mt-2">{{ t('torrent.rip_log_number', [number]) }}</div>
+              <pre class="pre-style inset-block rip-log">{{ slotProps.data.logs[number - 1] }}</pre>
+            </template>
+          </AccordionContent>
+        </AccordionPanel>
         <AccordionPanel v-if="slotProps.data.screenshots && slotProps.data.screenshots.length > 0" value="3">
           <AccordionHeader>{{ t('general.screenshots') }}</AccordionHeader>
           <AccordionContent>
@@ -212,6 +227,7 @@ import {
   type EditionGroupInfoLite,
   type TitleGroup,
   type TitleGroupHierarchyLite,
+  type TorrentHierarchy,
   type TorrentHierarchyLite,
   type Torrent,
   type TorrentReport,
@@ -265,7 +281,7 @@ const editFactorsDialogVisible = ref(false)
 const moveTorrentDialogVisible = ref(false)
 const torrentBeingMoved = ref<TorrentHierarchyLite | null>(null)
 const torrentBeingEditedFactors = ref<{ id: number; upload_factor: number; download_factor: number } | null>(null)
-const torrentBeingEdited = ref<TorrentHierarchyLite | null>(null)
+const torrentBeingEdited = ref<TorrentHierarchy | null>(null)
 const editionGroupBeingEdited = ref<UserCreatedEditionGroup | null>(null)
 const editionGroupIdBeingEdited = ref<number | null>(null)
 const sendingEditionGroup = ref(false)
@@ -326,9 +342,10 @@ const reportTorrent = (id: number) => {
   torrentIdBeingReported.value = id
   reportTorrentDialogVisible.value = true
 }
-const editTorrent = (torrent: TorrentHierarchyLite) => {
+const editTorrent = (torrent: TorrentHierarchy) => {
   torrentBeingEdited.value = torrent
   useEditionGroupStore().details = getEditionGroupById(torrent.edition_group_id).details
+  useEditionGroupStore().source = getEditionGroupById(torrent.edition_group_id).source
   editTorrentDialogVisible.value = true
 }
 const isEditionGroupHierarchy = (eg: EditionGroupHierarchyLite | EditionGroupHierarchy): eg is EditionGroupHierarchy => 'created_by_id' in eg
@@ -565,6 +582,10 @@ const torrentEdited = (editedTorrent: Torrent) => {
 }
 </script>
 <style scoped>
+.rip-log {
+  max-height: 400px;
+  overflow: auto;
+}
 .action {
   margin-right: 0.25rem;
   cursor: pointer;

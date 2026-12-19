@@ -14,12 +14,44 @@
     <div id="create-torrent">
       <div v-if="isAttributeUsed('mediainfo', mediaKind)" class="mediainfo">
         <FloatLabel>
-          <Textarea v-model="torrentForm.mediainfo" name="mediainfo" class="textarea pre-style" rows="5" @update:model-value="mediainfoUpdated" />
+          <Textarea
+            v-model="torrentForm.mediainfo"
+            id="mediainfo"
+            name="mediainfo"
+            class="textarea pre-style"
+            rows="5"
+            @update:model-value="mediainfoUpdated"
+          />
           <label for="mediainfo">{{ t('torrent.mediainfo_autofill') }}</label>
         </FloatLabel>
         <Message v-if="$form.mediainfo?.invalid" severity="error" size="small" variant="simple">
           {{ $form.mediainfo.error?.message }}
         </Message>
+      </div>
+      <div v-if="titleGroupStore.content_type === 'music' && editionGroupStore.source === 'CD'" class="mt-5">
+        <div>
+          {{ t('torrent.rip_logs_hint') }}
+          <i
+            class="pi pi-question-circle"
+            v-tooltip.top="{
+              value:
+                t('torrent.supported_rippers') +
+                '<ul style=\'margin: 0; padding: 0; list-style-position: inside\'><li>EAC</li><li>XLD</li><li>whipper</li></ul>',
+              escape: false,
+            }"
+          />
+        </div>
+        <!-- one input per log, plus an empty one to add the next log, which keeps its key once filled -->
+        <div v-for="(ripLog, index) in [...ripLogs, null]" :key="ripLog?.key ?? nextRipLogKey" class="line mt-2">
+          <FileUpload
+            mode="basic"
+            accept=".log,.txt"
+            :chooseButtonProps="{ size: 'small' }"
+            :chooseLabel="ripLog ? ripLog.name : t('torrent.add_rip_log')"
+            @select="(event: FileUploadSelectEvent) => ripLogSelected(event, index)"
+          />
+          <Button v-if="ripLog" icon="pi pi-times" size="small" text severity="danger" @click="ripLogs.splice(index, 1)" />
+        </div>
       </div>
       <div>
         <div class="line togglable-input">
@@ -344,7 +376,7 @@ import {
   type EditedTorrent,
   type Extras,
   type Torrent,
-  type TorrentHierarchyLite,
+  type TorrentHierarchy,
   type UploadedTorrent,
   type UploadInformation,
 } from '@/services/api-schema'
@@ -362,6 +394,7 @@ type TorrentForm = Required<
   release_name: string
   release_group: string
   mediainfo: string
+  logs: string[]
   description: string
   languages: string[]
   video_codec: string | null
@@ -386,6 +419,7 @@ const torrentForm = ref<TorrentForm>({
   release_group: '',
   extra_text: null,
   mediainfo: '',
+  logs: [],
   description: '',
   languages: ['English'],
   container: '',
@@ -424,7 +458,7 @@ const displayBonusPointsSnatchCost = computed({
 })
 
 const props = defineProps<{
-  initialTorrent?: EditedTorrent | TorrentHierarchyLite
+  initialTorrent?: EditedTorrent | TorrentHierarchy
   uploadInfo?: UploadInformation
 }>()
 const emit = defineEmits<{
@@ -530,6 +564,26 @@ const onFileSelect = (event: FileUploadSelectEvent) => {
     torrentForm.value.torrent_file = file
   }
 }
+const ripLogs = ref<{ key: number; name: string; text: string }[]>([])
+const nextRipLogKey = ref(0)
+const ripLogSelected = (event: FileUploadSelectEvent, index: number) => {
+  const file: File = event.files[event.files.length - 1]
+  // the index can point to another log once the file is read, if a log was removed meanwhile
+  const key = ripLogs.value[index]?.key
+  file.arrayBuffer().then((buffer) => {
+    const bytes = new Uint8Array(buffer)
+    // EAC writes its logs in UTF-16 LE with a BOM, XLD and whipper in UTF-8
+    const text = new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(bytes)
+    if (key === undefined) {
+      ripLogs.value.push({ key: nextRipLogKey.value++, name: file.name, text })
+      return
+    }
+    const ripLog = ripLogs.value.find((ripLog) => ripLog.key === key)
+    if (ripLog) {
+      Object.assign(ripLog, { name: file.name, text })
+    }
+  })
+}
 const mediainfoUpdated = () => {
   if (!formRef.value) return
   // only fill release name/group for movies, tv-shows and music
@@ -582,6 +636,7 @@ const sendTorrent = () => {
   if (!torrentForm.value.extra_text?.trim()) {
     torrentForm.value.extra_text = null
   }
+  torrentForm.value.logs = ripLogs.value.map((ripLog) => ripLog.text)
   if (props.initialTorrent) {
     torrentForm.value.id = props.initialTorrent.id
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the mediainfo extraction yields plain strings for the enum fields, the backend validates them
@@ -615,6 +670,7 @@ onMounted(() => {
   if (props.initialTorrent) {
     const initialValues = 'media' in props.initialTorrent ? { ...props.initialTorrent, ...props.initialTorrent.media } : props.initialTorrent
     Object.assign(torrentForm.value, pick(initialValues, Object.keys(torrentForm.value)))
+    ripLogs.value = torrentForm.value.logs.map((text, index) => ({ key: nextRipLogKey.value++, name: t('torrent.rip_log_number', [index + 1]), text }))
     if (props.initialTorrent.extras.length > 0) {
       isExtras.value = true
     }

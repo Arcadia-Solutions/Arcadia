@@ -13,6 +13,7 @@ arcadia-common.workspace = true
 lazy-regex.workspace = true
 argon2.workspace = true
 bip_metainfo.workspace = true
+cambia-core.workspace = true
 chrono = { workspace = true, default-features = true, features = ["serde"] }
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork", "json"] }
 ipnetwork = { workspace = true, features = ["serde"] }

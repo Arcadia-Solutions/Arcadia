@@ -602,6 +602,13 @@
     "properties": "Properties",
     "mediainfo": "MediaInfo",
     "toggle_mediainfo": "Toggle mediainfo",
+    "rip_log_score": "Log ({0}%)",
+    "rip_logs_hint": "Rip logs, one per disc",
+    "supported_rippers": "Supported rippers:",
+    "add_rip_log": "Add a log",
+    "rip_log_number": "Log {0}",
+    "rip_log_checksum_invalid": "Bad log checksum",
+    "rip_log_checksum_missing": "No log checksum",
     "file_list": "File list",
     "report_torrent": "Report torrent",
     "report_deleted": "Report deleted",
@@ -688,6 +695,8 @@
     "upload_reward_awarded": "Thank you for your upload, you have been awarded {0} {1}"
   },
   "torrent_request": {
+    "require_log": "Require log",
+    "minimum_log_score": "Minimum log score",
     "request": "Request",
     "comments_of_user": "Request comments of {username}",
     "new_request": "New request",

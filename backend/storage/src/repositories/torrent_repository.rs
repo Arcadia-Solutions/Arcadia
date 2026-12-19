@@ -19,7 +19,9 @@ use crate::{
         },
         user::UserLite,
     },
-    utils::{NormalizedInfoFields, compute_torrent_info_hash},
+    utils::{
+        NormalizedInfoFields, check_torrent_text_length, compute_torrent_info_hash, score_rip_logs,
+    },
 };
 use arcadia_common::{
     error::{Error, Result},
@@ -183,6 +185,8 @@ impl ConnectionPool {
                 .map(str::to_owned)
         };
         let mut mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
+        check_torrent_text_length("mediainfo", mediainfo.as_deref())?;
+        let rip_logs = score_rip_logs(torrent_form.logs.iter().map(|log| log.as_str()))?;
         let extra_text = trimmed_non_empty(torrent_form.extra_text.as_deref());
         let mut media = TorrentMediaAttributes {
             languages: parse_languages(&torrent_form.languages)?,
@@ -210,7 +214,7 @@ impl ConnectionPool {
                 staff_checked, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling,
                 audio_channels, video_codec, features, subtitle_languages, video_resolution,
                 video_resolution_other_x, video_resolution_other_y, container, languages, info_hash, info_dict, extras,
-                extra_text, bonus_points_snatch_cost, version
+                extra_text, bonus_points_snatch_cost, version, logs, log_score, log_checksum, log_deductions
             ) VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8,
                 $9, $10, $11, $12, $13, $14,
@@ -218,7 +222,7 @@ impl ConnectionPool {
                 $18::audio_channels_enum, $19::video_codec_enum, $20::features_enum[],
                 $21::language_enum[], $22::video_resolution_enum, $23, $24, $25,
                 $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],
-                $30, $31, $32
+                $30, $31, $32, $33, $34, $35::log_checksum_enum, $36::log_deduction[]
             )
             RETURNING id
             "#,
@@ -254,7 +258,11 @@ impl ConnectionPool {
             extras as _,
             extra_text,
             bonus_points_snatch_cost,
-            media.version
+            media.version,
+            rip_logs.as_ref().map_or(&[][..], |logs| logs.texts.as_slice()),
+            rip_logs.as_ref().map(|logs| logs.score),
+            rip_logs.as_ref().map(|logs| logs.checksum) as _,
+            rip_logs.as_ref().map(|logs| logs.deductions.as_slice()) as _
         )
             .fetch_one(&mut *tx)
             .await
@@ -349,8 +357,8 @@ impl ConnectionPool {
                 deleted_by_id AS "deleted_by_id!: _",
                 extras AS "extras!: _",
                 release_name, release_group, description, file_amount_per_type,
-                uploaded_as_anonymous, upload_method, file_list, mediainfo, trumpable, staff_checked,
-                container, size,
+                uploaded_as_anonymous, upload_method, file_list, mediainfo, logs, log_score, log_checksum AS "log_checksum: _", log_deductions AS "log_deductions: _",
+                trumpable, staff_checked, container, size,
                 features AS "features!: _",
                 (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)
                     AS "media!: TorrentMedia",
@@ -379,6 +387,8 @@ impl ConnectionPool {
         let mut media = edited_torrent.media.clone();
         let mut features = edited_torrent.features.clone();
         let mut mediainfo = edited_torrent.mediainfo.clone();
+        check_torrent_text_length("mediainfo", mediainfo.as_deref())?;
+        let rip_logs = score_rip_logs(edited_torrent.logs.iter().map(String::as_str))?;
 
         let mut transaction = self.pool.begin().await?;
 
@@ -420,6 +430,10 @@ impl ConnectionPool {
                 extra_text = $22,
                 bonus_points_snatch_cost = $23,
                 version = $24,
+                logs = $25,
+                log_score = $26,
+                log_checksum = $27::log_checksum_enum,
+                log_deductions = $28::log_deduction[],
                 updated_at = NOW()
             WHERE id = $1 AND deleted_at IS NULL
             RETURNING created_by_id
@@ -447,7 +461,13 @@ impl ConnectionPool {
             edited_torrent.trumpable as _,
             edited_torrent.extra_text,
             edited_torrent.bonus_points_snatch_cost,
-            media.version
+            media.version,
+            rip_logs
+                .as_ref()
+                .map_or(&[][..], |logs| logs.texts.as_slice()),
+            rip_logs.as_ref().map(|logs| logs.score),
+            rip_logs.as_ref().map(|logs| logs.checksum) as _,
+            rip_logs.as_ref().map(|logs| logs.deductions.as_slice()) as _
         )
         .fetch_one(&mut *transaction)
         .await
@@ -1287,6 +1307,8 @@ impl ConnectionPool {
                     ) THEN 'grabbed'
                     ELSE NULL
                 END AS "peer_status: _",
+                tar.log_score,
+                tar.log_checksum AS "log_checksum: _",
                 tar.bonus_points_snatch_cost AS "bonus_points_snatch_cost!",
                 tar.upload_method AS "upload_method!"
             FROM torrents_and_reports tar
@@ -1889,6 +1911,8 @@ impl ConnectionPool {
                     ) THEN 'grabbed'
                     ELSE NULL
                 END AS "peer_status: _",
+                tar.log_score,
+                tar.log_checksum AS "log_checksum: _",
                 tar.bonus_points_snatch_cost AS "bonus_points_snatch_cost!",
                 tar.upload_method AS "upload_method!"
             FROM torrents_and_reports tar

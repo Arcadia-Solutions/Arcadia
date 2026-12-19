@@ -10,6 +10,7 @@ use arcadia_storage::{
         user_edit_change_log::NewUserEditChangeLog,
     },
     redis::RedisPoolInterface,
+    validation::Validate,
 };
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
@@ -33,6 +34,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    form.validate()?;
     let torrent_request = arc.pool.find_torrent_request(form.id).await?;
 
     if !arc

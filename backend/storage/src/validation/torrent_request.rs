@@ -2,7 +2,10 @@ use arcadia_common::error::{Error, Result};
 
 use super::{Validate, require_not_blank};
 use crate::models::{
-    torrent_request::{TorrentRequestUnfill, UserCreatedTorrentRequest},
+    torrent_request::{
+        EditedTorrentRequest, TorrentRequestMediaAttributes, TorrentRequestUnfill,
+        UserCreatedTorrentRequest,
+    },
     torrent_request_vote::UserCreatedTorrentRequestVote,
 };
 
@@ -15,9 +18,28 @@ impl Validate for UserCreatedTorrentRequestVote {
     }
 }
 
+impl Validate for TorrentRequestMediaAttributes {
+    fn validate(&self) -> Result<()> {
+        if self
+            .minimum_log_score
+            .is_some_and(|score| !(0..=100).contains(&score))
+        {
+            return Err(Error::MinimumLogScoreOutOfRange);
+        }
+        Ok(())
+    }
+}
+
 impl Validate for UserCreatedTorrentRequest {
     fn validate(&self) -> Result<()> {
-        self.initial_vote.validate()
+        self.initial_vote.validate()?;
+        self.media.validate()
+    }
+}
+
+impl Validate for EditedTorrentRequest {
+    fn validate(&self) -> Result<()> {
+        self.media.validate()
     }
 }
 

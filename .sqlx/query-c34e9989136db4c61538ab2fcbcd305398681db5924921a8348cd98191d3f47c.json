@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE torrents\n            SET\n                release_name = $2,\n                release_group = $3,\n                description = $4,\n                uploaded_as_anonymous = $5,\n                mediainfo = $6,\n                container = $7,\n                duration = $8,\n                audio_codec = $9,\n                audio_bitrate = $10,\n                audio_bitrate_sampling = $11,\n                audio_channels = $12,\n                video_codec = $13,\n                features = $14,\n                subtitle_languages = $15,\n                video_resolution = $16,\n                video_resolution_other_x = $17,\n                video_resolution_other_y = $18,\n                languages = $19,\n                extras = $20,\n                trumpable = $21,\n                extra_text = $22,\n                bonus_points_snatch_cost = $23,\n                version = $24,\n                updated_at = NOW()\n            WHERE id = $1 AND deleted_at IS NULL\n            RETURNING created_by_id\n            ",
+  "query": "\n            UPDATE torrents\n            SET\n                release_name = $2,\n                release_group = $3,\n                description = $4,\n                uploaded_as_anonymous = $5,\n                mediainfo = $6,\n                container = $7,\n                duration = $8,\n                audio_codec = $9,\n                audio_bitrate = $10,\n                audio_bitrate_sampling = $11,\n                audio_channels = $12,\n                video_codec = $13,\n                features = $14,\n                subtitle_languages = $15,\n                video_resolution = $16,\n                video_resolution_other_x = $17,\n                video_resolution_other_y = $18,\n                languages = $19,\n                extras = $20,\n                trumpable = $21,\n                extra_text = $22,\n                bonus_points_snatch_cost = $23,\n                version = $24,\n                logs = $25,\n                log_score = $26,\n                log_checksum = $27::log_checksum_enum,\n                log_deductions = $28::log_deduction[],\n                updated_at = NOW()\n            WHERE id = $1 AND deleted_at IS NULL\n            RETURNING created_by_id\n            ",
   "describe": {
     "columns": [
       {
@@ -336,12 +336,50 @@
         "Text",
         "Varchar",
         "Int8",
-        "Text"
+        "Text",
+        "TextArray",
+        "Int4",
+        {
+          "Custom": {
+            "name": "log_checksum_enum",
+            "kind": {
+              "Enum": [
+                "valid",
+                "invalid",
+                "missing"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "log_deduction[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "log_deduction",
+                  "kind": {
+                    "Composite": [
+                      [
+                        "reason",
+                        "Text"
+                      ],
+                      [
+                        "points",
+                        "Int4"
+                      ]
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "9e1bc2afffdc4008191821b89a9e72e70ac3b1314084670ee6c9837ab8f7cdbf"
+  "hash": "c34e9989136db4c61538ab2fcbcd305398681db5924921a8348cd98191d3f47c"
 }

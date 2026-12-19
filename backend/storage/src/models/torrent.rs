@@ -16,6 +16,23 @@ use crate::models::common::{OrderByDirection, decode_from_json_columns};
 
 use super::{torrent_report::TorrentReport, user::UserLite};
 
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize, sqlx::Type, ToSchema)]
+#[sqlx(type_name = "log_checksum_enum", rename_all = "lowercase")]
+#[serde(rename_all = "lowercase")]
+pub enum LogChecksum {
+    Valid,
+    Invalid,
+    Missing,
+}
+
+/// A deduction of a rip log score, `points` being the amount removed
+#[derive(Debug, Clone, Deserialize, Serialize, sqlx::Type, ToSchema)]
+#[sqlx(type_name = "log_deduction")]
+pub struct LogDeduction {
+    pub reason: String,
+    pub points: i32,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, sqlx::Type, ToSchema)]
 #[sqlx(type_name = "audio_codec_enum", rename_all = "lowercase")]
 #[serde(rename_all = "lowercase")]
@@ -604,6 +621,10 @@ pub struct Torrent {
     #[schema(value_type = TorrentFileList)]
     pub file_list: Json<Value>,
     pub mediainfo: Option<String>,
+    pub logs: Vec<String>,
+    pub log_score: Option<i32>,
+    pub log_checksum: Option<LogChecksum>,
+    pub log_deductions: Option<Vec<LogDeduction>>,
     pub trumpable: Option<String>, // description of why it is trumpable
     pub staff_checked: bool,
     pub container: String, // container of the main file (ex: if mkv movie and srt subs, mkv is the main)
@@ -628,6 +649,9 @@ pub struct UploadedTorrent {
     pub uploaded_as_anonymous: Text<bool>,
     #[schema(value_type = Option<String>)]
     pub mediainfo: Option<Text<String>>,
+    /// one rip log per disc
+    #[schema(value_type = Vec<String>)]
+    pub logs: Vec<Text<String>>,
     #[schema(value_type = String, format = Binary, content_media_type = "application/octet-stream")]
     pub torrent_file: Bytes,
     #[schema(value_type = String)]
@@ -678,6 +702,7 @@ pub struct EditedTorrent {
     pub description: Option<String>,
     pub uploaded_as_anonymous: bool,
     pub mediainfo: Option<String>,
+    pub logs: Vec<String>,
     pub container: String,
     pub features: Vec<Features>,
     #[serde(flatten)]
@@ -827,6 +852,8 @@ pub struct TorrentHierarchyLite {
     pub features: Vec<Features>,
     pub media: TorrentMedia,
     pub extra_text: Option<String>,
+    pub log_score: Option<i32>,
+    pub log_checksum: Option<LogChecksum>,
     #[schema(value_type = Vec<TorrentReport>)]
     pub reports: Json<Vec<TorrentReport>>,
     pub peer_status: Option<PeerStatus>,
@@ -877,6 +904,10 @@ pub struct TorrentHierarchy {
     #[schema(value_type = TorrentFileList)]
     pub file_list: Json<Value>,
     pub mediainfo: Option<String>,
+    pub logs: Vec<String>,
+    pub log_score: Option<i32>,
+    pub log_checksum: Option<LogChecksum>,
+    pub log_deductions: Option<Vec<LogDeduction>>,
     pub trumpable: Option<String>,
     pub staff_checked: bool,
     pub container: String,

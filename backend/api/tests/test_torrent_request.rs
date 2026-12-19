@@ -159,6 +159,32 @@ async fn test_fill_torrent_request_not_matching_criteria(pool: PgPool) {
 #[sqlx::test(fixtures(
     "with_test_users",
     "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent",
+    "with_test_torrent_request_requiring_log"
+))]
+async fn test_fill_torrent_request_requiring_a_log_with_a_torrent_without_one(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+
+    // torrent_id=1 matches request 3 apart from its missing log
+    let req = test::TestRequest::post()
+        .insert_header(auth_header(&user.token))
+        .uri("/api/torrent-requests/fill")
+        .set_json(serde_json::json!({
+            "torrent_request_id": 3,
+            "torrent_id": 1
+        }))
+        .to_request();
+
+    let resp = test::call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::CONFLICT);
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
     "with_test_torrent_request"
 ))]
 async fn test_staff_can_delete_torrent_request_comment(pool: PgPool) {

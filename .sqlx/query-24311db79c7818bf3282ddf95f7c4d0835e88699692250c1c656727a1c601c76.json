@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                tar.id AS \"id!\",\n                tar.upload_factor AS \"upload_factor!\",\n                tar.download_factor AS \"download_factor!\",\n                tar.seeders AS \"seeders!\",\n                tar.leechers AS \"leechers!\",\n                tar.times_completed AS \"times_completed!\",\n                tar.grabbed AS \"grabbed!\",\n                tar.edition_group_id AS \"edition_group_id!\",\n                tar.created_at AS \"created_at!: _\",\n                CASE\n                    WHEN tar.uploaded_as_anonymous AND tar.created_by_id IS DISTINCT FROM $2 THEN\n                        NULL\n                    ELSE\n                        ROW(u.id, u.username, u.warned, u.banned)\n                END AS \"created_by: UserLite\",\n                tar.uploaded_as_anonymous AS \"uploaded_as_anonymous!\",\n                tar.release_name,\n                tar.release_group,\n                tar.trumpable,\n                tar.staff_checked AS \"staff_checked!\",\n                tar.container AS \"container!\",\n                tar.size AS \"size!\",\n                tar.features AS \"features!: _\",\n                tar.media AS \"media!: TorrentMedia\",\n                tar.extra_text,\n                tar.reports AS \"reports!: _\",\n                COALESCE(tar.extras, '{}') AS \"extras!: _\",\n                CASE\n                    WHEN EXISTS (\n                        SELECT 1 FROM peers\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND active = true\n                        AND seeder = true\n                    ) THEN 'seeding'\n                    WHEN EXISTS (\n                        SELECT 1 FROM peers\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND active = true\n                        AND seeder = false\n                    ) THEN 'leeching'\n                    WHEN EXISTS (\n                        SELECT 1 FROM torrent_activities\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND completed_at IS NOT NULL\n                    ) THEN 'snatched'\n                    WHEN EXISTS (\n                        SELECT 1 FROM torrent_activities\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND grabbed_at IS NOT NULL\n                    ) AND NOT EXISTS (\n                        SELECT 1 FROM peers\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND active = true\n                    ) THEN 'grabbed'\n                    ELSE NULL\n                END AS \"peer_status: _\",\n                tar.bonus_points_snatch_cost AS \"bonus_points_snatch_cost!\",\n                tar.upload_method AS \"upload_method!\"\n            FROM torrents_and_reports tar\n            JOIN users u ON tar.created_by_id = u.id\n            WHERE tar.id = ANY($1)\n            ORDER BY tar.size DESC\n            ",
+  "query": "\n            SELECT\n                tar.id AS \"id!\",\n                tar.upload_factor AS \"upload_factor!\",\n                tar.download_factor AS \"download_factor!\",\n                tar.seeders AS \"seeders!\",\n                tar.leechers AS \"leechers!\",\n                tar.times_completed AS \"times_completed!\",\n                tar.grabbed AS \"grabbed!\",\n                tar.edition_group_id AS \"edition_group_id!\",\n                tar.created_at AS \"created_at!: _\",\n                CASE\n                    WHEN tar.uploaded_as_anonymous AND tar.created_by_id IS DISTINCT FROM $2 THEN\n                        NULL\n                    ELSE\n                        ROW(u.id, u.username, u.warned, u.banned)\n                END AS \"created_by: UserLite\",\n                tar.uploaded_as_anonymous AS \"uploaded_as_anonymous!\",\n                tar.release_name,\n                tar.release_group,\n                tar.trumpable,\n                tar.staff_checked AS \"staff_checked!\",\n                tar.container AS \"container!\",\n                tar.size AS \"size!\",\n                tar.features AS \"features!: _\",\n                tar.media AS \"media!: TorrentMedia\",\n                tar.extra_text,\n                tar.reports AS \"reports!: _\",\n                COALESCE(tar.extras, '{}') AS \"extras!: _\",\n                CASE\n                    WHEN EXISTS (\n                        SELECT 1 FROM peers\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND active = true\n                        AND seeder = true\n                    ) THEN 'seeding'\n                    WHEN EXISTS (\n                        SELECT 1 FROM peers\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND active = true\n                        AND seeder = false\n                    ) THEN 'leeching'\n                    WHEN EXISTS (\n                        SELECT 1 FROM torrent_activities\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND completed_at IS NOT NULL\n                    ) THEN 'snatched'\n                    WHEN EXISTS (\n                        SELECT 1 FROM torrent_activities\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND grabbed_at IS NOT NULL\n                    ) AND NOT EXISTS (\n                        SELECT 1 FROM peers\n                        WHERE torrent_id = tar.id\n                        AND user_id = $2\n                        AND active = true\n                    ) THEN 'grabbed'\n                    ELSE NULL\n                END AS \"peer_status: _\",\n                tar.log_score,\n                tar.log_checksum AS \"log_checksum: _\",\n                tar.bonus_points_snatch_cost AS \"bonus_points_snatch_cost!\",\n                tar.upload_method AS \"upload_method!\"\n            FROM torrents_and_reports tar\n            JOIN users u ON tar.created_by_id = u.id\n            WHERE tar.id = ANY($1)\n            ORDER BY tar.size DESC\n            ",
   "describe": {
     "columns": [
       {
@@ -289,6 +289,39 @@
       },
       {
         "ordinal": 23,
+        "name": "log_score",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "torrents_and_reports",
+            "name": "log_score"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "log_checksum: _",
+        "type_info": {
+          "Custom": {
+            "name": "log_checksum_enum",
+            "kind": {
+              "Enum": [
+                "valid",
+                "invalid",
+                "missing"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "torrents_and_reports",
+            "name": "log_checksum"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
         "name": "bonus_points_snatch_cost!",
         "type_info": "Int8",
         "origin": {
@@ -299,7 +332,7 @@
         }
       },
       {
-        "ordinal": 24,
+        "ordinal": 26,
         "name": "upload_method!",
         "type_info": "Varchar",
         "origin": {
@@ -341,8 +374,10 @@
       null,
       null,
       true,
+      true,
+      true,
       true
     ]
   },
-  "hash": "f61a0d0991d035d0b0076362aca68afcbd4cad4e2bef55f8c910f1466af915c9"
+  "hash": "24311db79c7818bf3282ddf95f7c4d0835e88699692250c1c656727a1c601c76"
 }

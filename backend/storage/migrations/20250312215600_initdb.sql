@@ -979,6 +979,9 @@ CREATE TYPE video_codec_enum AS ENUM(
 );
 CREATE TYPE features_enum AS ENUM('HDR', 'HDR 10', 'HDR 10+', 'DV', 'Commentary', 'Remux', '3D', 'Cue', 'OCR');
 CREATE TYPE extras_enum AS ENUM('booklet', 'manual', 'behind_the_scenes', 'deleted_scenes', 'featurette', 'trailer', 'other');
+CREATE TYPE log_checksum_enum AS ENUM('valid', 'invalid', 'missing');
+-- a deduction of a rip log score, points being the amount removed
+CREATE TYPE log_deduction AS (reason TEXT, points INT);
 CREATE TABLE torrents (
     id SERIAL PRIMARY KEY,
     upload_factor SMALLINT NOT NULL DEFAULT 100,
@@ -1006,6 +1009,14 @@ CREATE TABLE torrents (
     file_list JSONB NOT NULL,
     -- maybe change the size to the max length of a file name in a torrent
     mediainfo TEXT,
+    -- rip logs (EAC, XLD or whipper) of a music torrent, one per disc
+    logs TEXT[] NOT NULL DEFAULT '{}',
+    -- lowest score of the logs with the OPS rules (100 is perfect, never below 0), NULL when there is no log
+    log_score INT,
+    -- checksum of the log, verified apart from the score since an edited log keeps a perfect score. with
+    -- several logs, 'invalid' if any of them does not match its content, else 'missing' if any has none
+    log_checksum log_checksum_enum,
+    log_deductions log_deduction[],
     trumpable TEXT,
     staff_checked BOOLEAN NOT NULL DEFAULT FALSE,
     container VARCHAR(8) NOT NULL,
@@ -1118,6 +1129,8 @@ CREATE TABLE torrent_requests (
     video_resolution video_resolution_enum[] NOT NULL DEFAULT ARRAY[]::video_resolution_enum[],
     video_resolution_other_x INT,
     video_resolution_other_y INT,
+    -- Music: lowest score a rip log of the torrent must have, NULL when no log is required
+    minimum_log_score INT CHECK (minimum_log_score BETWEEN 0 AND 100),
     FOREIGN KEY (title_group_id) REFERENCES title_groups(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id),
     FOREIGN KEY (filled_by_user_id) REFERENCES users(id),
@@ -2106,7 +2119,7 @@ CREATE VIEW torrent_request_media_columns AS
 SELECT
     tr.id, tg.content_type, tr.book_format, tr.languages, tr.subtitle_languages, tr.video_codec, tr.video_resolution,
     tr.video_resolution_other_x, tr.video_resolution_other_y, tr.audio_codec, tr.audio_channels,
-    tr.audio_bitrate_sampling
+    tr.audio_bitrate_sampling, tr.minimum_log_score
 FROM torrent_requests tr
 JOIN title_groups tg ON tg.id = tr.title_group_id;
 
@@ -2143,6 +2156,8 @@ SELECT
     t.uploaded_as_anonymous,
     t.file_list,
     t.mediainfo,
+    t.log_score,
+    t.log_checksum,
     t.trumpable,
     t.staff_checked,
     t.container,

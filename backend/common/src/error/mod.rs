@@ -306,9 +306,17 @@ pub enum Error {
 
     #[error("invalid feature: {0}")]
     InvalidFeature(String),
+    #[error("the rip log is not from a supported ripper (EAC, XLD or whipper)")]
+    RipLogUnsupported,
+
+    #[error("the minimum log score must be between 0 and 100")]
+    MinimumLogScoreOutOfRange,
 
     #[error("torrent is too large, the maximum size is {0} bytes")]
     TorrentTooLarge(u64),
+
+    #[error("the {0} is too long, the maximum length is {1} bytes")]
+    TorrentTextTooLong(&'static str, usize),
 
     #[error("dottorrent file not found")]
     DottorrentFileNotFound,
@@ -972,7 +980,10 @@ impl actix_web::ResponseError for Error {
             | Error::TorrentFileInvalid
             | Error::InvalidLanguage(_)
             | Error::InvalidFeature(_)
+            | Error::RipLogUnsupported
+            | Error::MinimumLogScoreOutOfRange
             | Error::TorrentTooLarge(_)
+            | Error::TorrentTextTooLong(..)
             | Error::InvalidUserIdOrTorrentId
             | Error::ForumThreadNameEmpty
             | Error::ForumPollQuestionEmpty

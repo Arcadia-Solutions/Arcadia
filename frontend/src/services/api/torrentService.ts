@@ -5,7 +5,10 @@ import type { EditTorrent200Response } from '../api-schema/api.ts'
 export const uploadTorrent = async (torrentForm: object) => {
   const formData = new FormData()
   for (const [key, value] of Object.entries(torrentForm)) {
-    if (value != null) {
+    if (key === 'logs') {
+      // each log is its own multipart field
+      value.forEach((log: string) => formData.append(key, log))
+    } else if (value != null) {
       formData.append(key, value)
     }
   }

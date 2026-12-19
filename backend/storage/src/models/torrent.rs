@@ -25,6 +25,14 @@ pub enum LogChecksum {
     Missing,
 }
 
+/// A deduction of a rip log score, `points` being the amount removed
+#[derive(Debug, Clone, Deserialize, Serialize, sqlx::Type, ToSchema)]
+#[sqlx(type_name = "log_deduction")]
+pub struct LogDeduction {
+    pub reason: String,
+    pub points: i32,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, sqlx::Type, ToSchema)]
 #[sqlx(type_name = "audio_codec_enum", rename_all = "lowercase")]
 #[serde(rename_all = "lowercase")]
@@ -616,7 +624,7 @@ pub struct Torrent {
     pub logs: Vec<String>,
     pub log_score: Option<i32>,
     pub log_checksum: Option<LogChecksum>,
-    pub log_deductions: Option<Vec<String>>,
+    pub log_deductions: Option<Vec<LogDeduction>>,
     pub trumpable: Option<String>, // description of why it is trumpable
     pub staff_checked: bool,
     pub container: String, // container of the main file (ex: if mkv movie and srt subs, mkv is the main)
@@ -899,7 +907,7 @@ pub struct TorrentHierarchy {
     pub logs: Vec<String>,
     pub log_score: Option<i32>,
     pub log_checksum: Option<LogChecksum>,
-    pub log_deductions: Option<Vec<String>>,
+    pub log_deductions: Option<Vec<LogDeduction>>,
     pub trumpable: Option<String>,
     pub staff_checked: bool,
     pub container: String,

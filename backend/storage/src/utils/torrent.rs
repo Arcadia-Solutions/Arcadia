@@ -2,7 +2,7 @@ use arcadia_common::error::{Error, Result};
 use bip_metainfo::{Info, InfoBuilder, InfoHash, MetainfoBuilder, PieceLength};
 use cambia_core::integrity::Integrity;
 
-use crate::models::torrent::LogChecksum;
+use crate::models::torrent::{LogChecksum, LogDeduction};
 
 /// Sets the info-dictionary fields that determine a torrent's info hash: the
 /// `private` flag is forced on, the original piece length is preserved and the
@@ -63,8 +63,8 @@ pub struct ScoredRipLogs {
     /// lowest score of the logs
     pub score: i32,
     pub checksum: LogChecksum,
-    /// reason and points of each deduction, prefixed with the log number when there are several
-    pub deductions: Vec<String>,
+    /// reasons are prefixed with the log number when there are several logs
+    pub deductions: Vec<LogDeduction>,
 }
 
 /// Scores the rip logs sent with a torrent, each one on its own, `None` when they are all blank
@@ -122,13 +122,11 @@ pub fn score_rip_logs<'a>(
                 .evaluations
                 .iter()
                 .flat_map(|log_evaluation| &log_evaluation.evaluation_units)
-                .filter(|unit| unit.unit_score != "0")
-                .map(|unit| {
-                    format!(
-                        "{prefix}{} (-{} points)",
-                        unit.data.message, unit.unit_score
-                    )
-                }),
+                .map(|unit| LogDeduction {
+                    reason: format!("{prefix}{}", unit.data.message),
+                    points: unit.unit_score.parse().unwrap_or_default(),
+                })
+                .filter(|deduction| deduction.points != 0),
         );
     }
     Ok(Some(ScoredRipLogs {

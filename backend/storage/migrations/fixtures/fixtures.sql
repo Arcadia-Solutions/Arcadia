@@ -13605,7 +13605,7 @@ All tracks accurately ripped
 
 End of status report
 
-==== Log checksum 7165F680DDBB3FB5C15C19D52FD189BB049BD46809BC5583A90646BDF440725B ====$log$], 100, 'valid', ARRAY[]::TEXT[]),
+==== Log checksum 7165F680DDBB3FB5C15C19D52FD189BB049BD46809BC5583A90646BDF440725B ====$log$], 100, 'valid', ARRAY[]::log_deduction[]),
     (1, ARRAY[$log$Exact Audio Copy V1.6 from 23. October 2020
 
 EAC extraction logfile from 9. June 2023, 21:07
@@ -13689,7 +13689,7 @@ All tracks accurately ripped
 
 End of status report
 
-==== Log checksum EEC9DD22D12EDE333CA8C419A23FDB1A220E92B60EB0BAC8AE07442C8ABA058E ====$log$], 80, 'valid', ARRAY['C2 pointers were used (-10 points)', 'Test and copy was not used (-10 points)']::TEXT[]),
+==== Log checksum EEC9DD22D12EDE333CA8C419A23FDB1A220E92B60EB0BAC8AE07442C8ABA058E ====$log$], 80, 'valid', ARRAY[ROW('C2 pointers were used', 10), ROW('Test and copy was not used', 10)]::log_deduction[]),
     (2, ARRAY[$log$Exact Audio Copy V1.0 beta 1 from 23. October 2020
 
 EAC extraction logfile from 14. November 2011, 10:15
@@ -13774,7 +13774,7 @@ No errors occurred
 
 All tracks accurately ripped
 
-End of status report$log$], 100, 'missing', ARRAY[]::TEXT[]),
+End of status report$log$], 100, 'missing', ARRAY[]::log_deduction[]),
     (3, ARRAY[$log$Exact Audio Copy V1.6 from 23. October 2020
 
 EAC extraction logfile from 22. August 2022, 16:30
@@ -13861,7 +13861,7 @@ All tracks accurately ripped
 
 End of status report
 
-==== Log checksum 4BECF6D7630E4CC8AEB3BFB5C910A920929F3C4306A7DF3B78EAE20E641592A7 ====$log$], 100, 'invalid', ARRAY[]::TEXT[]),
+==== Log checksum 4BECF6D7630E4CC8AEB3BFB5C910A920929F3C4306A7DF3B78EAE20E641592A7 ====$log$], 100, 'invalid', ARRAY[]::log_deduction[]),
     (4, ARRAY[$log$Exact Audio Copy V1.6 from 23. October 2020
 
 EAC extraction logfile from 5. May 2025, 11:02
@@ -14034,7 +14034,7 @@ All tracks accurately ripped
 
 End of status report
 
-==== Log checksum 07C589C25AB07BBF3783673FE6844F4F9845DDD6E1907D25176E5EEC930D55EC ====$log$], 100, 'valid', ARRAY[]::TEXT[])
+==== Log checksum 07C589C25AB07BBF3783673FE6844F4F9845DDD6E1907D25176E5EEC930D55EC ====$log$], 100, 'valid', ARRAY[]::log_deduction[])
 ) AS rip_log (variant, logs, score, checksum, deductions)
 WHERE eg.id = t.edition_group_id
     AND eg.source = 'CD'

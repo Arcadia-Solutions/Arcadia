@@ -2522,6 +2522,13 @@ export const LogChecksum = {
 export type LogChecksum = typeof LogChecksum[keyof typeof LogChecksum];
 
 
+/**
+ * A deduction of a rip log score, `points` being the amount removed
+ */
+export interface LogDeduction {
+    'points': number;
+    'reason': string;
+}
 export interface Login {
     'password': string;
     'remember_me': boolean;
@@ -4727,7 +4734,7 @@ export interface Torrent {
     'info_hash': Array<number>;
     'leechers': number;
     'log_checksum'?: LogChecksum | null;
-    'log_deductions'?: Array<string> | null;
+    'log_deductions'?: Array<LogDeduction> | null;
     'log_score'?: number | null;
     'logs': Array<string>;
     'media': TorrentMedia;
@@ -4880,7 +4887,7 @@ export interface TorrentHierarchy {
     'last_seeded_at'?: string | null;
     'leechers': number;
     'log_checksum'?: LogChecksum | null;
-    'log_deductions'?: Array<string> | null;
+    'log_deductions'?: Array<LogDeduction> | null;
     'log_score'?: number | null;
     'logs': Array<string>;
     'media': TorrentMedia;

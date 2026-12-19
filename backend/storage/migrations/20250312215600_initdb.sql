@@ -980,6 +980,8 @@ CREATE TYPE video_codec_enum AS ENUM(
 CREATE TYPE features_enum AS ENUM('HDR', 'HDR 10', 'HDR 10+', 'DV', 'Commentary', 'Remux', '3D', 'Cue', 'OCR');
 CREATE TYPE extras_enum AS ENUM('booklet', 'manual', 'behind_the_scenes', 'deleted_scenes', 'featurette', 'trailer', 'other');
 CREATE TYPE log_checksum_enum AS ENUM('valid', 'invalid', 'missing');
+-- a deduction of a rip log score, points being the amount removed
+CREATE TYPE log_deduction AS (reason TEXT, points INT);
 CREATE TABLE torrents (
     id SERIAL PRIMARY KEY,
     upload_factor SMALLINT NOT NULL DEFAULT 100,
@@ -1014,8 +1016,7 @@ CREATE TABLE torrents (
     -- checksum of the log, verified apart from the score since an edited log keeps a perfect score. with
     -- several logs, 'invalid' if any of them does not match its content, else 'missing' if any has none
     log_checksum log_checksum_enum,
-    -- one entry per deduction of the log score, with its reason and the points it removed
-    log_deductions TEXT[],
+    log_deductions log_deduction[],
     trumpable TEXT,
     staff_checked BOOLEAN NOT NULL DEFAULT FALSE,
     container VARCHAR(8) NOT NULL,

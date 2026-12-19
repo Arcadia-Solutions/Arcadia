@@ -17,7 +17,8 @@ use crate::{
         title_group_comment::TitleGroupCommentHierarchy,
         title_group_tag::UserCreatedTitleGroupTag,
         torrent::{
-            Extras, Features, Language, LogChecksum, PeerStatus, TorrentHierarchy, TorrentMedia,
+            Extras, Features, Language, LogChecksum, LogDeduction, PeerStatus, TorrentHierarchy,
+            TorrentMedia,
         },
         torrent_report::TorrentReport,
         torrent_request::{
@@ -172,7 +173,7 @@ impl ConnectionPool {
                     t.extras AS "extras: Vec<Extras>",
                     t.release_name, t.release_group, t.description,
                     t.file_amount_per_type, t.uploaded_as_anonymous, t.file_list,
-                    t.mediainfo, t.logs, t.log_score, t.log_checksum AS "log_checksum: LogChecksum", t.log_deductions, t.trumpable, t.staff_checked,
+                    t.mediainfo, t.logs, t.log_score, t.log_checksum AS "log_checksum: LogChecksum", t.log_deductions AS "log_deductions: Vec<LogDeduction>", t.trumpable, t.staff_checked,
                     t.container, t.size,
                     t.features AS "features: Vec<Features>",
                     (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = t.id) AS "media!: TorrentMedia",

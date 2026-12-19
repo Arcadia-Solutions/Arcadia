@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id, info_hash as \"info_hash: InfoHash\", upload_factor, download_factor, seeders, leechers,\n                times_completed, grabbed, edition_group_id, created_at, updated_at,\n                created_by_id,\n                deleted_at AS \"deleted_at!: _\",\n                deleted_by_id AS \"deleted_by_id!: _\",\n                extras AS \"extras!: _\",\n                release_name, release_group, description, file_amount_per_type,\n                uploaded_as_anonymous, upload_method, file_list, mediainfo, logs, log_score, log_checksum AS \"log_checksum: _\", log_deductions,\n                trumpable, staff_checked, container, size,\n                features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)\n                    AS \"media!: TorrentMedia\",\n                extra_text,\n                bonus_points_snatch_cost\n            FROM torrents\n            WHERE id = $1 AND deleted_at is NULL\n            ",
+  "query": "\n                SELECT\n                    t.id, t.upload_factor, t.download_factor, t.seeders, t.leechers,\n                    t.times_completed, t.grabbed, t.edition_group_id,\n                    t.created_at, t.updated_at, t.created_by_id,\n                    t.extras AS \"extras: Vec<Extras>\",\n                    t.release_name, t.release_group, t.description,\n                    t.file_amount_per_type, t.uploaded_as_anonymous, t.file_list,\n                    t.mediainfo, t.logs, t.log_score, t.log_checksum AS \"log_checksum: LogChecksum\", t.log_deductions AS \"log_deductions: Vec<LogDeduction>\", t.trumpable, t.staff_checked,\n                    t.container, t.size,\n                    t.features AS \"features: Vec<Features>\",\n                    (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = t.id) AS \"media!: TorrentMedia\",\n                    t.extra_text, t.bonus_points_snatch_cost, t.upload_method,\n                    CASE WHEN t.seeders = 0\n                         THEN (SELECT MAX(ta.last_seen_seeding_at)\n                               FROM torrent_activities ta WHERE ta.torrent_id = t.id)\n                    END AS \"last_seeded_at?\",\n                    CASE WHEN t.seeders = 0\n                         THEN (SELECT MAX(nrr.created_at)\n                               FROM notifications_reseed_requests nrr\n                               WHERE nrr.torrent_id = t.id AND nrr.requested_by_id = $2)\n                    END AS \"reseed_request_sent_at?\",\n                    u.id AS \"user_id?\", u.username AS \"user_username?\",\n                    u.warned AS \"user_warned?\", u.banned AS \"user_banned?\"\n                FROM torrents t\n                LEFT JOIN users u ON u.id = t.created_by_id\n                WHERE t.edition_group_id IN (SELECT id FROM edition_groups WHERE title_group_id = $1)\n                  AND t.deleted_at IS NULL\n                ORDER BY t.size DESC\n                ",
   "describe": {
     "columns": [
       {
@@ -16,17 +16,6 @@
       },
       {
         "ordinal": 1,
-        "name": "info_hash: InfoHash",
-        "type_info": "Bytea",
-        "origin": {
-          "Table": {
-            "table": "torrents",
-            "name": "info_hash"
-          }
-        }
-      },
-      {
-        "ordinal": 2,
         "name": "upload_factor",
         "type_info": "Int2",
         "origin": {
@@ -37,7 +26,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 2,
         "name": "download_factor",
         "type_info": "Int2",
         "origin": {
@@ -48,7 +37,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 3,
         "name": "seeders",
         "type_info": "Int8",
         "origin": {
@@ -59,7 +48,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 4,
         "name": "leechers",
         "type_info": "Int8",
         "origin": {
@@ -70,7 +59,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 5,
         "name": "times_completed",
         "type_info": "Int4",
         "origin": {
@@ -81,7 +70,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 6,
         "name": "grabbed",
         "type_info": "Int8",
         "origin": {
@@ -92,7 +81,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 7,
         "name": "edition_group_id",
         "type_info": "Int4",
         "origin": {
@@ -103,7 +92,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -114,7 +103,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -125,7 +114,7 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 10,
         "name": "created_by_id",
         "type_info": "Int4",
         "origin": {
@@ -136,30 +125,8 @@
         }
       },
       {
-        "ordinal": 12,
-        "name": "deleted_at!: _",
-        "type_info": "Timestamptz",
-        "origin": {
-          "Table": {
-            "table": "torrents",
-            "name": "deleted_at"
-          }
-        }
-      },
-      {
-        "ordinal": 13,
-        "name": "deleted_by_id!: _",
-        "type_info": "Int4",
-        "origin": {
-          "Table": {
-            "table": "torrents",
-            "name": "deleted_by_id"
-          }
-        }
-      },
-      {
-        "ordinal": 14,
-        "name": "extras!: _",
+        "ordinal": 11,
+        "name": "extras: Vec<Extras>",
         "type_info": {
           "Custom": {
             "name": "extras_enum[]",
@@ -191,7 +158,7 @@
         }
       },
       {
-        "ordinal": 15,
+        "ordinal": 12,
         "name": "release_name",
         "type_info": "Text",
         "origin": {
@@ -202,7 +169,7 @@
         }
       },
       {
-        "ordinal": 16,
+        "ordinal": 13,
         "name": "release_group",
         "type_info": "Varchar",
         "origin": {
@@ -213,7 +180,7 @@
         }
       },
       {
-        "ordinal": 17,
+        "ordinal": 14,
         "name": "description",
         "type_info": "Text",
         "origin": {
@@ -224,7 +191,7 @@
         }
       },
       {
-        "ordinal": 18,
+        "ordinal": 15,
         "name": "file_amount_per_type",
         "type_info": "Jsonb",
         "origin": {
@@ -235,7 +202,7 @@
         }
       },
       {
-        "ordinal": 19,
+        "ordinal": 16,
         "name": "uploaded_as_anonymous",
         "type_info": "Bool",
         "origin": {
@@ -246,18 +213,7 @@
         }
       },
       {
-        "ordinal": 20,
-        "name": "upload_method",
-        "type_info": "Varchar",
-        "origin": {
-          "Table": {
-            "table": "torrents",
-            "name": "upload_method"
-          }
-        }
-      },
-      {
-        "ordinal": 21,
+        "ordinal": 17,
         "name": "file_list",
         "type_info": "Jsonb",
         "origin": {
@@ -268,7 +224,7 @@
         }
       },
       {
-        "ordinal": 22,
+        "ordinal": 18,
         "name": "mediainfo",
         "type_info": "Text",
         "origin": {
@@ -279,7 +235,7 @@
         }
       },
       {
-        "ordinal": 23,
+        "ordinal": 19,
         "name": "logs",
         "type_info": "TextArray",
         "origin": {
@@ -290,7 +246,7 @@
         }
       },
       {
-        "ordinal": 24,
+        "ordinal": 20,
         "name": "log_score",
         "type_info": "Int4",
         "origin": {
@@ -301,8 +257,8 @@
         }
       },
       {
-        "ordinal": 25,
-        "name": "log_checksum: _",
+        "ordinal": 21,
+        "name": "log_checksum: LogChecksum",
         "type_info": {
           "Custom": {
             "name": "log_checksum_enum",
@@ -323,9 +279,32 @@
         }
       },
       {
-        "ordinal": 26,
-        "name": "log_deductions",
-        "type_info": "TextArray",
+        "ordinal": 22,
+        "name": "log_deductions: Vec<LogDeduction>",
+        "type_info": {
+          "Custom": {
+            "name": "log_deduction[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "log_deduction",
+                  "kind": {
+                    "Composite": [
+                      [
+                        "reason",
+                        "Text"
+                      ],
+                      [
+                        "points",
+                        "Int4"
+                      ]
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
         "origin": {
           "Table": {
             "table": "torrents",
@@ -334,7 +313,7 @@
         }
       },
       {
-        "ordinal": 27,
+        "ordinal": 23,
         "name": "trumpable",
         "type_info": "Text",
         "origin": {
@@ -345,7 +324,7 @@
         }
       },
       {
-        "ordinal": 28,
+        "ordinal": 24,
         "name": "staff_checked",
         "type_info": "Bool",
         "origin": {
@@ -356,7 +335,7 @@
         }
       },
       {
-        "ordinal": 29,
+        "ordinal": 25,
         "name": "container",
         "type_info": "Varchar",
         "origin": {
@@ -367,7 +346,7 @@
         }
       },
       {
-        "ordinal": 30,
+        "ordinal": 26,
         "name": "size",
         "type_info": "Int8",
         "origin": {
@@ -378,8 +357,8 @@
         }
       },
       {
-        "ordinal": 31,
-        "name": "features!: _",
+        "ordinal": 27,
+        "name": "features: Vec<Features>",
         "type_info": {
           "Custom": {
             "name": "features_enum[]",
@@ -413,13 +392,13 @@
         }
       },
       {
-        "ordinal": 32,
+        "ordinal": 28,
         "name": "media!: TorrentMedia",
         "type_info": "Jsonb",
         "origin": "Expression"
       },
       {
-        "ordinal": 33,
+        "ordinal": 29,
         "name": "extra_text",
         "type_info": "Varchar",
         "origin": {
@@ -430,7 +409,7 @@
         }
       },
       {
-        "ordinal": 34,
+        "ordinal": 30,
         "name": "bonus_points_snatch_cost",
         "type_info": "Int8",
         "origin": {
@@ -439,10 +418,78 @@
             "name": "bonus_points_snatch_cost"
           }
         }
+      },
+      {
+        "ordinal": 31,
+        "name": "upload_method",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "torrents",
+            "name": "upload_method"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "last_seeded_at?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 33,
+        "name": "reseed_request_sent_at?",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 34,
+        "name": "user_id?",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 35,
+        "name": "user_username?",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
+      },
+      {
+        "ordinal": 36,
+        "name": "user_warned?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "warned"
+          }
+        }
+      },
+      {
+        "ordinal": 37,
+        "name": "user_banned?",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "banned"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
+        "Int4",
         "Int4"
       ]
     },
@@ -458,14 +505,10 @@
       false,
       false,
       false,
-      false,
-      true,
-      true,
       true,
       false,
       true,
       true,
-      false,
       false,
       false,
       false,
@@ -481,8 +524,15 @@
       false,
       null,
       true,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
       false
     ]
   },
-  "hash": "87c0e5b5065a9b4bd69cf5192ed05acf7413afbc8a33124c1b41572a8c2f3275"
+  "hash": "c33eb73c8d016b5b256f7eb43012e2c61f527e5e96bc1880413bc10a25f87050"
 }

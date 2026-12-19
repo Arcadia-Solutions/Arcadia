@@ -99,9 +99,8 @@
           <AccordionContent>
             <div v-if="slotProps.data.log_checksum !== 'valid'" class="warning">{{ t(`torrent.rip_log_checksum_${slotProps.data.log_checksum}`) }}</div>
             <ul v-if="slotProps.data.log_deductions.length > 0" class="mb-3">
-              <li v-for="(deduction, index) in slotProps.data.log_deductions.map(splitLogDeduction)" :key="index">
-                {{ deduction.reason }} (<span class="danger">{{ deduction.points }}</span
-                >)
+              <li v-for="(deduction, index) in slotProps.data.log_deductions" :key="index">
+                {{ deduction.reason }} (<span class="danger">-{{ deduction.points }} points</span>)
               </li>
             </ul>
             <template v-for="number in slotProps.data.logs.length" :key="number">
@@ -572,11 +571,6 @@ const sortedTorrents = computed(() => {
     return 0
   })
 })
-// the backend formats each deduction as "<reason> (-<amount> points)"
-const splitLogDeduction = (deduction: string) => {
-  const pointsStart = deduction.lastIndexOf(' (-')
-  return { reason: deduction.slice(0, pointsStart), points: deduction.slice(pointsStart + 2, -1) }
-}
 const torrentEdited = (editedTorrent: Torrent) => {
   editionGroups.forEach((eg) => {
     const index = eg.torrents.findIndex((t) => t.id === editedTorrent.id)

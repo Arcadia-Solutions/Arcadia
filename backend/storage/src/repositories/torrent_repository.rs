@@ -222,7 +222,7 @@ impl ConnectionPool {
                 $18::audio_channels_enum, $19::video_codec_enum, $20::features_enum[],
                 $21::language_enum[], $22::video_resolution_enum, $23, $24, $25,
                 $26::language_enum[], $27::bytea, $28::bytea, $29::extras_enum[],
-                $30, $31, $32, $33, $34, $35::log_checksum_enum, $36
+                $30, $31, $32, $33, $34, $35::log_checksum_enum, $36::log_deduction[]
             )
             RETURNING id
             "#,
@@ -262,7 +262,7 @@ impl ConnectionPool {
             rip_logs.as_ref().map_or(&[][..], |logs| logs.texts.as_slice()),
             rip_logs.as_ref().map(|logs| logs.score),
             rip_logs.as_ref().map(|logs| logs.checksum) as _,
-            rip_logs.as_ref().map(|logs| logs.deductions.as_slice())
+            rip_logs.as_ref().map(|logs| logs.deductions.as_slice()) as _
         )
             .fetch_one(&mut *tx)
             .await
@@ -357,7 +357,7 @@ impl ConnectionPool {
                 deleted_by_id AS "deleted_by_id!: _",
                 extras AS "extras!: _",
                 release_name, release_group, description, file_amount_per_type,
-                uploaded_as_anonymous, upload_method, file_list, mediainfo, logs, log_score, log_checksum AS "log_checksum: _", log_deductions,
+                uploaded_as_anonymous, upload_method, file_list, mediainfo, logs, log_score, log_checksum AS "log_checksum: _", log_deductions AS "log_deductions: _",
                 trumpable, staff_checked, container, size,
                 features AS "features!: _",
                 (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)
@@ -433,7 +433,7 @@ impl ConnectionPool {
                 logs = $25,
                 log_score = $26,
                 log_checksum = $27::log_checksum_enum,
-                log_deductions = $28,
+                log_deductions = $28::log_deduction[],
                 updated_at = NOW()
             WHERE id = $1 AND deleted_at IS NULL
             RETURNING created_by_id
@@ -467,7 +467,7 @@ impl ConnectionPool {
                 .map_or(&[][..], |logs| logs.texts.as_slice()),
             rip_logs.as_ref().map(|logs| logs.score),
             rip_logs.as_ref().map(|logs| logs.checksum) as _,
-            rip_logs.as_ref().map(|logs| logs.deductions.as_slice())
+            rip_logs.as_ref().map(|logs| logs.deductions.as_slice()) as _
         )
         .fetch_one(&mut *transaction)
         .await

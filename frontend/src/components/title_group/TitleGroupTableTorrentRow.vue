@@ -43,7 +43,7 @@
         @click="emit('delete', torrent.id)"
       />
       <i
-        v-if="showActionBtns && 'log' in torrent && (userStore.id === torrent.created_by?.id || userStore.permissions.includes('edit_torrent'))"
+        v-if="showActionBtns && 'logs' in torrent && (userStore.id === torrent.created_by?.id || userStore.permissions.includes('edit_torrent'))"
         v-tooltip.top="t('general.edit')"
         @click="emit('edit', torrent)"
         class="action pi pi-pen-to-square"

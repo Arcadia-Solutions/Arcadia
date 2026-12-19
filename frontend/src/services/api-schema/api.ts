@@ -1288,7 +1288,7 @@ export interface EditedTorrent {
     'extras': Array<Extras>;
     'features': Array<Features>;
     'id': number;
-    'log'?: string | null;
+    'logs': Array<string>;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -3267,9 +3267,9 @@ export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
     'grabbed': number;
     'id': number;
     'leechers': number;
-    'media': TorrentMedia;
     'log_checksum'?: LogChecksum | null;
     'log_score'?: number | null;
+    'media': TorrentMedia;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -4726,11 +4726,11 @@ export interface Torrent {
     'id': number;
     'info_hash': Array<number>;
     'leechers': number;
-    'media': TorrentMedia;
-    'log'?: string | null;
     'log_checksum'?: LogChecksum | null;
     'log_deductions'?: Array<string> | null;
     'log_score'?: number | null;
+    'logs': Array<string>;
+    'media': TorrentMedia;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -4744,6 +4744,8 @@ export interface Torrent {
     'upload_method': string;
     'uploaded_as_anonymous': boolean;
 }
+
+
 export interface TorrentActivitiesOverview {
     'bonus_points_formula': string;
     'bonus_points_per_day': number;
@@ -4877,11 +4879,11 @@ export interface TorrentHierarchy {
      */
     'last_seeded_at'?: string | null;
     'leechers': number;
-    'media': TorrentMedia;
-    'log'?: string | null;
     'log_checksum'?: LogChecksum | null;
     'log_deductions'?: Array<string> | null;
     'log_score'?: number | null;
+    'logs': Array<string>;
+    'media': TorrentMedia;
     'mediainfo'?: string | null;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
@@ -4916,9 +4918,9 @@ export interface TorrentHierarchyLite {
     'grabbed': number;
     'id': number;
     'leechers': number;
-    'media': TorrentMedia;
     'log_checksum'?: LogChecksum | null;
     'log_score'?: number | null;
+    'media': TorrentMedia;
     'peer_status'?: PeerStatus | null;
     'release_group'?: string | null;
     'release_name'?: string | null;
@@ -5504,7 +5506,10 @@ export interface UploadedTorrent {
     'extras': string;
     'features': string;
     'languages': string;
-    'log'?: string | null;
+    /**
+     * one rip log per disc
+     */
+    'logs': Array<string>;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'release_name': string;
@@ -9429,6 +9434,7 @@ export interface CreateTorrentRequest {
     'extras': string;
     'features': string;
     'languages': string;
+    'logs': Array<string>;
     'release_name': string;
     'subtitle_languages': string;
     'torrent_file': File;
@@ -9440,7 +9446,6 @@ export interface CreateTorrentRequest {
     'description'?: string | null;
     'duration'?: number | null;
     'extra_text'?: string | null;
-    'log'?: string | null;
     'mediainfo'?: string | null;
     'release_group'?: string | null;
     'trumpable'?: string | null;

@@ -44,7 +44,7 @@ A torrent is one copy of an edition, in a given format. It holds the technical d
 - release name and group, container and size
 - audio and video properties, languages and subtitles
 - mediainfo, file list and description
-- for music from a CD, the rip log (EAC, XLD or whipper). It is scored with the OPS rules by [cambia](https://github.com/rokkhonorg/cambia), and its checksum is verified separately, since the score alone does not catch an edited log
+- for music from a CD, the rip logs (EAC, XLD or whipper), one per disc. They are scored with the OPS rules by [cambia](https://github.com/rokkhonorg/cambia), and their checksums are verified separately, since the score alone does not catch an edited log
 - its moderation state: whether it was checked (by the users with the `set_torrent_staff_checked` permission), and whether it is trumpable (set by the users with the `edit_torrent_trumpable` permission) (it can be replaced by a better copy)
 
 Several torrents of the same edition are expected: a lossless and a lossy rip of the same CD, or a 720p and a 1080p encode of the same Blu-ray. A torrent uploaded in the wrong edition can be moved to another one of the same title group by the users with the `move_torrent_to_other_edition_group` permission.

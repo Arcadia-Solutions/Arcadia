@@ -1,7 +1,6 @@
 use arcadia_common::error::{Error, Result};
 use bip_metainfo::{Info, InfoBuilder, InfoHash, MetainfoBuilder, PieceLength};
 use cambia_core::integrity::Integrity;
-use std::borrow::Cow;
 
 use crate::models::torrent::LogChecksum;
 
@@ -58,72 +57,77 @@ pub fn check_torrent_text_length(field: &'static str, text: Option<&str>) -> Res
     Ok(())
 }
 
-/// A rip log scored with the OPS rules
-pub struct ScoredRipLog {
-    pub text: String,
+/// The rip logs of a torrent scored with the OPS rules, one log per disc
+pub struct ScoredRipLogs {
+    pub texts: Vec<String>,
+    /// lowest score of the logs
     pub score: i32,
     pub checksum: LogChecksum,
-    /// reason and points of each deduction
+    /// reason and points of each deduction, prefixed with the log number when there are several
     pub deductions: Vec<String>,
 }
 
-/// Scores the rip log sent with a torrent, `None` when it is missing or blank. cambia unwraps
-/// some values it expects in a log, so a panic on a malformed one is caught and reported as an
-/// unsupported log instead of killing the request.
-pub fn score_rip_log(log: Option<&str>) -> Result<Option<ScoredRipLog>> {
-    let Some(text) = log.map(str::trim).filter(|text| !text.is_empty()) else {
-        return Ok(None);
-    };
-    check_torrent_text_length("log", Some(text))?;
-    // cambia only splits a combined EAC log on a separator line with CRLF line endings, which a
-    // browser textarea turns into LF. The EAC checksum ignores line endings, unlike the XLD one.
-    let parsed_text = if text.starts_with("Exact Audio Copy") && !text.contains('\r') {
-        Cow::Owned(text.replace(
-            "\n------------------------------------------------------------\n",
-            "\r\n------------------------------------------------------------\r\n",
-        ))
-    } else {
-        Cow::Borrowed(text)
-    };
-    let response = std::panic::catch_unwind(|| {
-        cambia_core::handler::parse_log_bytes(Vec::new(), parsed_text.as_bytes())
-    })
-    .ok()
-    .and_then(|response| response.ok())
-    .ok_or(Error::RipLogUnsupported)?;
-    let integrities = || {
-        response
-            .parsed
-            .parsed_logs
-            .iter()
-            .map(|log| &log.checksum.integrity)
-    };
-    let checksum = if integrities().any(|integrity| *integrity == Integrity::Mismatch) {
-        LogChecksum::Invalid
-    } else if integrities().any(|integrity| *integrity == Integrity::Unknown) {
-        LogChecksum::Missing
-    } else {
-        LogChecksum::Valid
-    };
-    let evaluation = response
-        .evaluation_combined
+/// Scores the rip logs sent with a torrent, each one on its own, `None` when they are all blank
+pub fn score_rip_logs<'a>(
+    logs: impl IntoIterator<Item = &'a str>,
+) -> Result<Option<ScoredRipLogs>> {
+    let texts: Vec<String> = logs
         .into_iter()
-        .next()
-        .ok_or(Error::RipLogUnsupported)?;
-    let score = evaluation
-        .combined_score
-        .parse::<i32>()
-        .map_err(|_| Error::RipLogUnsupported)?
-        .max(0);
-    let deductions = evaluation
-        .evaluations
-        .iter()
-        .flat_map(|log_evaluation| &log_evaluation.evaluation_units)
-        .filter(|unit| unit.unit_score != "0")
-        .map(|unit| format!("{} (-{} points)", unit.data.message, unit.unit_score))
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned)
         .collect();
-    Ok(Some(ScoredRipLog {
-        text: text.to_owned(),
+    if texts.is_empty() {
+        return Ok(None);
+    }
+    let mut score = 100;
+    let mut checksum = LogChecksum::Valid;
+    let mut deductions = Vec::new();
+    for (index, text) in texts.iter().enumerate() {
+        check_torrent_text_length("log", Some(text))?;
+        let response = cambia_core::handler::parse_log_bytes(Vec::new(), text.as_bytes())
+            .map_err(|_| Error::RipLogUnsupported)?;
+        // an 'invalid' checksum of any log wins over a 'missing' one
+        for log in &response.parsed.parsed_logs {
+            match log.checksum.integrity {
+                Integrity::Mismatch => checksum = LogChecksum::Invalid,
+                Integrity::Unknown if checksum == LogChecksum::Valid => {
+                    checksum = LogChecksum::Missing
+                }
+                _ => {}
+            }
+        }
+        let evaluation = response
+            .evaluation_combined
+            .into_iter()
+            .next()
+            .ok_or(Error::RipLogUnsupported)?;
+        let log_score = evaluation
+            .combined_score
+            .parse::<i32>()
+            .map_err(|_| Error::RipLogUnsupported)?;
+        score = score.min(log_score.max(0));
+        let prefix = if texts.len() > 1 {
+            format!("Log {}: ", index + 1)
+        } else {
+            String::new()
+        };
+        deductions.extend(
+            evaluation
+                .evaluations
+                .iter()
+                .flat_map(|log_evaluation| &log_evaluation.evaluation_units)
+                .filter(|unit| unit.unit_score != "0")
+                .map(|unit| {
+                    format!(
+                        "{prefix}{} (-{} points)",
+                        unit.data.message, unit.unit_score
+                    )
+                }),
+        );
+    }
+    Ok(Some(ScoredRipLogs {
+        texts,
         score,
         checksum,
         deductions,

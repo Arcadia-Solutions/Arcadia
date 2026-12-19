@@ -1007,9 +1007,9 @@ CREATE TABLE torrents (
     file_list JSONB NOT NULL,
     -- maybe change the size to the max length of a file name in a torrent
     mediainfo TEXT,
-    -- rip log (EAC, XLD or whipper) of a music torrent, several logs of a multi disc rip are concatenated
-    log TEXT,
-    -- score of the log with the OPS rules (100 is perfect, never below 0), NULL when there is no log
+    -- rip logs (EAC, XLD or whipper) of a music torrent, one per disc
+    logs TEXT[] NOT NULL DEFAULT '{}',
+    -- lowest score of the logs with the OPS rules (100 is perfect, never below 0), NULL when there is no log
     log_score INT,
     -- checksum of the log, verified apart from the score since an edited log keeps a perfect score. with
     -- several logs, 'invalid' if any of them does not match its content, else 'missing' if any has none

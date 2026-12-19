@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                SELECT\n                    t.id, t.upload_factor, t.download_factor, t.seeders, t.leechers,\n                    t.times_completed, t.grabbed, t.edition_group_id,\n                    t.created_at, t.updated_at, t.created_by_id,\n                    t.extras AS \"extras: Vec<Extras>\",\n                    t.release_name, t.release_group, t.description,\n                    t.file_amount_per_type, t.uploaded_as_anonymous, t.file_list,\n                    t.mediainfo, t.log, t.log_score, t.log_checksum AS \"log_checksum: LogChecksum\", t.log_deductions, t.trumpable, t.staff_checked,\n                    t.container, t.size,\n                    t.features AS \"features: Vec<Features>\",\n                    (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = t.id) AS \"media!: TorrentMedia\",\n                    t.extra_text, t.bonus_points_snatch_cost, t.upload_method,\n                    CASE WHEN t.seeders = 0\n                         THEN (SELECT MAX(ta.last_seen_seeding_at)\n                               FROM torrent_activities ta WHERE ta.torrent_id = t.id)\n                    END AS \"last_seeded_at?\",\n                    CASE WHEN t.seeders = 0\n                         THEN (SELECT MAX(nrr.created_at)\n                               FROM notifications_reseed_requests nrr\n                               WHERE nrr.torrent_id = t.id AND nrr.requested_by_id = $2)\n                    END AS \"reseed_request_sent_at?\",\n                    u.id AS \"user_id?\", u.username AS \"user_username?\",\n                    u.warned AS \"user_warned?\", u.banned AS \"user_banned?\"\n                FROM torrents t\n                LEFT JOIN users u ON u.id = t.created_by_id\n                WHERE t.edition_group_id IN (SELECT id FROM edition_groups WHERE title_group_id = $1)\n                  AND t.deleted_at IS NULL\n                ORDER BY t.size DESC\n                ",
+  "query": "\n                SELECT\n                    t.id, t.upload_factor, t.download_factor, t.seeders, t.leechers,\n                    t.times_completed, t.grabbed, t.edition_group_id,\n                    t.created_at, t.updated_at, t.created_by_id,\n                    t.extras AS \"extras: Vec<Extras>\",\n                    t.release_name, t.release_group, t.description,\n                    t.file_amount_per_type, t.uploaded_as_anonymous, t.file_list,\n                    t.mediainfo, t.logs, t.log_score, t.log_checksum AS \"log_checksum: LogChecksum\", t.log_deductions, t.trumpable, t.staff_checked,\n                    t.container, t.size,\n                    t.features AS \"features: Vec<Features>\",\n                    (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = t.id) AS \"media!: TorrentMedia\",\n                    t.extra_text, t.bonus_points_snatch_cost, t.upload_method,\n                    CASE WHEN t.seeders = 0\n                         THEN (SELECT MAX(ta.last_seen_seeding_at)\n                               FROM torrent_activities ta WHERE ta.torrent_id = t.id)\n                    END AS \"last_seeded_at?\",\n                    CASE WHEN t.seeders = 0\n                         THEN (SELECT MAX(nrr.created_at)\n                               FROM notifications_reseed_requests nrr\n                               WHERE nrr.torrent_id = t.id AND nrr.requested_by_id = $2)\n                    END AS \"reseed_request_sent_at?\",\n                    u.id AS \"user_id?\", u.username AS \"user_username?\",\n                    u.warned AS \"user_warned?\", u.banned AS \"user_banned?\"\n                FROM torrents t\n                LEFT JOIN users u ON u.id = t.created_by_id\n                WHERE t.edition_group_id IN (SELECT id FROM edition_groups WHERE title_group_id = $1)\n                  AND t.deleted_at IS NULL\n                ORDER BY t.size DESC\n                ",
   "describe": {
     "columns": [
       {
@@ -236,12 +236,12 @@
       },
       {
         "ordinal": 19,
-        "name": "log",
-        "type_info": "Text",
+        "name": "logs",
+        "type_info": "TextArray",
         "origin": {
           "Table": {
             "table": "torrents",
-            "name": "log"
+            "name": "logs"
           }
         }
       },
@@ -490,7 +490,7 @@
       false,
       false,
       true,
-      true,
+      false,
       true,
       true,
       true,
@@ -511,5 +511,5 @@
       false
     ]
   },
-  "hash": "929d59d6602f31079a6ecbe525b9b62232f157e7161663cd3a8c8fccab14d327"
+  "hash": "05570b805de699be3edd88eed424bf4207ce3438d3a50142e733ae010561a0ac"
 }

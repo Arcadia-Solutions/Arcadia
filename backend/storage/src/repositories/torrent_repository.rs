@@ -20,7 +20,7 @@ use crate::{
         user::UserLite,
     },
     utils::{
-        NormalizedInfoFields, check_torrent_text_length, compute_torrent_info_hash, score_rip_log,
+        NormalizedInfoFields, check_torrent_text_length, compute_torrent_info_hash, score_rip_logs,
     },
 };
 use arcadia_common::{
@@ -186,7 +186,7 @@ impl ConnectionPool {
         };
         let mut mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
         check_torrent_text_length("mediainfo", mediainfo.as_deref())?;
-        let rip_log = score_rip_log(torrent_form.log.as_ref().map(|log| log.as_str()))?;
+        let rip_logs = score_rip_logs(torrent_form.logs.iter().map(|log| log.as_str()))?;
         let extra_text = trimmed_non_empty(torrent_form.extra_text.as_deref());
         let mut media = TorrentMediaAttributes {
             languages: parse_languages(&torrent_form.languages)?,
@@ -214,7 +214,7 @@ impl ConnectionPool {
                 staff_checked, size, duration, audio_codec, audio_bitrate, audio_bitrate_sampling,
                 audio_channels, video_codec, features, subtitle_languages, video_resolution,
                 video_resolution_other_x, video_resolution_other_y, container, languages, info_hash, info_dict, extras,
-                extra_text, bonus_points_snatch_cost, version, log, log_score, log_checksum, log_deductions
+                extra_text, bonus_points_snatch_cost, version, logs, log_score, log_checksum, log_deductions
             ) VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8,
                 $9, $10, $11, $12, $13, $14,
@@ -259,10 +259,10 @@ impl ConnectionPool {
             extra_text,
             bonus_points_snatch_cost,
             media.version,
-            rip_log.as_ref().map(|log| log.text.as_str()),
-            rip_log.as_ref().map(|log| log.score),
-            rip_log.as_ref().map(|log| log.checksum) as _,
-            rip_log.as_ref().map(|log| log.deductions.as_slice())
+            rip_logs.as_ref().map_or(&[][..], |logs| logs.texts.as_slice()),
+            rip_logs.as_ref().map(|logs| logs.score),
+            rip_logs.as_ref().map(|logs| logs.checksum) as _,
+            rip_logs.as_ref().map(|logs| logs.deductions.as_slice())
         )
             .fetch_one(&mut *tx)
             .await
@@ -357,7 +357,7 @@ impl ConnectionPool {
                 deleted_by_id AS "deleted_by_id!: _",
                 extras AS "extras!: _",
                 release_name, release_group, description, file_amount_per_type,
-                uploaded_as_anonymous, upload_method, file_list, mediainfo, log, log_score, log_checksum AS "log_checksum: _", log_deductions,
+                uploaded_as_anonymous, upload_method, file_list, mediainfo, logs, log_score, log_checksum AS "log_checksum: _", log_deductions,
                 trumpable, staff_checked, container, size,
                 features AS "features!: _",
                 (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)
@@ -388,7 +388,7 @@ impl ConnectionPool {
         let mut features = edited_torrent.features.clone();
         let mut mediainfo = edited_torrent.mediainfo.clone();
         check_torrent_text_length("mediainfo", mediainfo.as_deref())?;
-        let rip_log = score_rip_log(edited_torrent.log.as_deref())?;
+        let rip_logs = score_rip_logs(edited_torrent.logs.iter().map(String::as_str))?;
 
         let mut transaction = self.pool.begin().await?;
 
@@ -430,7 +430,7 @@ impl ConnectionPool {
                 extra_text = $22,
                 bonus_points_snatch_cost = $23,
                 version = $24,
-                log = $25,
+                logs = $25,
                 log_score = $26,
                 log_checksum = $27::log_checksum_enum,
                 log_deductions = $28,
@@ -462,10 +462,12 @@ impl ConnectionPool {
             edited_torrent.extra_text,
             edited_torrent.bonus_points_snatch_cost,
             media.version,
-            rip_log.as_ref().map(|log| log.text.as_str()),
-            rip_log.as_ref().map(|log| log.score),
-            rip_log.as_ref().map(|log| log.checksum) as _,
-            rip_log.as_ref().map(|log| log.deductions.as_slice())
+            rip_logs
+                .as_ref()
+                .map_or(&[][..], |logs| logs.texts.as_slice()),
+            rip_logs.as_ref().map(|logs| logs.score),
+            rip_logs.as_ref().map(|logs| logs.checksum) as _,
+            rip_logs.as_ref().map(|logs| logs.deductions.as_slice())
         )
         .fetch_one(&mut *transaction)
         .await

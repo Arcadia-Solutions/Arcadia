@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id, info_hash as \"info_hash: InfoHash\", upload_factor, download_factor, seeders, leechers,\n                times_completed, grabbed, edition_group_id, created_at, updated_at,\n                created_by_id,\n                deleted_at AS \"deleted_at!: _\",\n                deleted_by_id AS \"deleted_by_id!: _\",\n                extras AS \"extras!: _\",\n                release_name, release_group, description, file_amount_per_type,\n                uploaded_as_anonymous, upload_method, file_list, mediainfo, log, log_score, log_checksum AS \"log_checksum: _\", log_deductions,\n                trumpable, staff_checked, container, size,\n                features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)\n                    AS \"media!: TorrentMedia\",\n                extra_text,\n                bonus_points_snatch_cost\n            FROM torrents\n            WHERE id = $1 AND deleted_at is NULL\n            ",
+  "query": "\n            SELECT\n                id, info_hash as \"info_hash: InfoHash\", upload_factor, download_factor, seeders, leechers,\n                times_completed, grabbed, edition_group_id, created_at, updated_at,\n                created_by_id,\n                deleted_at AS \"deleted_at!: _\",\n                deleted_by_id AS \"deleted_by_id!: _\",\n                extras AS \"extras!: _\",\n                release_name, release_group, description, file_amount_per_type,\n                uploaded_as_anonymous, upload_method, file_list, mediainfo, logs, log_score, log_checksum AS \"log_checksum: _\", log_deductions,\n                trumpable, staff_checked, container, size,\n                features AS \"features!: _\",\n                (SELECT to_jsonb(m) FROM torrent_media_columns m WHERE m.id = torrents.id)\n                    AS \"media!: TorrentMedia\",\n                extra_text,\n                bonus_points_snatch_cost\n            FROM torrents\n            WHERE id = $1 AND deleted_at is NULL\n            ",
   "describe": {
     "columns": [
       {
@@ -280,12 +280,12 @@
       },
       {
         "ordinal": 23,
-        "name": "log",
-        "type_info": "Text",
+        "name": "logs",
+        "type_info": "TextArray",
         "origin": {
           "Table": {
             "table": "torrents",
-            "name": "log"
+            "name": "logs"
           }
         }
       },
@@ -470,7 +470,7 @@
       false,
       false,
       true,
-      true,
+      false,
       true,
       true,
       true,
@@ -484,5 +484,5 @@
       false
     ]
   },
-  "hash": "164205db23299678739fc7c5b664a6f9771cc1c17a5b80b4b109b20c027ab2f7"
+  "hash": "87c0e5b5065a9b4bd69cf5192ed05acf7413afbc8a33124c1b41572a8c2f3275"
 }

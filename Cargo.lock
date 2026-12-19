@@ -918,21 +918,18 @@ dependencies = [
 [[package]]
 name = "cambia-core"
 version = "0.2.1"
-source = "git+https://github.com/rokkhonorg/cambia?rev=5ee099a1d611dd86f40cec2d139a391eafa7fa45#5ee099a1d611dd86f40cec2d139a391eafa7fa45"
+source = "git+https://github.com/rokkhonorg/cambia?rev=b62eae9c5bd392ace50d02c3d785c3e70038d468#b62eae9c5bd392ace50d02c3d785c3e70038d468"
 dependencies = [
  "aho-corasick",
  "base64 0.22.1",
- "futures",
  "hex",
  "indexmap",
  "lazy_static",
- "mime_guess",
  "phf 0.11.3",
  "rayon",
  "regex",
  "semver",
  "serde",
- "serde_json",
  "serde_yaml",
  "sha1 0.10.7",
  "sha2 0.10.9",
@@ -940,7 +937,6 @@ dependencies = [
  "strum 0.26.3",
  "strum_macros 0.26.4",
  "textdistance",
- "tokio",
  "tracing",
  "ts-rs",
  "urlencoding",
@@ -4471,7 +4467,7 @@ checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
 [[package]]
 name = "simple-text-decode"
 version = "0.1.0"
-source = "git+https://github.com/rokkhonorg/cambia?rev=5ee099a1d611dd86f40cec2d139a391eafa7fa45#5ee099a1d611dd86f40cec2d139a391eafa7fa45"
+source = "git+https://github.com/rokkhonorg/cambia?rev=b62eae9c5bd392ace50d02c3d785c3e70038d468#b62eae9c5bd392ace50d02c3d785c3e70038d468"
 dependencies = [
  "chardetng",
  "encoding_rs",
@@ -5243,7 +5239,7 @@ dependencies = [
  "percent-encoding",
  "rand 0.10.4",
  "serde",
- "sha1",
+ "sha1 0.11.0",
  "sha2 0.11.3",
  "url",
  "zeroize",

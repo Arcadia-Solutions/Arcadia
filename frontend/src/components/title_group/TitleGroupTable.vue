@@ -94,7 +94,7 @@
             <MediaInfoPreview :mediainfo="slotProps.data.mediainfo" />
           </AccordionContent>
         </AccordionPanel>
-        <AccordionPanel value="8" v-if="slotProps.data.log">
+        <AccordionPanel value="8" v-if="slotProps.data.logs?.length">
           <AccordionHeader>{{ t('torrent.rip_log_score', [slotProps.data.log_score]) }}</AccordionHeader>
           <AccordionContent>
             <div v-if="slotProps.data.log_checksum !== 'valid'" class="warning">{{ t(`torrent.rip_log_checksum_${slotProps.data.log_checksum}`) }}</div>
@@ -104,7 +104,10 @@
                 >)
               </li>
             </ul>
-            <pre class="pre-style inset-block rip-log">{{ slotProps.data.log }}</pre>
+            <template v-for="number in slotProps.data.logs.length" :key="number">
+              <div v-if="slotProps.data.logs.length > 1" class="bold mt-2">{{ t('torrent.rip_log_number', [number]) }}</div>
+              <pre class="pre-style inset-block rip-log">{{ slotProps.data.logs[number - 1] }}</pre>
+            </template>
           </AccordionContent>
         </AccordionPanel>
         <AccordionPanel v-if="slotProps.data.screenshots && slotProps.data.screenshots.length > 0" value="3">

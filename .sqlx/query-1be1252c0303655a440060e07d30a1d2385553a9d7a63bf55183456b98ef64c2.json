@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            INSERT INTO torrent_requests\n            (title_group_id, created_by_id, edition_name,\n            release_group, description, languages, container, audio_codec,\n            audio_channels, video_codec, features, subtitle_languages, video_resolution,\n            audio_bitrate_sampling, source, book_format, video_resolution_other_x, video_resolution_other_y)\n            VALUES ($1, $2, $3, $4, $5, $6::language_enum[], $7, $8::audio_codec_enum[], $9::audio_channels_enum[],\n            $10::video_codec_enum[], $11::features_enum[], $12::language_enum[], $13::video_resolution_enum[],\n            $14::audio_bitrate_sampling_enum[], $15::source_enum[], $16, $17, $18)\n            RETURNING id\n                ",
+  "query": "\n            UPDATE torrent_requests\n            SET\n                title_group_id = $2,\n                edition_name = $3,\n                release_group = $4,\n                description = $5,\n                languages = $6,\n                container = $7,\n                audio_codec = $8,\n                audio_channels = $9,\n                video_codec = $10,\n                features = $11,\n                subtitle_languages = $12,\n                video_resolution = $13,\n                audio_bitrate_sampling = $14,\n                source = $15,\n                book_format = $16,\n                video_resolution_other_x = $17,\n                video_resolution_other_y = $18,\n                minimum_log_score = $19,\n                updated_at = NOW()\n            WHERE id = $1\n            -- the bounty was voted for this title group, so it can not be redirected to another one\n            AND (\n                title_group_id = $2\n                OR (\n                    filled_at IS NULL\n                    AND NOT EXISTS (\n                        SELECT 1 FROM torrent_request_votes\n                        WHERE torrent_request_id = $1 AND created_by_id != torrent_requests.created_by_id\n                    )\n                )\n            )\n            RETURNING id\n            ",
   "describe": {
     "columns": [
       {
@@ -17,7 +17,7 @@
     ],
     "parameters": {
       "Left": [
-        "Int4",
+        "Int8",
         "Int4",
         "Text",
         "Varchar",
@@ -386,6 +386,7 @@
           }
         },
         "Int4",
+        "Int4",
         "Int4"
       ]
     },
@@ -393,5 +394,5 @@
       false
     ]
   },
-  "hash": "1dfe49bb542d91ced79f8ac15144bf2f4ad76209a55fb31085773123b4c9e9a7"
+  "hash": "1be1252c0303655a440060e07d30a1d2385553a9d7a63bf55183456b98ef64c2"
 }

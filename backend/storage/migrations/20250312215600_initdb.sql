@@ -1128,6 +1128,8 @@ CREATE TABLE torrent_requests (
     video_resolution video_resolution_enum[] NOT NULL DEFAULT ARRAY[]::video_resolution_enum[],
     video_resolution_other_x INT,
     video_resolution_other_y INT,
+    -- Music: lowest score a rip log of the torrent must have, NULL when no log is required
+    minimum_log_score INT CHECK (minimum_log_score BETWEEN 0 AND 100),
     FOREIGN KEY (title_group_id) REFERENCES title_groups(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by_id) REFERENCES users(id),
     FOREIGN KEY (filled_by_user_id) REFERENCES users(id),
@@ -2116,7 +2118,7 @@ CREATE VIEW torrent_request_media_columns AS
 SELECT
     tr.id, tg.content_type, tr.book_format, tr.languages, tr.subtitle_languages, tr.video_codec, tr.video_resolution,
     tr.video_resolution_other_x, tr.video_resolution_other_y, tr.audio_codec, tr.audio_channels,
-    tr.audio_bitrate_sampling
+    tr.audio_bitrate_sampling, tr.minimum_log_score
 FROM torrent_requests tr
 JOIN title_groups tg ON tg.id = tr.title_group_id;
 

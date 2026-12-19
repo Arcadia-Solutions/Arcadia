@@ -29,13 +29,24 @@
         </Message>
       </div>
       <div v-if="titleGroupStore.content_type === 'music' && editionGroupStore.source === 'CD'" class="mt-5">
-        <div>{{ t('torrent.rip_logs_hint') }}</div>
+        <div>
+          {{ t('torrent.rip_logs_hint') }}
+          <i
+            class="pi pi-question-circle"
+            v-tooltip.top="{
+              value:
+                t('torrent.supported_rippers') +
+                '<ul style=\'margin: 0; padding: 0; list-style-position: inside\'><li>EAC</li><li>XLD</li><li>whipper</li></ul>',
+              escape: false,
+            }"
+          />
+        </div>
         <!-- one input per log, plus an empty one to add the next log, which keeps its key once filled -->
         <div v-for="(ripLog, index) in [...ripLogs, null]" :key="ripLog?.key ?? nextRipLogKey" class="line mt-2">
           <FileUpload
             mode="basic"
             accept=".log,.txt"
-            size="small"
+            :chooseButtonProps="{ size: 'small' }"
             :chooseLabel="ripLog ? ripLog.name : t('torrent.add_rip_log')"
             @select="(event: FileUploadSelectEvent) => ripLogSelected(event, index)"
           />

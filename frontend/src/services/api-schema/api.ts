@@ -5153,6 +5153,10 @@ export interface TorrentRequestMediaAttributes {
     'audio_channels': Array<AudioChannels>;
     'audio_codec': Array<AudioCodec>;
     'languages': Array<Language>;
+    /**
+     * lowest score a rip log of the torrent must have (0 to 100), no log is required when missing
+     */
+    'minimum_log_score'?: number | null;
     'subtitle_languages': Array<Language>;
     'video_codec': Array<VideoCodec>;
     'video_resolution': Array<VideoResolution>;
@@ -5182,6 +5186,7 @@ export interface TorrentRequestMediaOneOf1 {
     'audio_bitrate_sampling': Array<AudioBitrateSampling>;
     'audio_codec': Array<AudioCodec>;
     'media_kind': TorrentRequestMediaOneOf1MediaKindEnum;
+    'minimum_log_score'?: number | null;
 }
 
 export const TorrentRequestMediaOneOf1MediaKindEnum = {
@@ -6015,6 +6020,10 @@ export interface UserCreatedTorrentRequest {
     'audio_channels': Array<AudioChannels>;
     'audio_codec': Array<AudioCodec>;
     'languages': Array<Language>;
+    /**
+     * lowest score a rip log of the torrent must have (0 to 100), no log is required when missing
+     */
+    'minimum_log_score'?: number;
     'subtitle_languages': Array<Language>;
     'video_codec': Array<VideoCodec>;
     'video_resolution': Array<VideoResolution>;

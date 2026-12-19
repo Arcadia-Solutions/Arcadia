@@ -603,7 +603,8 @@
     "mediainfo": "MediaInfo",
     "toggle_mediainfo": "Toggle mediainfo",
     "rip_log_score": "Log ({0}%)",
-    "rip_logs_hint": "Rip logs (EAC, XLD or whipper), one per disc",
+    "rip_logs_hint": "Rip logs, one per disc",
+    "supported_rippers": "Supported rippers:",
     "add_rip_log": "Add a log",
     "rip_log_number": "Log {0}",
     "rip_log_checksum_invalid": "Bad log checksum",
@@ -694,6 +695,8 @@
     "upload_reward_awarded": "Thank you for your upload, you have been awarded {0} {1}"
   },
   "torrent_request": {
+    "require_log": "Require log",
+    "minimum_log_score": "Minimum log score",
     "request": "Request",
     "comments_of_user": "Request comments of {username}",
     "new_request": "New request",

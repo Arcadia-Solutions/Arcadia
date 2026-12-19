@@ -309,6 +309,9 @@ pub enum Error {
     #[error("the rip log is not from a supported ripper (EAC, XLD or whipper)")]
     RipLogUnsupported,
 
+    #[error("the minimum log score must be between 0 and 100")]
+    MinimumLogScoreOutOfRange,
+
     #[error("torrent is too large, the maximum size is {0} bytes")]
     TorrentTooLarge(u64),
 
@@ -978,6 +981,7 @@ impl actix_web::ResponseError for Error {
             | Error::InvalidLanguage(_)
             | Error::InvalidFeature(_)
             | Error::RipLogUnsupported
+            | Error::MinimumLogScoreOutOfRange
             | Error::TorrentTooLarge(_)
             | Error::TorrentTextTooLong(..)
             | Error::InvalidUserIdOrTorrentId

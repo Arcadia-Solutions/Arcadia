@@ -77,10 +77,11 @@ impl ConnectionPool {
             (title_group_id, created_by_id, edition_name,
             release_group, description, languages, container, audio_codec,
             audio_channels, video_codec, features, subtitle_languages, video_resolution,
-            audio_bitrate_sampling, source, book_format, video_resolution_other_x, video_resolution_other_y)
+            audio_bitrate_sampling, source, book_format, video_resolution_other_x, video_resolution_other_y,
+            minimum_log_score)
             VALUES ($1, $2, $3, $4, $5, $6::language_enum[], $7, $8::audio_codec_enum[], $9::audio_channels_enum[],
             $10::video_codec_enum[], $11::features_enum[], $12::language_enum[], $13::video_resolution_enum[],
-            $14::audio_bitrate_sampling_enum[], $15::source_enum[], $16, $17, $18)
+            $14::audio_bitrate_sampling_enum[], $15::source_enum[], $16, $17, $18, $19)
             RETURNING id
                 "#,
                 torrent_request.title_group_id,
@@ -100,7 +101,8 @@ impl ConnectionPool {
                 torrent_request.source as _,
                 book_format as _,
                 media.video_resolution_other_x,
-                media.video_resolution_other_y
+                media.video_resolution_other_y,
+                media.minimum_log_score
             )
                 .fetch_one(&mut *transaction)
                 .await
@@ -189,6 +191,7 @@ impl ConnectionPool {
                   AND (CARDINALITY(r.languages) = 0 OR r.languages && t.languages)
                   AND (CARDINALITY(r.subtitle_languages) = 0 OR r.subtitle_languages && t.subtitle_languages)
                   AND (CARDINALITY(r.features) = 0 OR r.features && t.features)
+                  AND (r.minimum_log_score IS NULL OR t.log_score >= r.minimum_log_score)
             )
             "#,
             torrent_id,
@@ -981,7 +984,8 @@ impl ConnectionPool {
         SELECT json_build_object(
                     'torrent_request', (to_jsonb(tr) - ARRAY[
                         'languages', 'subtitle_languages', 'video_codec', 'video_resolution', 'video_resolution_other_x',
-                        'video_resolution_other_y', 'audio_codec', 'audio_channels', 'audio_bitrate_sampling'
+                        'video_resolution_other_y', 'audio_codec', 'audio_channels', 'audio_bitrate_sampling',
+                        'minimum_log_score'
                     ]) || jsonb_build_object('media', (SELECT to_jsonb(m) FROM torrent_request_media_columns m WHERE m.id = tr.id)),
                     'title_group', tg,
                     'affiliated_artists', COALESCE((
@@ -1174,6 +1178,7 @@ impl ConnectionPool {
                 book_format = $16,
                 video_resolution_other_x = $17,
                 video_resolution_other_y = $18,
+                minimum_log_score = $19,
                 updated_at = NOW()
             WHERE id = $1
             -- the bounty was voted for this title group, so it can not be redirected to another one
@@ -1207,6 +1212,7 @@ impl ConnectionPool {
             book_format as _,
             media.video_resolution_other_x,
             media.video_resolution_other_y,
+            media.minimum_log_score,
         )
         .fetch_optional(&mut *transaction)
         .await
@@ -1265,7 +1271,8 @@ impl ConnectionPool {
                     audio_codec = $9,
                     audio_channels = $10,
                     audio_bitrate_sampling = $11,
-                    features = $12
+                    features = $12,
+                    minimum_log_score = $13
                 WHERE id = $1
                 "#,
                 torrent_request.id,
@@ -1279,7 +1286,8 @@ impl ConnectionPool {
                 media.audio_codec as _,
                 media.audio_channels as _,
                 media.audio_bitrate_sampling as _,
-                features as _
+                features as _,
+                media.minimum_log_score
             )
             .execute(&mut *connection)
             .await?;

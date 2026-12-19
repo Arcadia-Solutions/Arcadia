@@ -32,6 +32,8 @@ pub struct TorrentRequestMediaAttributes {
     pub audio_codec: Vec<AudioCodec>,
     pub audio_channels: Vec<AudioChannels>,
     pub audio_bitrate_sampling: Vec<AudioBitrateSampling>,
+    /// lowest score a rip log of the torrent must have (0 to 100), no log is required when missing
+    pub minimum_log_score: Option<i32>,
 }
 
 /// The media attributes requested, depending on the media kind of the request
@@ -52,6 +54,7 @@ pub enum TorrentRequestMedia {
     Music {
         audio_codec: Vec<AudioCodec>,
         audio_bitrate_sampling: Vec<AudioBitrateSampling>,
+        minimum_log_score: Option<i32>,
     },
     SpokenAudio {
         languages: Vec<Language>,
@@ -78,6 +81,7 @@ impl TorrentRequestMedia {
             audio_codec,
             audio_channels,
             audio_bitrate_sampling,
+            minimum_log_score,
         } = attributes;
         match media_kind {
             MediaKind::Video => Self::Video {
@@ -94,6 +98,7 @@ impl TorrentRequestMedia {
             MediaKind::Music => Self::Music {
                 audio_codec,
                 audio_bitrate_sampling,
+                minimum_log_score,
             },
             MediaKind::SpokenAudio => Self::SpokenAudio {
                 languages,
@@ -129,13 +134,16 @@ impl From<TorrentRequestMedia> for TorrentRequestMediaAttributes {
                 audio_codec,
                 audio_channels,
                 audio_bitrate_sampling,
+                minimum_log_score: None,
             },
             TorrentRequestMedia::Music {
                 audio_codec,
                 audio_bitrate_sampling,
+                minimum_log_score,
             } => Self {
                 audio_codec,
                 audio_bitrate_sampling,
+                minimum_log_score,
                 ..Self::default()
             },
             TorrentRequestMedia::SpokenAudio {

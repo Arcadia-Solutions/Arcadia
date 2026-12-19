@@ -34,8 +34,8 @@ defineProps<{
   background-color: var(--color-background-secondary);
   display: block !important;
 }
-/* dialogs are already lighter than containers */
-.p-component:not(.p-dialog) .content-container {
+/* primevue components (dialogs, accordions, tabs, tables...) share the container background */
+.p-component .content-container {
   background-color: var(--color-background-inset);
 }
 .content-body {

@@ -61,12 +61,6 @@ const CustomThemePreset = definePreset(Aura, {
         content: {
           background: '{zinc.900}',
         },
-        // Aura's dialogs are 900 like the containers they hold, 800 keeps those visible
-        overlay: {
-          modal: {
-            background: '{surface.800}',
-          },
-        },
       },
     },
   },

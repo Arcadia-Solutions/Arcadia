@@ -2,7 +2,7 @@
   <div class="wrapper-center">
     <ContentContainer :containerTitle="t('user_settings.two_factor_authentication')">
       <p>{{ t('user_settings.two_factor_authentication_setup_required') }}</p>
-      <TwoFactorAuthenticationDialog :enabled="false" @saved="userStore.two_factor_authentication_enabled = true" @close="router.replace('/')" />
+      <TwoFactorAuthenticationDialog v-if="!alreadyEnabled" :enabled="false" @saved="userStore.two_factor_authentication_enabled = true" @close="leave" />
     </ContentContainer>
   </div>
 </template>
@@ -12,9 +12,22 @@ import ContentContainer from '@/components/ContentContainer.vue'
 import TwoFactorAuthenticationDialog from '@/components/user/TwoFactorAuthenticationDialog.vue'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
+
+// resumes the page the user was heading to when the setup was required, e.g. an SSO authorization
+const leave = () => {
+  const redirect = route.query.redirect
+  router.replace(typeof redirect === 'string' ? redirect : '/')
+}
+
+// read once, as enabling it on this page sets it while the recovery codes still have to be shown
+const alreadyEnabled = userStore.two_factor_authentication_enabled
+if (alreadyEnabled) {
+  leave()
+}
 </script>

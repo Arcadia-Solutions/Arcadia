@@ -74,9 +74,10 @@ async fn test_two_factor_authentication(pool: PgPool) {
             .set_json(serde_json::json!({ "secret": secret, "code": code }))
             .to_request()
     };
-    let resp = call_service(&service, enable_request("000000".into())).await;
+    let resp = call_service(&service, enable_request("abcdef".into())).await;
     assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
-    let resp = call_service(&service, enable_request(code(&secret, 0))).await;
+    let enabling_code = code(&secret, 0);
+    let resp = call_service(&service, enable_request(enabling_code.clone())).await;
     assert_eq!(resp.status(), StatusCode::OK);
     let EnabledTwoFactorAuthentication {
         recovery_codes,
@@ -103,7 +104,7 @@ async fn test_two_factor_authentication(pool: PgPool) {
     // the code that enabled two factor authentication cannot be replayed
     let resp = call_service(
         &service,
-        login_request(Some(two_factor_authentication(&code(&secret, 0), false))),
+        login_request(Some(two_factor_authentication(&enabling_code, false))),
     )
     .await;
     assert_eq!(resp.status(), StatusCode::BAD_REQUEST);

@@ -64,7 +64,7 @@ router.beforeEach((to, from, next) => {
   const ready = from.path === '/login' && isRouteProtected(to.path) ? getAppReady(true) : Promise.resolve()
   return ready.then(() => {
     if (isTwoFactorAuthenticationSetupNeeded(to.path)) {
-      return next(TWO_FACTOR_AUTHENTICATION_SETUP_PATH)
+      return next({ path: TWO_FACTOR_AUTHENTICATION_SETUP_PATH, query: { redirect: to.fullPath } })
     }
     if (to.meta.dynamicDocumentTitle) {
       /*
@@ -153,7 +153,7 @@ const getAppReady = async (forceGetUser: boolean = false) => {
 
           // on a page load, the navigation guard runs before the user and settings are fetched
           if (isTwoFactorAuthenticationSetupNeeded(route.path)) {
-            router.replace(TWO_FACTOR_AUTHENTICATION_SETUP_PATH)
+            router.replace({ path: TWO_FACTOR_AUTHENTICATION_SETUP_PATH, query: { redirect: route.fullPath } })
           }
 
           return setLoggedInCookie(true).then(() => {

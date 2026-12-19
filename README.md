@@ -79,6 +79,14 @@ A demo instance is available so you can see Arcadia in action and provide feedba
 - Site: [https://arcadia-vault.xyz](https://arcadia-vault.xyz) (**admin account** username: picolo | password: test)
 - Grafana (monitoring): [https://graph.arcadia-vault.xyz](https://graph.arcadia-vault.xyz/d/arcadia-and-host-metrics/arcadia-and-host-metrics?from=now-2d&to=now&timezone=browser&var-tracker_log=$__all&refresh=30s) (read-only, no account needed). Other services are running on this machine, so the graphs are for illustration purposes and might not reflect actual performance data.
 
+## FAQ
+
+- Are there any pre-built docker images?
+> No, for 2 reasons: the build process uses your custom configuration, and you are responsible of what you do with Arcadia thus you should be able to build it yourself.
+
+- Can you add feature xyz?
+> Maybe! Open a [github issue](https://github.com/Arcadia-Solutions/Arcadia/issues) explaining what you want and let's discuss it.
+
 ## Acknlowedgements
 
 Thanks to:

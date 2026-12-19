@@ -1,7 +1,7 @@
 <template>
   <div class="two-factor-authentication-setup flex justify-content-center align-items-center wrapper-center">
     <ContentContainer class="container" :containerTitle="t('user_settings.two_factor_authentication')">
-      <p>{{ t('user_settings.two_factor_authentication_setup_required') }}</p>
+      <p v-if="publicSettings.two_factor_authentication_required">{{ t('user_settings.two_factor_authentication_setup_required') }}</p>
       <TwoFactorAuthenticationDialog v-if="!alreadyEnabled" :enabled="false" @saved="userStore.two_factor_authentication_enabled = true" @close="leave" />
     </ContentContainer>
   </div>
@@ -10,6 +10,7 @@
 <script setup lang="ts">
 import ContentContainer from '@/components/ContentContainer.vue'
 import TwoFactorAuthenticationDialog from '@/components/user/TwoFactorAuthenticationDialog.vue'
+import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -18,8 +19,9 @@ const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
+const publicSettings = usePublicArcadiaSettingsStore()
 
-// resumes the page the user was heading to when the setup was required, e.g. an SSO authorization
+// resumes the page the user came from, e.g. an SSO authorization when the setup was required
 const leave = () => {
   const redirect = route.query.redirect
   router.replace(typeof redirect === 'string' ? redirect : '/')

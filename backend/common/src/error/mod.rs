@@ -260,9 +260,6 @@ pub enum Error {
     #[error("two factor authentication is not enabled")]
     TwoFactorAuthenticationNotEnabled,
 
-    #[error("two factor authentication is required on this site, it cannot be disabled")]
-    TwoFactorAuthenticationRequired,
-
     #[error(
         "your own two factor authentication can only be disabled with your password and a code"
     )]
@@ -970,7 +967,6 @@ impl actix_web::ResponseError for Error {
             | Error::InvalidTwoFactorAuthenticationCode
             | Error::TwoFactorAuthenticationAlreadyEnabled
             | Error::TwoFactorAuthenticationNotEnabled
-            | Error::TwoFactorAuthenticationRequired
             | Error::CannotDisableOwnTwoFactorAuthenticationAsStaff
             | Error::InvalidOrExpiredPasswordResetToken
             | Error::TorrentFileInvalid

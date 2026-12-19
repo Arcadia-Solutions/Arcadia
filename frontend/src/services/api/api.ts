@@ -91,7 +91,8 @@ api.interceptors.response.use(
       window.location.replace(loginLocation())
       return new Promise(() => {})
     }
-    if (axios.isCancel(error) || error.code === AxiosError.ECONNABORTED) {
+    // 428 asks the login form for the two factor authentication code, it is not an error to show
+    if (axios.isCancel(error) || error.code === AxiosError.ECONNABORTED || error.response?.status === 428) {
       return Promise.reject(error)
     }
     if (error.response && error.response.data && error.response.data.error) {

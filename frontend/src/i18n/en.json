@@ -929,6 +929,7 @@
     "two_factor_authentication_setup_required": "Two factor authentication is required on this site, please enable it to continue.",
     "enable_two_factor_authentication": "Enable 2FA",
     "disable_two_factor_authentication": "Disable 2FA",
+    "reset_two_factor_authentication": "Reset 2FA",
     "two_factor_authentication_scan_qr_code": "Scan this QR code with your authenticator app (or enter the secret manually), then type the code it shows to confirm.",
     "two_factor_authentication_secret": "Secret",
     "two_factor_authentication_recovery_codes_info": "Save these recovery codes somewhere safe, they will not be shown again. Each one can be used once instead of a code from your authenticator app, if you lose access to it.",

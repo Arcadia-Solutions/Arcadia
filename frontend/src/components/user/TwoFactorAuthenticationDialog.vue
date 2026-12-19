@@ -40,7 +40,13 @@
       </div>
       <div class="wrapper-center mt-3">
         <Button
-          :label="enabled ? t('user_settings.disable_two_factor_authentication') : t('user_settings.enable_two_factor_authentication')"
+          :label="
+            !enabled
+              ? t('user_settings.enable_two_factor_authentication')
+              : publicSettings.two_factor_authentication_required
+                ? t('user_settings.reset_two_factor_authentication')
+                : t('user_settings.disable_two_factor_authentication')
+          "
           :severity="enabled ? 'warn' : undefined"
           size="small"
           :disabled="!twoFactorAuthentication.code || (enabled ? !password : !secret)"
@@ -63,11 +69,13 @@ import {
 } from '@/services/api-schema'
 import { storeTokens } from '@/services/api/tokenRefresh'
 import { Button, Checkbox, FloatLabel, InputText, Password } from 'primevue'
+import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { renderSVG } from 'uqr'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const publicSettings = usePublicArcadiaSettingsStore()
 
 const props = defineProps<{
   enabled: boolean

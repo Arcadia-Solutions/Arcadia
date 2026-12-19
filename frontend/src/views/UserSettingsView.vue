@@ -30,18 +30,20 @@
         {{ t('user_settings.api_keys') }}:
         <Button :label="t('user_settings.manage_api_keys')" size="small" class="ml-1" @click="apiKeysDialogVisible = true" />
       </div>
-      <div v-if="!(userStore.two_factor_authentication_enabled && publicSettings.two_factor_authentication_required)" class="line mt-2">
+      <div class="line mt-2">
         {{ t('user_settings.two_factor_authentication') }}:
         <Button
           :label="
-            userStore.two_factor_authentication_enabled
-              ? t('user_settings.disable_two_factor_authentication')
-              : t('user_settings.enable_two_factor_authentication')
+            !userStore.two_factor_authentication_enabled
+              ? t('user_settings.enable_two_factor_authentication')
+              : publicSettings.two_factor_authentication_required
+                ? t('user_settings.reset_two_factor_authentication')
+                : t('user_settings.disable_two_factor_authentication')
           "
           size="small"
           :severity="userStore.two_factor_authentication_enabled ? 'warn' : undefined"
           class="ml-1"
-          @click="twoFactorAuthenticationDialogVisible = true"
+          @click="userStore.two_factor_authentication_enabled ? (twoFactorAuthenticationDialogVisible = true) : goToTwoFactorAuthenticationSetup()"
         />
       </div>
       <div class="line mt-2">
@@ -145,19 +147,12 @@
       <Button :label="t('general.confirm')" severity="warn" size="small" :loading="resettingPasskey" @click="confirmResetPasskey" />
     </template>
   </Dialog>
-  <!-- the recovery codes are only shown once, so the dialog can only be left with its confirm button while they are -->
-  <Dialog
-    :closeOnEscape="!showingRecoveryCodes"
-    :closable="!showingRecoveryCodes"
-    modal
-    :header="t('user_settings.two_factor_authentication')"
-    v-model:visible="twoFactorAuthenticationDialogVisible"
-  >
+  <Dialog closeOnEscape modal :header="t('user_settings.two_factor_authentication')" v-model:visible="twoFactorAuthenticationDialogVisible">
     <TwoFactorAuthenticationDialog
       v-if="twoFactorAuthenticationDialogVisible"
-      :enabled="userStore.two_factor_authentication_enabled"
-      @saved="twoFactorAuthenticationSaved"
-      @close="closeTwoFactorAuthenticationDialog"
+      enabled
+      @saved="twoFactorAuthenticationDisabled"
+      @close="twoFactorAuthenticationDialogVisible = false"
     />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user_settings.api_keys')" v-model:visible="apiKeysDialogVisible">
@@ -203,7 +198,6 @@ const ircPasswordVisible = ref(false)
 const changePasswordDialogVisible = ref(false)
 const apiKeysDialogVisible = ref(false)
 const twoFactorAuthenticationDialogVisible = ref(false)
-const showingRecoveryCodes = ref(false)
 const resetPasskeyDialogVisible = ref(false)
 const resettingPasskey = ref(false)
 
@@ -275,15 +269,14 @@ const saveSettings = () => {
   })
 }
 
-// enabling two factor authentication is followed by the recovery codes step
-const twoFactorAuthenticationSaved = (enabled: boolean) => {
-  userStore.two_factor_authentication_enabled = enabled
-  showingRecoveryCodes.value = enabled
-}
+const goToTwoFactorAuthenticationSetup = () => router.push({ path: '/two-factor-authentication-setup', query: { redirect: route.fullPath } })
 
-const closeTwoFactorAuthenticationDialog = () => {
-  twoFactorAuthenticationDialogVisible.value = false
-  showingRecoveryCodes.value = false
+// when two factor authentication is required, disabling it resets it: the user has to set it up again
+const twoFactorAuthenticationDisabled = () => {
+  userStore.two_factor_authentication_enabled = false
+  if (publicSettings.two_factor_authentication_required) {
+    goToTwoFactorAuthenticationSetup()
+  }
 }
 
 onMounted(() => {

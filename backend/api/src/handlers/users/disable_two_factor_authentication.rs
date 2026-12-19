@@ -27,7 +27,7 @@ pub struct DisableTwoFactorAuthentication {
     request_body = DisableTwoFactorAuthentication,
     responses(
         (status = 200, description = "Two factor authentication is disabled"),
-        (status = 400, description = "Wrong password, invalid code, two factor authentication not enabled or required"),
+        (status = 400, description = "Wrong password, invalid code, or two factor authentication not enabled"),
     )
 )]
 pub async fn exec<R: RedisPoolInterface + 'static>(
@@ -36,9 +36,6 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc: Data<Arcadia<R>>,
 ) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;
-    if arc.settings.lock().two_factor_authentication_required {
-        return Err(Error::TwoFactorAuthenticationRequired);
-    }
 
     let user = arc.pool.find_user_with_id(current_user.sub).await?;
     verify_password(&form.password, &user.password_hash)?;

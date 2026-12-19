@@ -8,7 +8,6 @@ use arcadia_api::handlers::users::{
     create_two_factor_authentication_secret::TwoFactorAuthenticationSecret,
     enable_two_factor_authentication::EnabledTwoFactorAuthentication,
 };
-use arcadia_common::error::Error;
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::TwoFactorAuthenticationCode};
 use common::{Profile, TestUser, auth_header, create_test_app_and_login, read_body_json_data};
 use mocks::mock_redis::MockRedisPool;
@@ -183,27 +182,4 @@ async fn test_staff_disables_two_factor_authentication(pool: PgPool) {
 
     let resp = call_service(&service, login_request(None)).await;
     assert_eq!(resp.status(), StatusCode::OK);
-}
-
-#[sqlx::test(fixtures("with_test_users", "with_two_factor_authentication_required"))]
-async fn test_cannot_disable_required_two_factor_authentication(pool: PgPool) {
-    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
-
-    let req = TestRequest::delete()
-        .insert_header(auth_header(&user.token))
-        .uri("/api/users/two-factor-authentication")
-        .set_json(serde_json::json!({
-            "password": "test_password",
-            "two_factor_authentication": two_factor_authentication("000000", false),
-        }))
-        .to_request();
-    let resp = call_service(&service, req).await;
-    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
-    let body: serde_json::Value = actix_web::test::read_body_json(resp).await;
-    assert!(
-        body.to_string()
-            .contains(&Error::TwoFactorAuthenticationRequired.to_string())
-    );
 }

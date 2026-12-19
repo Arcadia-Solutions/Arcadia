@@ -4842,7 +4842,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "tmdb-api"
 version = "1.0.0-alpha.5"
-source = "git+https://github.com/jdrouet/tmdb-api?rev=6a5060d6a84045e307e65052e612dec141999453#6a5060d6a84045e307e65052e612dec141999453"
+source = "git+https://github.com/jdrouet/tmdb-api?rev=17c3b3e14497c4e435e56b8c8c59743721a6c3dd#17c3b3e14497c4e435e56b8c8c59743721a6c3dd"
 dependencies = [
  "chrono 0.4.45",
  "reqwest",

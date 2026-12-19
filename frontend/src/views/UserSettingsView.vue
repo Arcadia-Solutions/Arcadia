@@ -148,12 +148,7 @@
     </template>
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user_settings.two_factor_authentication')" v-model:visible="twoFactorAuthenticationDialogVisible">
-    <TwoFactorAuthenticationDialog
-      v-if="twoFactorAuthenticationDialogVisible"
-      enabled
-      @saved="twoFactorAuthenticationDisabled"
-      @close="twoFactorAuthenticationDialogVisible = false"
-    />
+    <DisableTwoFactorAuthenticationDialog v-if="twoFactorAuthenticationDialogVisible" @disabled="twoFactorAuthenticationDisabled" />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user_settings.api_keys')" v-model:visible="apiKeysDialogVisible">
     <ApiKeysDialog v-if="apiKeysDialogVisible" />
@@ -169,7 +164,7 @@ import CssSheetList from '@/components/CssSheetList.vue'
 import IrcAccountDialog from '@/components/user/IrcAccountDialog.vue'
 import ChangePasswordDialog from '@/components/user/ChangePasswordDialog.vue'
 import ApiKeysDialog from '@/components/user/ApiKeysDialog.vue'
-import TwoFactorAuthenticationDialog from '@/components/user/TwoFactorAuthenticationDialog.vue'
+import DisableTwoFactorAuthenticationDialog from '@/components/user/DisableTwoFactorAuthenticationDialog.vue'
 import ParanoiaSettingsTable from '@/components/user/ParanoiaSettingsTable.vue'
 import { showToast } from '@/main'
 import { useRouter, useRoute } from 'vue-router'
@@ -273,6 +268,7 @@ const goToTwoFactorAuthenticationSetup = () => router.push({ path: '/two-factor-
 
 // when two factor authentication is required, disabling it resets it: the user has to set it up again
 const twoFactorAuthenticationDisabled = () => {
+  twoFactorAuthenticationDialogVisible.value = false
   userStore.two_factor_authentication_enabled = false
   if (publicSettings.two_factor_authentication_required) {
     goToTwoFactorAuthenticationSetup()

@@ -568,14 +568,19 @@ const ripLogs = ref<{ key: number; name: string; text: string }[]>([])
 const nextRipLogKey = ref(0)
 const ripLogSelected = (event: FileUploadSelectEvent, index: number) => {
   const file: File = event.files[event.files.length - 1]
+  // the index can point to another log once the file is read, if a log was removed meanwhile
+  const key = ripLogs.value[index]?.key
   file.arrayBuffer().then((buffer) => {
     const bytes = new Uint8Array(buffer)
     // EAC writes its logs in UTF-16 LE with a BOM, XLD and whipper in UTF-8
     const text = new TextDecoder(bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : 'utf-8').decode(bytes)
-    if (index < ripLogs.value.length) {
-      ripLogs.value[index] = { ...ripLogs.value[index], name: file.name, text }
-    } else {
+    if (key === undefined) {
       ripLogs.value.push({ key: nextRipLogKey.value++, name: file.name, text })
+      return
+    }
+    const ripLog = ripLogs.value.find((ripLog) => ripLog.key === key)
+    if (ripLog) {
+      Object.assign(ripLog, { name: file.name, text })
     }
   })
 }

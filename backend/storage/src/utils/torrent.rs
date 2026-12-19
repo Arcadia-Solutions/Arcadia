@@ -85,8 +85,13 @@ pub fn score_rip_logs<'a>(
     let mut deductions = Vec::new();
     for (index, text) in texts.iter().enumerate() {
         check_torrent_text_length("log", Some(text))?;
-        let response = cambia_core::handler::parse_log_bytes(Vec::new(), text.as_bytes())
-            .map_err(|_| Error::RipLogUnsupported)?;
+        // cambia panics on some malformed logs (e.g. reversed slice bounds in the XLD parser)
+        let response = std::panic::catch_unwind(|| {
+            cambia_core::handler::parse_log_bytes(Vec::new(), text.as_bytes())
+        })
+        .ok()
+        .and_then(|response| response.ok())
+        .ok_or(Error::RipLogUnsupported)?;
         // an 'invalid' checksum of any log wins over a 'missing' one
         for log in &response.parsed.parsed_logs {
             match log.checksum.integrity {

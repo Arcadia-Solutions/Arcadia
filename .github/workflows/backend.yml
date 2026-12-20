@@ -61,8 +61,6 @@ jobs:
 
       - name: Install Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          cache-workspaces: ./backend
 
       - name: Setup configuration
         working-directory: ./
@@ -121,7 +119,7 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           components: rustfmt
-          cache-workspaces: ./backend
+          cache: false
       - name: Rustfmt Check
         run: cargo fmt --all -- --check
 
@@ -153,8 +151,6 @@ jobs:
 
       - name: Install Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          cache-workspaces: ./backend/storage
 
       - name: Install sqlx
         run: |

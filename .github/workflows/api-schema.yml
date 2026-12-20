@@ -46,11 +46,19 @@ jobs:
       - name: Dump OpenAPI spec
         run: cargo run -q -p arcadia-api -- openapi > "$RUNNER_TEMP/openapi.json"
 
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      # the generator jar is downloaded from Maven Central, which rate limits the shared runner IPs
+      - uses: actions/cache@v4
+        with:
+          path: frontend/node_modules/@openapitools/openapi-generator-cli/versions
+          key: openapi-generator-${{ hashFiles('frontend/openapitools.json') }}
+
       - name: Regenerate api client
         working-directory: ./frontend
-        run: |
-          npm ci
-          OPENAPI_SPEC="$RUNNER_TEMP/openapi.json" npm run gen:api
+        run: OPENAPI_SPEC="$RUNNER_TEMP/openapi.json" npm run gen:api
 
       - name: Check for drift
         run: |

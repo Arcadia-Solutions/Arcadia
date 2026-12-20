@@ -9,9 +9,9 @@ VALUES (4, 3, 'Edition 1', 100, '{}', '{}'),
 
 -- Soft-deleted torrents for title_group 3
 INSERT INTO torrents (id, edition_group_id, created_by_id, info_hash, info_dict, languages, release_name, release_group, description, file_amount_per_type, uploaded_as_anonymous, file_list, mediainfo, trumpable, staff_checked, container, size, deleted_at, deleted_by_id)
-VALUES (4, 4, 100, '\x1122334455667788990011223344556677889900', '{}', '{}', 'Deleted Torrent 1', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'mp3', 1000000, NOW(), 100),
-       (5, 4, 100, '\x2233445566778899001122334455667788990011', '{}', '{}', 'Deleted Torrent 2', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'mp3', 1000000, NOW(), 100),
-       (6, 5, 100, '\x3344556677889900112233445566778899001122', '{}', '{}', 'Deleted Torrent 3', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'mp3', 1000000, NOW(), 100);
+VALUES (4, 4, 100, '\x1122334455667788990011223344556677889900', '{}', '{}', 'Deleted Torrent 1', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'MP3', 1000000, NOW(), 100),
+       (5, 4, 100, '\x2233445566778899001122334455667788990011', '{}', '{}', 'Deleted Torrent 2', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'MP3', 1000000, NOW(), 100),
+       (6, 5, 100, '\x3344556677889900112233445566778899001122', '{}', '{}', 'Deleted Torrent 3', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'MP3', 1000000, NOW(), 100);
 
 -- Artist 2 affiliated with title_group 3 (to test counter decrement)
 -- Starts with: title_groups_amount=1, edition_groups_amount=2, torrents_amount=0 (its torrents are soft-deleted)
@@ -29,7 +29,7 @@ INSERT INTO edition_groups (id, title_group_id, name, created_by_id, covers, ext
 VALUES (3, 4, 'Deleted Edition', 100, '{}', '{}');
 
 INSERT INTO torrents (id, edition_group_id, created_by_id, info_hash, info_dict, languages, release_name, release_group, description, file_amount_per_type, uploaded_as_anonymous, file_list, mediainfo, trumpable, staff_checked, container, size, deleted_at, deleted_by_id)
-VALUES (3, 3, 100, '\xaabbccddeeff00112233445566778899aabbccdd', '{}', '{}', 'Deleted Torrent', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'mp3', 1000000, NOW(), 100);
+VALUES (3, 3, 100, '\xaabbccddeeff00112233445566778899aabbccdd', '{}', '{}', 'Deleted Torrent', '', '', '{}', FALSE, '{}', '{}', FALSE, FALSE, 'MP3', 1000000, NOW(), 100);
 
 -- Update user 100's counters to reflect the title groups, edition groups and torrents created
 -- Title group 3: 2 edition groups, 3 torrents

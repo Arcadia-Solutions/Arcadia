@@ -63,7 +63,7 @@ INSERT INTO torrents (
     10, 10, '2025-01-15 10:00:00', '2025-01-15 10:00:00', 100,
     '\xaa00000000000000000000000000000000000000',
     '{}', '{}', 'Stats Torrent 1', '', '', '{}', FALSE, '{}',
-    '', FALSE, FALSE, 'mkv', 5000000000, NULL,
+    '', FALSE, FALSE, 'MKV', 5000000000, NULL,
     'aac', NULL, NULL, NULL,
     'h264', '{}', '{}', '1080p', 'manual'
 ),
@@ -71,7 +71,7 @@ INSERT INTO torrents (
     11, 10, '2025-01-20 10:00:00', '2025-01-20 10:00:00', 101,
     '\xbb00000000000000000000000000000000000000',
     '{}', '{}', 'Stats Torrent 2', '', '', '{}', FALSE, '{}',
-    '', FALSE, FALSE, 'mkv', 3000000000, NULL,
+    '', FALSE, FALSE, 'MKV', 3000000000, NULL,
     'ac3', NULL, NULL, '5.1',
     'h264', '{}', '{}', '720p', 'super-cli-tool'
 ),
@@ -80,7 +80,7 @@ INSERT INTO torrents (
     12, 11, '2025-02-10 10:00:00', '2025-02-10 10:00:00', 100,
     '\xcc00000000000000000000000000000000000000',
     '{}', '{}', 'Stats Torrent 3', '', '', '{}', FALSE, '{}',
-    '', FALSE, FALSE, 'flac', 800000000, NULL,
+    '', FALSE, FALSE, 'FLAC', 800000000, NULL,
     'flac', NULL, 'Lossless', NULL,
     NULL, '{}', '{}', NULL, 'manual'
 ),
@@ -89,7 +89,7 @@ INSERT INTO torrents (
     13, 10, '2025-01-25 10:00:00', '2025-01-25 10:00:00', 100,
     '\xdd00000000000000000000000000000000000000',
     '{}', '{}', 'Stats Torrent Deleted', '', '', '{}', FALSE, '{}',
-    '', FALSE, FALSE, 'mkv', 2000000000, NULL,
+    '', FALSE, FALSE, 'MKV', 2000000000, NULL,
     NULL, NULL, NULL, NULL,
     NULL, '{}', '{}', '1080p', 'manual'
 );

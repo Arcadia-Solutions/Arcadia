@@ -488,8 +488,8 @@ watch(
   (contentType) => {
     if (contentType === ContentType.Book && !torrentForm.value.container) {
       // set this to the most common container for books
-      torrentForm.value.container = 'pdf'
-      formRef.value?.setFieldValue('container', 'pdf')
+      torrentForm.value.container = 'PDF'
+      formRef.value?.setFieldValue('container', 'PDF')
     }
   },
   { immediate: true },
@@ -518,6 +518,9 @@ const resolver = ({ values }: FormResolverOptions) => {
   // }
   if (values.container == '') {
     errors.container = [{ message: t('error.select_container') }]
+  } else if (values.container !== values.container?.toUpperCase()) {
+    torrentForm.value.container = values.container.toUpperCase()
+    formRef.value?.setFieldValue('container', torrentForm.value.container)
   }
   if (!isExtras.value && isAttributeUsed('video_codec', mediaKind.value) && !values.video_codec) {
     errors.video_codec = [{ message: t('error.select_codec') }]

@@ -37,6 +37,6 @@ VALUES
     '{}',
     FALSE,
     FALSE,
-    'zip',
+    'ZIP',
     104857600
   );

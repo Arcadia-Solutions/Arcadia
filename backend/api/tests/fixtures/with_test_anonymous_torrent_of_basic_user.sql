@@ -8,5 +8,5 @@ INSERT INTO
 VALUES
   (
     902, 1, 100, '\xcc11223344556677889900aabbccddeeff112233', '{}', '{}',
-    'Only anonymously uploaded torrent', '', '', '{}', TRUE, '{}', '{}', FALSE, FALSE, 'zip', 104857600
+    'Only anonymously uploaded torrent', '', '', '{}', TRUE, '{}', '{}', FALSE, FALSE, 'ZIP', 104857600
   );

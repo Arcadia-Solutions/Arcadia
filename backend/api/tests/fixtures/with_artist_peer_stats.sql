@@ -17,7 +17,7 @@ INSERT INTO torrents (
     100, 1, NOW(), NOW(), 1,
     '\xdeadbeef00000000000000000000000000000001',
     '{}', '{}', 'Deleted Affiliated Torrent', '', '', '{}', FALSE, '{}',
-    '', FALSE, FALSE, 'flac', 1000, NULL,
+    '', FALSE, FALSE, 'FLAC', 1000, NULL,
     'flac', NULL, 'Lossless', NULL,
     NULL, '{}', '{}', NULL,
     99, 99, 99, NOW(), 1

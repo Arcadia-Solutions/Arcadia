@@ -67,7 +67,7 @@
     <PaginatedResults :totalItems :pageSize :initialPage="page" :totalPages @changePage="onPageChange">
       <DataTable :value="appliedTags" :loading size="small" scrollable lazy :sortField :sortOrder @sort="onSort" tableStyle="table-layout: fixed">
         <template #empty>{{ t('applied_tag.no_applied_tags') }}</template>
-        <Column field="tag_name" style="width: 12%" :header="t('applied_tag.tag')" sortable />
+        <Column class="desktop-only" field="tag_name" style="width: 12%" :header="t('applied_tag.tag')" sortable />
         <Column field="title_group_name" :header="t('general.title')" sortable>
           <template #body="slotProps">
             <TitleGroupSlimHeader
@@ -76,30 +76,38 @@
               :affiliatedArtists="slotProps.data.title_group.affiliated_artists"
               nameLink
             />
+            <div class="md:hidden muted">
+              {{ slotProps.data.tag_name }} · {{ t(`title_group.content_type.${slotProps.data.title_group.content_type}`) }} ·
+              <UsernameEnriched :user="slotProps.data.created_by" /> · <TimeAgo :date="slotProps.data.created_at" /> ·
+              <i class="pi pi-user" v-tooltip.top="t('applied_tag.user_applied_tags', { period: t(`applied_tag.${period}`) })" />
+              {{ slotProps.data.user_applied_tags_amount }}
+              <i class="pi pi-tags ml-1" v-tooltip.top="slotProps.data.title_group.tags.join(', ')" /> {{ slotProps.data.title_group.tags.length }}
+            </div>
           </template>
         </Column>
-        <Column field="content_type" style="width: 9%" :header="t('title_group.content_type.content_type')" sortable>
+        <Column class="desktop-only" field="content_type" style="width: 9%" :header="t('title_group.content_type.content_type')" sortable>
           <template #body="slotProps">
             {{ t(`title_group.content_type.${slotProps.data.title_group.content_type}`) }}
           </template>
         </Column>
-        <Column field="username" style="width: 11%" :header="t('applied_tag.applied_by')" sortable>
+        <Column class="desktop-only" field="username" style="width: 11%" :header="t('applied_tag.applied_by')" sortable>
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.created_by" />
           </template>
         </Column>
-        <Column field="created_at" style="width: 9%" :header="t('applied_tag.applied_at')" sortable>
+        <Column class="desktop-only" field="created_at" style="width: 9%" :header="t('applied_tag.applied_at')" sortable>
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
         </Column>
         <Column
+          class="desktop-only"
           field="user_applied_tags_amount"
           style="width: 10%"
           :header="t('applied_tag.user_applied_tags', { period: t(`applied_tag.${period}`) })"
           sortable
         />
-        <Column field="title_group_tags_amount" style="width: 7%" :header="t('applied_tag.tags_on_title')" sortable>
+        <Column class="desktop-only" field="title_group_tags_amount" style="width: 7%" :header="t('applied_tag.tags_on_title')" sortable>
           <template #body="slotProps">
             <span v-tooltip.top="slotProps.data.title_group.tags.join(', ')">{{ slotProps.data.title_group.tags.length }}</span>
           </template>

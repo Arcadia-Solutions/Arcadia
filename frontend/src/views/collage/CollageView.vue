@@ -1,6 +1,6 @@
 <template>
   <div v-if="collage && titleGroupStats" id="collage-view" class="with-sidebar">
-    <div class="main-content">
+    <div class="main">
       <div class="top">
         <div class="title">{{ collage.name }}</div>
         <div class="actions">
@@ -206,12 +206,6 @@ watch(
 )
 </script>
 <style scoped>
-.main-content {
-  width: 75%;
-}
-.sidebar {
-  width: 25%;
-}
 .top {
   display: flex;
   justify-content: space-between;

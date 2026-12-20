@@ -51,11 +51,41 @@ const emit = defineEmits<{
   align-items: start;
 }
 .right {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
 }
 .title {
   margin-top: -0.25rem;
   font-size: 1.4em;
+}
+/* on mobile, a small cover sits next to the title and tags, and the torrents take the full width below them */
+@media (width < 768px) {
+  .title-group-preview-table {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr) auto;
+    grid-template-areas:
+      'cover title delete'
+      'cover tags delete'
+      'table table table';
+    column-gap: 0.5rem;
+  }
+  .right {
+    display: contents;
+  }
+  .title {
+    grid-area: title;
+    font-size: 1.1em;
+  }
+  .right > :deep(.tags) {
+    grid-area: tags;
+  }
+  .right > :deep(.title-group-table) {
+    grid-area: table;
+    margin-top: 0.5rem;
+  }
+  .left {
+    grid-area: delete;
+  }
 }
 </style>
 <style>
@@ -67,5 +97,12 @@ const emit = defineEmits<{
 .title-group-preview-table .cover,
 .title-group-preview-table .cover .p-image {
   align-items: flex-start;
+}
+@media (width < 768px) {
+  .title-group-preview-table .cover {
+    grid-area: cover;
+    width: auto;
+    margin-right: 0;
+  }
 }
 </style>

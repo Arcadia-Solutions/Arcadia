@@ -1,6 +1,6 @@
 <template>
   <div class="media-info-preview">
-    <div class="wrapper-center mb-2 -mt-2">
+    <div class="text-center mb-2 -mt-2">
       <Button :label="t('torrent.toggle_mediainfo')" @click="toggleMediaInfo" size="small" />
     </div>
     <div class="inset-block">
@@ -38,6 +38,6 @@ const toggleMediaInfo = () => {
 }
 .media-info-preview .header-text {
   font-weight: bold;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 </style>

@@ -50,7 +50,7 @@ const ratingDeleted = () => {
   align-items: start;
   gap: 0.5rem;
 }
-@media (max-width: 767px) {
+@media (width < 768px) {
   .ratings {
     grid-template-columns: 1fr;
   }

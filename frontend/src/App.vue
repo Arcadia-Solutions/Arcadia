@@ -4,8 +4,9 @@
     <Toast position="top-right" group="tr" :pt="toastPt" @mouse-enter="stopToastTimer" @mouse-leave="startToastTimer" />
     <div class="navbars-container" v-if="isRouteProtected(route.path) && !route.meta.hideNavigation">
       <TopBar />
-      <MenuBar class="menu-bar" />
-      <SearchBars class="search-bars" />
+      <!-- on mobile, the menu and the search bars are in the drawer of MobileNavMenu.vue -->
+      <MenuBar class="hidden md:flex" />
+      <SearchBars class="hidden md:flex" />
     </div>
     <div id="view-container">
       <router-view></router-view>
@@ -224,12 +225,19 @@ router.isReady().then(() => {
 .navbars-container {
   width: 100%;
 }
+/* .menu-bar and .search-bars are the roots of MenuBar.vue and SearchBars.vue, spaced here only in the navbars
+   (SearchBars.vue is also in the mobile drawer) */
 .menu-bar {
   margin-top: 0.5rem;
 }
 .search-bars {
   margin-top: 0.5rem;
   margin-bottom: 1rem;
+}
+@media (width < 768px) {
+  .navbars-container {
+    margin-bottom: 1rem;
+  }
 }
 #footer {
   margin-top: auto;

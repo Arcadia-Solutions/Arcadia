@@ -16,7 +16,7 @@
       </template>
     </Column>
   </DataTable>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

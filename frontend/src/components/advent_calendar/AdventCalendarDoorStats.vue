@@ -23,17 +23,39 @@
           <Column :field="AdventCalendarDoorOpenerOrderByColumn.Username" :header="t('user.username')" sortable>
             <template #body="slotProps">
               <UsernameEnriched :user="slotProps.data.user" />
+              <div class="md:hidden muted">
+                <TimeAgo :date="slotProps.data.opened_at" /> · <i class="pi pi-upload" v-tooltip.top="t('advent_calendar.reward_upload')" />
+                {{ bytesToReadable(slotProps.data.upload) }} <i class="pi pi-download ml-1" v-tooltip.top="t('advent_calendar.reward_download_removed')" />
+                {{ bytesToReadable(slotProps.data.download_removed) }}
+                <i class="pi pi-wallet ml-1" v-tooltip.top="publicArcadiaSettings.bonus_points_alias" />
+                {{ formatBp(slotProps.data.bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}
+                <i class="pi pi-ticket ml-1" v-tooltip.top="t('advent_calendar.reward_freeleech_tokens')" /> {{ slotProps.data.freeleech_tokens }}
+                <i class="pi pi-user-plus ml-1" v-tooltip.top="t('advent_calendar.reward_invitations')" /> {{ slotProps.data.invitations }}
+              </div>
             </template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.OpenedAt" :header="t('advent_calendar.opened_at')" sortable style="width: 9em">
+          <Column
+            class="desktop-only"
+            :field="AdventCalendarDoorOpenerOrderByColumn.OpenedAt"
+            :header="t('advent_calendar.opened_at')"
+            sortable
+            style="width: 9em"
+          >
             <template #body="slotProps">
               <TimeAgo :date="slotProps.data.opened_at" />
             </template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.Upload" :header="t('advent_calendar.reward_upload')" sortable style="width: 8em">
+          <Column
+            class="desktop-only"
+            :field="AdventCalendarDoorOpenerOrderByColumn.Upload"
+            :header="t('advent_calendar.reward_upload')"
+            sortable
+            style="width: 8em"
+          >
             <template #body="slotProps">{{ bytesToReadable(slotProps.data.upload) }}</template>
           </Column>
           <Column
+            class="desktop-only"
             :field="AdventCalendarDoorOpenerOrderByColumn.DownloadRemoved"
             :header="t('advent_calendar.reward_download_removed')"
             sortable
@@ -41,16 +63,29 @@
           >
             <template #body="slotProps">{{ bytesToReadable(slotProps.data.download_removed) }}</template>
           </Column>
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.BonusPoints" :header="publicArcadiaSettings.bonus_points_alias" sortable style="width: 9em">
+          <Column
+            class="desktop-only"
+            :field="AdventCalendarDoorOpenerOrderByColumn.BonusPoints"
+            :header="publicArcadiaSettings.bonus_points_alias"
+            sortable
+            style="width: 9em"
+          >
             <template #body="slotProps">{{ formatBp(slotProps.data.bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}</template>
           </Column>
           <Column
+            class="desktop-only"
             :field="AdventCalendarDoorOpenerOrderByColumn.FreeleechTokens"
             :header="t('advent_calendar.reward_freeleech_tokens')"
             sortable
             style="width: 11em"
           />
-          <Column :field="AdventCalendarDoorOpenerOrderByColumn.Invitations" :header="t('advent_calendar.reward_invitations')" sortable style="width: 8em" />
+          <Column
+            class="desktop-only"
+            :field="AdventCalendarDoorOpenerOrderByColumn.Invitations"
+            :header="t('advent_calendar.reward_invitations')"
+            sortable
+            style="width: 8em"
+          />
         </DataTable>
       </PaginatedResults>
     </div>

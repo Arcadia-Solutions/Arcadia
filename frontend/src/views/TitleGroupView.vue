@@ -199,9 +199,15 @@
         @done="affiliatedArtistsEdited"
       />
     </Dialog>
-    <Dialog closeOnEscape modal :header="t('title_group.edit_title_group')" v-model:visible="editTitleGroupDialogVisible">
+    <Dialog
+      closeOnEscape
+      modal
+      :header="t('title_group.edit_title_group')"
+      v-model:visible="editTitleGroupDialogVisible"
+      :style="{ width: '60vw' }"
+      :breakpoints="{ '767px': '100vw' }"
+    >
       <CreateOrEditTitleGroup
-        class="edit-title-group"
         v-if="titleGroupAndAssociatedData"
         :initialTitleGroup="titleGroupAndAssociatedData.title_group"
         editMode
@@ -598,12 +604,6 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
 </script>
 
 <style scoped>
-.main {
-  width: 75%;
-}
-.sidebar {
-  width: 25%;
-}
 .actions {
   display: flex;
   justify-content: space-between;
@@ -667,9 +667,6 @@ watch(() => route.params.id, fetchTitleGroup, { immediate: true })
 .edition-description .edition-group-slug {
   color: var(--color-primary);
   margin-bottom: 0.25rem;
-}
-.edit-title-group {
-  width: 60vw;
 }
 </style>
 <style>

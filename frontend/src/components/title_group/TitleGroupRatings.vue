@@ -49,7 +49,7 @@
           </Message>
         </div>
       </div>
-      <div class="wrapper-center">
+      <div class="text-center">
         <Button :label="t('title_group.refetch')" :loading="refetching" :disabled="linksToRefetch.length === 0" @click="refetch" />
       </div>
     </Dialog>

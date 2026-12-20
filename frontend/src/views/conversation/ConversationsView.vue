@@ -53,9 +53,36 @@
             >
               {{ slotProps.data.subject }}
             </RouterLink>
+            <div class="md:hidden muted">
+              <UsernameEnriched
+                :user="{
+                  id: slotProps.data.correspondent_id,
+                  username: slotProps.data.correspondent_username,
+                  warned: slotProps.data.correspondent_warned,
+                  banned: slotProps.data.correspondent_banned,
+                }"
+              />
+              ·
+              <span class="white-space-nowrap"
+                ><TimeAgo :date="slotProps.data.last_message_created_at" /> {{ t('general.by') }}
+                <UsernameEnriched
+                  :user="{
+                    id: slotProps.data.last_message_created_by_id,
+                    username: slotProps.data.last_message_created_by_username,
+                    warned: false,
+                    banned: false,
+                  }"
+              /></span>
+            </div>
           </template>
         </Column>
-        <Column :header="t('conversation.last_message')" sortable :sortField="ConversationSearchOrderByColumn.LastMessage" style="width: 19em">
+        <Column
+          class="desktop-only"
+          :header="t('conversation.last_message')"
+          sortable
+          :sortField="ConversationSearchOrderByColumn.LastMessage"
+          style="width: 19em"
+        >
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.last_message_created_at" />
             {{ t('general.by') }}
@@ -64,12 +91,12 @@
             />
           </template>
         </Column>
-        <Column :header="t('general.started')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt" style="width: 8em">
+        <Column class="desktop-only" :header="t('general.started')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt" style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.conversation_created_at" />
           </template>
         </Column>
-        <Column :header="t('conversation.correspondent')" style="width: 12em">
+        <Column class="desktop-only" :header="t('conversation.correspondent')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched
               :user="{
@@ -135,6 +162,7 @@ const isConversationRead = (c: PaginatedResultsConversationSearchResultResultsIn
 }
 .search-term input {
   width: 300px;
+  max-width: 100%;
 }
 .search-titles-only {
   display: flex;

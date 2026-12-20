@@ -22,33 +22,42 @@
       <Column :header="t('title_group.title')" field="title_group_name" sortable>
         <template #body="slotProps">
           {{ slotProps.data.title_group_name }}
+          <div class="md:hidden muted">
+            {{ t(`notification.deletion_reason_${slotProps.data.deletion_reason}`) }}
+            <template v-if="slotProps.data.replacement_torrent_id">
+              · {{ t('notification.replacement') }}
+              <RouterLink :to="`/torrent/${slotProps.data.replacement_torrent_id}`">#{{ slotProps.data.replacement_torrent_id }}</RouterLink>
+            </template>
+            · <TimeAgo :date="slotProps.data.deleted_at" />
+            <div v-if="slotProps.data.extra_information">{{ slotProps.data.extra_information }}</div>
+          </div>
         </template>
       </Column>
-      <Column :header="t('notification.deletion_reason')" field="deletion_reason" sortable style="width: 8em">
+      <Column class="desktop-only" :header="t('notification.deletion_reason')" field="deletion_reason" sortable style="width: 8em">
         <template #body="slotProps">
           {{ t(`notification.deletion_reason_${slotProps.data.deletion_reason}`) }}
         </template>
       </Column>
-      <Column :header="t('notification.extra_information')" field="extra_information" sortable>
+      <Column class="desktop-only" :header="t('notification.extra_information')" field="extra_information" sortable>
         <template #body="slotProps">
           {{ slotProps.data.extra_information ?? '' }}
         </template>
       </Column>
-      <Column :header="t('notification.replacement')" field="replacement_torrent_id" sortable style="width: 9em">
+      <Column class="desktop-only" :header="t('notification.replacement')" field="replacement_torrent_id" sortable style="width: 9em">
         <template #body="slotProps">
           <RouterLink v-if="slotProps.data.replacement_torrent_id" :to="`/torrent/${slotProps.data.replacement_torrent_id}`">
             #{{ slotProps.data.replacement_torrent_id }}
           </RouterLink>
         </template>
       </Column>
-      <Column :header="t('notification.deleted_at')" field="deleted_at" sortable style="width: 9em">
+      <Column class="desktop-only" :header="t('notification.deleted_at')" field="deleted_at" sortable style="width: 9em">
         <template #body="slotProps">
           <TimeAgo :date="slotProps.data.deleted_at" />
         </template>
       </Column>
     </DataTable>
   </div>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

@@ -13,19 +13,23 @@
         <Column field="user.username" sortField="username" :header="t('user.user')" sortable style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.user" />
+            <div class="md:hidden muted">
+              {{ slotProps.data.missing_permission }} · <TimeAgo :date="slotProps.data.created_at" />
+              <div class="break-all">{{ slotProps.data.path }}</div>
+            </div>
           </template>
         </Column>
-        <Column field="missing_permission" :header="t('unauthorized_access.missing_permission')" sortable style="width: 14em">
+        <Column class="desktop-only" field="missing_permission" :header="t('unauthorized_access.missing_permission')" sortable style="width: 14em">
           <template #body="slotProps">
             {{ slotProps.data.missing_permission }}
           </template>
         </Column>
-        <Column field="path" header="path" sortable>
+        <Column class="desktop-only" field="path" header="path" sortable>
           <template #body="slotProps">
             {{ slotProps.data.path }}
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')" sortable style="width: 8em">
+        <Column class="desktop-only" field="created_at" :header="t('general.created_at')" sortable style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>

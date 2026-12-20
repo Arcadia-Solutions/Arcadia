@@ -1,0 +1,77 @@
+.muted {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+.title {
+  font-weight: bold;
+  font-size: 1.7em;
+}
+.slim-header {
+  margin-bottom: 0.5rem;
+}
+.warning {
+  color: var(--p-orange-400);
+}
+.danger {
+  color: var(--p-red-400);
+}
+.no-color {
+  color: unset;
+}
+.bg-unread {
+  background-color: color-mix(in srgb, var(--color-secondary) 15%, var(--p-surface-900)) !important;
+}
+.pre-style {
+  font-family: monospace !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: break-word !important;
+}
+
+/* text shown inside accordion content */
+.inset-block {
+  background-color: var(--color-background-inset);
+  border-radius: 7px;
+  padding: 0.5rem;
+}
+
+/* hidden on mobile, e.g. a table's secondary columns (<Column class="desktop-only">) whose content the row then
+   shows in its main cell, in an extra line with primeflex's md:hidden */
+@media (width < 768px) {
+  .desktop-only {
+    display: none;
+  }
+}
+
+.input-list .p-component {
+  margin-right: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* edge shadows toggled by the v-scroll-shadows directive */
+.scroll-shadows {
+  position: relative;
+}
+.scroll-shadows::before,
+.scroll-shadows::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.scroll-shadows::before {
+  left: 0;
+  background: linear-gradient(to right, color-mix(in srgb, var(--p-text-color) 25%, transparent), transparent);
+}
+.scroll-shadows::after {
+  right: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--p-text-color) 25%, transparent), transparent);
+}
+.scroll-shadows.can-scroll-left::before,
+.scroll-shadows.can-scroll-right::after {
+  opacity: 1;
+}

@@ -99,7 +99,7 @@
       <label>{{ t('user_class.new_permissions') }}</label>
     </FloatLabel>
 
-    <div class="wrapper-center mt-5">
+    <div class="text-center mt-5">
       <Button :label="t('general.confirm')" size="small" :loading="loading" @click="save()" />
     </div>
   </div>

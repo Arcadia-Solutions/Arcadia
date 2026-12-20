@@ -3,9 +3,24 @@
     <Column :header="t('torrent_request.voter')" field="created_by.username" sortable>
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" />
+        <div class="md:hidden muted">
+          <template v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)">
+            <i class="pi pi-upload" v-tooltip.top="t('user.upload')" /> {{ bytesToReadable(slotProps.data.bounty_upload) }}
+          </template>
+          <template v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.BonusPoints)">
+            <i
+              class="pi pi-wallet"
+              :class="{ 'ml-1': publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload) }"
+              v-tooltip.top="publicArcadiaSettings.bonus_points_alias"
+            />
+            {{ formatBp(slotProps.data.bounty_bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}
+          </template>
+          · <TimeAgo :date="slotProps.data.created_at" />
+        </div>
       </template>
     </Column>
     <Column
+      class="desktop-only"
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)"
       :header="t('user.upload')"
       field="bounty_upload"
@@ -17,6 +32,7 @@
       </template>
     </Column>
     <Column
+      class="desktop-only"
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.BonusPoints)"
       :header="publicArcadiaSettings.bonus_points_alias"
       field="bounty_bonus_points"
@@ -27,7 +43,7 @@
         {{ formatBp(slotProps.data.bounty_bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}
       </template>
     </Column>
-    <Column :header="t('torrent_request.voted_at')" field="created_at" sortable style="width: 8em">
+    <Column class="desktop-only" :header="t('torrent_request.voted_at')" field="created_at" sortable style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

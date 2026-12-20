@@ -60,6 +60,7 @@ const save = () => {
 }
 .slider {
   width: 300px;
+  max-width: 100%;
 }
 .rating-preview {
   font-size: 1.5em;

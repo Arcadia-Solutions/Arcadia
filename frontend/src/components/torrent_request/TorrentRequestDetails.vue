@@ -37,11 +37,11 @@
     </div>
     <template v-else>
       <div class="new-vote">
-        <span class="bold">{{ t('torrent_request.new_vote') }}</span>
+        <span class="font-bold">{{ t('torrent_request.new_vote') }}</span>
         <TorrentRequestVoteInputs showVoteBtn @vote="vote" :loading="newVoteLoading" />
       </div>
       <div class="fill-request">
-        <span class="bold">{{ t('torrent_request.fill_request') }}</span>
+        <span class="font-bold">{{ t('torrent_request.fill_request') }}</span>
         <InputText v-model="fillLink" :placeholder="t('torrent.permalink')" size="small" style="width: 30em" />
         <Button :label="t('torrent_request.fill')" :loading="fillLoading" @click="fill" size="small" />
       </div>

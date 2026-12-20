@@ -187,6 +187,7 @@ onMounted(() => {
 
 .input-list input {
   width: 400px;
+  max-width: 100%;
 }
 
 .line {

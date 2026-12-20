@@ -1,5 +1,5 @@
 <template>
-  <div class="actions wrapper-center">
+  <div class="actions text-center">
     <RouterLink to="/css-sheets/new" v-if="showStaffActions">
       <i class="pi pi-plus" style="color: var(--p-text-color)" v-tooltip.top="t('css_sheet.create_sheet')" />
     </RouterLink>

@@ -24,7 +24,7 @@
     </div>
     <Dialog v-model:visible="confirmDialogVisible" modal :header="t('forum.remove_related_thread')">
       <p>{{ t('forum.remove_related_thread_confirm') }}</p>
-      <div class="wrapper-center gap-2 mt-3">
+      <div class="text-center gap-2 mt-3">
         <Button :label="t('general.cancel')" size="small" severity="secondary" @click="confirmDialogVisible = false" />
         <Button :label="t('general.confirm')" size="small" severity="danger" @click="confirmRemove" />
       </div>

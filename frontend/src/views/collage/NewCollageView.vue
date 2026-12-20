@@ -20,7 +20,7 @@
         <InputText v-model="form.cover" name="cover" size="small" style="width: 40%" />
         <label for="cover">{{ t('collage.cover_url') }}</label>
       </FloatLabel>
-      <div class="wrapper-center mt-3">
+      <div class="text-center mt-3">
         <Button :label="t('collage.create')" :loading @click="sendCollage" />
       </div>
     </Form>

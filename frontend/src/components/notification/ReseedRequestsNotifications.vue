@@ -19,16 +19,23 @@
             <i class="pi pi-arrow-right ml-1" style="color: var(--p-text-color); font-size: 0.7em" />
           </RouterLink>
         </div>
+        <div class="md:hidden muted">
+          {{ t('reseed_request.requested_by') }}
+          <span v-for="(user, index) in slotProps.data.requested_by" :key="user.id">
+            <UsernameEnriched :user="user" /><span v-if="index !== slotProps.data.requested_by.length - 1">, </span>
+          </span>
+          · <TimeAgo :date="slotProps.data.created_at" />
+        </div>
       </template>
     </Column>
-    <Column :header="t('reseed_request.requested_by')">
+    <Column class="desktop-only" :header="t('reseed_request.requested_by')">
       <template #body="slotProps">
         <span v-for="(user, index) in slotProps.data.requested_by" :key="user.id">
           <UsernameEnriched :user="user" /><span v-if="index !== slotProps.data.requested_by.length - 1">, </span>
         </span>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
@@ -39,7 +46,7 @@
       </template>
     </Column>
   </DataTable>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

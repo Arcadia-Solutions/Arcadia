@@ -95,8 +95,10 @@ watch(
 <style scoped>
 .title-group-name {
   width: 40em;
+  max-width: 100%;
 }
 .tags {
   width: 30em;
+  max-width: 100%;
 }
 </style>

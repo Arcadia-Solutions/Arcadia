@@ -44,7 +44,7 @@
       <label for="site_highlight_remove_prev">{{ t('site_highlights.remove_previous_related_thread') }}</label>
     </div>
 
-    <div class="wrapper-center mt-3">
+    <div class="text-center mt-3">
       <Button :label="t('general.confirm')" size="small" :loading="loading" type="submit" />
     </div>
   </Form>

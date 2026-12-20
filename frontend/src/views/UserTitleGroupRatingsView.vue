@@ -23,19 +23,23 @@
               :affiliatedArtists="data.title_group.affiliated_artists"
               nameLink
             />
+            <div class="md:hidden">
+              <div class="muted"><UserRatingDisplay :rating="data.rating" /> · <TimeAgo :date="data.created_at" /></div>
+              <BBCodeRenderer v-if="data.comment" :content="data.comment" />
+            </div>
           </template>
         </Column>
-        <Column :header="t('title_group.rating')" field="rating" sortable style="width: 7em">
+        <Column class="desktop-only" :header="t('title_group.rating')" field="rating" sortable style="width: 7em">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <UserRatingDisplay :rating="data.rating" />
           </template>
         </Column>
-        <Column :header="t('title_group.comment')">
+        <Column class="desktop-only" :header="t('title_group.comment')">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <BBCodeRenderer v-if="data.comment" :content="data.comment" />
           </template>
         </Column>
-        <Column :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
+        <Column class="desktop-only" :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
           <template #body="{ data }: { data: TitleGroupRatingWithTitleGroup }">
             <TimeAgo :date="data.created_at" />
           </template>

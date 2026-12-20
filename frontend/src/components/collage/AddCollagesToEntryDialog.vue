@@ -13,7 +13,7 @@
         <Button v-if="newCollageEntries.length > 1" @click="removeCollageEntry(index)" icon="pi pi-minus" size="small" />
       </div>
     </div>
-    <div class="wrapper-center mt-2">
+    <div class="text-center mt-2">
       <Button :label="t('collage.add_collage_to_entry', 2)" size="small" :loading @click="sendCollageEntries" />
     </div>
   </div>

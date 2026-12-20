@@ -4,7 +4,7 @@
       <InputText v-model="searchForm.thread_name" size="small" />
       <label for="name">{{ t('forum.thread_name') }}</label>
     </FloatLabel>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.search')" size="small" @click="updateUrl" />
     </div>
   </ContentContainer>

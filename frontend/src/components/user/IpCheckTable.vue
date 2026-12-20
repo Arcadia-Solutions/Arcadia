@@ -1,13 +1,24 @@
 <template>
   <DataTable :value="[check]" size="small" tableStyle="table-layout: fixed">
-    <Column field="provider" :header="t('user_registration_ip.provider')" style="width: 8em" />
-    <Column :header="t('user_registration_ip.location')">
+    <Column field="provider" :header="t('user_registration_ip.provider')" style="width: 8em">
+      <template #body="{ data }">
+        {{ data.provider }}
+        <div class="md:hidden muted">
+          <div>{{ location(data) }}</div>
+          <div>{{ [data.asn, data.organization].filter(Boolean).join(' ') }}</div>
+          <span v-for="flag in flags" :key="flag" class="white-space-nowrap mr-2">
+            {{ t(`user_registration_ip.${flag}`) }}: <span :class="{ flagged: data[flag] }">{{ flagLabel(data[flag]) }}</span>
+          </span>
+        </div>
+      </template>
+    </Column>
+    <Column class="desktop-only" :header="t('user_registration_ip.location')">
       <template #body="{ data }">{{ location(data) }}</template>
     </Column>
-    <Column :header="t('user_registration_ip.network')">
+    <Column class="desktop-only" :header="t('user_registration_ip.network')">
       <template #body="{ data }">{{ [data.asn, data.organization].filter(Boolean).join(' ') }}</template>
     </Column>
-    <Column v-for="flag in flags" :key="flag" :header="t(`user_registration_ip.${flag}`)" style="width: 5em">
+    <Column v-for="flag in flags" :key="flag" class="desktop-only" :header="t(`user_registration_ip.${flag}`)" style="width: 5em">
       <template #body="{ data }">
         <span :class="{ flagged: data[flag] }">{{ flagLabel(data[flag]) }}</span>
       </template>

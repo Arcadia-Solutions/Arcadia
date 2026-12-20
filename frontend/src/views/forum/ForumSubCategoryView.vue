@@ -66,21 +66,29 @@
             <RouterLink :to="`/forum/thread/${slotProps.data.id}`" @click="onThreadClick(slotProps.data)">
               {{ slotProps.data.name }}
             </RouterLink>
+            <div class="md:hidden muted">
+              <span class="white-space-nowrap"
+                ><TimeAgo :date="slotProps.data.latest_post.created_at" /> {{ t('general.by') }}
+                <UsernameEnriched :user="slotProps.data.latest_post.created_by"
+              /></span>
+              · <i class="pi pi-comment" v-tooltip.top="t('forum.posts')" /> {{ formatNumber(slotProps.data.posts_amount) }}
+              <i class="pi pi-eye ml-1" v-tooltip.top="t('forum.views')" /> {{ formatNumber(slotProps.data.views_count) }}
+            </div>
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')" sortable style="width: 10em">
+        <Column class="desktop-only" field="created_at" :header="t('general.created_at')" sortable style="width: 10em">
           <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
         </Column>
-        <Column field="latest_post" :header="t('forum.latest_post')" sortable style="width: 19em">
+        <Column class="desktop-only" field="latest_post" :header="t('forum.latest_post')" sortable style="width: 19em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.latest_post.created_at" /> {{ t('general.by') }}
             <UsernameEnriched :user="slotProps.data.latest_post.created_by" />
           </template>
         </Column>
-        <Column field="posts_amount" :header="t('forum.posts')" sortable style="width: 6em">
+        <Column class="desktop-only" field="posts_amount" :header="t('forum.posts')" sortable style="width: 6em">
           <template #body="slotProps">{{ formatNumber(slotProps.data.posts_amount) }}</template>
         </Column>
-        <Column field="views_count" :header="t('forum.views')" sortable style="width: 6em">
+        <Column class="desktop-only" field="views_count" :header="t('forum.views')" sortable style="width: 6em">
           <template #body="slotProps">{{ formatNumber(slotProps.data.views_count) }}</template>
         </Column>
       </DataTable>

@@ -18,7 +18,7 @@ const purifyHtml = (html: string) => {
 .mediainfo {
   white-space: pre-wrap;
   word-break: break-word;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-family: 'Courier New', Courier, monospace;
   max-height: 400px;
   overflow: auto;

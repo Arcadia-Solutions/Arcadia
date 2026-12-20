@@ -151,16 +151,10 @@ watch(
 </script>
 
 <style scoped>
-.main {
-  width: 75%;
-}
 .slim-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-}
-.sidebar {
-  width: 25%;
 }
 .actions {
   display: flex;

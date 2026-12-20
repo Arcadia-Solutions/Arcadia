@@ -15,7 +15,7 @@
         <label for="current_password">{{ t('user.current_password') }}</label>
       </FloatLabel>
 
-      <div class="wrapper-center">
+      <div class="text-center">
         <Button :label="t('general.confirm')" size="small" :loading @click="sendEdits()" />
       </div>
     </Form>

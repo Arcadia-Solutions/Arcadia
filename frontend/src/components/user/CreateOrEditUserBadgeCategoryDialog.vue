@@ -4,7 +4,7 @@
       <InputText name="name" v-model="category.name" class="w-full" />
       <label>{{ t('general.name') }}</label>
     </FloatLabel>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.confirm')" size="small" :loading="loading" @click="save()" />
     </div>
   </div>

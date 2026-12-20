@@ -1,5 +1,5 @@
 <template>
-  <div id="search-bars">
+  <div class="search-bars">
     <InputText type="text" :placeholder="t('torrent.torrent', 2)" v-model="searchForm.torrents" size="small" @keyup.enter="searchTorrents" />
     <ArtistSearchBar
       :placeholder="t('artist.artist', 2)"
@@ -53,7 +53,7 @@ const searchForums = () => {
 </script>
 
 <style scoped>
-#search-bars {
+.search-bars {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;

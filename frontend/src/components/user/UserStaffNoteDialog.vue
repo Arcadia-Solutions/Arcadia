@@ -1,7 +1,7 @@
 <template>
   <div class="staff-note-dialog">
     <BBCodeEditor :initialValue="content" :label="t('user_staff_note.note')" :rows="6" @valueChange="(value: string) => (content = value)" />
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.confirm')" size="small" :loading="submitting" :disabled="!content.trim()" @click="submit" />
     </div>
   </div>

@@ -82,35 +82,113 @@
       <Column field="username" :header="t('user.username')" sortable>
         <template #body="slotProps">
           <UsernameEnriched :user="slotProps.data" />
+          <div class="md:hidden muted">
+            {{ slotProps.data.class_name }}
+            <template v-if="shouldStatBeDisplayed('last_seen') && slotProps.data.last_seen">
+              ·
+              <span class="white-space-nowrap"
+                ><i class="pi pi-clock" v-tooltip.top="userStatLabel('last_seen')" /> <TimeAgo :date="slotProps.data.last_seen"
+              /></span>
+            </template>
+            <template
+              v-for="stat in [
+                { key: 'uploaded', icon: 'pi-upload', value: slotProps.data.uploaded != null ? bytesToReadable(slotProps.data.uploaded) : null },
+                { key: 'downloaded', icon: 'pi-download', value: slotProps.data.downloaded != null ? bytesToReadable(slotProps.data.downloaded) : null },
+                { key: 'torrents', icon: 'pi-file-arrow-up', value: slotProps.data.torrents },
+                { key: 'seeding', icon: 'pi-arrow-up', value: slotProps.data.seeding },
+                { key: 'forum_posts', icon: 'pi-comments', value: slotProps.data.forum_posts },
+                {
+                  key: 'bonus_points',
+                  icon: 'pi-wallet',
+                  value: slotProps.data.bonus_points != null ? formatBp(slotProps.data.bonus_points, publicArcadiaSettings.bonus_points_decimal_places) : null,
+                },
+              ] as const"
+              :key="stat.key"
+            >
+              <span v-if="shouldStatBeDisplayed(stat.key) && stat.value != null">
+                · <span class="white-space-nowrap"><i :class="`pi ${stat.icon}`" v-tooltip.top="userStatLabel(stat.key)" /> {{ stat.value }}</span>
+              </span>
+            </template>
+          </div>
         </template>
       </Column>
-      <Column field="class_name" sortField="class" :header="t('user.class')" sortable style="width: 7em" />
-      <Column v-if="shouldStatBeDisplayed('joined_at')" field="created_at" :header="userStatLabel('joined_at')" sortable style="width: 6.5em">
+      <Column class="desktop-only" field="class_name" sortField="class" :header="t('user.class')" sortable style="width: 7em" />
+      <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('joined_at')"
+        field="created_at"
+        :header="userStatLabel('joined_at')"
+        sortable
+        style="width: 6.5em"
+      >
         <template #body="slotProps"><TimeAgo v-if="slotProps.data.created_at" :date="slotProps.data.created_at" /></template>
       </Column>
-      <Column v-if="shouldStatBeDisplayed('last_seen')" field="last_seen" :header="userStatLabel('last_seen')" sortable style="width: 6.5em">
+      <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('last_seen')"
+        field="last_seen"
+        :header="userStatLabel('last_seen')"
+        sortable
+        style="width: 6.5em"
+      >
         <template #body="slotProps"><TimeAgo v-if="slotProps.data.last_seen" :date="slotProps.data.last_seen" /></template>
       </Column>
-      <Column v-if="shouldStatBeDisplayed('uploaded')" field="uploaded" :header="userStatLabel('uploaded')" sortable style="width: 7em">
+      <Column class="desktop-only" v-if="shouldStatBeDisplayed('uploaded')" field="uploaded" :header="userStatLabel('uploaded')" sortable style="width: 7em">
         <template #body="slotProps">{{ slotProps.data.uploaded != null ? bytesToReadable(slotProps.data.uploaded) : '' }}</template>
       </Column>
-      <Column v-if="shouldStatBeDisplayed('downloaded')" field="downloaded" :header="userStatLabel('downloaded')" sortable style="width: 7em">
+      <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('downloaded')"
+        field="downloaded"
+        :header="userStatLabel('downloaded')"
+        sortable
+        style="width: 7em"
+      >
         <template #body="slotProps">{{ slotProps.data.downloaded != null ? bytesToReadable(slotProps.data.downloaded) : '' }}</template>
       </Column>
-      <Column v-if="shouldStatBeDisplayed('torrents')" field="torrents" :header="userStatLabel('torrents')" sortable style="width: 6em" />
-      <Column v-if="shouldStatBeDisplayed('title_groups')" field="title_groups" :header="userStatLabel('title_groups')" sortable style="width: 6em" />
+      <Column class="desktop-only" v-if="shouldStatBeDisplayed('torrents')" field="torrents" :header="userStatLabel('torrents')" sortable style="width: 6em" />
       <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('title_groups')"
+        field="title_groups"
+        :header="userStatLabel('title_groups')"
+        sortable
+        style="width: 6em"
+      />
+      <Column
+        class="desktop-only"
         v-if="shouldStatBeDisplayed('title_group_comments')"
         field="title_group_comments"
         :header="userStatLabel('title_group_comments')"
         sortable
         style="width: 6em"
       />
-      <Column field="title_group_tags_applied" :header="t('user.title_group_tags_applied')" sortable style="width: 6em" />
-      <Column v-if="shouldStatBeDisplayed('forum_posts')" field="forum_posts" :header="userStatLabel('forum_posts')" sortable style="width: 6em" />
-      <Column v-if="shouldStatBeDisplayed('forum_threads')" field="forum_threads" :header="userStatLabel('forum_threads')" sortable style="width: 6em" />
-      <Column v-if="shouldStatBeDisplayed('seeding')" field="seeding" :header="userStatLabel('seeding')" sortable style="width: 6em" />
-      <Column v-if="shouldStatBeDisplayed('bonus_points')" field="bonus_points" :header="userStatLabel('bonus_points')" sortable style="width: 7em">
+      <Column class="desktop-only" field="title_group_tags_applied" :header="t('user.title_group_tags_applied')" sortable style="width: 6em" />
+      <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('forum_posts')"
+        field="forum_posts"
+        :header="userStatLabel('forum_posts')"
+        sortable
+        style="width: 6em"
+      />
+      <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('forum_threads')"
+        field="forum_threads"
+        :header="userStatLabel('forum_threads')"
+        sortable
+        style="width: 6em"
+      />
+      <Column class="desktop-only" v-if="shouldStatBeDisplayed('seeding')" field="seeding" :header="userStatLabel('seeding')" sortable style="width: 6em" />
+      <Column
+        class="desktop-only"
+        v-if="shouldStatBeDisplayed('bonus_points')"
+        field="bonus_points"
+        :header="userStatLabel('bonus_points')"
+        sortable
+        style="width: 7em"
+      >
         <template #body="slotProps">{{
           slotProps.data.bonus_points != null ? formatBp(slotProps.data.bonus_points, publicArcadiaSettings.bonus_points_decimal_places) : ''
         }}</template>

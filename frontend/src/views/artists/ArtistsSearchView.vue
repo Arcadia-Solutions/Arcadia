@@ -1,6 +1,6 @@
 <template>
   <div v-if="initialForm">
-    <div class="wrapper-center actions">
+    <div class="text-center actions">
       <i class="pi pi-bookmark" v-tooltip.top="t('artist.bookmarked_artists')" />
     </div>
     <ArtistsSearchForm ref="searchFormRef" :initialForm :loading class="mb-3" />

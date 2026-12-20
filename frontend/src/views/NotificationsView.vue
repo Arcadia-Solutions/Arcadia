@@ -7,7 +7,7 @@
       </Tab>
     </TabList>
     <TabPanels v-if="isPageReady">
-      <div v-if="currentTab !== 'announce_errors'" class="wrapper-center mb-2">
+      <div v-if="currentTab !== 'announce_errors'" class="text-center mb-2">
         <Button
           :label="t('notification.mark_all_as_read')"
           icon="pi pi-check"

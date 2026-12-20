@@ -25,7 +25,7 @@
           </template>
         </Column>
       </DataTable>
-      <div v-else class="wrapper-center">{{ t('subscription.no_subscription') }}</div>
+      <div v-else class="text-center">{{ t('subscription.no_subscription') }}</div>
     </PaginatedResults>
     <SkeletonList v-else :count="pageSize" height="2.25rem" class="gap-2" />
   </div>

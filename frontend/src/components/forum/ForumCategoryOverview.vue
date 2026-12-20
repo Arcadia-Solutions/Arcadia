@@ -37,16 +37,33 @@
           <RouterLink :to="'/forum/sub-category/' + slotProps.data.id">
             {{ slotProps.data.name }}
           </RouterLink>
+          <div class="md:hidden muted">
+            <template v-if="slotProps.data.latest_post_in_thread">
+              <RouterLink :to="'/forum/thread/' + slotProps.data.latest_post_in_thread.thread_id">
+                {{ slotProps.data.latest_post_in_thread.name }}
+              </RouterLink>
+              ·
+              <span class="white-space-nowrap"
+                ><TimeAgo :date="slotProps.data.latest_post_in_thread.created_at" /> {{ t('general.by') }}
+                <RouterLink :to="'/user/' + slotProps.data.latest_post_in_thread.created_by.id">
+                  {{ slotProps.data.latest_post_in_thread.created_by.username }}
+                </RouterLink></span
+              >
+              ·
+            </template>
+            <i class="pi pi-align-left" v-tooltip.top="t('forum.thread', 2)" /> {{ formatNumber(slotProps.data.threads_amount) }}
+            <i class="pi pi-comment ml-1" v-tooltip.top="t('forum.posts')" /> {{ formatNumber(slotProps.data.posts_amount) }}
+          </div>
         </template>
       </Column>
-      <Column field="latest_post_in_thread.name" sortField="latest_post_in_thread.created_at" :header="t('forum.latest_post')" sortable>
+      <Column class="desktop-only" field="latest_post_in_thread.name" sortField="latest_post_in_thread.created_at" :header="t('forum.latest_post')" sortable>
         <template #body="slotProps">
           <RouterLink :to="'/forum/thread/' + slotProps.data.latest_post_in_thread.thread_id" v-if="slotProps.data.latest_post_in_thread">
             {{ slotProps.data.latest_post_in_thread.name }}
           </RouterLink>
         </template>
       </Column>
-      <Column style="width: 18em" field="latest_post_in_thread.created_at">
+      <Column class="desktop-only" style="width: 18em" field="latest_post_in_thread.created_at">
         <template #body="slotProps">
           <template v-if="slotProps.data.latest_post_in_thread">
             <TimeAgo :date="slotProps.data.latest_post_in_thread.created_at" /> {{ t('general.by') }}
@@ -56,10 +73,10 @@
           </template>
         </template>
       </Column>
-      <Column style="width: 6em" field="threads_amount" :header="t('forum.thread', 2)" sortable>
+      <Column class="desktop-only" style="width: 6em" field="threads_amount" :header="t('forum.thread', 2)" sortable>
         <template #body="slotProps">{{ formatNumber(slotProps.data.threads_amount) }}</template>
       </Column>
-      <Column style="width: 6em" field="posts_amount" :header="t('forum.posts')" sortable>
+      <Column class="desktop-only" style="width: 6em" field="posts_amount" :header="t('forum.posts')" sortable>
         <template #body="slotProps">{{ formatNumber(slotProps.data.posts_amount) }}</template>
       </Column>
     </DataTable>

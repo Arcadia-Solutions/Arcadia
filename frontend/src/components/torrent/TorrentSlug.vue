@@ -5,16 +5,16 @@
     <span class="m-2">|</span>
   </span>
 
-  <span class="bold" v-if="torrent.extras.length > 0">
+  <span class="font-bold" v-if="torrent.extras.length > 0">
     {{ t('torrent.extras.extras') }}
     (<span v-for="(item, itemIndex) in torrent.extras" :key="itemIndex">
       <span v-if="itemIndex > 0">, </span>
-      <span class="bold">{{ t(`torrent.extras.${item}`) }}</span> </span
+      <span class="font-bold">{{ t(`torrent.extras.${item}`) }}</span> </span
     >)
     <span class="slash"> / </span>
   </span>
 
-  <span v-if="torrent.extra_text" class="bold">
+  <span v-if="torrent.extra_text" class="font-bold">
     {{ torrent.extra_text }}
     <span class="slash"> / </span>
   </span>
@@ -24,7 +24,7 @@
       <span class="slash" v-if="partIndex > 0"> / </span>
       <span v-for="(item, itemIndex) in part" :key="`${key}-${itemIndex}`">
         <span class="slash" v-if="itemIndex > 0"> / </span>
-        <span :class="{ bold: key === 'features', warning: key === 'warnings' }">{{ item }}</span>
+        <span :class="{ 'font-bold': key === 'features', warning: key === 'warnings' }">{{ item }}</span>
       </span>
     </template>
   </template>

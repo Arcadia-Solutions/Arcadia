@@ -1,6 +1,6 @@
 <template>
   <div class="donations-table">
-    <div class="actions wrapper-center mb-3" v-if="userStore.permissions.includes('create_donation')" style="color: var(--p-text-color)">
+    <div class="actions text-center mb-3" v-if="userStore.permissions.includes('create_donation')" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('donation.create_donation')" @click="openDialog()" />
     </div>
     <DonationSearchForm v-if="initialForm" ref="searchFormRef" :loading :initialForm />
@@ -16,29 +16,33 @@
         <Column field="amount" :header="t('donation.amount')" sortable style="width: 11em">
           <template #body="slotProps">
             {{ slotProps.data.amount.toFixed(2) }}
+            <div class="md:hidden muted">
+              <UsernameEnriched :user="slotProps.data.donated_by" /> · <TimeAgo :date="slotProps.data.donated_at" />
+              <div v-if="slotProps.data.note">{{ slotProps.data.note }}</div>
+            </div>
           </template>
         </Column>
-        <Column field="donated_by.username" :header="t('donation.donated_by')" style="width: 12em">
+        <Column class="desktop-only" field="donated_by.username" :header="t('donation.donated_by')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.donated_by" />
           </template>
         </Column>
-        <Column field="donated_at" :header="t('donation.donated_at')" sortable style="width: 9em">
+        <Column class="desktop-only" field="donated_at" :header="t('donation.donated_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.donated_at" />
           </template>
         </Column>
-        <Column field="created_by.username" :header="t('general.created_by')" style="width: 12em">
+        <Column class="desktop-only" field="created_by.username" :header="t('general.created_by')" style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.created_by" />
           </template>
         </Column>
-        <Column field="created_at" :header="t('general.created_at')" sortable style="width: 9em">
+        <Column class="desktop-only" field="created_at" :header="t('general.created_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
         </Column>
-        <Column field="note" :header="t('donation.note')">
+        <Column class="desktop-only" field="note" :header="t('donation.note')">
           <template #body="slotProps">
             {{ slotProps.data.note || '-' }}
           </template>

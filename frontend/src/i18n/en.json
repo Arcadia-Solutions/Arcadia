@@ -96,6 +96,24 @@
     "subscribe_on_reply": "Subscribe to new replies",
     "results": "{0} result | {0} results"
   },
+  "nav": {
+    "home": "Home",
+    "upload": "Upload",
+    "toggle_dark_mode": "Toggle dark mode",
+    "profile": "Profile",
+    "view_profile": "View profile",
+    "torrents": "Torrents",
+    "artists": "Artists",
+    "series": "Series",
+    "collages": "Collages",
+    "requests": "Requests",
+    "forum": "Forum",
+    "users": "Users",
+    "rules": "Rules",
+    "wiki": "Wiki",
+    "tags": "Tags",
+    "staff_dashboard": "Staff Dashboard"
+  },
   "oauth": {
     "signing_in": "Signing you in to Elysia…",
     "failed": "Signing in to Elysia failed, the request is invalid."

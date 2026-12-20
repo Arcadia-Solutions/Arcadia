@@ -103,7 +103,7 @@
         />
       </div>
     </ContentContainer>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('user_settings.save')" size="small" @click="saveSettings" />
     </div>
   </div>
@@ -160,7 +160,14 @@
       @disabled="twoFactorAuthenticationDisabled"
     />
   </Dialog>
-  <Dialog closeOnEscape modal :header="t('user_settings.api_keys')" v-model:visible="apiKeysDialogVisible">
+  <Dialog
+    closeOnEscape
+    modal
+    :header="t('user_settings.api_keys')"
+    v-model:visible="apiKeysDialogVisible"
+    :style="{ width: '60vw' }"
+    :breakpoints="{ '767px': '100vw' }"
+  >
     <ApiKeysDialog v-if="apiKeysDialogVisible" />
   </Dialog>
 </template>

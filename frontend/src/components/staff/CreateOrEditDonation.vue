@@ -43,7 +43,7 @@
       <label>{{ t('donation.note') }}</label>
     </FloatLabel>
 
-    <div class="wrapper-center mt-5">
+    <div class="text-center mt-5">
       <Button :label="t('general.confirm')" size="small" :loading="loading" type="submit" />
     </div>
   </Form>

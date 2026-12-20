@@ -1,5 +1,5 @@
 <template>
-  <div class="actions wrapper-center">
+  <div class="actions text-center">
     <RouterLink to="/staff-pms/new">
       <i class="pi pi-plus" v-tooltip.top="t('staff_pm.new')" />
     </RouterLink>

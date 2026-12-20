@@ -4,9 +4,9 @@
       {{ t('title_group.confirm_delete_tag') }}
       <br />
       <br />
-      <span class="bold">name:</span> {{ tag.name }}
+      <span class="font-bold">name:</span> {{ tag.name }}
       <br />
-      <span class="bold">synonyms:</span> {{ tag.synonyms.join(', ') }}
+      <span class="font-bold">synonyms:</span> {{ tag.synonyms.join(', ') }}
       <br />
     </div>
 
@@ -56,5 +56,6 @@ const sendDeletion = () => {
   justify-content: center;
   gap: 1rem;
   width: 40em;
+  max-width: 100%;
 }
 </style>

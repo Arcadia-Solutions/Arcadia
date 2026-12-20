@@ -84,12 +84,3 @@ watch(
   { immediate: true },
 )
 </script>
-
-<style scoped>
-.main {
-  width: 75%;
-}
-.sidebar {
-  width: 25%;
-}
-</style>

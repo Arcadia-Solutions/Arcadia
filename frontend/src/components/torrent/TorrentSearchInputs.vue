@@ -516,9 +516,11 @@ watch(
 <style>
 .title-group-name {
   width: 40em;
+  max-width: 100%;
 }
 .tag-query {
   width: 30em;
+  max-width: 100%;
 }
 .tag-query-wrapper {
   position: relative;

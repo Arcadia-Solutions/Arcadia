@@ -100,7 +100,7 @@
       </template>
     </Dialog>
     <AdventCalendarDoorStats v-model:doorId="doorIdForStats" />
-    <div class="wrapper-center mt-3">
+    <div class="text-center mt-3">
       <Button :label="t('general.save')" size="small" :loading="loading" @click="save" />
     </div>
   </div>

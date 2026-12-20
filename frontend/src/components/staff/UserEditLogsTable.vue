@@ -13,17 +13,17 @@
         <i class="pi pi-trash cursor-pointer" v-tooltip.top="t('user_edit_log.delete_all')" @click="deleteAllDialogVisible = true" />
       </div>
       <DataTable :value="records" scrollable scrollHeight="70vh" size="small" tableStyle="table-layout: fixed" lazy :sortField :sortOrder @sort="onSort">
-        <Column field="edited_by.username" sortField="edited_by" :header="t('user_edit_log.edited_by')" sortable style="width: 12em">
+        <Column class="desktop-only" field="edited_by.username" sortField="edited_by" :header="t('user_edit_log.edited_by')" sortable style="width: 12em">
           <template #body="slotProps">
             <UsernameEnriched :user="slotProps.data.edited_by" />
           </template>
         </Column>
-        <Column field="item_type" :header="t('user_edit_log.item_type')" sortable style="width: 10em">
+        <Column class="desktop-only" field="item_type" :header="t('user_edit_log.item_type')" sortable style="width: 10em">
           <template #body="slotProps">
             {{ slotProps.data.item_type }}
           </template>
         </Column>
-        <Column field="item_id" :header="t('user_edit_log.item_id')" style="width: 7em">
+        <Column class="desktop-only" field="item_id" :header="t('user_edit_log.item_id')" style="width: 7em">
           <template #body="slotProps">
             <RouterLink
               v-if="getItemLink(slotProps.data.item_type, slotProps.data.item_id)"
@@ -36,10 +36,21 @@
         </Column>
         <Column field="edits" :header="t('user_edit_log.edits')">
           <template #body="slotProps">
+            <div class="md:hidden muted">
+              <UsernameEnriched :user="slotProps.data.edited_by" /> · {{ slotProps.data.item_type }}
+              <RouterLink
+                v-if="getItemLink(slotProps.data.item_type, slotProps.data.item_id)"
+                :to="getItemLink(slotProps.data.item_type, slotProps.data.item_id)!"
+              >
+                {{ slotProps.data.item_id }}
+              </RouterLink>
+              <span v-else>{{ slotProps.data.item_id }}</span>
+              · <TimeAgo :date="slotProps.data.edited_at" />
+            </div>
             <DiffViewer :edits="slotProps.data.edits" />
           </template>
         </Column>
-        <Column field="edited_at" :header="t('user_edit_log.edited_at')" sortable style="width: 8em">
+        <Column class="desktop-only" field="edited_at" :header="t('user_edit_log.edited_at')" sortable style="width: 8em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.edited_at" />
           </template>

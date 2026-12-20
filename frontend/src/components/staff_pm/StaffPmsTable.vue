@@ -15,26 +15,34 @@
         <RouterLink :to="`/staff-pm/${slotProps.data.id}`" @click="isPMReadOrResolved(slotProps.data) ? null : (notificationsStore.staff_pm_messages -= 1)">
           {{ slotProps.data.subject }}
         </RouterLink>
+        <div class="md:hidden muted">
+          <UsernameEnriched :user="slotProps.data.created_by" />
+          ·
+          <span class="white-space-nowrap"
+            ><TimeAgo :date="slotProps.data.last_message.created_at" /> {{ t('general.by') }} <UsernameEnriched :user="slotProps.data.last_message.created_by"
+          /></span>
+          · <i :class="slotProps.data.resolved ? 'pi pi-check' : 'pi pi-times'" v-tooltip.top="t('staff_pm.resolved')" />
+        </div>
       </template>
     </Column>
-    <Column :header="t('conversation.last_message')" field="last_message.created_at" sortable style="width: 22em">
+    <Column class="desktop-only" :header="t('conversation.last_message')" field="last_message.created_at" sortable style="width: 22em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.last_message.created_at" />
         {{ t('general.by') }}
         <UsernameEnriched :user="slotProps.data.last_message.created_by" displayAllInfo />
       </template>
     </Column>
-    <Column :header="t('general.started')" field="created_at" sortable style="width: 8em">
+    <Column class="desktop-only" :header="t('general.started')" field="created_at" sortable style="width: 8em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
-    <Column :header="t('general.created_by')" field="created_by.username" sortable style="width: 14em">
+    <Column class="desktop-only" :header="t('general.created_by')" field="created_by.username" sortable style="width: 14em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.created_by" displayAllInfo />
       </template>
     </Column>
-    <Column :header="t('staff_pm.resolved')" field="resolved" sortable style="width: 7em">
+    <Column class="desktop-only" :header="t('staff_pm.resolved')" field="resolved" sortable style="width: 7em">
       <template #body="slotProps">
         <i v-if="slotProps.data.resolved" class="pi pi-check" />
         <i v-else class="pi pi-times" />

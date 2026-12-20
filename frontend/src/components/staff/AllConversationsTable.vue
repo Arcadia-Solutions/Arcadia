@@ -46,9 +46,30 @@
               <RouterLink :to="`/conversation/${slotProps.data.conversation_id}`">
                 {{ slotProps.data.subject }}
               </RouterLink>
+              <div class="md:hidden muted">
+                <UsernameEnriched
+                  :user="{
+                    id: slotProps.data.sender_id,
+                    username: slotProps.data.sender_username,
+                    warned: slotProps.data.sender_warned,
+                    banned: slotProps.data.sender_banned,
+                  }"
+                />
+                <i class="pi pi-arrow-right mx-1" />
+                <UsernameEnriched
+                  :user="{
+                    id: slotProps.data.receiver_id,
+                    username: slotProps.data.receiver_username,
+                    warned: slotProps.data.receiver_warned,
+                    banned: slotProps.data.receiver_banned,
+                  }"
+                />
+                · <TimeAgo :date="slotProps.data.last_message_created_at" /> · <i class="pi pi-envelope" v-tooltip.top="t('conversation.messages_amount')" />
+                {{ slotProps.data.messages_amount }}
+              </div>
             </template>
           </Column>
-          <Column :header="t('conversation.sender')" style="width: 12em">
+          <Column class="desktop-only" :header="t('conversation.sender')" style="width: 12em">
             <template #body="slotProps">
               <UsernameEnriched
                 :user="{
@@ -60,7 +81,7 @@
               />
             </template>
           </Column>
-          <Column :header="t('conversation.receiver')" style="width: 12em">
+          <Column class="desktop-only" :header="t('conversation.receiver')" style="width: 12em">
             <template #body="slotProps">
               <UsernameEnriched
                 :user="{
@@ -72,7 +93,13 @@
               />
             </template>
           </Column>
-          <Column :header="t('conversation.last_message')" sortable :sortField="ConversationSearchOrderByColumn.LastMessage" style="width: 18em">
+          <Column
+            class="desktop-only"
+            :header="t('conversation.last_message')"
+            sortable
+            :sortField="ConversationSearchOrderByColumn.LastMessage"
+            style="width: 18em"
+          >
             <template #body="slotProps">
               <TimeAgo :date="slotProps.data.last_message_created_at" />
               {{ t('general.by') }}
@@ -86,12 +113,13 @@
               />
             </template>
           </Column>
-          <Column :header="t('general.created_at')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt" style="width: 10em">
+          <Column class="desktop-only" :header="t('general.created_at')" sortable :sortField="ConversationSearchOrderByColumn.CreatedAt" style="width: 10em">
             <template #body="slotProps">
               <TimeAgo :date="slotProps.data.conversation_created_at" />
             </template>
           </Column>
           <Column
+            class="desktop-only"
             :header="t('conversation.messages_amount')"
             field="messages_amount"
             sortable
@@ -138,6 +166,7 @@ const { searchForm, filterUsername, searchResults, totalResults, totalPages, upd
 }
 .search-term input {
   width: 300px;
+  max-width: 100%;
 }
 .all-conversations-table {
   margin-top: 1rem;

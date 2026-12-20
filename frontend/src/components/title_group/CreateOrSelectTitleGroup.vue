@@ -49,9 +49,9 @@
   <Dialog closeOnEscape modal :header="t('title_group.existing_title_group')" v-model:visible="existingTitleGroupModalVisible">
     {{ t('title_group.existing_title_group_explanation') }}
     <br />
-    <div class="wrapper-center mt-3">
+    <div class="text-center mt-3">
       <RouterLink :to="`/title-group/${existingTitleGroupId}`">
-        <span class="bold"> {{ t('title_group.go_to_title_group') }}</span>
+        <span class="font-bold"> {{ t('title_group.go_to_title_group') }}</span>
       </RouterLink>
     </div>
   </Dialog>

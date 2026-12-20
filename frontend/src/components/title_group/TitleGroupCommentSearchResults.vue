@@ -4,7 +4,7 @@
       <!-- a row holds a single line -->
       <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="1.9rem" class="gap-2" />
     </template>
-    <Column :header="t('title_group.title')" style="width: 25%">
+    <Column class="desktop-only" :header="t('title_group.title')" style="width: 25%">
       <template #body="slotProps">
         <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">
           {{ slotProps.data.title_group_name }}
@@ -18,8 +18,16 @@
             <span class="text-overflow-ellipsis white-space-nowrap overflow-hidden block">
               {{ slotProps.data.content }}
             </span>
+            <div class="md:hidden muted">
+              <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">{{ slotProps.data.title_group_name }}</RouterLink>
+              ·
+              <span class="white-space-nowrap"
+                ><TimeAgo :date="slotProps.data.created_at" /> {{ t('general.by') }}
+                <RouterLink :to="`/user/${slotProps.data.created_by.id}`">{{ slotProps.data.created_by.username }}</RouterLink></span
+              >
+            </div>
           </div>
-          <div class="right text-right" style="width: 10em">
+          <div class="desktop-only right text-right" style="width: 10em">
             {{ t('general.by') }}
             <RouterLink :to="`/user/${slotProps.data.created_by.id}`">
               {{ slotProps.data.created_by.username }}
@@ -28,7 +36,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('general.time')" style="width: 7em">
+    <Column class="desktop-only" :header="t('general.time')" style="width: 7em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

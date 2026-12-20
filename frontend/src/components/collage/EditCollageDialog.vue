@@ -17,7 +17,7 @@
       <InputText name="cover" v-model="editedCollage.cover" class="w-full" />
       <label for="cover">{{ t('collage.cover_url') }}</label>
     </FloatLabel>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.confirm')" size="small" :loading="loading" @click="sendEdits()" />
     </div>
   </div>

@@ -1,6 +1,6 @@
 <template>
   <div class="user-classes-table">
-    <div class="actions wrapper-center mb-3" style="color: var(--p-text-color)">
+    <div class="actions text-center mb-3" style="color: var(--p-text-color)">
       <i class="pi pi-plus cursor-pointer" v-tooltip.top="t('user_class.create_user_class')" @click="openDialog()" />
     </div>
     <div class="overflow-hidden" style="max-width: 100%">

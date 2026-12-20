@@ -6,7 +6,7 @@
     </FloatLabel>
     <Checkbox v-model="titleOnly" :binary="true" inputId="titleOnly" class="mr-1" />
     <label for="titleOnly">{{ t('wiki.title_only') }}</label>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
     </div>
   </ContentContainer>
@@ -25,12 +25,16 @@
       <Column field="title" :header="t('general.title')" sortable>
         <template #body="slotProps">
           <RouterLink :to="`/wiki/article/${slotProps.data.id}`">{{ slotProps.data.title }}</RouterLink>
+          <div class="md:hidden muted">
+            <TimeAgo :date="slotProps.data.created_at" /> · <i class="pi pi-pen-to-square" v-tooltip.top="t('general.updated_at')" />
+            <TimeAgo :date="slotProps.data.updated_at" />
+          </div>
         </template>
       </Column>
-      <Column field="created_at" :header="t('general.created_at')" sortable style="width: 9em">
+      <Column class="desktop-only" field="created_at" :header="t('general.created_at')" sortable style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
       </Column>
-      <Column field="updated_at" :header="t('general.updated_at')" sortable style="width: 9em">
+      <Column class="desktop-only" field="updated_at" :header="t('general.updated_at')" sortable style="width: 9em">
         <template #body="slotProps"><TimeAgo :date="slotProps.data.updated_at" /></template>
       </Column>
     </DataTable>

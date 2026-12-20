@@ -10,7 +10,7 @@
     </template>
     <template v-else>
       <p>{{ t('user.password_reset_link_revokes_previous') }}</p>
-      <div class="wrapper-center">
+      <div class="text-center">
         <Button :label="t('user.generate_password_reset_link')" size="small" :loading @click="generateResetLink" />
       </div>
     </template>

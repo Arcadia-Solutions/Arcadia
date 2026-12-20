@@ -1,6 +1,6 @@
 <template>
   <div class="flex" style="justify-content: center">
-    <ContentContainer class="send-invite wrapper-center">
+    <ContentContainer class="send-invite text-center">
       <div class="mb-3">{{ t('invitation.available_invitations') }}: {{ formatNumber(userStore.invitations) }}</div>
       <Button :label="t('user.send_invitation')" :disabled="userStore.invitations === 0" size="small" @click="showDialog = true" />
     </ContentContainer>
@@ -14,7 +14,7 @@
       <Checkbox v-model="searchForm.show_foreign_invitations" inputId="show_foreign_invitations" size="small" binary />
       <label for="show_foreign_invitations">{{ t('invitation.show_foreign_invites') }}</label>
     </div>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
     </div>
   </ContentContainer>
@@ -40,9 +40,20 @@
         <SkeletonList v-if="loading" :count="searchForm.page_size" height="3.4rem" class="gap-2" />
       </template>
       <Column field="receiver_email" :header="t('user.email')" sortable>
-        <template #body="slotProps">{{ slotProps.data.receiver_email }}</template>
+        <template #body="slotProps">
+          {{ slotProps.data.receiver_email }}
+          <div class="md:hidden muted">
+            <template v-if="slotProps.data.receiver"><UsernameEnriched :user="slotProps.data.receiver" /> · </template>
+            {{ t('invitation.sent_at') }} <TimeAgo :date="slotProps.data.created_at" />
+            <template v-if="!slotProps.data.receiver"> · {{ t('invitation.expires_at') }} <TimeAgo :date="slotProps.data.expires_at" /></template>
+            <template v-if="foreignInvitesColumnVisible && slotProps.data.sender">
+              · {{ t('invitation.invited_by') }} <UsernameEnriched :user="slotProps.data.sender" />
+            </template>
+            <div v-if="slotProps.data.inviter_notes">{{ slotProps.data.inviter_notes }}</div>
+          </div>
+        </template>
       </Column>
-      <Column field="receiver_username" :header="t('user.user')" sortable>
+      <Column class="desktop-only" field="receiver_username" :header="t('user.user')" sortable>
         <template #body="slotProps">
           <div v-if="slotProps.data.receiver" class="flex align-items-center gap-2">
             <LoadingImage noPreview :imageLink="slotProps.data.receiver.avatar" :fallback="defaultUserAvatar" class="avatar" />
@@ -50,18 +61,18 @@
           </div>
         </template>
       </Column>
-      <Column v-if="foreignInvitesColumnVisible" field="inviter_username" :header="t('invitation.invited_by')" sortable>
+      <Column class="desktop-only" v-if="foreignInvitesColumnVisible" field="inviter_username" :header="t('invitation.invited_by')" sortable>
         <template #body="slotProps">
           <UsernameEnriched v-if="slotProps.data.sender" :user="slotProps.data.sender" />
         </template>
       </Column>
-      <Column field="inviter_notes" :header="t('invitation.inviter_notes')" sortable style="width: 25em !important">
+      <Column class="desktop-only" field="inviter_notes" :header="t('invitation.inviter_notes')" sortable style="width: 25em !important">
         <template #body="slotProps">{{ slotProps.data.inviter_notes }}</template>
       </Column>
-      <Column field="created_at" :header="t('invitation.sent_at')" sortable>
+      <Column class="desktop-only" field="created_at" :header="t('invitation.sent_at')" sortable>
         <template #body="slotProps"><TimeAgo :date="slotProps.data.created_at" /></template>
       </Column>
-      <Column field="expires_at" :header="t('invitation.expires_at')" sortable>
+      <Column class="desktop-only" field="expires_at" :header="t('invitation.expires_at')" sortable>
         <template #body="slotProps">
           <span v-if="!slotProps.data.receiver"><TimeAgo :date="slotProps.data.expires_at" /></span>
         </template>
@@ -208,6 +219,7 @@ watch(
 .send-invite {
   margin-bottom: 1rem;
   width: 20em;
+  max-width: 100%;
 }
 .search-form {
   margin-bottom: 1rem;

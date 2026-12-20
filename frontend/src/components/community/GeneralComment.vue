@@ -173,7 +173,7 @@ const deleteComment = async () => {
   aspect-ratio: 1;
   margin-top: 0.5rem;
 }
-@media (max-width: 767px) {
+@media (width < 768px) {
   .avatar {
     width: 4em;
   }

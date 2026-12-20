@@ -69,7 +69,7 @@ const escapeHtml = (text: string) => {
 }
 
 const tooltip = (badge: UserEarnedBadgeWithDetails) => {
-  const parts = [`<span class="bold">${escapeHtml(badge.badge_name)}</span>`]
+  const parts = [`<span class="font-bold">${escapeHtml(badge.badge_name)}</span>`]
   if (badge.badge_description) parts.push(escapeHtml(badge.badge_description))
   parts.push(`<span style="opacity: 0.7">${escapeHtml(`${t('user_badge.awarded_at')} ${timeAgo(badge.awarded_at)}`)}</span>`)
   if (badge.note) parts.push(escapeHtml(`${t('user_badge.note')}: ${badge.note}`))

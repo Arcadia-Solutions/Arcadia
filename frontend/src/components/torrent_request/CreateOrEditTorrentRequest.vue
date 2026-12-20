@@ -251,7 +251,7 @@
           </Message>
         </div>
         <div class="bounty-section">
-          <span class="bold">{{ t('torrent_request.bounty') }}</span> <TorrentRequestVoteInputs ref="torrentRequestVoteInputsRef" />
+          <span class="font-bold">{{ t('torrent_request.bounty') }}</span> <TorrentRequestVoteInputs ref="torrentRequestVoteInputsRef" />
         </div>
       </div>
       <div class="flex justify-content-center">

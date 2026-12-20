@@ -4,7 +4,7 @@
       <BBCodeRenderer :content="opening.opening_message" />
       <div class="rewards">
         <template v-if="receivedRewards.length > 0">
-          <div class="bold you-received">{{ t('advent_calendar.you_received') }}</div>
+          <div class="font-bold you-received">{{ t('advent_calendar.you_received') }}</div>
           <ul>
             <li v-for="reward in receivedRewards" :key="reward">{{ reward }}</li>
           </ul>
@@ -22,7 +22,7 @@
         <Button :label="t('advent_calendar.open')" size="small" :loading @click="openDoor" />
       </div>
     </template>
-    <div v-else class="wrapper-center">
+    <div v-else class="text-center">
       <ProgressSpinner />
     </div>
   </div>

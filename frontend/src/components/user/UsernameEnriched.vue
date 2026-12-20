@@ -1,6 +1,6 @@
 <template>
   <span class="username-enriched" v-if="user">
-    <RouterLink :to="`/user/${user.id}`" class="bold" v-if="!noLink">
+    <RouterLink :to="`/user/${user.id}`" class="font-bold" v-if="!noLink">
       {{ user.username }}
     </RouterLink>
     <template v-else>
@@ -9,7 +9,7 @@
     <i v-if="!noStatus && user.banned" v-tooltip.top="t('user.banned')" class="danger pi pi-ban" />
     <i v-if="!noStatus && !user.banned && user.warned" v-tooltip.top="t('user.warned')" class="warning pi pi-exclamation-triangle" />
     <template v-if="displayAllInfo">
-      <span class="bold"> ({{ (user as UserLiteAvatar).class_name }}) </span>
+      <span class="font-bold"> ({{ (user as UserLiteAvatar).class_name }}) </span>
       <span v-if="(user as UserLiteAvatar).custom_title"> ({{ (user as UserLiteAvatar).custom_title }}) </span>
     </template>
   </span>

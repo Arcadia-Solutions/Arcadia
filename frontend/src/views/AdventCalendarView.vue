@@ -35,7 +35,7 @@
     </Dialog>
     <AdventCalendarDoorStats v-model:doorId="doorIdForStats" />
   </div>
-  <div v-else-if="notFound" class="wrapper-center">{{ t('advent_calendar.no_calendar') }}</div>
+  <div v-else-if="notFound" class="text-center">{{ t('advent_calendar.no_calendar') }}</div>
   <!-- the calendar name plus about three rows of doors -->
   <Skeleton v-else height="calc(4em + 3 * (140px + 1rem) + 25px)" borderRadius="10px" aria-hidden="true" />
 </template>

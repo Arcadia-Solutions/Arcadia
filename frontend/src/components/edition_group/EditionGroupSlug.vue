@@ -1,6 +1,6 @@
 <template>
   <span class="inline-flex align-items-center gap-1">
-    <span v-if="releaseDate">{{ releaseDate }} -</span>
+    <span v-if="releaseDate" class="white-space-nowrap">{{ releaseDate }} -</span>
     <EditionGroupIcons :editionGroup :followedByText="text !== ''" />
     <span>{{ text }}</span>
   </span>

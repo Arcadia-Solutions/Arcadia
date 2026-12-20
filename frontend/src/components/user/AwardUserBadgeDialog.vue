@@ -29,7 +29,7 @@
       <label>{{ t('user_badge.note') }}</label>
     </FloatLabel>
 
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.confirm')" size="small" :loading="submitting" :disabled="!selectedBadgeId" @click="submit" />
     </div>
   </div>

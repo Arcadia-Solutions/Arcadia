@@ -21,9 +21,42 @@
             <TorrentRequestSlug :torrentRequest="getTorrentRequest(slotProps.data).torrent_request" />
           </RouterLink>
         </template>
+        <div class="md:hidden muted">
+          <template v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)">
+            <i class="pi pi-upload" v-tooltip.top="t('user.upload')" /> {{ bytesToReadable(getTorrentRequest(slotProps.data).bounty.upload) }}
+          </template>
+          <template v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.BonusPoints)">
+            <i
+              class="pi pi-wallet"
+              :class="{ 'ml-1': publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload) }"
+              v-tooltip.top="publicArcadiaSettings.bonus_points_alias"
+            />
+            {{ formatBp(getTorrentRequest(slotProps.data).bounty.bonus_points, publicArcadiaSettings.bonus_points_decimal_places) }}
+          </template>
+          <i
+            class="pi pi-users"
+            :class="{ 'ml-1': publicArcadiaSettings.torrent_request_vote_currencies.length > 0 }"
+            v-tooltip.top="t('torrent_request.voter', 2)"
+          />
+          {{ formatNumber(getTorrentRequest(slotProps.data).user_votes_amount) }} ·
+          <span class="white-space-nowrap"
+            ><TimeAgo :date="getTorrentRequest(slotProps.data).torrent_request.created_at" /> {{ t('general.by') }}
+            <UsernameEnriched :user="getTorrentRequest(slotProps.data).created_by"
+          /></span>
+          <template v-if="displayFilled && getTorrentRequest(slotProps.data).torrent_request.filled_at">
+            · <i class="pi pi-check" v-tooltip.top="t('torrent_request.filled_at')" />
+            <span class="white-space-nowrap">
+              <TimeAgo :date="getTorrentRequest(slotProps.data).torrent_request.filled_at!" />
+              <template v-if="getTorrentRequest(slotProps.data).filled_by">
+                {{ t('general.by') }} <UsernameEnriched :user="getTorrentRequest(slotProps.data).filled_by" />
+              </template>
+            </span>
+          </template>
+        </div>
       </template>
     </Column>
     <Column
+      class="desktop-only"
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.Upload)"
       field="upload"
       :header="t('user.upload')"
@@ -33,6 +66,7 @@
       <template #body="slotProps">{{ bytesToReadable(getTorrentRequest(slotProps.data).bounty.upload) }}</template>
     </Column>
     <Column
+      class="desktop-only"
       v-if="publicArcadiaSettings.torrent_request_vote_currencies.includes(TorrentRequestVoteCurrency.BonusPoints)"
       field="bonus_points"
       :header="publicArcadiaSettings.bonus_points_alias"
@@ -43,23 +77,23 @@
         formatBp(getTorrentRequest(slotProps.data).bounty.bonus_points, publicArcadiaSettings.bonus_points_decimal_places)
       }}</template>
     </Column>
-    <Column field="voters" :header="t('torrent_request.voter', 2)" :sortable="sortable" style="width: 6em">
+    <Column class="desktop-only" field="voters" :header="t('torrent_request.voter', 2)" :sortable="sortable" style="width: 6em">
       <template #body="slotProps">{{ formatNumber(getTorrentRequest(slotProps.data).user_votes_amount) }}</template>
     </Column>
-    <Column field="created_at" :header="t('general.created_at')" :sortable="sortable" style="width: 9em">
+    <Column class="desktop-only" field="created_at" :header="t('general.created_at')" :sortable="sortable" style="width: 9em">
       <template #body="slotProps"><TimeAgo :date="getTorrentRequest(slotProps.data).torrent_request.created_at" /></template>
     </Column>
-    <Column field="requested_by" :header="t('torrent_request.requested_by')" :sortable="sortable" style="width: 11em">
+    <Column class="desktop-only" field="requested_by" :header="t('torrent_request.requested_by')" :sortable="sortable" style="width: 11em">
       <template #body="slotProps">
         <UsernameEnriched :user="getTorrentRequest(slotProps.data).created_by" />
       </template>
     </Column>
-    <Column v-if="displayFilled" field="filled_at" :header="t('torrent_request.filled_at')" :sortable="sortable" style="width: 8em">
+    <Column class="desktop-only" v-if="displayFilled" field="filled_at" :header="t('torrent_request.filled_at')" :sortable="sortable" style="width: 8em">
       <template #body="slotProps">
         <TimeAgo v-if="getTorrentRequest(slotProps.data).torrent_request.filled_at" :date="getTorrentRequest(slotProps.data).torrent_request.filled_at!" />
       </template>
     </Column>
-    <Column v-if="displayFilled" field="filled_by" :header="t('torrent_request.filled_by')" :sortable="sortable" style="width: 11em">
+    <Column class="desktop-only" v-if="displayFilled" field="filled_by" :header="t('torrent_request.filled_by')" :sortable="sortable" style="width: 11em">
       <template #body="slotProps">
         <UsernameEnriched v-if="getTorrentRequest(slotProps.data).filled_by" :user="getTorrentRequest(slotProps.data).filled_by" />
       </template>

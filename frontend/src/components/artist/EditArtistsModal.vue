@@ -1,6 +1,6 @@
 <template>
   <EditAffiliatedArtists ref="editAffiliatedArtistsRef" :initialArtistsAffiliations="artistsAffiliations" :contentType />
-  <div class="wrapper-center">
+  <div class="text-center actions">
     <Button :label="t('title_group.update_artists')" @click="sendEdits" :loading size="small" />
     <Button :label="t('general.cancel')" @click="emit('cancelled')" size="small" />
   </div>
@@ -67,7 +67,7 @@ const sendEdits = () => {
 }
 </script>
 <style scoped>
-.wrapper-center {
+.actions {
   margin-top: 0.5rem;
   .p-button {
     margin: 0 0.5rem;

@@ -160,4 +160,24 @@ const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 .action {
   cursor: pointer;
 }
+
+/* on mobile, the slug takes the whole first line and the actions and stats go on a second one,
+   the date and the bonus points cost are left out */
+@media (width < 768px) {
+  .torrent-row {
+    grid-template-columns: 1.5em minmax(0, 1fr) repeat(4, auto);
+    column-gap: 0.5rem;
+  }
+  .cell-slug {
+    grid-column: 2 / -1;
+  }
+  .cell-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+  .cell-date,
+  .cell-bp {
+    display: none;
+  }
+}
 </style>

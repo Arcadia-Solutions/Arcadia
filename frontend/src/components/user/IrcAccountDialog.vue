@@ -1,7 +1,7 @@
 <template>
   <div v-if="!done">
     <p>{{ userStore.irc_password ? t('user_settings.reset_irc_confirm') : t('user_settings.create_irc_confirm') }}</p>
-    <div class="wrapper-center mt-2">
+    <div class="text-center mt-2">
       <Button :label="t('general.confirm')" size="small" :loading="loading" @click="submit" />
     </div>
   </div>

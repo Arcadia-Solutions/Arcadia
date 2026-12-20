@@ -16,7 +16,7 @@
         </Chip>
       </div>
     </div>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.confirm')" size="small" :loading="loading" @click="sendEdits()" />
     </div>
   </div>
@@ -75,6 +75,7 @@ onMounted(() => {
 <style scoped>
 .edit-tag {
   width: 30em;
+  max-width: 100%;
 }
 .synonyms-container {
   margin-top: 1rem;

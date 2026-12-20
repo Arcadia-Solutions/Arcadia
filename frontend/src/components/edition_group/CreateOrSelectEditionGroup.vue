@@ -96,6 +96,7 @@ defineExpose({
 }
 .select-existing-edition {
   width: 500px;
+  max-width: 100%;
 }
 .validate-button {
   margin-top: 1rem;

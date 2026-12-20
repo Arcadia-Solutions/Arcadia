@@ -12,5 +12,10 @@ export default {
       '/^margin/': ['/^(0|auto|-?(0\\.25|0\\.5|1|1\\.5|2|3)rem)( (0|auto|-?(0\\.25|0\\.5|1|1\\.5|2|3)rem)){0,3}$/'],
       '/gap$/': ['/^(0|(0\\.25|0\\.5|1|1\\.5|2|3)rem)( (0|(0\\.25|0\\.5|1|1\\.5|2|3)rem))?$/'],
     },
+    // font sizes in rem follow the user's browser font size
+    'declaration-property-unit-disallowed-list': { 'font-size': ['px'] },
+    // media queries use the range syntax and the primeflex breakpoints (sm, md, lg, xl)
+    'media-feature-range-notation': 'context',
+    'media-feature-name-value-allowed-list': { width: ['576px', '768px', '992px', '1200px'] },
   },
 }

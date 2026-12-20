@@ -1,5 +1,5 @@
 <template>
-  <div class="wrapper-center actions">
+  <div class="text-center actions">
     <RouterLink to="/new-collage">
       <i class="pi pi-plus" v-tooltip.top="t('collage.new_collage')" />
     </RouterLink>

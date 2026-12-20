@@ -18,7 +18,7 @@
         </template>
       </AutoComplete>
       <InputText v-model="note" :placeholder="t('title_group.similar_title_note')" size="small" fluid />
-      <div class="wrapper-center">
+      <div class="text-center">
         <Button :label="t('title_group.link_similar_title')" size="small" :loading @click="link" />
       </div>
     </div>

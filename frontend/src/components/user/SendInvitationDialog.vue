@@ -13,7 +13,7 @@
         <Textarea class="input" name="inviter_notes" type="text" rows="3" v-model="invitation.inviter_notes" />
         <label for="inviter_notes">{{ t('invitation.inviter_notes') }}</label>
       </FloatLabel>
-      <div class="wrapper-center">
+      <div class="text-center">
         <Button :label="t('user.send_invitation')" size="small" severity="success" @click="sendNewInvitation" :loading />
       </div>
     </div>

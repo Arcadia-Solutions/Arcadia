@@ -27,7 +27,7 @@
           <AffiliatedArtist class="affiliated-artist" v-for="artist in affiliatedArtists" :key="artist.artist_id" :affiliated_artist="artist" />
         </div>
       </template>
-      <div class="wrapper-center" v-else>
+      <div class="text-center" v-else>
         {{ t('artist.no_affiliated_artist_registered') }}
       </div>
     </ContentContainer>

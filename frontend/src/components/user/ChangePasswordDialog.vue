@@ -22,7 +22,7 @@
           {{ $form.new_password_verify.error?.message }}
         </Message>
       </FloatLabel>
-      <div class="wrapper-center">
+      <div class="text-center">
         <Button :label="t('general.confirm')" size="small" type="submit" :loading />
       </div>
     </Form>

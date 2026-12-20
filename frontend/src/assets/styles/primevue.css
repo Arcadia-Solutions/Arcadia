@@ -1,0 +1,38 @@
+/* overrides of PrimeVue's own styles */
+
+.p-dialog {
+  max-width: calc(100vw - 1rem);
+}
+
+.p-datatable-table,
+.p-accordionpanel,
+.p-tabs {
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+/* for a scrollable DataTable nested in another table: width: 0 keeps it out of the outer table's sizing,
+   min-width: 100% then fills the space the outer table gives it, scrolling the overflow */
+.nested-scroll-table {
+  width: 0;
+  min-width: 100%;
+}
+
+.dense-accordion .p-accordionheader {
+  padding: 0.5em;
+}
+.dense-accordion .p-accordioncontent-content {
+  padding-top: 1em;
+}
+
+.p-tab {
+  padding: 10px !important;
+}
+
+.p-galleria-indicator-list:has(li:only-child) {
+  display: none;
+}
+
+.p-floatlabel-over {
+  margin-top: 1.5rem;
+}

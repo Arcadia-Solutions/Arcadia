@@ -68,7 +68,8 @@ const sendGift = () => {
 <style scoped>
 .send-gift {
   padding-top: 20px;
-  width: 30em !important;
+  width: 30em;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -77,5 +78,6 @@ const sendGift = () => {
 }
 .message {
   width: 25em;
+  max-width: 100%;
 }
 </style>

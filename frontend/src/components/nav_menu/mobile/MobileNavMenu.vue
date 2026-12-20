@@ -1,56 +1,32 @@
 <template>
   <Drawer v-if="drawerMounted" v-model:visible="visible" :header="config.site_name" position="right">
-    <PanelMenu
-      :model="[
-        { label: 'Home', icon: 'pi pi-home', url: '/' },
-        { label: 'Upload', icon: 'pi pi-upload', url: '/upload' },
-        { label: 'Toggle dark mode', icon: 'pi pi-moon', command: toggleDarkMode },
-        {
-          label: 'Profile',
-          items: [
-            { label: 'View profile', icon: 'pi pi-user', url: `/user/${user.id}` },
-            { label: t('conversation.conversation', 2), icon: 'pi pi-envelope', url: '/conversations' },
-            { label: t('general.bookmarks'), icon: 'pi pi-bookmark', url: `/torrents?user_id_bookmarks=${user.id}` },
-            { label: t('user.logout'), icon: 'pi pi-sign-out', command: handleLogout },
-          ],
-        },
-      ]"
-    />
-    <Divider />
-    <PanelMenu
-      :model="[
-        { label: 'Torrents', url: '/torrents' },
-        { label: 'Artists', url: '/artists' },
-        ...(user.permissions.includes('search_users') ? [{ label: 'Users', url: '/users' }] : []),
-        { label: 'Collages', url: '/collages' },
-        { label: 'Requests', url: '/torrent-requests' },
-        { label: 'Forum', url: '/forum' },
-        { label: 'Rules', url: '/wiki/article/1' },
-        { label: 'Wiki', url: '/wiki/article/2' },
-        ...(visibleStaffDashboardTabs(user.permissions).length > 0 ? [{ label: 'Staff Dashboard', url: '/staff-dashboard' }] : []),
-      ]"
-    >
-      <template #item="{ item }">
-        <RouterLink :to="item.url ?? ''">
-          <i :class="item.icon"></i>
-          <span>{{ item.label }}</span>
-        </RouterLink>
-      </template>
-    </PanelMenu>
+    <SearchBars class="drawer-search-bars" />
+    <template v-for="(model, i) in [accountItems, mainNavItems(user.permissions)]" :key="i">
+      <Divider />
+      <PanelMenu :model>
+        <template #item="{ item, hasSubmenu }">
+          <component :is="item.route ? RouterLink : 'a'" :to="item.route" class="no-color flex align-items-center gap-2 px-3 py-2 cursor-pointer">
+            <i :class="item.icon" />
+            <span>{{ item.label }}</span>
+            <i v-if="hasSubmenu" class="pi pi-angle-down ml-auto" />
+          </component>
+        </template>
+      </PanelMenu>
+    </template>
   </Drawer>
-  <Button id="mobileMenuTrigger" icon="pi pi-bars" severity="contrast" size="small" @click="onOpenMenu" />
+  <Button class="md:hidden" icon="pi pi-bars" severity="contrast" size="small" @click="onOpenMenu" />
 </template>
 
 <script setup lang="ts">
 import { Button, Divider } from 'primevue'
-import router from '@/router'
-import { setLoggedInCookie } from '@/services/helpers'
-import { defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { logout } from '@/services/api-schema'
+import { useTitleGroupStore } from '@/stores/titleGroup'
 import { useI18n } from 'vue-i18n'
 import { config } from '@/config'
-import { visibleStaffDashboardTabs } from '@/services/staffDashboard'
+import { logOut, mainNavItems, profileNavItems } from '../navItems'
+import SearchBars from '@/components/SearchBars.vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 // The Drawer (and the PanelMenus inside it) is only needed once the user opens the mobile menu,
 // so keep it out of the entry bundle and mount it on first use.
@@ -63,6 +39,13 @@ const { t } = useI18n()
 const user = useUserStore()
 const visible = ref(false)
 const drawerMounted = ref(false)
+const route = useRoute()
+
+// the drawer covers the page it links to, so it closes once a link or a search navigates
+watch(
+  () => route.fullPath,
+  () => (visible.value = false),
+)
 
 const onOpenMenu = () => {
   pendingRetries.splice(0).forEach((retry) => retry())
@@ -70,24 +53,34 @@ const onOpenMenu = () => {
   visible.value = true
 }
 
-const handleLogout = () => {
-  logout()
-    .catch(() => {
-      // Ignore errors (token may already be expired)
-    })
-    .then(() => {
-      localStorage.removeItem('arcadia_token')
-      localStorage.removeItem('arcadia_refreshToken')
-      localStorage.removeItem('arcadia_user')
-      return setLoggedInCookie(false)
-    })
-    .then(() => {
-      user.removeUser()
-      router.push('/login')
-    })
-}
-
 const toggleDarkMode = () => {
   document.documentElement.classList.toggle('dark-theme')
 }
+
+const accountItems = computed(() => [
+  { label: t('nav.home'), icon: 'pi pi-home', route: '/' },
+  // the title group store is filled on the title group page, it is emptied so the upload form doesn't autofill it
+  ...(user.permissions.includes('upload_torrent')
+    ? [{ label: t('nav.upload'), icon: 'pi pi-upload', route: '/upload', command: () => useTitleGroupStore().$reset() }]
+    : []),
+  { label: t('nav.toggle_dark_mode'), icon: 'pi pi-moon', command: toggleDarkMode },
+  {
+    label: t('nav.profile'),
+    icon: 'pi pi-user',
+    items: [
+      { label: t('nav.view_profile'), icon: 'pi pi-user', route: `/user/${user.id}` },
+      ...profileNavItems(user.id),
+      { label: t('user.logout'), icon: 'pi pi-sign-out', command: logOut },
+    ],
+  },
+])
 </script>
+
+<style scoped>
+.drawer-search-bars {
+  flex-direction: column;
+}
+.drawer-search-bars :deep(input) {
+  width: 100%;
+}
+</style>

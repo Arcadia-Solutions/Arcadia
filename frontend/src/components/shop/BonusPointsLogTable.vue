@@ -38,7 +38,7 @@
         <template #empty>
           <div class="empty-message">{{ t('shop.no_bonus_points_log_entries', { alias: publicArcadiaSettings.bonus_points_alias }) }}</div>
         </template>
-        <Column field="created_at" :header="t('general.time')" sortable style="width: 9em">
+        <Column class="desktop-only" field="created_at" :header="t('general.time')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo :date="slotProps.data.created_at" />
           </template>
@@ -46,16 +46,31 @@
         <Column field="action" :header="t('shop.action')" sortable style="width: 16em">
           <template #body="slotProps">
             {{ t(`shop.action_${slotProps.data.action}`) }}
+            <div class="md:hidden muted">
+              <span :class="slotProps.data.amount >= 0 ? 'positive' : 'negative'">
+                {{ slotProps.data.amount >= 0 ? '+' : '' }}{{ formatBp(slotProps.data.amount) }}
+              </span>
+              · <TimeAgo :date="slotProps.data.created_at" />
+              <div v-if="slotProps.data.details">
+                <RouterLink
+                  v-if="detailsLinkTarget(slotProps.data.action, slotProps.data.item_id)"
+                  :to="detailsLinkTarget(slotProps.data.action, slotProps.data.item_id)!"
+                >
+                  {{ slotProps.data.details }}
+                </RouterLink>
+                <template v-else>{{ slotProps.data.details }}</template>
+              </div>
+            </div>
           </template>
         </Column>
-        <Column field="amount" :header="t('shop.amount')" sortable style="width: 9em">
+        <Column class="desktop-only" field="amount" :header="t('shop.amount')" sortable style="width: 9em">
           <template #body="slotProps">
             <span :class="slotProps.data.amount >= 0 ? 'positive' : 'negative'">
               {{ slotProps.data.amount >= 0 ? '+' : '' }}{{ formatBp(slotProps.data.amount) }}
             </span>
           </template>
         </Column>
-        <Column field="details" :header="t('shop.details')">
+        <Column class="desktop-only" field="details" :header="t('shop.details')">
           <template #body="slotProps">
             <RouterLink
               v-if="detailsLinkTarget(slotProps.data.action, slotProps.data.item_id)"

@@ -4,7 +4,7 @@
       <!-- a row holds the thread name and a line of the post -->
       <SkeletonList v-if="skeletonCount" :count="skeletonCount" height="2.9rem" class="gap-2" />
     </template>
-    <Column :header="`${t('forum.category')} > ${t('forum.subcategory')}`" style="width: 17%">
+    <Column class="desktop-only" :header="`${t('forum.category')} > ${t('forum.subcategory')}`" style="width: 17%">
       <template #body="slotProps">
         <RouterLink to="/forum">
           {{ slotProps.data.category_name }}
@@ -25,8 +25,16 @@
             <div class="bottom text-overflow-ellipsis white-space-nowrap overflow-hidden" style="font-size: 0.8em">
               {{ slotProps.data.post }}
             </div>
+            <div class="md:hidden muted">
+              <RouterLink :to="`/forum/sub-category/${slotProps.data.sub_category_id}`">{{ slotProps.data.sub_category_name }}</RouterLink>
+              ·
+              <span class="white-space-nowrap"
+                ><TimeAgo :date="slotProps.data.post_created_at" /> {{ t('general.by') }}
+                <RouterLink :to="`/user/${slotProps.data.post_created_by_id}`">{{ slotProps.data.post_created_by_username }}</RouterLink></span
+              >
+            </div>
           </div>
-          <div class="right text-right white-space-nowrap overflow-hidden text-overflow-ellipsis flex-shrink-0" style="max-width: 12em">
+          <div class="desktop-only right text-right white-space-nowrap overflow-hidden text-overflow-ellipsis flex-shrink-0" style="max-width: 12em">
             {{ t('general.by') }}
             <RouterLink :to="`/user/${slotProps.data.post_created_by_id}`">
               {{ slotProps.data.post_created_by_username }}
@@ -35,7 +43,7 @@
         </div>
       </template>
     </Column>
-    <Column :header="t('general.time')" style="width: 7em">
+    <Column class="desktop-only" :header="t('general.time')" style="width: 7em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.post_created_at" />
       </template>

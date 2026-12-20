@@ -8,7 +8,7 @@
       <Checkbox v-model="searchForm.show_deleted" inputId="show_deleted" size="small" binary />
       <label for="show_deleted">{{ t('general.show_deleted') }}</label>
     </div>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.search')" size="small" @click="updateUrl" :loading />
     </div>
   </ContentContainer>
@@ -37,45 +37,61 @@
           <RouterLink :to="{ path: '/torrents', query: { title_group_tags: slotProps.data.name } }">
             {{ slotProps.data.name }}
           </RouterLink>
+          <div class="md:hidden muted">
+            <i class="pi pi-tag" v-tooltip.top="t('general.uses')" /> {{ slotProps.data.uses }}
+            <template v-if="slotProps.data.synonyms.length > 0"> · {{ slotProps.data.synonyms.join(', ') }}</template>
+            ·
+            <span class="white-space-nowrap"
+              ><TimeAgo :date="slotProps.data.created_at" /> {{ t('general.by') }} <UsernameEnriched :user="slotProps.data.created_by"
+            /></span>
+            <template v-if="deletedColumnsVisible && slotProps.data.deleted_at">
+              · <i class="pi pi-trash" v-tooltip.top="t('general.deleted_at')" />
+              <span class="white-space-nowrap"
+                ><TimeAgo :date="slotProps.data.deleted_at" />
+                <template v-if="slotProps.data.deleted_by"> {{ t('general.by') }} <UsernameEnriched :user="slotProps.data.deleted_by" /></template
+              ></span>
+              <template v-if="slotProps.data.deletion_reason"> · {{ slotProps.data.deletion_reason }}</template>
+            </template>
+          </div>
         </template>
       </Column>
-      <Column :header="t('general.created_by')" field="created_by" sortable style="width: 12em">
+      <Column class="desktop-only" :header="t('general.created_by')" field="created_by" sortable style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched :user="slotProps.data.created_by" />
         </template>
       </Column>
-      <Column :header="t('general.uses')" field="uses" sortable style="width: 6em">
+      <Column class="desktop-only" :header="t('general.uses')" field="uses" sortable style="width: 6em">
         <template #body="slotProps">
           {{ slotProps.data.uses }}
         </template>
       </Column>
-      <Column :header="t('general.synonym', 2)">
+      <Column class="desktop-only" :header="t('general.synonym', 2)">
         <template #body="slotProps">
           <span v-if="slotProps.data.synonyms.length > 0">
             {{ slotProps.data.synonyms.join(', ') }}
           </span>
         </template>
       </Column>
-      <Column :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
+      <Column class="desktop-only" :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
         <template #body="slotProps">
           <span>
             <TimeAgo :date="slotProps.data.created_at" />
           </span>
         </template>
       </Column>
-      <Column v-if="deletedColumnsVisible" :header="t('general.deleted_by')" field="deleted_by" sortable style="width: 12em">
+      <Column class="desktop-only" v-if="deletedColumnsVisible" :header="t('general.deleted_by')" field="deleted_by" sortable style="width: 12em">
         <template #body="slotProps">
           <UsernameEnriched v-if="slotProps.data.deleted_by" :user="slotProps.data.deleted_by" />
         </template>
       </Column>
-      <Column v-if="deletedColumnsVisible" :header="t('general.deleted_at')" field="deleted_at" sortable style="width: 9em">
+      <Column class="desktop-only" v-if="deletedColumnsVisible" :header="t('general.deleted_at')" field="deleted_at" sortable style="width: 9em">
         <template #body="slotProps">
           <span v-if="slotProps.data.deleted_at">
             <TimeAgo :date="slotProps.data.deleted_at" />
           </span>
         </template>
       </Column>
-      <Column v-if="deletedColumnsVisible" :header="t('title_group.deletion_reason')">
+      <Column class="desktop-only" v-if="deletedColumnsVisible" :header="t('title_group.deletion_reason')">
         <template #body="slotProps">
           {{ slotProps.data.deletion_reason }}
         </template>

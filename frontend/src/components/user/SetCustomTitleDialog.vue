@@ -52,6 +52,7 @@ const saveCustomTitle = () => {
 <style scoped>
 .set-custom-title {
   width: 55em;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -59,5 +60,6 @@ const saveCustomTitle = () => {
 }
 .custom-title-input {
   width: 45em;
+  max-width: 100%;
 }
 </style>

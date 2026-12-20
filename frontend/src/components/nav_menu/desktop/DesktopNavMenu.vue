@@ -1,5 +1,5 @@
 <template>
-  <div id="desktopNavMenu" class="actions">
+  <div class="actions hidden md:block">
     <!-- the title group store is filled on the title group page, if the user clicks on the upload button from there
     it should be emptied as the upload form autofills the title group -->
     <RouterLink to="/upload" v-if="userStore.permissions.includes('upload_torrent')" @click="useTitleGroupStore().$reset()">
@@ -9,49 +9,13 @@
     <RouterLink :to="`/user/${user.id}`">
       <Button :onmouseenter="show" :onmouseleave="onLeaveUserIcon" icon="pi pi-user" size="small" />
       <Popover v-if="Popover" :onmouseleave="onLeavePopover" :onmouseenter="() => (isHoveringDropdown = true)" :dismissable="false" ref="op">
-        <RouterLink to="/conversations">
+        <RouterLink v-for="item in profileNavItems(user.id)" :key="item.route" :to="item.route">
           <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-envelope" />
-            <small class="font-medium">{{ t('conversation.conversation', 2) }}</small>
+            <i :class="item.icon" />
+            <small class="font-medium">{{ item.label }}</small>
           </div>
         </RouterLink>
-        <RouterLink to="/notifications">
-          <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-bullseye" />
-            <small class="font-medium">{{ t('notification.notification', 2) }}</small>
-          </div>
-        </RouterLink>
-        <RouterLink to="/subscriptions">
-          <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-bell" />
-            <small class="font-medium">{{ t('subscription.subscription', 2) }}</small>
-          </div>
-        </RouterLink>
-        <RouterLink to="/staff-pms">
-          <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-info-circle" />
-            <small class="font-medium">{{ t('staff_pm.staff_pm', 2) }}</small>
-          </div>
-        </RouterLink>
-        <RouterLink to="/invitations">
-          <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-user-plus" />
-            <small class="font-medium">{{ t('invitation.invitation', 2) }}</small>
-          </div>
-        </RouterLink>
-        <RouterLink :to="`/torrents?user_id_bookmarks=${user.id}`">
-          <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-bookmark" />
-            <small class="font-medium">{{ t('general.bookmarks') }}</small>
-          </div>
-        </RouterLink>
-        <RouterLink to="/user-settings">
-          <div class="user-action flex gap-2 px-2">
-            <i class="pi pi-cog" />
-            <small class="font-medium">{{ t('user_settings.settings') }}</small>
-          </div>
-        </RouterLink>
-        <div class="danger user-action sign-out flex gap-2 px-2 cursor-pointer" @click="handleLogout">
+        <div class="danger user-action sign-out flex gap-2 px-2 cursor-pointer" @click="logOut">
           <i class="pi pi-sign-out" />
           <small class="font-medium">{{ t('user.logout') }}</small>
         </div>
@@ -62,13 +26,11 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@/stores/user'
-import { logout } from '@/services/api-schema'
 import { Button } from 'primevue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { nextTick, ref, shallowRef } from 'vue'
-import router from '@/router'
-import { setLoggedInCookie } from '@/services/helpers'
+import { logOut, profileNavItems } from '../navItems'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import type PopoverComponent from 'primevue/popover'
 
@@ -116,23 +78,6 @@ const onLeaveUserIcon = () => {
       op.value?.hide()
     }
   }, 100)
-}
-
-const handleLogout = () => {
-  logout()
-    .catch(() => {
-      // Ignore errors (token may already be expired)
-    })
-    .then(() => {
-      localStorage.removeItem('arcadia_token')
-      localStorage.removeItem('arcadia_refreshToken')
-      localStorage.removeItem('arcadia_user')
-      return setLoggedInCookie(false)
-    })
-    .then(() => {
-      user.removeUser()
-      router.push('/login')
-    })
 }
 
 // const toggleDarkMode = () => {

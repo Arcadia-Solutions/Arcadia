@@ -20,7 +20,7 @@
       <Checkbox inputId="two-factor-authentication-is-recovery-code" v-model="twoFactorAuthentication.is_recovery_code" binary size="small" />
       <label for="two-factor-authentication-is-recovery-code">{{ t('auth.this_is_a_recovery_code') }}</label>
     </div>
-    <div class="wrapper-center mt-3">
+    <div class="text-center mt-3">
       <Button
         :label="
           publicSettings.two_factor_authentication_required

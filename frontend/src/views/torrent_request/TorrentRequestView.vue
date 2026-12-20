@@ -269,12 +269,6 @@ watch(() => route.params.id, fetchTorrentRequest, { immediate: true })
 </script>
 
 <style scoped>
-.main {
-  width: 75%;
-}
-.sidebar {
-  width: 25%;
-}
 .actions {
   display: flex;
   justify-content: space-between;
@@ -289,9 +283,6 @@ watch(() => route.params.id, fetchTorrentRequest, { immediate: true })
 .icon-letter {
   margin-left: -0.5rem;
   font-size: 0.8em;
-}
-.edit-title-group {
-  width: 60vw;
 }
 </style>
 <style>

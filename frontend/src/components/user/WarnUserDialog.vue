@@ -60,7 +60,8 @@ const sendWarning = () => {
 <style scoped>
 .warn-user {
   padding-top: 20px;
-  width: 30em !important;
+  width: 30em;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -68,10 +69,12 @@ const sendWarning = () => {
 }
 .reason {
   width: 25em;
+  max-width: 100%;
   margin-bottom: 1rem;
 }
 .expires-at {
   width: 25em;
+  max-width: 100%;
   margin-bottom: 1rem;
 }
 .ban {

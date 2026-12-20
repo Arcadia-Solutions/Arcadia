@@ -56,6 +56,9 @@ const props = defineProps<{
   align-items: center;
   .title-group {
     margin: 0 0.25rem;
+    /* long usernames break instead of widening the narrow covers past the row */
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 .title-group {

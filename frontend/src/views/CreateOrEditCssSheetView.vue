@@ -15,7 +15,7 @@
       <Textarea v-model="cssSheet.css" name="css" class="textarea pre-style" rows="30" />
       <label for="css">{{ t('css_sheet.css_content') }}</label>
     </FloatLabel>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="isEditMode ? t('css_sheet.save') : t('css_sheet.create_sheet')" :loading @click="submitSheet" />
     </div>
   </div>

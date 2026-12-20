@@ -34,7 +34,7 @@
         <Button v-if="index != 0 || editedArtist.external_links.length > 1" @click="removeExternalLink(index)" icon="pi pi-minus" size="small" />
       </div>
     </div>
-    <div class="wrapper-center">
+    <div class="text-center">
       <Button :label="t('general.confirm')" size="small" :loading="loading" @click="sendEdits()" />
     </div>
   </div>

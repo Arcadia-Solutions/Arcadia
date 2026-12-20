@@ -142,7 +142,7 @@
       <TorrentSearchInputs ref="searchInputsRef" :loading="false" :initialForm="titleGroupRatingsCriteria.search" hideSearchButton />
     </template>
 
-    <div class="wrapper-center mt-3">
+    <div class="text-center mt-3">
       <Button :label="t('general.confirm')" size="small" :loading="loading" :disabled="adventCalendarDoorsCriteria?.calendar_id === 0" @click="save()" />
     </div>
   </div>

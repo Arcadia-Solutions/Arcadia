@@ -344,9 +344,6 @@ watch(
 </script>
 
 <style scoped>
-.main {
-  width: 75%;
-}
 .top-bar {
   display: flex;
   justify-content: space-between;
@@ -360,8 +357,5 @@ watch(
   i {
     margin-left: 0.5rem;
   }
-}
-.sidebar {
-  width: 25%;
 }
 </style>

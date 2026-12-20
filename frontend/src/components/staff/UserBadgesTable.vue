@@ -24,19 +24,28 @@
                 <img v-if="data.image_url" :src="data.image_url" class="badge-thumb" :alt="data.name" />
               </template>
             </Column>
-            <Column field="name" :header="t('general.name')" sortable style="width: 14em" />
-            <Column field="description" :header="t('general.description')" sortable />
-            <Column :header="t('user_badge.category')" :sortField="categoryNameOf" sortable style="width: 10em">
+            <Column field="name" :header="t('general.name')" sortable class="badge-name">
+              <template #body="{ data }">
+                {{ data.name }}
+                <div class="md:hidden muted">
+                  {{ categoryNameOf(data) }} · {{ t(`user_badge.type_${data.badge_type}`) }}
+                  <i v-if="data.is_secret" class="pi pi-eye-slash" v-tooltip.top="t('user_badge.is_secret')" />
+                  <div>{{ data.description }}</div>
+                </div>
+              </template>
+            </Column>
+            <Column class="desktop-only" field="description" :header="t('general.description')" sortable />
+            <Column class="desktop-only" :header="t('user_badge.category')" :sortField="categoryNameOf" sortable style="width: 10em">
               <template #body="{ data }">
                 {{ categoryNameOf(data) }}
               </template>
             </Column>
-            <Column :header="t('user_badge.badge_type')" field="badge_type" sortable style="width: 8em">
+            <Column class="desktop-only" :header="t('user_badge.badge_type')" field="badge_type" sortable style="width: 8em">
               <template #body="{ data }">
                 {{ t(`user_badge.type_${data.badge_type}`) }}
               </template>
             </Column>
-            <Column :header="t('user_badge.is_secret')" field="is_secret" sortable style="width: 80px">
+            <Column class="desktop-only" :header="t('user_badge.is_secret')" field="is_secret" sortable style="width: 80px">
               <template #body="{ data }">
                 <i v-if="data.is_secret" class="pi pi-check" style="color: var(--p-green-400)" />
                 <i v-else class="pi pi-times" style="color: var(--p-red-400)" />
@@ -277,6 +286,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* fixed only on desktop, on mobile it takes the space of the hidden columns */
+@media (width >= 768px) {
+  :deep(.badge-name) {
+    width: 14em;
+  }
+}
 .user-badges-table {
   margin-top: 1rem;
 }

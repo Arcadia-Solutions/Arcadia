@@ -682,6 +682,7 @@ watch(
 .input-list input {
   &:not(.artist) {
     width: 400px;
+    max-width: 100%;
   }
 }
 .validate-button {

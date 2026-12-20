@@ -1,6 +1,6 @@
 <template>
   <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('notification.mentioned_by')" field="mentioned_by.username" sortable style="width: 12em">
+    <Column class="desktop-only" :header="t('notification.mentioned_by')" field="mentioned_by.username" sortable style="width: 12em">
       <template #body="slotProps">
         <UsernameEnriched :user="slotProps.data.mentioned_by" />
       </template>
@@ -10,15 +10,16 @@
         <div @click="markParentAsRead(parentPath(slotProps.data))">
           <RouterLink :to="mentionLink(slotProps.data)">{{ slotProps.data.parent_name }}</RouterLink>
         </div>
+        <div class="md:hidden muted"><UsernameEnriched :user="slotProps.data.mentioned_by" /> · <TimeAgo :date="slotProps.data.created_at" /></div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
   </DataTable>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

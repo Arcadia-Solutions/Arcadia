@@ -15,10 +15,14 @@
         <div v-if="slotProps.data.aliases.length > 0" class="aliases">
           <i>{{ t('artist.aka') }} {{ slotProps.data.aliases.join(', ') }}</i>
         </div>
+        <div class="md:hidden muted">
+          <i class="pi pi-folder" v-tooltip.top="t('artist.title_groups')" /> {{ slotProps.data.title_groups_amount }} ·
+          <TimeAgo :date="slotProps.data.created_at" />
+        </div>
       </template>
     </Column>
-    <Column :header="t('artist.title_groups')" field="title_groups_amount" sortable style="width: 9em" />
-    <Column :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('artist.title_groups')" field="title_groups_amount" sortable style="width: 9em" />
+    <Column class="desktop-only" :header="t('general.created_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>

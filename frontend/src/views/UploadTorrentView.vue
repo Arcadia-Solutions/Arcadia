@@ -10,7 +10,7 @@
         <BBCodeRenderer :content="uploadInfo.upload_page_top_text" />
       </ContentContainer>
       <div class="announce-url">
-        <label for="announce-url" class="bold">{{ t('torrent.announce_url') }}:</label>
+        <label for="announce-url" class="font-bold">{{ t('torrent.announce_url') }}:</label>
         <IconField>
           <InputText
             id="announce-url"
@@ -48,7 +48,7 @@
         <AccordionPanel value="0" :disabled="editionGroupDisabled || !titleGroupDisabled">
           <AccordionHeader>
             <span>
-              {{ t('torrent.edition') }}<span v-if="editionGroup" class="bold">: <EditionGroupSlug :editionGroup="editionGroup" /></span>
+              {{ t('torrent.edition') }}<span v-if="editionGroup" class="font-bold">: <EditionGroupSlug :editionGroup="editionGroup" /></span>
             </span>
           </AccordionHeader>
           <AccordionContent>

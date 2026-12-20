@@ -2,9 +2,9 @@
   <div class="merge-tag">
     <p>{{ t('title_group.merge_tag_description') }}</p>
     <div>
-      <span class="bold">{{ t('title_group.source') }}:</span> {{ tag.name }}
+      <span class="font-bold">{{ t('title_group.source') }}:</span> {{ tag.name }}
       <br />
-      <span class="bold">{{ t('title_group.target') }}:</span>
+      <span class="font-bold">{{ t('title_group.target') }}:</span>
       <span v-if="targetTag"> {{ targetTag.name }}</span>
     </div>
     <TitleGroupTagSearchBar :hideTags="[tag.name]" :placeholder="t('title_group.merge_tag_target')" @tag-selected="targetTag = $event" />
@@ -54,5 +54,6 @@ const sendMerge = () => {
   justify-content: center;
   gap: 1rem;
   width: 40em;
+  max-width: 100%;
 }
 </style>

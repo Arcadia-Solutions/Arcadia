@@ -163,12 +163,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.main {
-  width: 77%;
-}
-.sidebar {
-  width: 22%;
-}
 /* Reserve a 2:3 box so the remote image loading does not grow the sidebar and shift the content
    below it, images with another ratio are centered in it without being cropped. */
 .site-highlight-link {

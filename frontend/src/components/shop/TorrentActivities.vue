@@ -63,7 +63,7 @@
         <template #empty>
           <div class="empty-message">{{ t('shop.no_activities') }}</div>
         </template>
-        <Column :header="t('shop.torrent')" style="width: 25em">
+        <Column :header="t('shop.torrent')" class="torrent-column">
           <template #body="slotProps">
             <TitleGroupSlimHeader
               :titleGroup="slotProps.data.title_group"
@@ -79,39 +79,68 @@
                 hidePeerStatus
               />
             </span>
+            <div class="md:hidden muted">
+              <span class="white-space-nowrap"
+                ><i class="pi pi-clock" v-tooltip.top="t('shop.seed_time')" /> {{ formatSeedTime(slotProps.data.torrent_activity.total_seed_time) }}</span
+              >
+              ·
+              <span class="white-space-nowrap"
+                ><i class="pi pi-upload" v-tooltip.top="t('general.uploaded')" /> {{ bytesToReadable(slotProps.data.torrent_activity.uploaded) }}</span
+              >
+              <span class="white-space-nowrap"
+                ><i class="pi pi-download ml-1" v-tooltip.top="t('general.downloaded')" />
+                {{ bytesToReadable(slotProps.data.torrent_activity.downloaded) }}</span
+              >
+              ·
+              <span class="white-space-nowrap"
+                ><i class="pi pi-database" v-tooltip.top="t('torrent.size')" />
+                {{ bytesToReadable(slotProps.data.title_group.edition_groups[0].torrents[0].size) }}</span
+              >
+              <span class="white-space-nowrap"
+                ><i class="pi pi-arrow-up ml-1" v-tooltip.top="t('torrent.seeders')" />
+                {{ formatNumber(slotProps.data.title_group.edition_groups[0].torrents[0].seeders) }}</span
+              >
+              ·
+              <span class="white-space-nowrap"
+                ><i class="pi pi-wallet" v-tooltip.top="bpAlias" /> {{ formatBp(slotProps.data.torrent_activity.bonus_points) }}</span
+              >
+              <template v-if="slotProps.data.torrent_activity.grabbed_at">
+                · {{ t('shop.grabbed_at') }} <TimeAgo :date="slotProps.data.torrent_activity.grabbed_at" />
+              </template>
+            </div>
           </template>
         </Column>
-        <Column field="total_seed_time" :header="t('shop.seed_time')" sortable style="width: 8em">
+        <Column class="desktop-only" field="total_seed_time" :header="t('shop.seed_time')" sortable style="width: 8em">
           <template #body="slotProps">
             {{ formatSeedTime(slotProps.data.torrent_activity.total_seed_time) }}
           </template>
         </Column>
-        <Column field="uploaded" :header="t('general.uploaded')" sortable style="width: 8em">
+        <Column class="desktop-only" field="uploaded" :header="t('general.uploaded')" sortable style="width: 8em">
           <template #body="slotProps">
             {{ bytesToReadable(slotProps.data.torrent_activity.uploaded) }}
           </template>
         </Column>
-        <Column field="downloaded" :header="t('general.downloaded')" sortable style="width: 9em">
+        <Column class="desktop-only" field="downloaded" :header="t('general.downloaded')" sortable style="width: 9em">
           <template #body="slotProps">
             {{ bytesToReadable(slotProps.data.torrent_activity.downloaded) }}
           </template>
         </Column>
-        <Column field="torrent_size" :header="t('torrent.size')" sortable style="width: 7em">
+        <Column class="desktop-only" field="torrent_size" :header="t('torrent.size')" sortable style="width: 7em">
           <template #body="slotProps">
             {{ bytesToReadable(slotProps.data.title_group.edition_groups[0].torrents[0].size) }}
           </template>
         </Column>
-        <Column field="torrent_seeders" :header="t('torrent.seeders')" sortable style="width: 7em">
+        <Column class="desktop-only" field="torrent_seeders" :header="t('torrent.seeders')" sortable style="width: 7em">
           <template #body="slotProps">
             {{ formatNumber(slotProps.data.title_group.edition_groups[0].torrents[0].seeders) }}
           </template>
         </Column>
-        <Column field="bonus_points" :header="bpAlias" sortable style="width: 7em">
+        <Column class="desktop-only" field="bonus_points" :header="bpAlias" sortable style="width: 7em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/h`" style="width: 6em">
+        <Column class="desktop-only" :header="`${bpAlias}/h`" style="width: 6em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day / 24) }}
           </template>
@@ -121,22 +150,22 @@
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/w`" style="width: 6em">
+        <Column class="desktop-only" :header="`${bpAlias}/w`" style="width: 6em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day * 7) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/m`" style="width: 6em">
+        <Column class="desktop-only" :header="`${bpAlias}/m`" style="width: 6em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day * 28) }}
           </template>
         </Column>
-        <Column :header="`${bpAlias}/y`" style="width: 7em">
+        <Column class="desktop-only" :header="`${bpAlias}/y`" style="width: 7em">
           <template #body="slotProps">
             {{ formatBp(slotProps.data.torrent_activity.bonus_points_per_day * 365) }}
           </template>
         </Column>
-        <Column field="grabbed_at" :header="t('shop.grabbed_at')" sortable style="width: 9em">
+        <Column class="desktop-only" field="grabbed_at" :header="t('shop.grabbed_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo v-if="slotProps.data.torrent_activity.grabbed_at" :date="slotProps.data.torrent_activity.grabbed_at" /><template v-else>-</template>
           </template>
@@ -328,6 +357,16 @@ onMounted(() => {
 .overview-item .value {
   font-size: 1.2rem;
   font-weight: 600;
+}
+
+/* the column holds the other values on mobile */
+.torrent-activities :deep(.torrent-column) {
+  width: 25em;
+}
+@media (width < 768px) {
+  .torrent-activities :deep(.torrent-column) {
+    width: auto;
+  }
 }
 
 .light-slug :deep(span) {

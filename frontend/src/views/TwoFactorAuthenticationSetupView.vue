@@ -1,11 +1,11 @@
 <template>
-  <div class="two-factor-authentication-setup flex justify-content-center align-items-center wrapper-center">
+  <div class="two-factor-authentication-setup flex justify-content-center align-items-center text-center">
     <ContentContainer class="container" :containerTitle="t('user_settings.two_factor_authentication')">
       <div class="two-factor-authentication">
         <template v-if="recoveryCodes">
           <p>{{ t('user_settings.two_factor_authentication_recovery_codes_info') }}</p>
           <pre class="recovery-codes">{{ recoveryCodes.join('\n') }}</pre>
-          <div class="wrapper-center mt-3 gap-2">
+          <div class="text-center mt-3 gap-2">
             <Button :label="t('general.copy')" size="small" severity="secondary" @click="copyRecoveryCodes" />
             <Button :label="t('general.confirm')" size="small" @click="leave" />
           </div>
@@ -23,7 +23,7 @@
             <InputText id="two-factor-authentication-code" v-model="code" size="small" fluid autocomplete="one-time-code" />
             <label for="two-factor-authentication-code">{{ t('auth.two_factor_authentication_code') }}</label>
           </FloatLabel>
-          <div class="wrapper-center mt-3">
+          <div class="text-center mt-3">
             <Button :label="t('user_settings.enable_two_factor_authentication')" size="small" :disabled="!code || !secret" :loading @click="enable" />
           </div>
         </template>

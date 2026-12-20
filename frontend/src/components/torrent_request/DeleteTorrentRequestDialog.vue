@@ -59,7 +59,8 @@ const deleteRequest = () => {
 <style scoped>
 .delete-torrent-request {
   padding-top: 20px;
-  width: 30em !important;
+  width: 30em;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -77,6 +78,7 @@ const deleteRequest = () => {
 }
 .input {
   width: 25em;
+  max-width: 100%;
   margin-bottom: 1rem;
 }
 </style>

@@ -21,10 +21,14 @@
     <Column :header="t('general.name')" field="name" sortable>
       <template #body="slotProps">
         <RouterLink :to="`/series/${slotProps.data.id}`">{{ slotProps.data.name }}</RouterLink>
+        <div class="md:hidden muted">
+          <i class="pi pi-folder" v-tooltip.top="t('series.entry', 2)" /> {{ slotProps.data.title_groups_amount }}
+          <template v-if="slotProps.data.tags.length > 0"> · {{ slotProps.data.tags.join(', ') }}</template>
+        </div>
       </template>
     </Column>
-    <Column :header="t('series.entry', 2)" field="title_groups_amount" sortable style="width: 7em" />
-    <Column :header="t('general.tags')">
+    <Column class="desktop-only" :header="t('series.entry', 2)" field="title_groups_amount" sortable style="width: 7em" />
+    <Column class="desktop-only" :header="t('general.tags')">
       <template #body="slotProps">
         {{ slotProps.data.tags.join(', ') }}
       </template>

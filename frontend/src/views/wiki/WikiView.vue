@@ -1,5 +1,5 @@
 <template>
-  <div class="actions wrapper-center">
+  <div class="actions text-center">
     <RouterLink to="/wiki/create-article" v-if="userStore.permissions.includes('create_wiki_article')">
       <i class="pi pi-plus" v-tooltip.top="t('wiki.create_article')" />
     </RouterLink>
@@ -133,7 +133,7 @@ watch(() => route.params.id, fetchWikiArticle, { immediate: true })
     color: var(--p-text-color);
   }
 }
-@media (max-width: 768px) {
+@media (width < 768px) {
   .wiki-article {
     flex-direction: column;
   }

@@ -10,26 +10,31 @@
         </RouterLink>
         <template v-else-if="slotProps.data.title_group_name">{{ slotProps.data.title_group_name }}</template>
         <template v-else>{{ t('notification.unknown_torrent', [slotProps.data.info_hash]) }}</template>
+        <div class="md:hidden muted">
+          <div>{{ t(`notification.announce_error_${slotProps.data.error_code}`, [publicArcadiaSettings.bonus_points_alias]) }}</div>
+          <i class="pi pi-replay" v-tooltip.top="t('notification.occurrences')" /> {{ slotProps.data.occurrences }} · {{ t('notification.last_seen_at') }}
+          <TimeAgo :date="slotProps.data.last_seen_at" />
+        </div>
       </template>
     </Column>
-    <Column :header="t('notification.announce_error')" field="error_code" sortable>
+    <Column class="desktop-only" :header="t('notification.announce_error')" field="error_code" sortable>
       <template #body="slotProps">
         {{ t(`notification.announce_error_${slotProps.data.error_code}`, [publicArcadiaSettings.bonus_points_alias]) }}
       </template>
     </Column>
-    <Column :header="t('notification.occurrences')" sortable field="occurrences" style="width: 8em" />
-    <Column :header="t('notification.first_seen_at')" field="first_seen_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('notification.occurrences')" sortable field="occurrences" style="width: 8em" />
+    <Column class="desktop-only" :header="t('notification.first_seen_at')" field="first_seen_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.first_seen_at" />
       </template>
     </Column>
-    <Column :header="t('notification.last_seen_at')" field="last_seen_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('notification.last_seen_at')" field="last_seen_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.last_seen_at" />
       </template>
     </Column>
   </DataTable>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

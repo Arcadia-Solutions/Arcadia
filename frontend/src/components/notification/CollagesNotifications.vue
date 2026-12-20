@@ -7,22 +7,26 @@
             {{ slotProps.data.collage_name }}
           </RouterLink>
         </div>
+        <div class="md:hidden muted">
+          <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">{{ slotProps.data.title_group_name }}</RouterLink>
+          · <TimeAgo :date="slotProps.data.created_at" />
+        </div>
       </template>
     </Column>
-    <Column :header="t('title_group.title')" field="title_group_name" sortable>
+    <Column class="desktop-only" :header="t('title_group.title')" field="title_group_name" sortable>
       <template #body="slotProps">
         <RouterLink :to="`/title-group/${slotProps.data.title_group_id}`">
           {{ slotProps.data.title_group_name }}
         </RouterLink>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
   </DataTable>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

@@ -1,6 +1,6 @@
 <template>
   <DataTable :sortField :sortOrder @sort="onSort" v-if="notifications.length > 0" :value="notifications" size="small" tableStyle="table-layout: fixed">
-    <Column :header="t('artist.artist', 1)" field="artist_name" sortable style="width: 15em">
+    <Column class="desktop-only" :header="t('artist.artist', 1)" field="artist_name" sortable style="width: 15em">
       <template #body="slotProps">
         <RouterLink :to="`/artist/${slotProps.data.artist_id}`">
           {{ slotProps.data.artist_name }}
@@ -14,15 +14,19 @@
             {{ slotProps.data.title_group_name }}
           </RouterLink>
         </div>
+        <div class="md:hidden muted">
+          <RouterLink :to="`/artist/${slotProps.data.artist_id}`">{{ slotProps.data.artist_name }}</RouterLink>
+          · <TimeAgo :date="slotProps.data.created_at" />
+        </div>
       </template>
     </Column>
-    <Column :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
+    <Column class="desktop-only" :header="t('notification.notified_at')" field="created_at" sortable style="width: 9em">
       <template #body="slotProps">
         <TimeAgo :date="slotProps.data.created_at" />
       </template>
     </Column>
   </DataTable>
-  <div v-else class="wrapper-center">
+  <div v-else class="text-center">
     {{ t('notification.no_notification') }}
   </div>
 </template>

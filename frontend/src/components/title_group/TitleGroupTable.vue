@@ -4,8 +4,8 @@
     :value="sortedTorrents"
     :rowGroupMode="groupBy ? 'subheader' : undefined"
     :groupRowsBy="groupBy"
-    tableStyle="min-width: 35rem"
     size="small"
+    v-scroll-shadows
     class="title-group-table"
     :showHeaders="false"
   >
@@ -104,7 +104,7 @@
               </li>
             </ul>
             <template v-for="number in slotProps.data.logs.length" :key="number">
-              <div v-if="slotProps.data.logs.length > 1" class="bold mt-2">{{ t('torrent.rip_log_number', [number]) }}</div>
+              <div v-if="slotProps.data.logs.length > 1" class="font-bold mt-2">{{ t('torrent.rip_log_number', [number]) }}</div>
               <pre class="pre-style inset-block rip-log">{{ slotProps.data.logs[number - 1] }}</pre>
             </template>
           </AccordionContent>
@@ -620,6 +620,12 @@ const torrentEdited = (editedTorrent: Torrent) => {
 </style>
 <style>
 .title-group-table {
+  /* on mobile, the rows put their stats on a second line instead (TitleGroupTableTorrentRow.vue) */
+  @media (width >= 768px) {
+    .p-datatable-table {
+      min-width: 35rem;
+    }
+  }
   .p-datatable-header-cell {
     padding: 7px 0 !important;
   }

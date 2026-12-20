@@ -58,12 +58,13 @@ impl ConnectionPool {
                 original_release_date_only_year_known,
                 tagline,
                 platform,
-                screenshots
+                screenshots,
+                series_id
             )
             VALUES (
                 $1, $2, $3, $4, $5, $6::language_enum,
                 $7, $8, $9, $10, $11::title_group_category_enum,
-                $12::content_type_enum, $13, $14, $15, $16, $17
+                $12::content_type_enum, $13, $14, $15, $16, $17, $18
             )
             RETURNING id
             "#,
@@ -83,7 +84,8 @@ impl ConnectionPool {
             title_group_form.original_release_date_only_year_known,
             title_group_form.tagline,
             title_group_form.platform.clone() as Option<Platform>,
-            &title_group_form.screenshots
+            &title_group_form.screenshots,
+            title_group_form.series_id
         )
         .fetch_one(&self.pool)
         .await

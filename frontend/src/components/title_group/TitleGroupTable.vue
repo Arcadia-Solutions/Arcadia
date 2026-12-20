@@ -506,10 +506,9 @@ const compareTorrentsByAudio = (a: TorrentHierarchyLite, b: TorrentHierarchyLite
   return Number(isExtra(a)) - Number(isExtra(b))
 }
 
-// Extras are add-ons to another torrent, they are not a release in their own right, which the
-// video category already takes care of by ranking them above full discs
+// Extras go at the bottom of their edition, the other torrents keep the video/audio order
 const compareTorrentsByEdition = (a: TorrentHierarchyLite, b: TorrentHierarchyLite): number =>
-  hasVideoAttributes.value ? compareTorrentsByVideo(a, b) : compareTorrentsByAudio(a, b)
+  Number(isExtra(a)) - Number(isExtra(b)) || (hasVideoAttributes.value ? compareTorrentsByVideo(a, b) : compareTorrentsByAudio(a, b))
 
 // amounts and dates read best with the highest/newest first, enums keep their natural order
 const descendingSortFields = new Set(['size', 'seeders', 'leechers', 'times_completed', 'created_at'])

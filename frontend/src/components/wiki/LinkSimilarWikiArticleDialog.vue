@@ -1,6 +1,7 @@
 <template>
   <Dialog :visible="visible" @update:visible="$emit('update:visible', $event)" modal :header="t('wiki.link_similar_article')" :style="{ width: '30em' }">
     <AutoComplete
+      loadingIcon="pi pi-spinner"
       v-model="searchInput"
       :suggestions="searchSuggestions"
       @complete="searchArticles"

@@ -1,5 +1,6 @@
 <template>
   <AutoComplete
+    loadingIcon="pi pi-spinner"
     v-model="name"
     :suggestions="foundTags"
     @complete="searchTags"

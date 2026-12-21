@@ -3,6 +3,7 @@
     <div class="fields">
       <!-- hide suggestions overlay when entering a url (no search is performed) -->
       <AutoComplete
+        loadingIcon="pi pi-spinner"
         v-model="searchInput"
         :suggestions="searchSuggestions"
         @complete="search"

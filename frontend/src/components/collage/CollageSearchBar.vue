@@ -1,6 +1,7 @@
 <template>
   <!-- hide suggestions overlay when entering url (empty anyways as no search is actually performed) -->
   <AutoComplete
+    loadingIcon="pi pi-spinner"
     v-model="collageSearchForm.name"
     :suggestions="collageSearchResults"
     @complete="search"

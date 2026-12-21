@@ -13,6 +13,7 @@
     </ul>
     <div v-if="canManageRelatedForumThread" class="mt-2">
       <AutoComplete
+        loadingIcon="pi pi-spinner"
         v-model="newThreadName"
         :suggestions="foundThreads"
         @complete="searchThreads"

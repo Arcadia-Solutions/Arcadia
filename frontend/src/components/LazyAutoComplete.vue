@@ -8,6 +8,7 @@
   -->
   <component
     :is="AutoCompleteComponent"
+    loadingIcon="pi pi-spinner"
     v-if="AutoCompleteComponent"
     ref="realRef"
     v-bind="$attrs"

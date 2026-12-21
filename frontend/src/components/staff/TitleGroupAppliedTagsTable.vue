@@ -4,6 +4,7 @@
       <Message severity="info" size="small" class="explanation">{{ t('applied_tag.explanation') }}</Message>
       <div class="search-inputs">
         <AutoComplete
+          loadingIcon="pi pi-spinner"
           v-model="tagName"
           :suggestions="foundTagNames"
           @complete="searchTags"

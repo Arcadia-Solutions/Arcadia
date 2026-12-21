@@ -10,7 +10,7 @@
         <InputText name="email" v-model="editedUser.email" />
         <label for="email">{{ t('user.email') }}</label>
       </FloatLabel>
-      <FloatLabel class="input" v-if="editedUser.email !== props.initialUser.email">
+      <FloatLabel class="input" v-if="userId === undefined && editedUser.email !== props.initialUser.email">
         <Password name="current_password" v-model="editedUser.current_password" :feedback="false" toggleMask />
         <label for="current_password">{{ t('user.current_password') }}</label>
       </FloatLabel>
@@ -33,13 +33,15 @@ import { useI18n } from 'vue-i18n'
 import { onMounted } from 'vue'
 import type { VNodeRef } from 'vue'
 import { nextTick } from 'vue'
-import { editUser, type EditedUser } from '@/services/api-schema'
+import { editUser, staffEditUser, type EditedUser } from '@/services/api-schema'
 
 const { t } = useI18n()
 const formRef = ref<VNodeRef | null>(null)
 
 const props = defineProps<{
   initialUser: EditedUser
+  // set when a staff member edits another user, which doesn't require the user's password to change the email
+  userId?: number
 }>()
 
 const editedUser = ref<EditedUser>({
@@ -56,7 +58,7 @@ const emit = defineEmits<{
 
 const sendEdits = () => {
   loading.value = true
-  editUser(editedUser.value)
+  ;(props.userId === undefined ? editUser(editedUser.value) : staffEditUser({ id: props.userId, EditedUser: editedUser.value }))
     .then(() => {
       showToast('Success', t('user.profile_edited_success'), 'success', 4000)
       emit('done', editedUser.value)

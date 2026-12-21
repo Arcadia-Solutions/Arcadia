@@ -3598,6 +3598,10 @@ export interface PublicUser {
     'description': string;
     'downloaded'?: number | null;
     'edition_groups'?: number | null;
+    /**
+     * only sent to the user themselves and to staff that can edit them
+     */
+    'email'?: string | null;
     'forum_posts'?: number | null;
     'forum_threads'?: number | null;
     'id': number;
@@ -10273,6 +10277,24 @@ export const setUserRegistrationIpCheck = async (request: SetUserRegistrationIpC
         url: `/api/users/{id}/registration-ip`.replace('{' + 'id' + '}', String(request['id'])),
         method: 'PUT',
         data: request['IpCheck'],
+        ...options
+    });
+    return response.data;
+};
+
+
+export interface StaffEditUserRequest {
+    'id': number;
+    'EditedUser': EditedUser;
+}
+
+
+
+export const staffEditUser = async (request: StaffEditUserRequest, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: `/api/users/{id}/profile`.replace('{' + 'id' + '}', String(request['id'])),
+        method: 'PUT',
+        data: request['EditedUser'],
         ...options
     });
     return response.data;

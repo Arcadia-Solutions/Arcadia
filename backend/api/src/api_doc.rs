@@ -136,6 +136,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::users::get_user_permissions::exec,
         crate::handlers::users::lock_user_class::exec,
         crate::handlers::users::set_user_custom_title::exec,
+        crate::handlers::users::staff_edit_user::exec,
         crate::handlers::users::get_user_staff_notes::exec,
         crate::handlers::users::create_user_staff_note::exec,
         crate::handlers::users::edit_user_staff_note::exec,

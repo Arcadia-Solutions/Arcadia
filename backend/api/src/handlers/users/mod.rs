@@ -31,6 +31,7 @@ pub mod reset_passkey;
 pub mod search_bonus_points_logs;
 pub mod set_user_custom_title;
 pub mod set_user_registration_ip_check;
+pub mod staff_edit_user;
 pub mod update_uploaded_torrents_anonymity;
 pub mod update_user_settings;
 pub mod warn_user;
@@ -106,6 +107,7 @@ pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
         resource("/{id}/two-factor-authentication")
             .route(delete().to(self::disable_user_two_factor_authentication::exec::<R>)),
     );
+    cfg.service(resource("/{id}/profile").route(put().to(self::staff_edit_user::exec::<R>)));
     cfg.service(
         resource("/{id}/custom-title").route(put().to(self::set_user_custom_title::exec::<R>)),
     );

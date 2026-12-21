@@ -55,6 +55,14 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     if !can_see_paranoia_hidden_user_info {
         user.hide_paranoia_hidden_stats();
     }
+    if requesting_user.sub != query.id
+        && !arc
+            .pool
+            .user_has_permission(requesting_user.sub, &UserPermission::EditUser)
+            .await?
+    {
+        user.email = None;
+    }
 
     let mut torrent_search = TorrentSearch {
         title_group_name: None,

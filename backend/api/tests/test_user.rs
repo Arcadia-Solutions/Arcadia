@@ -40,11 +40,28 @@ async fn test_user_moderation_requires_permission(pool: PgPool) {
             "/api/users/101/custom-title",
             Some(json!({ "custom_title": "custom" })),
         ),
+        (
+            Method::PUT,
+            "/api/users/101/profile",
+            Some(json!({ "avatar": null, "email": "edited@example.com", "description": "edited" })),
+        ),
     ] {
         let request = authenticated_request(method.clone(), uri, &user.token, body);
         let response = test::call_service(&service, request).await;
         assert_eq!(response.status(), StatusCode::FORBIDDEN, "{method} {uri}");
     }
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_other_users_email_is_hidden_without_permission(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+
+    let request = authenticated_request(Method::GET, "/api/users?id=101", &user.token, None);
+    let profile: Value = call_and_read_body_json(&service, request).await;
+
+    assert!(profile["user"]["email"].is_null());
 }
 
 fn config_with_irc_enabled(ergo_api_url: &str) -> Config {

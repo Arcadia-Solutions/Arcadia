@@ -336,6 +336,8 @@ pub struct UserResetPassword {
 pub struct PublicUser {
     pub id: i32,
     pub username: String,
+    /// only sent to the user themselves and to staff that can edit them
+    pub email: Option<String>,
     pub avatar: Option<String>,
     #[schema(value_type = Option<String>, format = DateTime)]
     pub created_at: Option<DateTime<Utc>>,

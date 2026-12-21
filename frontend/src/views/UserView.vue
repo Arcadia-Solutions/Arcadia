@@ -41,7 +41,7 @@
           <template v-if="userStore.permissions.includes('set_user_custom_title')">
             <i v-tooltip.top="t('user.set_custom_title')" class="cursor-pointer pi pi-id-card" @click="setCustomTitleDialogVisible = true" />
           </template>
-          <template v-if="userStore.id === user.id">
+          <template v-if="userStore.id === user.id || userStore.permissions.includes('edit_user')">
             <i v-tooltip.top="t('general.edit')" class="cursor-pointer pi pi-pen-to-square" @click="editUserDialogVisible = true" />
           </template>
           <template v-if="userStore.id !== user.id && userStore.permissions.includes('generate_reset_password_token')">
@@ -123,7 +123,7 @@
     />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user.edit_profile')" v-model:visible="editUserDialogVisible">
-    <EditUserDialog @done="userEdited" :initialUser="user as EditedUser" v-if="user" />
+    <EditUserDialog @done="userEdited" :initialUser="user as EditedUser" :userId="userStore.id === user.id ? undefined : user.id" v-if="user" />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user.manage_permissions')" v-model:visible="editPermissionsDialogVisible">
     <EditPermissionsDialog @saved="permissionsSaved" :userId="user!.id" v-if="editPermissionsDialogVisible && user" />

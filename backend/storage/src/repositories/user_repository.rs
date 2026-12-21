@@ -43,6 +43,7 @@ impl ConnectionPool {
                 SELECT
                     id,
                     username,
+                    email AS "email?",
                     avatar,
                     created_at AS "created_at?",
                     description,

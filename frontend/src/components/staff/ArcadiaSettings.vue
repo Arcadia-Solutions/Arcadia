@@ -531,7 +531,7 @@ import {
   TorrentRequestVoteCurrency,
   AvailableShopItem,
 } from '@/services/api-schema'
-import { rawToDisplayBp, displayToRawBp } from '@/services/helpers'
+import { rawToDisplayBp, displayToRawBp, formatDateToLocalString, parseDateStringToLocal } from '@/services/helpers'
 import { showToast } from '@/main'
 import ContentContainer from '../ContentContainer.vue'
 
@@ -572,18 +572,11 @@ const displayDefaultBonusPointsOnRegistration = makeBpComputed('default_user_bon
 const torrentMaxReleaseDateAllowed = computed({
   get: () => {
     if (!settings.value?.torrent_max_release_date_allowed) return null
-    return new Date(settings.value.torrent_max_release_date_allowed)
+    return parseDateStringToLocal(settings.value.torrent_max_release_date_allowed)
   },
   set: (value: Date | null) => {
     if (!settings.value) return
-    if (!value) {
-      settings.value.torrent_max_release_date_allowed = null
-      return
-    }
-    const year = value.getFullYear()
-    const month = String(value.getMonth() + 1).padStart(2, '0')
-    const day = String(value.getDate()).padStart(2, '0')
-    settings.value.torrent_max_release_date_allowed = `${year}-${month}-${day}`
+    settings.value.torrent_max_release_date_allowed = value ? formatDateToLocalString(value) : null
   },
 })
 

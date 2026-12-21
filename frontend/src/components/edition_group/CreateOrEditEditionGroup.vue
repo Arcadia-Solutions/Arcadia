@@ -171,8 +171,8 @@ const editionGroupForm = ref<UserCreatedEditionGroup>({
   description: null,
   external_links: [''],
   covers: [''],
-  release_date: null,
-  release_date_only_year_known: false,
+  release_date: initialEditionGroupForm === null ? titleGroup.original_release_date || null : null,
+  release_date_only_year_known: initialEditionGroupForm === null && titleGroup.original_release_date ? titleGroup.original_release_date_only_year_known : false,
   title_group_id: 0,
   source: null,
   distributor: '',
@@ -195,12 +195,13 @@ const release_year = computed({
     return parseInt(dateStr.split('-')[0], 10)
   },
   set(newValue: number | null) {
-    editionGroupForm.value.release_date = newValue ? `${newValue}-01-01` : null
+    editionGroupForm.value.release_date = newValue ? `${String(newValue).padStart(4, '0')}-01-01` : null
   },
 })
 
 const onOnlyYearKnownChange = () => {
   editionGroupForm.value.release_date = null
+  nextTick().then(() => formRef.value?.validate('release_date'))
 }
 
 const resolver = ({ values }: FormResolverOptions) => {
@@ -218,7 +219,7 @@ const resolver = ({ values }: FormResolverOptions) => {
   if (titleGroup.content_type === ContentType.Book && !values.book_format) {
     errors.book_format = [{ message: t('error.select_book_format') }]
   }
-  if ((values.release_date === '' || values.release_date === null) && isReleaseDateRequired(titleGroup.content_type)) {
+  if (!editionGroupForm.value.release_date && isReleaseDateRequired(titleGroup.content_type)) {
     errors.release_date = [{ message: t('error.select_date') }]
   }
   // if (values.description.length < 10) {
@@ -265,21 +266,13 @@ const onFormSubmit = ({ valid }: FormSubmitEvent) => {
 //   editionGroupForm.value.external_links.splice(index, 1)
 // }
 //
-const setReleaseDateFieldValue = () => {
-  if (editionGroupForm.value.release_date_only_year_known) {
-    formRef.value?.setFieldValue('release_date', release_year.value)
-  } else {
-    formRef.value?.setFieldValue('release_date', editionGroupForm.value.release_date)
-  }
-}
-
 const updateEditionGroupForm = (form: UserCreatedEditionGroup) => {
   editionGroupForm.value = {
     ...editionGroupForm.value,
     ...form,
   }
   nextTick().then(() => {
-    setReleaseDateFieldValue()
+    formRef.value?.validate('release_date')
     formRef.value?.setFieldValue('source', editionGroupForm.value.source)
     formRef.value?.setFieldValue('book_format', editionGroupForm.value.book_format)
   })
@@ -293,12 +286,6 @@ onMounted(() => {
   if (initialEditionGroupForm !== null) {
     editionGroupForm.value = initialEditionGroupForm
     updateEditionGroupForm(editionGroupForm.value)
-  } else if (titleGroup.original_release_date) {
-    editionGroupForm.value.release_date_only_year_known = titleGroup.original_release_date_only_year_known
-    editionGroupForm.value.release_date = titleGroup.original_release_date
-    nextTick().then(() => {
-      setReleaseDateFieldValue()
-    })
   }
 })
 </script>

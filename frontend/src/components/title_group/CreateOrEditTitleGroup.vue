@@ -343,8 +343,7 @@ const original_release_year = computed({
     return parseInt(dateStr.split('-')[0], 10)
   },
   set(newValue: number | null) {
-    titleGroupForm.value.original_release_date = newValue ? `${newValue}-01-01` : null
-    formRef.value?.validate('original_release_date')
+    titleGroupForm.value.original_release_date = newValue ? `${String(newValue).padStart(4, '0')}-01-01` : null
   },
 })
 
@@ -631,7 +630,7 @@ onMounted(() => {
       titleGroupForm.value.name_aliases.push('')
     }
     Object.entries(titleGroupForm.value).forEach(([key, value]) => {
-      // Avoid pushing a YYYY-MM-DD string into DatePicker's Form field state (see CreateOrEditEditionGroup.vue)
+      // DatePicker parses string values via new Date(str) (UTC midnight), so keep its form field untouched
       if (key === 'original_release_date') return
       try {
         formRef.value?.setFieldValue(key, value)
@@ -639,7 +638,6 @@ onMounted(() => {
         // some fields fail because they are not in the primevueform, but they are in titleGroupForm
       }
     })
-    nextTick().then(() => formRef.value?.validate('original_release_date'))
   }
 })
 watch(

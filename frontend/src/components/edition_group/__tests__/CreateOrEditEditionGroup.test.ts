@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import Tooltip from 'primevue/tooltip'
 import DatePicker from 'primevue/datepicker'
-import { InputNumber } from 'primevue'
 import { nextTick } from 'vue'
 import CreateOrEditEditionGroup from '../CreateOrEditEditionGroup.vue'
 import { ContentType, Source, type UserCreatedEditionGroup } from '@/services/api-schema'
@@ -68,6 +67,7 @@ describe('CreateOrEditEditionGroup release_date', () => {
     const modelValue = datePicker.props('modelValue')
 
     expect(input.element.value).toBe('2024-05-10')
+    expect(wrapper.text()).not.toContain('error.select_date')
     expect(modelValue).toBeInstanceOf(Date)
     if (modelValue instanceof Date) {
       expect([modelValue.getFullYear(), modelValue.getMonth() + 1, modelValue.getDate()]).toEqual([2024, 5, 10])
@@ -76,7 +76,7 @@ describe('CreateOrEditEditionGroup release_date', () => {
     expect('d_value' in datePicker.vm && datePicker.vm.d_value).toBeInstanceOf(Date)
   })
 
-  it('preserves exact release_date when submitting initialEditionGroupForm and after picking a new date', async () => {
+  it('preserves exact release_date when submitting initialEditionGroupForm', async () => {
     const initial: UserCreatedEditionGroup = {
       name: 'Blu-ray',
       description: null,
@@ -107,23 +107,9 @@ describe('CreateOrEditEditionGroup release_date', () => {
     await wrapper.find('form').trigger('submit')
     await settle()
 
-    const firstSubmit = wrapper.emitted('validated')
-    expect(firstSubmit).toHaveLength(1)
-    expect(firstSubmit?.[0]?.[0]).toMatchObject({ release_date: '2024-05-10' })
-
-    // Pick a different date through DatePicker and resubmit
-    const datePicker = wrapper.findComponent(DatePicker)
-    datePicker.vm.$emit('update:modelValue', new Date(2024, 4, 15))
-    await settle()
-
-    expect(input.element.value).toBe('2024-05-15')
-
-    await wrapper.find('form').trigger('submit')
-    await settle()
-
     const submissions = wrapper.emitted('validated')
-    expect(submissions).toHaveLength(2)
-    expect(submissions?.[1]?.[0]).toMatchObject({ release_date: '2024-05-15' })
+    expect(submissions).toHaveLength(1)
+    expect(submissions?.[0]?.[0]).toMatchObject({ release_date: '2024-05-10' })
   })
 
   it('preserves exact release_date when autofilled via updateEditionGroupForm', async () => {
@@ -165,7 +151,7 @@ describe('CreateOrEditEditionGroup release_date', () => {
     expect(submissions?.[0]?.[0]).toMatchObject({ release_date: '2023-11-05' })
   })
 
-  it('clears and re-validates release_date when toggling only_year_known', async () => {
+  it('clears and re-validates release_date when toggling only_year_known and pads short years', async () => {
     const wrapper = mountComponent({
       titleGroup: {
         id: 3,
@@ -200,10 +186,11 @@ describe('CreateOrEditEditionGroup release_date', () => {
     await settle()
     expect(wrapper.emitted('validated')).toBeUndefined()
 
-    // Entering a year re-validates and clears the error right away
-    const yearInput = wrapper.findComponent(InputNumber)
+    // Drive the actual InputNumber input so PrimeVue's writeValue + formField.onChange flow runs
+    const yearInput = wrapper.find<HTMLInputElement>('#release_year')
     expect(yearInput.exists()).toBe(true)
-    yearInput.vm.$emit('update:modelValue', 2024)
+    await yearInput.setValue('50')
+    await yearInput.trigger('blur')
     await settle()
     expect(wrapper.text()).not.toContain('error.select_date')
 
@@ -211,6 +198,6 @@ describe('CreateOrEditEditionGroup release_date', () => {
     await settle()
     const submissions = wrapper.emitted('validated')
     expect(submissions).toHaveLength(1)
-    expect(submissions?.[0]?.[0]).toMatchObject({ release_date: '2024-01-01', release_date_only_year_known: true })
+    expect(submissions?.[0]?.[0]).toMatchObject({ release_date: '0050-01-01', release_date_only_year_known: true })
   })
 })

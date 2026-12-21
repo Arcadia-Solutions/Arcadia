@@ -55,7 +55,8 @@ Every user belongs to a user class. Classes are chained: each one may name the c
 
 - A class lists requirements (account age, ratio, uploads, forum posts, seeding size...). Users who meet them are promoted to the next class by a periodic task (`user_class_changes_seconds` in `config.yml`), one class at a time, unless the class disables automatic promotion or the user is warned and the class does not allow promoting warned users. Alternatively, automatic promotion can be disabled for a class and require to be bought with bonus points.
 - Users who no longer meet the requirements of their class are demoted back to its previous class, unless the class disables automatic demotion.
-- A class lists the permissions given to its users on promotion and taken from them on demotion. Only the permissions of each user are checked when they do something: changing the permissions of a class does not change those of the users already in it, and permissions can be given to or taken from a single user.
+- A class lists the permissions given to its users on promotion and taken from them on demotion. Only the permissions of each user are checked when they do something, and permissions can be given to or taken from a single user.
+- Changing the permissions of a class also updates its existing users and those of every class above it in the chain: added permissions are given to them, removed ones are taken away. This also gives back any permission of that class which had been taken from a single user.
 
 The previous classes also matter for the [forum access restrictions](#restricting-access-to-parts-of-the-forum): a user "reaches" a class when they are in it or in a class promoted from it.
 

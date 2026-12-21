@@ -196,6 +196,7 @@ const release_year = computed({
   },
   set(newValue: number | null) {
     editionGroupForm.value.release_date = newValue ? `${newValue}-01-01` : null
+    validateReleaseDateField()
   },
 })
 

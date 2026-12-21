@@ -344,6 +344,7 @@ const original_release_year = computed({
   },
   set(newValue: number | null) {
     titleGroupForm.value.original_release_date = newValue ? `${newValue}-01-01` : null
+    formRef.value?.validate('original_release_date')
   },
 })
 

@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import Tooltip from 'primevue/tooltip'
 import DatePicker from 'primevue/datepicker'
+import { InputNumber } from 'primevue'
 import { nextTick } from 'vue'
 import CreateOrEditEditionGroup from '../CreateOrEditEditionGroup.vue'
 import { ContentType, Source, type UserCreatedEditionGroup } from '@/services/api-schema'
@@ -189,12 +190,27 @@ describe('CreateOrEditEditionGroup release_date', () => {
 
     const checkbox = wrapper.find<HTMLInputElement>('#only_year_known')
     await checkbox.setValue(true)
-    await checkbox.trigger('change')
     await settle()
+
+    // Immediate re-validation on toggle surfaces the required-date error before submit
+    expect(wrapper.text()).toContain('error.select_date')
 
     // Release date is required for movies, so submitting right after toggling must be blocked
     await wrapper.find('form').trigger('submit')
     await settle()
     expect(wrapper.emitted('validated')).toBeUndefined()
+
+    // Entering a year re-validates and clears the error right away
+    const yearInput = wrapper.findComponent(InputNumber)
+    expect(yearInput.exists()).toBe(true)
+    yearInput.vm.$emit('update:modelValue', 2024)
+    await settle()
+    expect(wrapper.text()).not.toContain('error.select_date')
+
+    await wrapper.find('form').trigger('submit')
+    await settle()
+    const submissions = wrapper.emitted('validated')
+    expect(submissions).toHaveLength(1)
+    expect(submissions?.[0]?.[0]).toMatchObject({ release_date: '2024-01-01', release_date_only_year_known: true })
   })
 })

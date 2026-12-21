@@ -6,7 +6,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{models::user::EditedUser, redis::RedisPoolInterface, validation::Validate};
+use arcadia_storage::{models::user::EditedUser, validation::Validate};
 use serde_json::json;
 
 #[utoipa::path(
@@ -22,10 +22,10 @@ use serde_json::json;
         (status = 400, description = "Invalid email or wrong current password"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EditedUser>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     form.validate()?;
     arc.validate_image_urls(&form.avatar)?;

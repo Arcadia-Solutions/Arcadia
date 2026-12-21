@@ -1,10 +1,9 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -19,12 +18,8 @@ use std::sync::Arc;
 ))]
 async fn test_staff_can_delete_empty_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteForumSubCategory,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteForumSubCategory).await;
 
     // Sub-category 100 exists and has no threads
     let req = test::TestRequest::delete()
@@ -55,12 +50,8 @@ async fn test_staff_can_delete_empty_sub_category(pool: PgPool) {
 async fn test_delete_thread_decrements_author_forum_posts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     pool.recompute_cached_amounts().await.unwrap();
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteForumThread,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteForumThread).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/thread?id=100")
@@ -82,12 +73,7 @@ async fn test_delete_thread_decrements_author_forum_posts(pool: PgPool) {
 ))]
 async fn test_cannot_delete_sub_category_with_threads(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::DeleteForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::DeleteForumSubCategory).await;
 
     // Sub-category 100 has threads
     let req = test::TestRequest::delete()
@@ -106,8 +92,7 @@ async fn test_cannot_delete_sub_category_with_threads(pool: PgPool) {
 ))]
 async fn test_non_staff_cannot_delete_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
@@ -131,12 +116,8 @@ async fn test_non_staff_cannot_delete_sub_category(pool: PgPool) {
 ))]
 async fn test_staff_can_delete_thread_with_posts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteForumThread,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteForumThread).await;
 
     // Delete thread 100 (which has posts - cascade delete should handle them)
     let req = test::TestRequest::delete()
@@ -165,8 +146,7 @@ async fn test_staff_can_delete_thread_with_posts(pool: PgPool) {
 ))]
 async fn test_non_staff_cannot_delete_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/thread?id=100")
@@ -185,7 +165,7 @@ async fn test_non_staff_cannot_delete_thread(pool: PgPool) {
 ))]
 async fn test_delete_thread_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/thread?id=100")
@@ -208,12 +188,7 @@ async fn test_delete_thread_without_auth(pool: PgPool) {
 ))]
 async fn test_staff_can_delete_post(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteForumPost,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool.clone(), TestUser::DeleteForumPost).await;
 
     // Delete post 100
     let req = test::TestRequest::delete()
@@ -243,8 +218,7 @@ async fn test_staff_can_delete_post(pool: PgPool) {
 ))]
 async fn test_non_staff_cannot_delete_post(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/post?id=100")
@@ -264,7 +238,7 @@ async fn test_non_staff_cannot_delete_post(pool: PgPool) {
 ))]
 async fn test_delete_post_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/post?id=100")
@@ -277,8 +251,7 @@ async fn test_delete_post_without_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_delete_nonexistent_post(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::DeleteForumPost).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::DeleteForumPost).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/forum/post?id=999")

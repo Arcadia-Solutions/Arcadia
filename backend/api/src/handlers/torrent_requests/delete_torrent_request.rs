@@ -5,12 +5,9 @@ use actix_web::{
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        torrent_request::{TorrentRequestDeletionKind, TorrentRequestToDelete},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    torrent_request::{TorrentRequestDeletionKind, TorrentRequestToDelete},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -25,9 +22,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully deleted the torrent request"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<TorrentRequestToDelete>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

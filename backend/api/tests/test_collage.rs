@@ -1,20 +1,18 @@
+use crate::common;
 use crate::common::TestUser;
-use crate::{common, mocks};
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::collage::{Collage, EditedCollage, UserCreatedCollageEntry};
 use arcadia_storage::models::notification::{NotificationCounts, Notifications};
 use common::{auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_test_collage"))]
 async fn test_owner_can_edit_own_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::put()
         .uri("/api/collages")
@@ -37,8 +35,7 @@ async fn test_owner_can_edit_own_collage(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_collage"))]
 async fn test_user_cannot_edit_others_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::put()
         .uri("/api/collages")
@@ -60,8 +57,7 @@ async fn test_user_cannot_edit_others_collage(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_collage"))]
 async fn test_staff_can_edit_any_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditCollage).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditCollage).await;
 
     let req = test::TestRequest::put()
         .uri("/api/collages")
@@ -84,8 +80,7 @@ async fn test_staff_can_edit_any_collage(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_collage"))]
 async fn test_user_cannot_delete_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/collages?collage_id=1")
@@ -99,12 +94,7 @@ async fn test_user_cannot_delete_collage(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_collage"))]
 async fn test_staff_can_delete_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteCollage,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteCollage).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/collages?collage_id=1")
@@ -126,8 +116,7 @@ async fn test_staff_can_delete_collage(pool: PgPool) {
 ))]
 async fn test_user_cannot_delete_collage_entry(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/collages/entries?collage_id=1&title_group_id=1")
@@ -146,12 +135,8 @@ async fn test_user_cannot_delete_collage_entry(pool: PgPool) {
 ))]
 async fn test_staff_can_delete_collage_entry(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteCollageEntry,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteCollageEntry).await;
 
     assert!(pool.find_collage_entry(1, 1).await.is_ok());
 
@@ -169,14 +154,9 @@ async fn test_staff_can_delete_collage_entry(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_collage"))]
 async fn test_subscriber_receives_notification_on_new_collage_entry(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
-    let (subscriber_service, subscriber) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditCollage,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
+    let (subscriber_service, subscriber) =
+        create_test_app_and_login(pool.clone(), TestUser::EditCollage).await;
     let subscribe_req = test::TestRequest::post()
         .uri("/api/subscriptions/collages?collage_id=1")
         .insert_header(auth_header(&subscriber.token))
@@ -216,14 +196,9 @@ async fn test_subscriber_receives_notification_on_new_collage_entry(pool: PgPool
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_collage"))]
 async fn test_subscriber_receives_multiple_notifications_for_same_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
-    let (subscriber_service, subscriber) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditCollage,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
+    let (subscriber_service, subscriber) =
+        create_test_app_and_login(pool.clone(), TestUser::EditCollage).await;
     let subscribe_req = test::TestRequest::post()
         .uri("/api/subscriptions/collages?collage_id=1")
         .insert_header(auth_header(&subscriber.token))
@@ -282,8 +257,7 @@ async fn test_subscriber_receives_multiple_notifications_for_same_collage(pool: 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_collage"))]
 async fn test_collage_entry_creator_does_not_receive_own_notification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let subscribe_req = test::TestRequest::post()
         .uri("/api/subscriptions/collages?collage_id=1")
         .insert_header(auth_header(&user.token))
@@ -321,9 +295,8 @@ async fn test_only_owner_or_collage_editor_can_add_entries_to_personal_and_staff
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (standard_service, standard_user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
-    let (editor_service, editor) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditCollage).await;
+        create_test_app_and_login(pool.clone(), TestUser::Standard).await;
+    let (editor_service, editor) = create_test_app_and_login(pool, TestUser::EditCollage).await;
 
     // collages 2, 4 and 5 belong to another user: a theme, a personal and a staff picks collage
     for (service, user, collage_id, expected_status) in [

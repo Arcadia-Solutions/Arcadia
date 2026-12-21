@@ -1,4 +1,3 @@
-use crate::mocks;
 use actix_web::{
     http::{StatusCode, header::HeaderValue},
     test::{TestRequest, call_service, read_body},
@@ -8,7 +7,6 @@ use arcadia_storage::models::user::{Claims, TokenType};
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::RefreshToken};
 use chrono::{TimeDelta, Utc};
 use jsonwebtoken::{EncodingKey, Header, encode};
-use mocks::mock_redis::MockRedisPool;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -37,7 +35,7 @@ struct RegisterResponse {
 #[sqlx::test]
 async fn test_open_registration(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -93,7 +91,7 @@ async fn test_registration_ip_only_trusts_the_configured_proxy_header(pool: PgPo
     };
 
     // no reverse proxy configured, the forwarding headers are ignored
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
     let resp = call_service(&service, register("direct_user", "direct@testdomain.com")).await;
     assert_eq!(resp.status(), StatusCode::CREATED);
     let user = read_body_json_data::<RegisterResponse, _>(resp).await;
@@ -109,7 +107,7 @@ async fn test_registration_ip_only_trusts_the_configured_proxy_header(pool: PgPo
     // behind a reverse proxy, the address it appended last is used
     let mut config = Config::load();
     config.api.reverse_proxy_client_ip_header_name = Some("X-Forwarded-For".to_string());
-    let service = create_test_app_with_config(pool.clone(), MockRedisPool::default(), config).await;
+    let service = create_test_app_with_config(pool.clone(), config).await;
     let resp = call_service(&service, register("proxied_user", "proxied@testdomain.com")).await;
     assert_eq!(resp.status(), StatusCode::CREATED);
     let user = read_body_json_data::<RegisterResponse, _>(resp).await;
@@ -126,7 +124,7 @@ async fn test_registration_ip_only_trusts_the_configured_proxy_header(pool: PgPo
 #[sqlx::test]
 async fn test_duplicate_username_registration(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     // Register first user
     let req = TestRequest::post()
@@ -169,7 +167,7 @@ async fn test_duplicate_username_registration(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_invite"))]
 async fn test_closed_registration_failures(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     // No key specified.  Should fail.
     let req = TestRequest::post()
@@ -217,7 +215,7 @@ async fn test_closed_registration_failures(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_invite"))]
 async fn test_closed_registration_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -273,7 +271,7 @@ async fn test_closed_registration_success(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_expired_test_user_invite"))]
 async fn test_closed_registration_expired_failure(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -299,8 +297,7 @@ async fn test_closed_registration_expired_failure(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_authorized_endpoint_after_login(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -323,11 +320,7 @@ async fn test_authorized_endpoint_after_login(pool: PgPool) {
 
 #[sqlx::test(fixtures("with_test_banned_user"))]
 async fn test_login_with_banned_user(pool: PgPool) {
-    let service = create_test_app(
-        Arc::new(ConnectionPool::with_pg_pool(pool)),
-        MockRedisPool::default(),
-    )
-    .await;
+    let service = create_test_app(Arc::new(ConnectionPool::with_pg_pool(pool))).await;
 
     // Login first
     let req = TestRequest::post()
@@ -345,11 +338,7 @@ async fn test_login_with_banned_user(pool: PgPool) {
 
 #[sqlx::test]
 async fn test_login_answers_the_same_for_unknown_username_and_wrong_password(pool: PgPool) {
-    let service = create_test_app(
-        Arc::new(ConnectionPool::with_pg_pool(pool)),
-        MockRedisPool::default(),
-    )
-    .await;
+    let service = create_test_app(Arc::new(ConnectionPool::with_pg_pool(pool))).await;
 
     for username in ["admin", "unknown_user"] {
         let req = TestRequest::post()
@@ -368,11 +357,7 @@ async fn test_login_answers_the_same_for_unknown_username_and_wrong_password(poo
 
 #[sqlx::test]
 async fn test_login_with_schema_admin(pool: PgPool) {
-    let service = create_test_app(
-        Arc::new(ConnectionPool::with_pg_pool(pool)),
-        MockRedisPool::default(),
-    )
-    .await;
+    let service = create_test_app(Arc::new(ConnectionPool::with_pg_pool(pool))).await;
 
     let req = TestRequest::post()
         .uri("/api/auth/login")
@@ -390,8 +375,7 @@ async fn test_login_with_schema_admin(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_refresh_with_invalidated_token(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::post()
         .uri("/api/auth/logout")
@@ -414,7 +398,7 @@ async fn test_banned_user_token_invalidation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // Login with regular user
-    let service = create_test_app(Arc::clone(&pool), MockRedisPool::default()).await;
+    let service = create_test_app(Arc::clone(&pool)).await;
 
     let req = TestRequest::post()
         .uri("/api/auth/login")
@@ -487,7 +471,7 @@ async fn test_registration_assigns_class_permissions(pool: PgPool) {
     settings.user_class_name_on_signup = "test_class".to_string();
     pool.update_arcadia_settings(&settings).await.unwrap();
 
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -533,7 +517,7 @@ async fn test_registration_sends_automated_message_when_configured(pool: PgPool)
     settings.automated_message_on_signup_conversation_name = Some("Welcome".to_string());
     pool.update_arcadia_settings(&settings).await.unwrap();
 
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -602,7 +586,7 @@ async fn test_registration_no_automated_message_when_not_configured(pool: PgPool
     settings.automated_message_on_signup_conversation_name = None;
     pool.update_arcadia_settings(&settings).await.unwrap();
 
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -654,7 +638,7 @@ async fn test_registration_automated_message_replaces_username_placeholder(pool:
     settings.automated_message_on_signup_conversation_name = Some("Welcome".to_string());
     pool.update_arcadia_settings(&settings).await.unwrap();
 
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -713,7 +697,7 @@ async fn test_registration_applies_default_values_from_settings(pool: PgPool) {
     settings.default_user_freeleech_tokens_on_registration = 5;
     pool.update_arcadia_settings(&settings).await.unwrap();
 
-    let service = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let service = create_test_app(pool.clone()).await;
 
     let req = TestRequest::post()
         .peer_addr("10.10.4.88:6881".parse().unwrap())
@@ -741,12 +725,7 @@ async fn test_registration_applies_default_values_from_settings(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_refresh_token_can_only_be_redeemed_once(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let refresh_request = || {
         TestRequest::post()
@@ -766,12 +745,7 @@ async fn test_refresh_token_can_only_be_redeemed_once(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_access_and_refresh_tokens_are_not_interchangeable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let req = TestRequest::get()
         .uri("/api/users/me")
@@ -793,7 +767,7 @@ async fn test_access_and_refresh_tokens_are_not_interchangeable(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_expired_token_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let config = Config::load();
     let issued_at = Utc::now() - TimeDelta::hours(2);

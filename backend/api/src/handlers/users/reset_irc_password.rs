@@ -3,7 +3,6 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 
 use super::create_irc_account::IrcAccountResponse;
 
@@ -19,10 +18,7 @@ use super::create_irc_account::IrcAccountResponse;
         (status = 200, description = "Successfully reset IRC password", body = IrcAccountResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;
 
     if !arc.ergo.is_enabled() {

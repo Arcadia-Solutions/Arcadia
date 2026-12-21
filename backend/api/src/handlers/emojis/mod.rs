@@ -10,7 +10,6 @@ pub mod set_emoji_enabled;
 use actix_multipart::form::{MultipartFormConfig, bytes::Bytes, text::Text};
 use actix_web::web::{ServiceConfig, delete, get, post, put, resource};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 
 /// A custom emoji image is small on purpose: it is stored in the database and rendered inline.
 pub const MAX_EMOJI_IMAGE_SIZE: usize = 32 * 1024;
@@ -76,7 +75,7 @@ pub fn extract_emoji_representation<'a>(
     (unicode_character, image, image_mime_type)
 }
 
-pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
+pub fn config(cfg: &mut ServiceConfig) {
     cfg.app_data(
         // The transport ceiling is twice `MAX_EMOJI_IMAGE_SIZE` because the multipart form also
         // carries the other text fields (name, unicode character) alongside the
@@ -88,13 +87,13 @@ pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
     );
     cfg.service(
         resource("")
-            .route(get().to(self::get_emojis::exec::<R>))
-            .route(post().to(self::create_emoji::exec::<R>))
-            .route(put().to(self::edit_emoji::exec::<R>))
-            .route(delete().to(self::delete_emoji::exec::<R>)),
+            .route(get().to(self::get_emojis::exec))
+            .route(post().to(self::create_emoji::exec))
+            .route(put().to(self::edit_emoji::exec))
+            .route(delete().to(self::delete_emoji::exec)),
     );
-    cfg.service(resource("/reorder").route(put().to(self::reorder_emojis::exec::<R>)));
-    cfg.service(resource("/enabled").route(put().to(self::set_emoji_enabled::exec::<R>)));
-    cfg.service(resource("/usage").route(get().to(self::get_emojis_usage::exec::<R>)));
-    cfg.service(resource("/{emoji_id}/image").route(get().to(self::get_emoji_image::exec::<R>)));
+    cfg.service(resource("/reorder").route(put().to(self::reorder_emojis::exec)));
+    cfg.service(resource("/enabled").route(put().to(self::set_emoji_enabled::exec)));
+    cfg.service(resource("/usage").route(get().to(self::get_emojis_usage::exec)));
+    cfg.service(resource("/{emoji_id}/image").route(get().to(self::get_emoji_image::exec)));
 }

@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{ip_check::IpCheck, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{ip_check::IpCheck, user::UserPermission};
 
 #[utoipa::path(
     get,
@@ -25,10 +22,10 @@ use arcadia_storage::{
         (status = 503, description = "Every ip check provider failed, or none is configured"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     user_id: Path<i32>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.pool

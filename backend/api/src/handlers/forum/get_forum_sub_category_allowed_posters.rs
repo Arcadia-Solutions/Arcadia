@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        forum::{ForumItemId, GetForumSubCategoryAllowedPostersQuery},
-        user::{UserLiteAvatar, UserPermission},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    forum::{ForumItemId, GetForumSubCategoryAllowedPostersQuery},
+    user::{UserLiteAvatar, UserPermission},
 };
 
 #[utoipa::path(
@@ -27,9 +24,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully retrieved the allowed posters", body = Vec<UserLiteAvatar>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetForumSubCategoryAllowedPostersQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

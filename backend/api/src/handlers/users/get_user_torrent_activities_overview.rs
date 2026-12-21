@@ -5,9 +5,7 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_periodic_tasks::config::formula_to_sql;
-use arcadia_storage::{
-    models::torrent_activity::TorrentActivitiesOverview, redis::RedisPoolInterface,
-};
+use arcadia_storage::models::torrent_activity::TorrentActivitiesOverview;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -103,8 +101,8 @@ pub struct GetTorrentActivitiesOverviewQuery {
         (status = 200, description = "Successfully got the torrent activities overview", body = TorrentActivitiesOverview),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     user: Authdata,
     query: Query<GetTorrentActivitiesOverviewQuery>,
 ) -> Result<HttpResponse> {

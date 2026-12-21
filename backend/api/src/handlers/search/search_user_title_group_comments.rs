@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        title_group_comment::{TitleGroupCommentWithLocation, UserTitleGroupCommentSearchQuery},
-        user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    title_group_comment::{TitleGroupCommentWithLocation, UserTitleGroupCommentSearchQuery},
+    user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the title group comments of the user", body=PaginatedResults<TitleGroupCommentWithLocation>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<UserTitleGroupCommentSearchQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     // the comments of another user are a list that their paranoia settings can hide

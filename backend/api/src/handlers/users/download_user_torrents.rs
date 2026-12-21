@@ -2,7 +2,7 @@ use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Query},
 };
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -39,9 +39,9 @@ pub struct DownloadUserTorrentsQuery {
         (status = 200, description = "Successfully built the zip archive of the user's torrents", content_type = "application/zip"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<DownloadUserTorrentsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

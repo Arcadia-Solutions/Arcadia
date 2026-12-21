@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::master_group::{MasterGroup, UserCreatedMasterGroup},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::master_group::{MasterGroup, UserCreatedMasterGroup};
 
 #[utoipa::path(
     post,
@@ -21,9 +18,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the master group", body=MasterGroup),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<UserCreatedMasterGroup>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let master_group = arc.pool.create_master_group(&form, user.sub).await?;

@@ -4,15 +4,12 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::utils::compute_diff;
-use arcadia_storage::{
-    models::{
-        forum::{EditedForumPost, ForumPost},
-        user::UserPermission,
-        user_edit_change_log::NewUserEditChangeLog,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    forum::{EditedForumPost, ForumPost},
+    user::UserPermission,
+    user_edit_change_log::NewUserEditChangeLog,
 };
+use arcadia_storage::utils::compute_diff;
 
 #[utoipa::path(
     put,
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully edited the forum post", body=ForumPost),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     edited_forum_post: Json<EditedForumPost>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

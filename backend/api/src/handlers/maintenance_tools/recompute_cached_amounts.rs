@@ -1,7 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[utoipa::path(
     post,
@@ -15,11 +15,7 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
         (status = 200, description = "Successfully recomputed the cached amounts"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-    req: HttpRequest,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;

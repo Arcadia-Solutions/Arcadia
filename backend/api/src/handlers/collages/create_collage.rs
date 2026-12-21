@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::collage::{Collage, UserCreatedCollage},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::collage::{Collage, UserCreatedCollage};
 
 #[utoipa::path(
     post,
@@ -21,9 +18,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the collage", body=Collage),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     collage: Json<UserCreatedCollage>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let collage = arc.pool.create_collage(&collage, user.sub).await?;

@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UpdateUploadedTorrentsAnonymity, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UpdateUploadedTorrentsAnonymity;
 
 #[utoipa::path(
     put,
@@ -18,10 +18,10 @@ use arcadia_storage::{models::user::UpdateUploadedTorrentsAnonymity, redis::Redi
         (status = 200, description = "Successfully updated the anonymity of the uploaded torrents"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<UpdateUploadedTorrentsAnonymity>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     arc.pool
         .update_all_uploaded_torrents_anonymity(user.sub, form.anonymous)

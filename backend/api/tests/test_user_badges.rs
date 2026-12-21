@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use actix_web::http::Method;
 use common::{authenticated_request, create_test_app, login_as};
 
@@ -9,7 +9,6 @@ use arcadia_storage::models::user_badge::{
     UserBadgeCategory, UserBadgeManualAward, UserCreatedUserBadgeCategory,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use serde_json::Value;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -17,8 +16,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_category_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let body = UserCreatedUserBadgeCategory {
         name: "achievements".into(),
@@ -37,8 +35,7 @@ async fn test_create_category_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_create_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateUserBadge).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::CreateUserBadge).await;
 
     let body = UserCreatedUserBadgeCategory {
         name: "achievements".into(),
@@ -59,8 +56,7 @@ async fn test_staff_can_create_category(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_list_badges_redacts_secret_for_non_privileged_viewer(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/user-badges")
@@ -81,12 +77,8 @@ async fn test_list_badges_redacts_secret_for_non_privileged_viewer(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_list_badges_full_for_privileged_viewer(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, viewer) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ViewInvisibleUserBadges,
-    )
-    .await;
+    let (service, viewer) =
+        create_test_app_and_login(pool, TestUser::ViewInvisibleUserBadges).await;
 
     let req = test::TestRequest::get()
         .uri("/api/user-badges")
@@ -104,8 +96,7 @@ async fn test_list_badges_full_for_privileged_viewer(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_user_profile_includes_secret_earned_badges(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/users?id=100")
@@ -150,8 +141,7 @@ async fn test_user_profile_includes_secret_earned_badges(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_award_badge_requires_award_user_badge_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateUserBadge).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::CreateUserBadge).await;
 
     let award = UserBadgeManualAward {
         user_id: 101,
@@ -170,8 +160,7 @@ async fn test_award_badge_requires_award_user_badge_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_award_badge_conflict_on_duplicate(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::AwardUserBadge).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::AwardUserBadge).await;
 
     let award = UserBadgeManualAward {
         user_id: 101,
@@ -200,8 +189,7 @@ async fn test_award_badge_conflict_on_duplicate(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_revoke_requires_revoke_user_badge_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::AwardUserBadge).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::AwardUserBadge).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/user-badges/award/1")
@@ -214,8 +202,7 @@ async fn test_revoke_requires_revoke_user_badge_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_revoke_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::RevokeUserBadge).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::RevokeUserBadge).await;
 
     // Earned badge id 1 is the secret manual award seeded by the fixture (user 100, badge 601).
     let req = test::TestRequest::delete()
@@ -241,8 +228,7 @@ fn user_badge(category_id: i32) -> Value {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_badge_management_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let mut edited_badge = user_badge(1);
     edited_badge["id"] = serde_json::json!(1);
@@ -271,7 +257,7 @@ async fn test_user_badge_management_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_user_badges_can_be_created_and_deleted_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
     let creator = login_as(&service, TestUser::CreateUserBadge).await;
     let deleter = login_as(&service, TestUser::DeleteUserBadge).await;
 
@@ -299,7 +285,7 @@ async fn test_user_badges_can_be_created_and_deleted_with_permission(pool: PgPoo
 #[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
 async fn test_reorder_user_badges(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
     let editor = login_as(&service, TestUser::EditUserBadge).await;
 
     let request = authenticated_request(
@@ -353,8 +339,7 @@ async fn test_reorder_user_badges(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_many_earned_user_badges"))]
 async fn test_profile_only_includes_the_most_recent_earned_badges(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let request = authenticated_request(Method::GET, "/api/users?id=100", &user.token, None);
     let profile: Value =

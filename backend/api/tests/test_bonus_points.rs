@@ -1,5 +1,4 @@
 use crate::common::{TestUser, auth_header, create_test_app_and_login};
-use crate::mocks::mock_redis::MockRedisPool;
 use actix_web::test::{TestRequest, call_service, read_body_json};
 use arcadia_periodic_tasks::{
     config::formula_to_sql, periodic_tasks::bonus_points::update_seedtime_and_bonus_points,
@@ -214,12 +213,7 @@ async fn test_bonus_points_only_rewarded_for_staff_checked_torrents(pool: PgPool
 #[sqlx::test(fixtures("with_test_users", "with_bonus_points_per_endpoint"))]
 async fn test_side_effects_award_bonus_points_of_the_matching_endpoint(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
     let bonus_points_before = pool.find_user_with_id(100).await.unwrap().bonus_points;
 
     let request = TestRequest::get()

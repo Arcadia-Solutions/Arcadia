@@ -14,7 +14,7 @@ cp example.env .env
 - `# Development:` Settings useful during local testing (e.g. verbose logging).
 - `# Optional:` Optional integrations and external plugins.
 
-[`.env`](https://github.com/Arcadia-Solutions/arcadia/blob/main/example.env) is used by Docker Compose to configure passwords and tokens shared across multiple services (such as PostgreSQL, Redis, Elysia, and Ergo IRC).
+[`.env`](https://github.com/Arcadia-Solutions/arcadia/blob/main/example.env) is used by Docker Compose to configure passwords and tokens shared across multiple services (such as PostgreSQL, Elysia, and Ergo IRC).
 
 For a local test with Docker Compose, the default credentials work out of the box, except `api.jwt_secret` and `tracker.api_key` which must be generated (`openssl rand -hex 32`): services refuse to start with a secret shorter than 32 characters. For a [production environment](run-docker.md#production-deployment), change all secrets and URLs.
 
@@ -32,8 +32,6 @@ Any setting in `config.yml` can be overridden via environment variables using th
 | :--- | :--- | :--- |
 | Database password | `database.password` | `ARCADIA_DATABASE__PASSWORD=secret` |
 | Database host | `database.host` | `ARCADIA_DATABASE__HOST=db` |
-| Redis password | `redis.password` | `ARCADIA_REDIS__PASSWORD=secret` |
-| Redis host | `redis.host` | `ARCADIA_REDIS__HOST=redis` |
 | API host & port | `api.host`, `api.port` | `ARCADIA_API__HOST=0.0.0.0`, `ARCADIA_API__PORT=8080` |
 | Tracker host & port | `tracker.host`, `tracker.port` | `ARCADIA_TRACKER__HOST=0.0.0.0`, `ARCADIA_TRACKER__PORT=8081` |
 | JWT Secret | `api.jwt_secret` | `ARCADIA_API__JWT_SECRET=supersecret` |

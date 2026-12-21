@@ -1,5 +1,3 @@
-use crate::mocks;
-
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
@@ -12,7 +10,6 @@ use arcadia_storage::{
         user::LoginResponse,
     },
 };
-use mocks::mock_redis::MockRedisPool;
 use serde::Deserialize;
 use sqlx::PgPool;
 
@@ -62,8 +59,7 @@ async fn get_stats(
 async fn test_title_group_catalog_stats_of_artist(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     // any logged in user can read them, unlike the site wide stats
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let stats = get_stats(&service, "/api/artists?id=20", &user).await;
 
@@ -88,8 +84,7 @@ async fn test_title_group_catalog_stats_of_artist(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_stats"))]
 async fn test_title_group_catalog_stats_of_series(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let stats = get_stats(&service, "/api/series?id=20", &user).await;
 
@@ -110,8 +105,7 @@ async fn test_title_group_catalog_stats_of_series(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_stats"))]
 async fn test_title_group_catalog_stats_of_collage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let stats = get_stats(&service, "/api/collages?id=20", &user).await;
 

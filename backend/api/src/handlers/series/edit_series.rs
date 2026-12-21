@@ -4,15 +4,12 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::utils::compute_diff;
-use arcadia_storage::{
-    models::{
-        series::{EditedSeries, Series},
-        user::UserPermission,
-        user_edit_change_log::NewUserEditChangeLog,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    series::{EditedSeries, Series},
+    user::UserPermission,
+    user_edit_change_log::NewUserEditChangeLog,
 };
+use arcadia_storage::utils::compute_diff;
 
 #[utoipa::path(
     put,
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully edited the series", body=Series),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EditedSeries>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let series = arc.pool.find_series(&form.id).await?;

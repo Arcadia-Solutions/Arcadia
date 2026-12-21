@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde_json::json;
 
 #[utoipa::path(
@@ -20,9 +19,9 @@ use serde_json::json;
         (status = 200, description = "The reseed request notification for this torrent was marked as read"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     torrent_id: Path<i32>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

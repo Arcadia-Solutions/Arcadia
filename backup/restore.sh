@@ -85,8 +85,8 @@ reset_db_volumes() {
     done
 }
 
-# Docker: stops every running service, profiles included, to start them again at the end (redis and
-# ergo would overwrite restored files on shutdown). Host: the services are not ours to manage.
+# Docker: stops every running service, profiles included, to start them again at the end (ergo
+# would overwrite restored files on shutdown). Host: the services are not ours to manage.
 stop_services() {
     if [ "$MODE" = docker ]; then
         SERVICES=$(docker compose ps --services --status running)
@@ -96,7 +96,7 @@ stop_services() {
         host=$(config_value api host)
         port=$(config_value api port)
         if curl -sf -o /dev/null "http://${host:-127.0.0.1}:${port:-8080}/health"; then
-            echo "the backend answers: stop arcadia, ergo and redis before restoring" >&2
+            echo "the backend answers: stop arcadia and ergo before restoring" >&2
             exit 1
         fi
     fi

@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::series::{Series, UserCreatedSeries},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::series::{Series, UserCreatedSeries};
 
 #[utoipa::path(
     post,
@@ -21,9 +18,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the series", body=Series),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<UserCreatedSeries>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let series = arc.pool.create_series(&form, user.sub).await?;

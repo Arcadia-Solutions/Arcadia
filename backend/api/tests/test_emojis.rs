@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -7,7 +7,6 @@ use arcadia_storage::models::emoji::{
     Emoji, EmojiEnabledUpdate, EmojiUsage, ReorderEmojiEntry, ReorderEmojis,
 };
 use common::{TestUser, auth_header, create_test_app_and_login, login_as};
-use mocks::mock_redis::MockRedisPool;
 use serde::Deserialize;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -45,12 +44,7 @@ fn multipart_body(fields: &[(&str, &str)], image: Option<(&str, &[u8])>) -> (Vec
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_creates_unicode_and_image_emojis(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let (body, content_type) =
         multipart_body(&[("name", "party"), ("unicode_character", "🎉")], None);
@@ -85,12 +79,7 @@ async fn test_staff_creates_unicode_and_image_emojis(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_emoji_payload_validation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // Neither a character nor an image.
     let (body, content_type) = multipart_body(&[("name", "empty")], None);
@@ -191,12 +180,7 @@ async fn test_emoji_payload_validation(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_editing_with_a_blank_unicode_character_keeps_the_image(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // The form always submits its unicode character field, empty when the emoji is an image one:
     // that must be read as "unchanged", not as "drop the image".
@@ -230,12 +214,7 @@ async fn test_editing_with_a_blank_unicode_character_keeps_the_image(pool: PgPoo
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_duplicate_emoji_name_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // Creating an emoji named after an existing one must fail with a clear 400, not a generic
     // database error.
@@ -282,12 +261,8 @@ async fn test_duplicate_emoji_name_is_rejected(pool: PgPool) {
 ))]
 async fn test_list_edit_and_delete_emojis(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::EditArcadiaSettings).await;
 
     let req = test::TestRequest::get()
         .uri("/api/emojis")
@@ -346,8 +321,7 @@ async fn test_list_edit_and_delete_emojis(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_regular_user_cannot_manage_emojis(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Reading the catalogue is allowed for everyone.
     let req = test::TestRequest::get()
@@ -404,12 +378,7 @@ async fn test_regular_user_cannot_manage_emojis(pool: PgPool) {
 ))]
 async fn test_emojis_usage(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let req = test::TestRequest::get()
         .uri("/api/emojis/usage")
@@ -441,12 +410,7 @@ async fn test_emojis_usage(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_edit_emoji_keeps_current_representation_when_unspecified(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // Emoji 100 is the unicode "thumbs_up" emoji. Renaming it without sending a character or
     // an image must keep its current unicode character.
@@ -467,12 +431,7 @@ async fn test_edit_emoji_keeps_current_representation_when_unspecified(pool: PgP
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_edit_emoji_switching_to_an_image_clears_the_unicode_character(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // Emoji 100 is the unicode "thumbs_up" emoji. Switching it to an image must clear its
     // unicode character rather than keeping both representations.
@@ -494,7 +453,7 @@ async fn test_edit_emoji_switching_to_an_image_clears_the_unicode_character(pool
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_emoji_image_is_served_without_authentication(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/emojis/102/image")
@@ -563,7 +522,7 @@ async fn test_emoji_image_is_served_without_authentication(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_emoji_management_requires_authentication(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     // Unlike the image route, the rest of the emoji route group requires authentication, even
     // for routes that are only read-only or fail on missing fields.
@@ -590,12 +549,7 @@ async fn test_emoji_management_requires_authentication(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_creates_and_serves_an_svg_emoji(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let svg = b"<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>";
     let (body, content_type) =
@@ -627,12 +581,7 @@ async fn test_staff_creates_and_serves_an_svg_emoji(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_staff_reorders_emojis(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // The fixture orders emojis 100 (thumbs_up), 101 (thumbs_down), 102 (custom_smile).
     // Swapping the sort orders of 100 and 101 must move thumbs_down ahead of thumbs_up.
@@ -669,12 +618,7 @@ async fn test_staff_reorders_emojis(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_reordering_an_unknown_emoji_is_not_found(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let reorder_body = ReorderEmojis {
         emojis: vec![ReorderEmojiEntry {
@@ -694,12 +638,7 @@ async fn test_reordering_an_unknown_emoji_is_not_found(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_reordering_a_mix_of_known_and_unknown_emojis_changes_nothing(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // Emoji 100 is a valid target, 999 does not exist. The whole request must be rejected, and
     // emoji 100 must keep its original sort order rather than the update for 100 being applied
@@ -743,8 +682,7 @@ async fn test_reordering_a_mix_of_known_and_unknown_emojis_changes_nothing(pool:
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_regular_user_cannot_reorder_emojis(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let reorder_body = ReorderEmojis {
         emojis: vec![
@@ -770,12 +708,7 @@ async fn test_regular_user_cannot_reorder_emojis(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_staff_toggles_an_emoji_disabled_and_back_enabled(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let req = test::TestRequest::put()
         .uri("/api/emojis/enabled")
@@ -824,12 +757,7 @@ async fn test_staff_toggles_an_emoji_disabled_and_back_enabled(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_toggling_an_unknown_emoji_enabled_state_is_not_found(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let req = test::TestRequest::put()
         .uri("/api/emojis/enabled")
@@ -846,8 +774,7 @@ async fn test_toggling_an_unknown_emoji_enabled_state_is_not_found(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users", "with_test_emojis"))]
 async fn test_regular_user_cannot_toggle_emoji_enabled(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::put()
         .uri("/api/emojis/enabled")

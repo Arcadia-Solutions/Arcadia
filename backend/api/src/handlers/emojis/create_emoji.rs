@@ -8,10 +8,7 @@ use crate::{
 use actix_multipart::form::{MultipartForm, bytes::Bytes, text::Text};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{emoji::Emoji, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{emoji::Emoji, user::UserPermission};
 use utoipa::ToSchema;
 
 #[derive(Debug, MultipartForm, ToSchema)]
@@ -37,9 +34,9 @@ pub struct UserCreatedEmojiForm {
         (status = 201, description = "Successfully created the emoji", body=Emoji),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: MultipartForm<UserCreatedEmojiForm>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

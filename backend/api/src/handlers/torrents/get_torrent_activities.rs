@@ -3,13 +3,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::{OrderByDirection, PaginatedResults},
-        torrent_activity::{TorrentActivityAndUser, TorrentActivityOfTorrentOrderByColumn},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::{OrderByDirection, PaginatedResults},
+    torrent_activity::{TorrentActivityAndUser, TorrentActivityOfTorrentOrderByColumn},
+    user::UserPermission,
 };
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -38,9 +35,9 @@ pub struct GetTorrentActivitiesOfTorrentQuery {
         (status = 200, description = "Activities of every user on the torrent", body = PaginatedResults<TorrentActivityAndUser>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetTorrentActivitiesOfTorrentQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
 ) -> Result<HttpResponse> {

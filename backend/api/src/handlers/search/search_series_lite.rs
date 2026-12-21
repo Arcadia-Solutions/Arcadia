@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::series::SeriesLite, redis::RedisPoolInterface};
+use arcadia_storage::models::series::SeriesLite;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -24,10 +24,7 @@ pub struct SearchSeriesLiteQuery {
         (status = 200, description = "Successfully got the series (lite)", body=Vec<SeriesLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    query: Query<SearchSeriesLiteQuery>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(query: Query<SearchSeriesLiteQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let series = arc.pool.search_series_lite(&query.name, 7).await?;
 
     Ok(HttpResponse::Ok().json(series))

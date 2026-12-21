@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        collage::{CollageCategory, TitleGroupCollage, UserCreatedCollageEntry},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    collage::{CollageCategory, TitleGroupCollage, UserCreatedCollageEntry},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the collage entries, returns the collages they were added to", body=Vec<TitleGroupCollage>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     collage_entries: Json<Vec<UserCreatedCollageEntry>>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let mut collage_ids = collage_entries

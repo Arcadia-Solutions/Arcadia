@@ -1,7 +1,4 @@
-use crate::{
-    common::{arcadia_with_plugin, spawn_http_server, website},
-    mocks::mock_redis::MockRedisPool,
-};
+use crate::common::{arcadia_with_plugin, spawn_http_server, website};
 use arcadia_api::{
     Arcadia,
     config::ExternalSourcePlugin,
@@ -23,7 +20,7 @@ async fn arcadia_with_rating_plugin(
     pool: Arc<ConnectionPool>,
     domains: &[&str],
     plugin_url: &str,
-) -> actix_web::web::Data<Arcadia<MockRedisPool>> {
+) -> actix_web::web::Data<Arcadia> {
     let sources = domains
         .iter()
         .map(|domain| {

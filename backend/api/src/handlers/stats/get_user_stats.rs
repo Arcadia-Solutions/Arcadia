@@ -1,12 +1,9 @@
 use crate::Arcadia;
 use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        user::UserPermission,
-        user_stats::{UserStatsQuery, UserStatsResponse},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    user::UserPermission,
+    user_stats::{UserStatsQuery, UserStatsResponse},
 };
 
 use crate::middlewares::auth_middleware::Authdata;
@@ -22,9 +19,9 @@ use crate::middlewares::auth_middleware::Authdata;
         (status = 200, description = "User stats", body = UserStatsResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<UserStatsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        forum::{ForumItemId, ForumSubCategoryAllowedPoster},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    forum::{ForumItemId, ForumSubCategoryAllowedPoster},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully removed the allowed poster"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     allowed_poster: Json<ForumSubCategoryAllowedPoster>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

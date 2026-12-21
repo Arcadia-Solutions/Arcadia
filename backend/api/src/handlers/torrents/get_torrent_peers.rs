@@ -7,10 +7,7 @@ use utoipa::{IntoParams, ToSchema};
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{peer::PublicPeer, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{peer::PublicPeer, user::UserPermission};
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
 pub struct GetTorrentPeersQuery {
@@ -27,9 +24,9 @@ pub struct GetTorrentPeersQuery {
         (status = 200, description = "List of peers for the torrent", body=Vec<PublicPeer>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetTorrentPeersQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
 ) -> Result<HttpResponse> {

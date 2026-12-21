@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_http::Request;
 use actix_web::{
@@ -14,7 +14,6 @@ use common::{
     call_and_read_body_json_with_status, create_test_app_and_login, login_as, spawn_http_server,
     website,
 };
-use mocks::mock_redis::MockRedisPool;
 use serde::Deserialize;
 use sqlx::PgPool;
 use std::collections::BTreeMap;
@@ -67,7 +66,7 @@ async fn create_test_app_with_plugin(
     test::init_service(
         App::new()
             .app_data(arcadia_with_plugin(pool, plugin).await)
-            .configure(arcadia_api::routes::init::<MockRedisPool>),
+            .configure(arcadia_api::routes::init),
     )
     .await
 }
@@ -75,8 +74,7 @@ async fn create_test_app_with_plugin(
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_upload_information_lists_the_built_in_external_sources(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -98,8 +96,7 @@ async fn test_upload_information_lists_the_built_in_external_sources(pool: PgPoo
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_getting_data_from_an_unknown_external_source_returns_not_found(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))

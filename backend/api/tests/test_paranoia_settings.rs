@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{
     dev::{Service, ServiceResponse},
@@ -21,7 +21,6 @@ use arcadia_storage::{
     },
 };
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login, login_as};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -108,8 +107,7 @@ async fn hide_user_information<S>(
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_paranoia_settings_hide_user_information(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     hide_user_information(
         &service,
@@ -167,8 +165,7 @@ async fn test_paranoia_settings_hide_user_information(pool: PgPool) {
 ))]
 async fn test_hiding_a_count_also_hides_its_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // the lists themselves are not hidden, only the counts they belong to
     hide_user_information(
@@ -222,8 +219,7 @@ async fn test_hiding_a_count_also_hides_its_list(pool: PgPool) {
 ))]
 async fn test_paranoia_settings_hide_the_snatched_torrents_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     hide_user_information(
         &service,
@@ -307,8 +303,7 @@ async fn test_paranoia_settings_hide_the_snatched_torrents_list(pool: PgPool) {
 ))]
 async fn test_paranoia_settings_hide_the_uploaded_torrents_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     hide_user_information(
         &service,
@@ -381,8 +376,7 @@ async fn test_paranoia_settings_hide_the_uploaded_torrents_list(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_paranoia_settings_hide_statistics_in_the_user_search(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     hide_user_information(
         &service,
@@ -434,8 +428,7 @@ async fn test_paranoia_settings_hide_statistics_in_the_user_search(pool: PgPool)
 ))]
 async fn test_updating_the_anonymity_of_all_uploaded_torrents(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let get_settings_request = || {
         test::TestRequest::get()
@@ -473,8 +466,7 @@ async fn test_updating_the_anonymity_of_all_uploaded_torrents(pool: PgPool) {
 ))]
 async fn test_paranoia_settings_hide_the_forum_posts_list(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     hide_user_information(
         &service,
@@ -527,8 +519,7 @@ async fn test_paranoia_settings_hide_the_forum_posts_list(pool: PgPool) {
 ))]
 async fn test_paranoia_settings_hide_the_comment_lists(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, basic_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, basic_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     hide_user_information(
         &service,

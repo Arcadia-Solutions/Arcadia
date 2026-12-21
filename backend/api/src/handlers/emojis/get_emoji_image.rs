@@ -5,7 +5,6 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 
 /// A custom emoji image can be an SVG, which is served from our own origin and can carry
 /// script. `sandbox` disables script execution and every other active capability, and
@@ -28,10 +27,7 @@ const EMOJI_IMAGE_CONTENT_SECURITY_POLICY: &str =
         (status = 200, description = "Successfully retrieved the emoji image", content_type = "image/png, image/webp, image/gif, image/svg+xml"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    emoji_id: Path<i32>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(emoji_id: Path<i32>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let emoji_image = arc.pool.find_emoji_image(emoji_id.into_inner()).await?;
 
     Ok(HttpResponse::Ok()

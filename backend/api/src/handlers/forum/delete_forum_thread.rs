@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{forum::DeleteForumThreadQuery, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{forum::DeleteForumThreadQuery, user::UserPermission};
 use serde_json::json;
 
 #[utoipa::path(
@@ -25,9 +22,9 @@ use serde_json::json;
         (status = 200, description = "Successfully deleted the forum thread and all its posts"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     delete_request: Query<DeleteForumThreadQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

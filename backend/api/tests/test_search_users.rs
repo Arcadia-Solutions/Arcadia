@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -11,7 +11,6 @@ use arcadia_storage::models::user::{
 };
 use common::auth_header;
 use common::create_test_app_and_login;
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -40,8 +39,7 @@ fn search_users_request(token: &str, query: SearchUsersQuery) -> actix_http::Req
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_returns_results(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=alice")
@@ -60,8 +58,7 @@ async fn test_search_users_lite_returns_results(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_case_insensitive(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=ALICE")
@@ -80,8 +77,7 @@ async fn test_search_users_lite_case_insensitive(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_partial_match(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=brown")
@@ -99,8 +95,7 @@ async fn test_search_users_lite_partial_match(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_returns_user_lite_fields(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=frank")
@@ -120,8 +115,7 @@ async fn test_search_users_lite_returns_user_lite_fields(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_returns_banned_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=grace")
@@ -141,8 +135,7 @@ async fn test_search_users_lite_returns_banned_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_no_results(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=nonexistent")
@@ -158,8 +151,7 @@ async fn test_search_users_lite_no_results(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_without_permission_is_forbidden(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = search_users_request(
         &user.token,
@@ -176,8 +168,7 @@ async fn test_search_users_without_permission_is_forbidden(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_with_permission_returns_results(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchUsers).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUsers).await;
 
     let req = search_users_request(
         &user.token,
@@ -204,8 +195,7 @@ async fn test_search_users_with_permission_returns_results(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_registration_date_range_filter(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchUsers).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUsers).await;
 
     // The test users are registered "now", so a range ending in the far future keeps them...
     let req = search_users_request(
@@ -238,12 +228,8 @@ async fn test_search_users_registration_date_range_filter(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_with_permissions"))]
 async fn test_search_users_filters_by_any_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUsersWithPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SearchUsersWithPermissions).await;
 
     let req = search_users_request(
         &user.token,
@@ -273,12 +259,8 @@ async fn test_search_users_filters_by_any_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_with_permissions"))]
 async fn test_search_users_filters_by_all_permissions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUsersWithPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SearchUsersWithPermissions).await;
 
     let req = search_users_request(
         &user.token,
@@ -302,8 +284,7 @@ async fn test_search_users_filters_by_all_permissions(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_with_permissions"))]
 async fn test_search_users_permission_filter_requires_set_and_view_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchUsers).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUsers).await;
 
     let req = search_users_request(
         &user.token,
@@ -320,8 +301,7 @@ async fn test_search_users_permission_filter_requires_set_and_view_permission(po
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_lite_limits_to_five_results(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/users/lite?username=_")
@@ -338,8 +318,7 @@ async fn test_search_users_lite_limits_to_five_results(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
 async fn test_search_users_order_by_class_follows_class_hierarchy(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchUsers).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUsers).await;
 
     let req = search_users_request(
         &user.token,

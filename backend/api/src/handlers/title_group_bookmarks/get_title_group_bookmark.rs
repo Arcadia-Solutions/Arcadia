@@ -4,9 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::title_group_bookmark::TitleGroupBookmark, redis::RedisPoolInterface,
-};
+use arcadia_storage::models::title_group_bookmark::TitleGroupBookmark;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -28,9 +26,9 @@ pub struct GetTitleGroupBookmarkQuery {
         (status = 200, description = "Found the bookmark", body=TitleGroupBookmark),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetTitleGroupBookmarkQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let bookmark = arc

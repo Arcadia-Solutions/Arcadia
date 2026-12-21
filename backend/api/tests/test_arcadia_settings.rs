@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -8,19 +8,13 @@ use arcadia_storage::{
 use common::{
     TestUser, auth_header, call_and_read_body_json, create_test_app, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_get_arcadia_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -37,8 +31,7 @@ async fn test_staff_can_get_arcadia_settings(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_regular_user_cannot_get_arcadia_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -52,7 +45,7 @@ async fn test_regular_user_cannot_get_arcadia_settings(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_arcadia_settings_requires_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/arcadia-settings")
@@ -65,12 +58,8 @@ async fn test_get_arcadia_settings_requires_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_update_arcadia_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),
@@ -107,8 +96,7 @@ async fn test_staff_can_update_arcadia_settings(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_regular_user_cannot_update_arcadia_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let updated_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),
@@ -137,7 +125,7 @@ async fn test_regular_user_cannot_update_arcadia_settings(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_update_arcadia_settings_requires_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let updated_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),
@@ -165,12 +153,7 @@ async fn test_update_arcadia_settings_requires_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_update_arcadia_settings_updates_in_memory_cache(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     // First, get the current settings
     let get_req = test::TestRequest::get()
@@ -221,12 +204,7 @@ async fn test_update_arcadia_settings_updates_in_memory_cache(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_update_arcadia_settings_requires_all_automated_message_fields(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let partial_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),
@@ -256,12 +234,8 @@ async fn test_update_arcadia_settings_requires_all_automated_message_fields(pool
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_enable_charging_bonus_points_on_resnatch(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::EditArcadiaSettings).await;
 
     assert!(
         !pool
@@ -298,12 +272,7 @@ async fn test_staff_can_enable_charging_bonus_points_on_resnatch(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_cannot_set_invitation_expiration_days_to_zero_or_less(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),
@@ -327,12 +296,7 @@ async fn test_staff_cannot_set_invitation_expiration_days_to_zero_or_less(pool: 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_cannot_set_reseed_requestable_after_hours_to_zero(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),
@@ -356,12 +320,7 @@ async fn test_staff_cannot_set_reseed_requestable_after_hours_to_zero(pool: PgPo
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_cannot_leave_ratings_without_icon(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
         user_class_name_on_signup: "newbie".to_string(),

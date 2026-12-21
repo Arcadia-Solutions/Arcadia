@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::title_group::TitleGroup, redis::RedisPoolInterface};
+use arcadia_storage::models::title_group::TitleGroup;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -26,9 +26,9 @@ pub struct AddTitleGroupToSeriesRequest {
         (status = 200, description = "Successfully attached the title group to the series", body=TitleGroup),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<AddTitleGroupToSeriesRequest>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

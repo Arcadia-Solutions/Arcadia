@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{user::UserPermission, wiki::SimilarWikiArticlesLink},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{user::UserPermission, wiki::SimilarWikiArticlesLink};
 use serde_json::json;
 
 #[utoipa::path(
@@ -23,9 +20,9 @@ use serde_json::json;
         (status = 200, description = "Successfully linked the wiki articles"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     link: Json<SimilarWikiArticlesLink>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

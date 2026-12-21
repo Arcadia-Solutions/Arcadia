@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Deserialize;
 use serde_json::json;
 use utoipa::ToSchema;
@@ -26,8 +25,8 @@ pub struct RemoveAffiliatedArtistsForm {
         (status = 200, description = "Successfully removed the artist affiliations"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     user: Authdata,
     form: Json<RemoveAffiliatedArtistsForm>,
     req: HttpRequest,

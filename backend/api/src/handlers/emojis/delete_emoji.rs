@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{emoji::DeleteEmojiQuery, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{emoji::DeleteEmojiQuery, user::UserPermission};
 
 #[utoipa::path(
     delete,
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully deleted the emoji"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     delete_request: Query<DeleteEmojiQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

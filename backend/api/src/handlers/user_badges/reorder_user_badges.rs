@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{user::UserPermission, user_badge::ReorderUserBadges},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{user::UserPermission, user_badge::ReorderUserBadges};
 
 #[utoipa::path(
     put,
@@ -19,9 +16,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully reordered the user badges"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     reorder: Json<ReorderUserBadges>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

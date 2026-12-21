@@ -28,61 +28,56 @@ pub mod reorder_forum_category;
 pub mod reorder_forum_sub_category;
 
 use actix_web::web::{ServiceConfig, delete, get, post, put, resource};
-use arcadia_storage::redis::RedisPoolInterface;
 
-pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
-    cfg.service(resource("").route(get().to(self::get_forum::exec::<R>)));
+pub fn config(cfg: &mut ServiceConfig) {
+    cfg.service(resource("").route(get().to(self::get_forum::exec)));
     cfg.service(
         resource("/category")
-            .route(get().to(self::get_forum_category::exec::<R>))
-            .route(post().to(self::create_forum_category::exec::<R>))
-            .route(put().to(self::edit_forum_category::exec::<R>))
-            .route(delete().to(self::delete_forum_category::exec::<R>)),
+            .route(get().to(self::get_forum_category::exec))
+            .route(post().to(self::create_forum_category::exec))
+            .route(put().to(self::edit_forum_category::exec))
+            .route(delete().to(self::delete_forum_category::exec)),
     );
-    cfg.service(
-        resource("/category/reorder").route(put().to(self::reorder_forum_category::exec::<R>)),
-    );
+    cfg.service(resource("/category/reorder").route(put().to(self::reorder_forum_category::exec)));
     cfg.service(
         resource("/thread")
-            .route(get().to(self::get_forum_thread::exec::<R>))
-            .route(put().to(self::edit_forum_thread::exec::<R>))
-            .route(post().to(self::create_forum_thread::exec::<R>))
-            .route(delete().to(self::delete_forum_thread::exec::<R>)),
+            .route(get().to(self::get_forum_thread::exec))
+            .route(put().to(self::edit_forum_thread::exec))
+            .route(post().to(self::create_forum_thread::exec))
+            .route(delete().to(self::delete_forum_thread::exec)),
     );
-    cfg.service(resource("/poll").route(post().to(self::create_forum_poll::exec::<R>)));
-    cfg.service(resource("/poll/vote").route(post().to(self::create_forum_poll_vote::exec::<R>)));
-    cfg.service(resource("/thread/pin").route(put().to(self::pin_forum_thread::exec::<R>)));
-    cfg.service(resource("/thread/posts").route(get().to(self::get_forum_thread_posts::exec::<R>)));
+    cfg.service(resource("/poll").route(post().to(self::create_forum_poll::exec)));
+    cfg.service(resource("/poll/vote").route(post().to(self::create_forum_poll_vote::exec)));
+    cfg.service(resource("/thread/pin").route(put().to(self::pin_forum_thread::exec)));
+    cfg.service(resource("/thread/posts").route(get().to(self::get_forum_thread_posts::exec)));
     cfg.service(
         resource("/post")
-            .route(post().to(self::create_forum_post::exec::<R>))
-            .route(put().to(self::edit_forum_post::exec::<R>))
-            .route(delete().to(self::delete_forum_post::exec::<R>)),
+            .route(post().to(self::create_forum_post::exec))
+            .route(put().to(self::edit_forum_post::exec))
+            .route(delete().to(self::delete_forum_post::exec)),
     );
     cfg.service(
         resource("/post/reaction")
-            .route(post().to(self::create_forum_post_reaction::exec::<R>))
-            .route(delete().to(self::delete_forum_post_reaction::exec::<R>)),
+            .route(post().to(self::create_forum_post_reaction::exec))
+            .route(delete().to(self::delete_forum_post_reaction::exec)),
     );
     cfg.service(
-        resource("/post/reaction/users")
-            .route(get().to(self::get_forum_post_reaction_users::exec::<R>)),
+        resource("/post/reaction/users").route(get().to(self::get_forum_post_reaction_users::exec)),
     );
     cfg.service(
         resource("/sub-category")
-            .route(get().to(self::get_forum_sub_category_threads::exec::<R>))
-            .route(post().to(self::create_forum_sub_category::exec::<R>))
-            .route(put().to(self::edit_forum_sub_category::exec::<R>))
-            .route(delete().to(self::delete_forum_sub_category::exec::<R>)),
+            .route(get().to(self::get_forum_sub_category_threads::exec))
+            .route(post().to(self::create_forum_sub_category::exec))
+            .route(put().to(self::edit_forum_sub_category::exec))
+            .route(delete().to(self::delete_forum_sub_category::exec)),
     );
     cfg.service(
-        resource("/sub-category/reorder")
-            .route(put().to(self::reorder_forum_sub_category::exec::<R>)),
+        resource("/sub-category/reorder").route(put().to(self::reorder_forum_sub_category::exec)),
     );
     cfg.service(
         resource("/sub-category/allowed-poster")
-            .route(get().to(self::get_forum_sub_category_allowed_posters::exec::<R>))
-            .route(post().to(self::add_forum_sub_category_allowed_poster::exec::<R>))
-            .route(delete().to(self::remove_forum_sub_category_allowed_poster::exec::<R>)),
+            .route(get().to(self::get_forum_sub_category_allowed_posters::exec))
+            .route(post().to(self::add_forum_sub_category_allowed_poster::exec))
+            .route(delete().to(self::remove_forum_sub_category_allowed_poster::exec)),
     );
 }

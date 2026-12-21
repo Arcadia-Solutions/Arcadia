@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{conversation::ConversationHierarchy, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{conversation::ConversationHierarchy, user::UserPermission};
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -29,9 +26,9 @@ pub struct GetConversationQuery {
         (status = 200, description = "Found the conversation and its messages", body=ConversationHierarchy),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetConversationQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let can_read_all = arc

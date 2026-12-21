@@ -18,7 +18,6 @@ use crate::{handlers::scrapers::ExternalSource, services::ip_check::IpCheckProvi
 pub struct Config {
     pub api: ApiConfig,
     pub database: DatabaseConfig,
-    pub redis: RedisConfig,
     pub tracker: TrackerConfig,
     pub periodic_tasks: PeriodicTasksConfig,
     #[serde(default)]
@@ -161,19 +160,6 @@ pub struct ApiConfig {
     /// and the actions that would break the demo for the other visitors are refused.
     #[serde(default)]
     pub demo_mode: bool,
-}
-
-fn default_redis_port() -> u16 {
-    6379
-}
-
-#[derive(Clone, Deserialize)]
-pub struct RedisConfig {
-    #[serde(default = "default_host")]
-    pub host: String,
-    pub password: String,
-    #[serde(default = "default_redis_port")]
-    pub port: u16,
 }
 
 #[derive(Clone, Deserialize)]

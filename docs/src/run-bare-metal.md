@@ -7,7 +7,6 @@ This page explains how to install and run Arcadia directly on your system withou
 Before starting, ensure you have the following installed:
 
 - **PostgreSQL** - Database server
-- **Redis** - Cache for the auth
 - **Rust & Cargo** - Required to build the backend
 - **Node.js & npm** - Required to build the frontend
 - **Git** - To clone the repository
@@ -22,11 +21,10 @@ For development tool installation instructions, see the [Developer Setup](dev-se
    cd arcadia
    ```
 2. Set up PostgreSQL database
-3. Set up Redis server
-4. Configure `config.yml` (uncomment `database` and `redis`, adapt internal URLs)
-5. Configure and run the backend (`arcadia-api`)
-6. Configure and run the frontend (`cd frontend && npm run dev`)
-7. Configure and run the tracker (`arcadia_tracker`)
+3. Configure `config.yml` (uncomment `database`, adapt internal URLs)
+4. Configure and run the backend (`arcadia-api`)
+5. Configure and run the frontend (`cd frontend && npm run dev`)
+6. Configure and run the tracker (`arcadia_tracker`)
 
 ## Database Setup
 
@@ -88,24 +86,6 @@ Default test credentials: `picolo` / `test`.
 
 For a clean production installation, skip this step and see [Bootstrapping the Administrator](#bootstrapping-the-administrator) below.
 
-## Redis Setup
-
-Arcadia uses Redis for session management and caching.
-
-**Ubuntu/Debian:**
-```bash
-sudo apt-get install redis-server
-sudo systemctl enable --now redis-server
-```
-
-**macOS:**
-```bash
-brew install redis
-brew services start redis
-```
-
-By default on local systems, Redis binds to `127.0.0.1:6379` without a password. If you configure a password in Redis (`requirepass <password>` in `/etc/redis/redis.conf`), make sure to specify it in `config.yml`.
-
 ## Configuration for Bare Metal
 
 Create `config.yml` from the example (see the [Configuration Reference](configuration.md) for details on secrets and environment variable overrides):
@@ -117,7 +97,7 @@ cp config.example.yml config.yml
 > [!IMPORTANT]
 > `config.example.yml` defaults to Docker hostnames. For a bare-metal installation, review settings marked `# Bare-metal:` and `# Production:` in `config.yml`, including:
 >
-> 1. **Uncomment `database:` and `redis:`**:
+> 1. **Uncomment `database:`**:
 >    ```yaml
 >    database:
 >      host: 127.0.0.1
@@ -125,11 +105,6 @@ cp config.example.yml config.yml
 >      user: arcadia
 >      password: your_secure_password
 >      name: arcadia
->
->    redis:
->      host: 127.0.0.1
->      port: 6379
->      password: ""
 >    ```
 > 2. **Adjust internal URLs**:
 >    - In `tracker:`, set `url_internal: http://localhost:8081` (not `http://tracker:8081`).

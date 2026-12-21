@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        forum::{ForumItemId, ForumSubCategoryHierarchy, GetForumSubCategoryThreadsQuery},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    forum::{ForumItemId, ForumSubCategoryHierarchy, GetForumSubCategoryThreadsQuery},
+    user::UserPermission,
 };
 use serde_json::json;
 
@@ -23,8 +20,8 @@ use serde_json::json;
         (status = 200, description = "Returns the threads in the forum sub-category", body=ForumSubCategoryHierarchy),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetForumSubCategoryThreadsQuery>,
     user: Authdata,
 ) -> Result<HttpResponse> {

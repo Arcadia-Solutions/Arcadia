@@ -4,9 +4,8 @@ use actix_web::{
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::advent_calendar::{AdventCalendarDoorOpeningAttempt, AdventCalendarDoorOpeningResult},
-    redis::RedisPoolInterface,
+use arcadia_storage::models::advent_calendar::{
+    AdventCalendarDoorOpeningAttempt, AdventCalendarDoorOpeningResult,
 };
 
 #[utoipa::path(
@@ -23,10 +22,10 @@ use arcadia_storage::{
         (status = 200, description = "Successfully opened the door", body=AdventCalendarDoorOpeningResult),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     path: Path<i32>,
     payload: Json<AdventCalendarDoorOpeningAttempt>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let result = arc

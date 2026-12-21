@@ -1,5 +1,4 @@
 use crate::common::{TestUser, authenticated_request, create_test_app_and_login};
-use crate::mocks::mock_redis::MockRedisPool;
 use actix_web::http::{Method, StatusCode};
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
@@ -10,8 +9,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_applications_require_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     for (method, body) in [
         (Method::GET, None),

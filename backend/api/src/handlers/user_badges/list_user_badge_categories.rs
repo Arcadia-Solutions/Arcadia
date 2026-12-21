@@ -1,7 +1,7 @@
 use crate::Arcadia;
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user_badge::UserBadgeCategory, redis::RedisPoolInterface};
+use arcadia_storage::models::user_badge::UserBadgeCategory;
 
 #[utoipa::path(
     get,
@@ -13,7 +13,7 @@ use arcadia_storage::{models::user_badge::UserBadgeCategory, redis::RedisPoolInt
         (status = 200, description = "List of user badge categories", body=Vec<UserBadgeCategory>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(arc: Data<Arcadia<R>>) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>) -> Result<HttpResponse> {
     let categories = arc.pool.find_all_user_badge_categories().await?;
     Ok(HttpResponse::Ok().json(categories))
 }

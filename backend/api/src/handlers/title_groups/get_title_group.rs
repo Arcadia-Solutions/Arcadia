@@ -3,7 +3,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_storage::{
-    models::title_group::TitleGroupAndAssociatedData, redis::RedisPoolInterface,
+    models::title_group::TitleGroupAndAssociatedData,
     repositories::notification_repository::MentionParent,
 };
 use serde::Deserialize;
@@ -30,8 +30,8 @@ pub struct GetTitleGroupQuery {
         (status = 200, description = "Successfully got the title_group", body=TitleGroupAndAssociatedData),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetTitleGroupQuery>,
     user: Authdata,
 ) -> Result<HttpResponse> {

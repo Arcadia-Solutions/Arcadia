@@ -1,10 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::forum::{ForumOverview, ForumSearchQuery},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::forum::{ForumOverview, ForumSearchQuery};
 use serde_json::json;
 
 #[utoipa::path(
@@ -16,10 +13,7 @@ use serde_json::json;
         (status = 200, description = "Returns an overview of the forum", body=ForumOverview),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let forum_categories = arc.pool.find_forum_categories_hierarchy(user.sub).await?;
     let search_forum_threads_form = ForumSearchQuery {
         thread_name: None,

@@ -1,11 +1,10 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use common::{auth_header, create_test_app_and_login, login_as, read_body_json_data};
-use mocks::mock_redis::MockRedisPool;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -13,12 +12,8 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users", "with_similar_title_groups"))]
 async fn test_link_similar_title_groups_appears_in_get_title_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::LinkSimilarTitleGroup,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::LinkSimilarTitleGroup).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-groups/similar")
@@ -47,12 +42,8 @@ async fn test_link_similar_title_groups_appears_in_get_title_group(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users", "with_similar_title_groups"))]
 async fn test_user_without_permission_cannot_unlink_similar_title_groups(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::LinkSimilarTitleGroup,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::LinkSimilarTitleGroup).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-groups/similar")
@@ -78,12 +69,8 @@ async fn test_user_without_permission_cannot_unlink_similar_title_groups(pool: P
 #[sqlx::test(fixtures("with_test_users", "with_similar_title_groups"))]
 async fn test_user_with_permission_can_unlink_similar_title_groups(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, linker) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::LinkSimilarTitleGroup,
-    )
-    .await;
+    let (service, linker) =
+        create_test_app_and_login(pool.clone(), TestUser::LinkSimilarTitleGroup).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-groups/similar")
@@ -110,8 +97,7 @@ async fn test_user_with_permission_can_unlink_similar_title_groups(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users", "with_similar_title_groups"))]
 async fn test_user_without_permission_cannot_link_similar_title_groups(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-groups/similar")

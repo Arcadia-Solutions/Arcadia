@@ -11,7 +11,6 @@ use arcadia_storage::connection_pool::ConnectionPool;
 use sqlx::PgPool;
 
 use crate::common::{TestUser, auth_header, create_test_app, create_test_app_and_login, login_as};
-use crate::mocks::mock_redis::MockRedisPool;
 
 async fn me_status<S>(service: &S, token: &str) -> StatusCode
 where
@@ -27,12 +26,7 @@ where
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reject_invalidated_tokens(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
     assert_eq!(me_status(&service, &user.token).await, StatusCode::OK);
 
     let req = TestRequest::post()
@@ -53,7 +47,7 @@ async fn test_reject_invalidated_tokens(pool: PgPool) {
     assert_eq!(me_status(&service, &new_user.token).await, StatusCode::OK);
 
     // the invalidation is saved, it survives a restart
-    let restarted_service = create_test_app(pool, MockRedisPool::default()).await;
+    let restarted_service = create_test_app(pool).await;
     assert_eq!(
         me_status(&restarted_service, &user.token).await,
         StatusCode::UNAUTHORIZED

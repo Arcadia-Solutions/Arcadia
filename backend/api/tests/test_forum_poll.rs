@@ -1,11 +1,10 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::forum::{ForumPoll, ForumPollHierarchy, ForumThreadEnrichedHierarchy};
 use common::{TestUser, auth_header, create_test_app_and_login, login_as};
-use mocks::mock_redis::MockRedisPool;
 use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -19,8 +18,7 @@ use std::sync::Arc;
 ))]
 async fn test_thread_author_creates_poll(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Thread 102 is authored by user 100 (Standard) and has no poll yet.
     let req = test::TestRequest::post()
@@ -59,8 +57,7 @@ async fn test_thread_author_creates_poll(pool: PgPool) {
 ))]
 async fn test_non_author_and_duplicate_poll(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, _author) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, _author) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // user 101 has create_forum_thread permission but is not the author of thread 102.
     let other = login_as(&service, TestUser::EditArtist).await;
@@ -101,8 +98,7 @@ async fn test_non_author_and_duplicate_poll(pool: PgPool) {
 ))]
 async fn test_vote_hides_then_reveals_counts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Before voting: counts hidden.
     let req = test::TestRequest::get()
@@ -149,8 +145,7 @@ async fn test_vote_hides_then_reveals_counts(pool: PgPool) {
 ))]
 async fn test_blank_vote_and_invalid_option(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Option that does not belong to poll 100.
     let req = test::TestRequest::post()

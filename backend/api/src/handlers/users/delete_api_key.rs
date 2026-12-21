@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 
 #[utoipa::path(
     delete,
@@ -22,9 +21,9 @@ use arcadia_storage::redis::RedisPoolInterface;
         (status = 404, description = "API key not found"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     api_key_id: Path<i64>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool.delete_api_key(*api_key_id, user.sub).await?;

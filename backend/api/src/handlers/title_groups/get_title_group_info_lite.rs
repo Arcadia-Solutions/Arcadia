@@ -2,7 +2,7 @@ use actix_web::{
     HttpResponse,
     web::{Data, Query},
 };
-use arcadia_storage::{models::title_group::TitleGroupLite, redis::RedisPoolInterface};
+use arcadia_storage::models::title_group::TitleGroupLite;
 
 use crate::{Arcadia, handlers::title_groups::get_title_group::GetTitleGroupQuery};
 use arcadia_common::error::Result;
@@ -19,8 +19,8 @@ pub type GetTitleGroupLiteQuery = GetTitleGroupQuery;
         (status = 200, description = "Successfully got the title_group (lite info)", body=Vec<TitleGroupLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetTitleGroupLiteQuery>,
 ) -> Result<HttpResponse> {
     let title_group = arc

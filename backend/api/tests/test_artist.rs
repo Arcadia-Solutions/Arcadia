@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -10,15 +10,13 @@ use arcadia_storage::models::artist::{
 use arcadia_storage::models::common::PaginatedResults;
 use common::auth_header;
 use common::create_test_app_and_login;
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_test_artist"))]
 async fn test_staff_can_edit_artist(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     let req_body = EditedArtist{
         id: 1,
@@ -55,8 +53,7 @@ async fn test_staff_can_edit_artist(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artists_for_search"))]
 async fn test_search_artists_returns_paginated_results(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/artists?page=1&page_size=10&order_by_column=created_at&order_by_direction=desc")
@@ -75,8 +72,7 @@ async fn test_search_artists_returns_paginated_results(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artists_for_search"))]
 async fn test_search_artists_filters_by_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/artists?name=Beatles&page=1&page_size=10&order_by_column=created_at&order_by_direction=desc")
@@ -94,8 +90,7 @@ async fn test_search_artists_filters_by_name(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artists_for_search"))]
 async fn test_search_artists_matches_by_alias(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/artists?name=Tea%20Set&page=1&page_size=10&order_by_column=created_at&order_by_direction=desc")
@@ -117,8 +112,7 @@ async fn test_search_artists_matches_by_alias(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artists_for_search"))]
 async fn test_search_artists_accent_insensitive(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/artists?name=gerard&page=1&page_size=10&order_by_column=created_at&order_by_direction=desc")
@@ -136,8 +130,7 @@ async fn test_search_artists_accent_insensitive(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artists_for_search"))]
 async fn test_search_artists_pagination(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/artists?page=1&page_size=2&order_by_column=created_at&order_by_direction=desc")
@@ -156,12 +149,7 @@ async fn test_search_artists_pagination(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artist"))]
 async fn test_user_with_permission_can_delete_artist(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteArtist,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteArtist).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/artists?artist_id=1")
@@ -179,8 +167,7 @@ async fn test_user_with_permission_can_delete_artist(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artist"))]
 async fn test_user_without_permission_cannot_delete_artist(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/artists?artist_id=1")
@@ -203,8 +190,7 @@ async fn test_user_without_permission_cannot_delete_artist(pool: PgPool) {
 ))]
 async fn test_duplicate_artist_affiliation_returns_conflict(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditTitleGroup).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditTitleGroup).await;
 
     // Artist 1 is already affiliated to title_group 1 via fixture
     let req_body = vec![UserCreatedAffiliatedArtist {
@@ -234,8 +220,7 @@ async fn test_user_cannot_change_artist_affiliations_of_title_group_created_by_a
     pool: PgPool,
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // title group 2 was created by another user
     let req = test::TestRequest::post()

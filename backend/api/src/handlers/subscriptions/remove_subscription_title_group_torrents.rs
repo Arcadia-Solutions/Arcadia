@@ -8,7 +8,6 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 
 pub type RemoveSubscriptionTitleGroupTorrentsQuery = AddSubscriptionTitleGroupTorrentsQuery;
 
@@ -25,9 +24,9 @@ pub type RemoveSubscriptionTitleGroupTorrentsQuery = AddSubscriptionTitleGroupTo
         (status = 200, description = "Successfully unsubscribed to the item"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<RemoveSubscriptionTitleGroupTorrentsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

@@ -27,13 +27,13 @@ if [ "$MODE" = docker ]; then
     BREPO="$T/backup/repo"; BDUMPS="$T/backup/dumps"
     BREMOTE="$T/backup/remote"; BREMOTE2="$T/backup/remote2"
     BPULLED="$T/pulled/repo"; BPASS="$T/password"
-    VOLUMES="redis_data ergo_data elysia_storage"
+    VOLUMES="ergo_data elysia_storage"
     CDUMPS=/var/backups/arcadia/dumps
     CREMOTES="/var/backups/arcadia/remote /var/backups/arcadia/remote2"
 else
     BREPO="$T/repo"; BDUMPS="$T/dumps"; BREMOTE="$T/remote"; BREMOTE2="$T/remote2"
     BPULLED="$T/pulled"; BPASS="$T/password"
-    VOLUMES="${COMPOSE_PROJECT_NAME}_ergo_data ${COMPOSE_PROJECT_NAME}_redis_data"
+    VOLUMES="${COMPOSE_PROJECT_NAME}_ergo_data"
     CDUMPS="$BDUMPS"; CREMOTES="$BREMOTE $BREMOTE2"
 fi
 PATHS="$T/data/images $T/data/ergo"
@@ -175,16 +175,9 @@ EOF
 }
 
 seed_docker() {
-    dc up -d --wait db redis ergo_database elysia_database
+    dc up -d --wait db ergo_database elysia_database
     cat backend/storage/migrations/*.sql | pg
     pg < backend/storage/migrations/fixtures/fixtures.sql
-    # redis_data is backed up raw, so it needs content: the fingerprint compares the bytes of every
-    # file and a restore has to bring them back. The periodic saves are switched off, so that redis
-    # cannot write dump.rdb again behind the fingerprint's back.
-    local p="${ARCADIA_REDIS__PASSWORD:-password}"
-    if [ -f .env ]; then p=$(grep '^ARCADIA_REDIS__PASSWORD=' .env | cut -d= -f2-); fi
-    dc exec -T -e REDISCLI_AUTH="${p:-password}" redis \
-        sh -c 'redis-cli CONFIG SET save "" && redis-cli SET backup_test seed && redis-cli SAVE'
 }
 
 seed() {
@@ -324,12 +317,12 @@ if [ "$MODE" = docker ]; then
     for i in $(seq 75); do [ "$(count "$BREPO" 2> /dev/null)" != 0 ] && break; sleep 2; done
     [ "$(count "$BREPO" 2> /dev/null)" != 0 ] || fail "the scheduled backup never ran"
     r "$BREPO" ls latest > "$T/ls"
-    # the dump proves the job reached the database over the network, the volume file that it
-    # backed a volume up raw, redis_data included
+    # the dump proves the job reached the database over the network, the volume file proves it
+    # backed a volume up raw
     grep -qx "$CDUMPS/arcadia.sql" "$T/ls" || fail "the scheduled backup dumped no database"
     grep -qx "$CDUMPS/ergo_database.sql" "$T/ls" || fail "the scheduled backup dumped no mariadb database"
-    grep -qx "/data/redis_data/dump.rdb" "$T/ls" ||
-        fail "the scheduled backup stored no redis volume"
+    grep -qx "/data/ergo_data/blob" "$T/ls" ||
+        fail "the scheduled backup stored no ergo volume"
     dc --profile backup rm -sf backup_cron
 fi
 

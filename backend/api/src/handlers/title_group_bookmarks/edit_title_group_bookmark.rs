@@ -2,10 +2,7 @@ use actix_web::{
     HttpResponse,
     web::{Data, Json},
 };
-use arcadia_storage::{
-    models::title_group_bookmark::{EditedTitleGroupBookmark, TitleGroupBookmark},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::title_group_bookmark::{EditedTitleGroupBookmark, TitleGroupBookmark};
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
@@ -23,9 +20,9 @@ use arcadia_common::error::Result;
     )
 )]
 
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EditedTitleGroupBookmark>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let bookmark = arc

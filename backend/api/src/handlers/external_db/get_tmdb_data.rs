@@ -11,14 +11,11 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        artist::ArtistRole,
-        edition_group::{UserCreatedEditionGroup, create_default_edition_group},
-        title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
-        torrent::Language,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    artist::ArtistRole,
+    edition_group::{UserCreatedEditionGroup, create_default_edition_group},
+    title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
+    torrent::Language,
 };
 use lazy_regex::regex;
 use tmdb_api::client::Client;
@@ -135,11 +132,7 @@ async fn get_tmdb_movie_data(client: &Client<ReqwestClient>, id: u64) -> Result<
     })
 }
 
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    url: &str,
-    arc: &Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(url: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     if let Some(response) = check_if_existing_title_group_with_link_exists(&arc.pool, url).await? {
         return Ok(response);
     }

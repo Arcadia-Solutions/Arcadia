@@ -9,7 +9,6 @@ use arcadia_storage::{
         forum::{ForumPost, UserCreatedForumPost},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -25,9 +24,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the forum post", body=ForumPost),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     forum_post: Json<UserCreatedForumPost>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

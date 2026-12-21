@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{common::PaginatedResults, title_group_tag::TitleGroupTagLite},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{common::PaginatedResults, title_group_tag::TitleGroupTagLite};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -31,9 +28,9 @@ pub struct SearchTitleGroupTagsLiteQuery {
         (status = 200, description = "List of matching tags with their names and synonyms", body=PaginatedResults<TitleGroupTagLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchTitleGroupTagsLiteQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let results = arc
         .pool

@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -9,7 +9,6 @@ use arcadia_storage::models::forum::{
     UserCreatedForumThread,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -26,8 +25,7 @@ use std::sync::Arc;
 ))]
 async fn test_views_count_increments_on_first_view(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Get thread before viewing posts - views should be 0
     let req = test::TestRequest::get()
@@ -128,8 +126,7 @@ where
 ))]
 async fn test_thread_is_unread_before_viewing_posts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let (is_read, has_new_posts) = get_thread_read_status(&service, &user.token, 100, 100).await;
     assert!(!is_read);
@@ -145,8 +142,7 @@ async fn test_thread_is_unread_before_viewing_posts(pool: PgPool) {
 ))]
 async fn test_thread_becomes_read_after_viewing_posts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // View the thread's posts
     let req = test::TestRequest::get()
@@ -169,8 +165,7 @@ async fn test_thread_becomes_read_after_viewing_posts(pool: PgPool) {
 ))]
 async fn test_thread_becomes_unread_after_new_post(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // Create a thread
     let create_body = UserCreatedForumThread {
@@ -208,8 +203,7 @@ async fn test_thread_becomes_unread_after_new_post(pool: PgPool) {
     assert!(!has_new_posts);
 
     // Another user adds a new post
-    let (service2, other_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist).await;
+    let (service2, other_user) = create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     let post_body = UserCreatedForumPost {
         content: "New post from another user".into(),
@@ -238,8 +232,7 @@ async fn test_thread_becomes_unread_after_new_post(pool: PgPool) {
 ))]
 async fn test_has_new_posts_clears_after_rereading(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // Create a thread and view its posts
     let create_body = UserCreatedForumThread {
@@ -270,8 +263,7 @@ async fn test_has_new_posts_clears_after_rereading(pool: PgPool) {
         common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
 
     // Another user adds a new post
-    let (service2, other_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist).await;
+    let (service2, other_user) = create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     let post_body = UserCreatedForumPost {
         content: "New post".into(),

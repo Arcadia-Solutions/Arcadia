@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::test;
 use arcadia_api::config::{Config, OidcConfig};
@@ -8,7 +8,6 @@ use common::{
     TestUser, auth_header, call_and_read_body_json, create_test_app_with_config, login_as,
     spawn_http_server,
 };
-use mocks::mock_redis::MockRedisPool;
 use serde::Deserialize;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -35,7 +34,7 @@ async fn test_uploading_an_image_to_elysia_keeps_the_uploader(pool: PgPool) {
         redirect_uri: String::from("http://localhost:3000/auth/sso/callback"),
     });
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
+    let service = create_test_app_with_config(pool, config).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let boundary = "testboundary";

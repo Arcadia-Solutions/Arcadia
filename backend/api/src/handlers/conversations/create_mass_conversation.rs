@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        conversation::{MassMessageRequest, MassMessageResult},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    conversation::{MassMessageRequest, MassMessageResult},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -26,10 +23,10 @@ use arcadia_storage::{
         (status = 200, description = "Successfully sent the message to every matching user", body=MassMessageResult),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     payload: Json<MassMessageRequest>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.pool

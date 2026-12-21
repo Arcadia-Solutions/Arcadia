@@ -7,10 +7,7 @@ use utoipa::{IntoParams, ToSchema};
 
 use crate::Arcadia;
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{common::PaginatedResults, torrent::TorrentHierarchyLite},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{common::PaginatedResults, torrent::TorrentHierarchyLite};
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
 pub struct GetTopTorrentsQuery {
@@ -28,10 +25,7 @@ pub struct GetTopTorrentsQuery {
         (status = 200, description = "Top torrents found (and their title/edition group), sorted by amount of users who seeded at some point in time", body=PaginatedResults<TorrentHierarchyLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    query: Query<GetTopTorrentsQuery>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(query: Query<GetTopTorrentsQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let search_results = arc
         .pool
         .find_top_torrents(&query.period, query.amount)

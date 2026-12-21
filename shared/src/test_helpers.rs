@@ -19,7 +19,6 @@ pub fn example_configuration_unknown_keys<T: DeserializeOwned>(
             ("ARCADIA_DATABASE__USER", "arcadia"),
             ("ARCADIA_DATABASE__PASSWORD", "password"),
             ("ARCADIA_DATABASE__NAME", "arcadia"),
-            ("ARCADIA_REDIS__PASSWORD", "password"),
             ("ARCADIA_API__JWT_SECRET", &secret),
             ("ARCADIA_TRACKER__API_KEY", &secret),
         ]

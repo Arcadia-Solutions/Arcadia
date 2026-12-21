@@ -9,7 +9,6 @@ use arcadia_storage::{
         site_highlight::{CreateSiteHighlight, SiteHighlight},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -26,9 +25,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the site highlight", body=SiteHighlight),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     payload: Json<CreateSiteHighlight>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

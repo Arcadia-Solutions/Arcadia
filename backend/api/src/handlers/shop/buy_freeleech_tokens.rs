@@ -7,7 +7,6 @@ use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
     models::arcadia_settings::AvailableShopItem,
     models::shop::{BuyFreeleechTokensRequest, FreeleechTokenDiscountTier},
-    redis::RedisPoolInterface,
     services::shop_service::calculate_freeleech_tokens_price,
     validation::Validate,
 };
@@ -26,10 +25,10 @@ use arcadia_storage::{
         (status = 409, description = "Not enough bonus points"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     request: Json<BuyFreeleechTokensRequest>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     request.validate()?;
 

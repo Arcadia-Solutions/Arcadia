@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        user::UserPermission,
-        user_application::{UserApplicationHierarchy, UserApplicationStatus},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    user::UserPermission,
+    user_application::{UserApplicationHierarchy, UserApplicationStatus},
 };
 use serde::{Deserialize, Serialize};
 
@@ -37,8 +34,8 @@ pub struct GetUserApplicationsQuery {
         (status = 403, description = "Forbidden - Only staff members can view user applications")
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     user: Authdata,
     query: Query<GetUserApplicationsQuery>,
     req: HttpRequest,

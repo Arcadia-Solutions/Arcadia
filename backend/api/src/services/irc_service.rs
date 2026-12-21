@@ -1,6 +1,5 @@
 use crate::Arcadia;
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 use rand::RngExt;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
@@ -35,7 +34,7 @@ pub fn generate_irc_password() -> String {
 }
 
 impl IrcService {
-    pub fn new<R: RedisPoolInterface>(arcadia: &Arcadia<R>) -> Result<Self> {
+    pub fn new(arcadia: &Arcadia) -> Result<Self> {
         let api_url = arcadia.ergo.api_url.as_ref().ok_or_else(|| {
             Error::IrcConfigurationError("ergo.api_url not configured".to_string())
         })?;

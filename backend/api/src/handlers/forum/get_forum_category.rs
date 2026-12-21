@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        forum::{ForumCategoryEnriched, ForumItemId},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    forum::{ForumCategoryEnriched, ForumItemId},
+    user::UserPermission,
 };
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -32,9 +29,9 @@ pub struct GetForumCategoryQuery {
         (status = 200, description = "Returns the forum category, to edit it", body=ForumCategoryEnriched),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetForumCategoryQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

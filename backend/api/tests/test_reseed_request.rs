@@ -1,10 +1,9 @@
-use crate::{common, mocks};
+use crate::common;
 
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::connection_pool::ConnectionPool;
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{TestUser, auth_header};
@@ -58,11 +57,8 @@ async fn total_rows(pool: &PgPool) -> i64 {
 ))]
 async fn reseed_request_notifies_past_seeders_and_snatchers(pool: PgPool) {
     set_up_dead_torrent(&pool).await;
-    let service = common::create_test_app(
-        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
-    )
-    .await;
+    let service =
+        common::create_test_app(Arc::new(ConnectionPool::with_pg_pool(pool.clone()))).await;
     let user = common::login_as(&service, TestUser::RequestReseed).await;
 
     let req = test::TestRequest::post()
@@ -146,7 +142,6 @@ async fn reseed_request_rejected_when_requester_was_only_contributor(pool: PgPoo
 
     let (service, user) = common::create_test_app_and_login(
         Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
         TestUser::RequestReseed,
     )
     .await;
@@ -168,11 +163,8 @@ async fn reseed_request_rejected_when_requester_was_only_contributor(pool: PgPoo
 ))]
 async fn reseed_request_rejected_when_same_user_already_requested(pool: PgPool) {
     set_up_dead_torrent(&pool).await;
-    let service = common::create_test_app(
-        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
-    )
-    .await;
+    let service =
+        common::create_test_app(Arc::new(ConnectionPool::with_pg_pool(pool.clone()))).await;
     let user = common::login_as(&service, TestUser::RequestReseed).await;
 
     let send = || {
@@ -233,7 +225,6 @@ async fn reseed_request_rejected_when_torrent_has_seeders(pool: PgPool) {
         .unwrap();
     let (service, user) = common::create_test_app_and_login(
         Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
         TestUser::RequestReseed,
     )
     .await;
@@ -264,7 +255,6 @@ async fn reseed_request_rejected_when_not_dead_long_enough(pool: PgPool) {
     .unwrap();
     let (service, user) = common::create_test_app_and_login(
         Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
         TestUser::RequestReseed,
     )
     .await;
@@ -288,7 +278,6 @@ async fn reseed_request_rejected_when_never_seeded(pool: PgPool) {
     // no torrent_activities rows at all, the torrent has no seeders
     let (service, user) = common::create_test_app_and_login(
         Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
         TestUser::RequestReseed,
     )
     .await;
@@ -312,7 +301,6 @@ async fn reseed_request_forbidden_without_permission(pool: PgPool) {
     set_up_dead_torrent(&pool).await;
     let (service, user) = common::create_test_app_and_login(
         Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
-        MockRedisPool::default(),
         TestUser::Standard,
     )
     .await;

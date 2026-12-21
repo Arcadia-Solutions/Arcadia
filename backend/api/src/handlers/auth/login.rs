@@ -1,10 +1,7 @@
 use crate::{Arcadia, services::auth_service::verify_two_factor_authentication_code};
 use actix_web::{HttpResponse, web};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::user::{Login, LoginResponse},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user::{Login, LoginResponse};
 use chrono::prelude::Utc;
 
 #[utoipa::path(
@@ -17,10 +14,7 @@ use chrono::prelude::Utc;
         (status = 428, description = "The user enabled two factor authentication and no code was sent"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: web::Data<Arcadia<R>>,
-    user_login: web::Json<Login>,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: web::Data<Arcadia>, user_login: web::Json<Login>) -> Result<HttpResponse> {
     // taken before the checks, so a 2FA change invalidating the sessions while they run also
     // invalidates this one
     let issued_at = Utc::now();

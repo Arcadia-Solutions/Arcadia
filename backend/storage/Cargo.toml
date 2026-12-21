@@ -17,10 +17,6 @@ cambia-core.workspace = true
 chrono = { workspace = true, default-features = true, features = ["serde"] }
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork", "json"] }
 ipnetwork = { workspace = true, features = ["serde"] }
-thiserror = { workspace = true, default-features = true }
-redis = { workspace = true, features = ["tokio-comp"] }
-deadpool = { workspace = true, features = ["rt_tokio_1"] }
-deadpool-redis = { workspace = true, features = ["rt_tokio_1"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["preserve_order"] }
 sha2.workspace = true

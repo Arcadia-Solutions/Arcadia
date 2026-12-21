@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[utoipa::path(
     delete,
@@ -21,9 +21,9 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
         (status = 200, description = "Successfully deleted the comment"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     path: Path<i64>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

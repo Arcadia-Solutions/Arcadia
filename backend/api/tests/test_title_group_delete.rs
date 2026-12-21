@@ -1,23 +1,17 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use common::{auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_deletable_title_group"))]
 async fn test_user_with_permission_can_delete_title_group_without_torrents(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteTitleGroup).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/title-groups?title_group_id=3")
@@ -35,12 +29,7 @@ async fn test_user_with_permission_can_delete_title_group_without_torrents(pool:
 #[sqlx::test(fixtures("with_test_users", "with_deletable_title_group"))]
 async fn test_user_with_permission_can_delete_title_group_with_only_deleted_torrents(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteTitleGroup).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/title-groups?title_group_id=4")
@@ -63,12 +52,7 @@ async fn test_user_with_permission_can_delete_title_group_with_only_deleted_torr
 ))]
 async fn test_cannot_delete_title_group_with_undeleted_torrents(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteTitleGroup).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/title-groups?title_group_id=1")
@@ -86,8 +70,7 @@ async fn test_cannot_delete_title_group_with_undeleted_torrents(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_deletable_title_group"))]
 async fn test_user_without_permission_cannot_delete_title_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/title-groups?title_group_id=3")
@@ -105,12 +88,7 @@ async fn test_user_without_permission_cannot_delete_title_group(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_deletable_title_group"))]
 async fn test_deleting_title_group_decrements_artist_counters(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteTitleGroup).await;
 
     // Artist 2 starts with title_groups_amount=1, edition_groups_amount=2, torrents_amount=0
     let artist_before = pool.find_artist_by_id(2).await.unwrap();

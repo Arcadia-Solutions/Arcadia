@@ -20,49 +20,48 @@ pub mod remove_subscription_title_group_comments;
 pub mod remove_subscription_title_group_torrents;
 pub mod remove_subscription_torrent_request_comments;
 use actix_web::web::{ServiceConfig, delete, get, post, resource};
-use arcadia_storage::redis::RedisPoolInterface;
 
-pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
+pub fn config(cfg: &mut ServiceConfig) {
     cfg.service(
         resource("/forum-sub-category-threads")
-            .route(get().to(self::get_subscription_forum_sub_category_threads::exec::<R>))
-            .route(post().to(self::create_subscription_forum_sub_category_threads::exec::<R>))
-            .route(delete().to(self::remove_subscription_forum_sub_category_threads::exec::<R>)),
+            .route(get().to(self::get_subscription_forum_sub_category_threads::exec))
+            .route(post().to(self::create_subscription_forum_sub_category_threads::exec))
+            .route(delete().to(self::remove_subscription_forum_sub_category_threads::exec)),
     );
     cfg.service(
         resource("/forum-thread-posts")
-            .route(get().to(self::get_subscription_forum_thread_posts::exec::<R>))
-            .route(post().to(self::create_subscription_forum_thread_posts::exec::<R>))
-            .route(delete().to(self::remove_subscription_forum_thread_posts::exec::<R>)),
+            .route(get().to(self::get_subscription_forum_thread_posts::exec))
+            .route(post().to(self::create_subscription_forum_thread_posts::exec))
+            .route(delete().to(self::remove_subscription_forum_thread_posts::exec)),
     );
     cfg.service(
         resource("/title-group-torrents")
-            .route(get().to(self::get_subscription_title_group_torrents::exec::<R>))
-            .route(post().to(self::create_subscription_title_group_torrents::exec::<R>))
-            .route(delete().to(self::remove_subscription_title_group_torrents::exec::<R>)),
+            .route(get().to(self::get_subscription_title_group_torrents::exec))
+            .route(post().to(self::create_subscription_title_group_torrents::exec))
+            .route(delete().to(self::remove_subscription_title_group_torrents::exec)),
     );
     cfg.service(
         resource("/title-group-comments")
-            .route(get().to(self::get_subscription_title_group_comments::exec::<R>))
-            .route(post().to(self::create_subscription_title_group_comments::exec::<R>))
-            .route(delete().to(self::remove_subscription_title_group_comments::exec::<R>)),
+            .route(get().to(self::get_subscription_title_group_comments::exec))
+            .route(post().to(self::create_subscription_title_group_comments::exec))
+            .route(delete().to(self::remove_subscription_title_group_comments::exec)),
     );
     cfg.service(
         resource("/artist-title-groups")
-            .route(get().to(self::get_subscription_artist_title_groups::exec::<R>))
-            .route(post().to(self::create_subscription_artist_title_groups::exec::<R>))
-            .route(delete().to(self::remove_subscription_artist_title_groups::exec::<R>)),
+            .route(get().to(self::get_subscription_artist_title_groups::exec))
+            .route(post().to(self::create_subscription_artist_title_groups::exec))
+            .route(delete().to(self::remove_subscription_artist_title_groups::exec)),
     );
     cfg.service(
         resource("/collages")
-            .route(get().to(self::get_subscription_collages::exec::<R>))
-            .route(post().to(self::create_subscription_collages::exec::<R>))
-            .route(delete().to(self::remove_subscription_collages::exec::<R>)),
+            .route(get().to(self::get_subscription_collages::exec))
+            .route(post().to(self::create_subscription_collages::exec))
+            .route(delete().to(self::remove_subscription_collages::exec)),
     );
     cfg.service(
         resource("/torrent-request-comments")
-            .route(get().to(self::get_subscription_torrent_request_comments::exec::<R>))
-            .route(post().to(self::create_subscription_torrent_request_comments::exec::<R>))
-            .route(delete().to(self::remove_subscription_torrent_request_comments::exec::<R>)),
+            .route(get().to(self::get_subscription_torrent_request_comments::exec))
+            .route(post().to(self::create_subscription_torrent_request_comments::exec))
+            .route(delete().to(self::remove_subscription_torrent_request_comments::exec)),
     );
 }

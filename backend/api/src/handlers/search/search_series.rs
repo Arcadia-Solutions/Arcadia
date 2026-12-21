@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::series::{SearchSeriesQuery, SeriesSearchResponse},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::series::{SearchSeriesQuery, SeriesSearchResponse};
 
 #[utoipa::path(
     get,
@@ -20,10 +17,7 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the series and some data about them", body=SeriesSearchResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    query: Query<SearchSeriesQuery>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(query: Query<SearchSeriesQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let series = arc.pool.search_series(&query).await?;
 
     Ok(HttpResponse::Ok().json(series))

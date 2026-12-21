@@ -1,6 +1,6 @@
 # Reads a key of a top level section of the configuration file, e.g. `config_value database user`.
 #
-# Meant to be sourced, not executed. It exists because the db and redis images only read
+# Meant to be sourced, not executed. It exists because the db image only reads
 # environment variables, and sqlx-cli only reads DATABASE_URL: they cannot be handed the
 # configuration file the services read.
 #

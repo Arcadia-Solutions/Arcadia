@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{emoji::ReorderEmojis, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{emoji::ReorderEmojis, user::UserPermission};
 
 #[utoipa::path(
     put,
@@ -21,9 +18,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully reordered the emojis"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     reorder: Json<ReorderEmojis>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

@@ -6,13 +6,10 @@ use arcadia_storage::utils::compute_diff;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        torrent::{EditedTorrent, Torrent, TrumpableNotification},
-        user::UserPermission,
-        user_edit_change_log::NewUserEditChangeLog,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    torrent::{EditedTorrent, Torrent, TrumpableNotification},
+    user::UserPermission,
+    user_edit_change_log::NewUserEditChangeLog,
 };
 
 #[utoipa::path(
@@ -28,9 +25,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully edited the torrent", body=Torrent),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EditedTorrent>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
 ) -> Result<HttpResponse> {

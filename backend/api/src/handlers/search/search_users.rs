@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        user::{SearchUsersQuery, UserPermission, UserSearchResult},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    user::{SearchUsersQuery, UserPermission, UserSearchResult},
 };
 
 #[utoipa::path(
@@ -25,10 +22,10 @@ use arcadia_storage::{
         (status = 200, description = "Successfully searched users", body=PaginatedResults<UserSearchResult>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     body: Json<SearchUsersQuery>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     let query = body.into_inner();

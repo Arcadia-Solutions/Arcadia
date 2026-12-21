@@ -5,12 +5,9 @@ use reqwest::Method;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        torrent::{Torrent, UploadedTorrent},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    torrent::{Torrent, UploadedTorrent},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully uploaded the torrent", body=Torrent),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: MultipartForm<UploadedTorrent>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
 ) -> Result<HttpResponse> {

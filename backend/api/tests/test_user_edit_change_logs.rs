@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -6,15 +6,13 @@ use arcadia_storage::{
     models::{common::PaginatedResults, user_edit_change_log::UserEditChangeLogResult},
 };
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_without_permission_cannot_search_user_edit_change_logs(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -28,12 +26,7 @@ async fn test_user_without_permission_cannot_search_user_edit_change_logs(pool: 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_with_permission_can_search_user_edit_change_logs(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUserEditChangeLogs,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUserEditChangeLogs).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -51,12 +44,7 @@ async fn test_user_with_permission_can_search_user_edit_change_logs(pool: PgPool
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_filters_by_user_id(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUserEditChangeLogs,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUserEditChangeLogs).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -70,12 +58,7 @@ async fn test_search_filters_by_user_id(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_filters_by_item_type(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUserEditChangeLogs,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUserEditChangeLogs).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -89,12 +72,7 @@ async fn test_search_filters_by_item_type(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_edit_change_logs"))]
 async fn test_search_sorts_by_item_type(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUserEditChangeLogs,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUserEditChangeLogs).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -114,8 +92,7 @@ async fn test_search_sorts_by_item_type(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_without_permission_cannot_delete_user_edit_change_log(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -129,12 +106,8 @@ async fn test_user_without_permission_cannot_delete_user_edit_change_log(pool: P
 #[sqlx::test(fixtures("with_test_users", "with_test_user_edit_change_logs"))]
 async fn test_user_with_permission_can_delete_user_edit_change_log(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteUserEditChangeLog,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteUserEditChangeLog).await;
 
     // Delete a specific change log entry
     let req = test::TestRequest::delete()
@@ -164,8 +137,7 @@ async fn test_user_with_permission_can_delete_user_edit_change_log(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_without_permission_cannot_delete_all_user_edit_change_logs(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -179,12 +151,8 @@ async fn test_user_without_permission_cannot_delete_all_user_edit_change_logs(po
 #[sqlx::test(fixtures("with_test_users", "with_test_user_edit_change_logs"))]
 async fn test_user_with_permission_can_delete_all_user_edit_change_logs(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteUserEditChangeLog,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteUserEditChangeLog).await;
 
     // Delete all change log entries
     let req = test::TestRequest::delete()

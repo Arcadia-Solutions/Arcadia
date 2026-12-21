@@ -4,9 +4,8 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{user::UserPermission, user_edit_change_log::DeleteUserEditChangeLogQuery},
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    user::UserPermission, user_edit_change_log::DeleteUserEditChangeLogQuery,
 };
 
 #[utoipa::path(
@@ -22,8 +21,8 @@ use arcadia_storage::{
         ("bearer" = [])
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     user: Authdata,
     query: Query<DeleteUserEditChangeLogQuery>,
     req: HttpRequest,

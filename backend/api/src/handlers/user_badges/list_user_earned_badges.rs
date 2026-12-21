@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user_badge::UserEarnedBadges, redis::RedisPoolInterface};
+use arcadia_storage::models::user_badge::UserEarnedBadges;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -24,9 +24,9 @@ pub struct ListUserEarnedBadgesQuery {
         (status = 200, description = "The user and every badge earned by the user, most recently earned first", body=UserEarnedBadges),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<ListUserEarnedBadgesQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     _user: Authdata,
 ) -> Result<HttpResponse> {
     let user = arc.pool.find_user_lite(query.user_id).await?;

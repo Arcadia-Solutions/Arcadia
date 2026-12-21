@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use std::sync::Arc;
 
@@ -11,7 +11,6 @@ use arcadia_storage::{
         torrent_request::{TorrentRequestUnfillHierarchy, TorrentRequestWithTitleGroupLite},
     },
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{TestUser, auth_header, read_body_json_data};
@@ -23,8 +22,7 @@ use crate::common::{TestUser, auth_header, read_body_json_data};
 ))]
 async fn test_search_torrent_requests(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -61,8 +59,7 @@ async fn test_search_torrent_requests(pool: PgPool) {
 ))]
 async fn test_fill_torrent_request_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -87,8 +84,7 @@ async fn test_fill_torrent_request_success(pool: PgPool) {
 ))]
 async fn test_fill_torrent_request_already_filled(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Fill the request first
     let req = test::TestRequest::post()
@@ -113,8 +109,7 @@ async fn test_fill_torrent_request_already_filled(pool: PgPool) {
 ))]
 async fn test_fill_torrent_request_wrong_title_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // torrent_id=2 is in title_group 2, but request is for title_group 1
     let req = test::TestRequest::post()
@@ -139,8 +134,7 @@ async fn test_fill_torrent_request_wrong_title_group(pool: PgPool) {
 ))]
 async fn test_fill_torrent_request_not_matching_criteria(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // torrent_id=1 is a Vinyl release, but request 2 asks for a CD
     let req = test::TestRequest::post()
@@ -165,8 +159,7 @@ async fn test_fill_torrent_request_not_matching_criteria(pool: PgPool) {
 ))]
 async fn test_fill_torrent_request_requiring_a_log_with_a_torrent_without_one(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // torrent_id=1 matches request 3 apart from its missing log
     let req = test::TestRequest::post()
@@ -189,12 +182,9 @@ async fn test_fill_torrent_request_requiring_a_log_with_a_torrent_without_one(po
 ))]
 async fn test_staff_can_delete_torrent_request_comment(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTorrentRequestComment,
-    )
-    .await;
+    let (service, staff) =
+        common::create_test_app_and_login(pool.clone(), TestUser::DeleteTorrentRequestComment)
+            .await;
 
     let created_comment = pool
         .create_torrent_request_comment(1, 100, "This request looks interesting")
@@ -232,12 +222,7 @@ async fn test_staff_can_delete_torrent_request_comment(pool: PgPool) {
 ))]
 async fn test_author_without_permission_cannot_delete_torrent_request_comment(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = common::create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // The comment is created by the logged in user (user_basic)
     let created_comment = pool
@@ -264,8 +249,7 @@ async fn test_author_without_permission_cannot_delete_torrent_request_comment(po
 ))]
 async fn test_author_can_delete_torrent_request_without_other_voters(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -302,8 +286,7 @@ async fn test_author_can_delete_torrent_request_without_other_voters(pool: PgPoo
 ))]
 async fn test_author_cannot_delete_torrent_request_with_other_voters(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -326,12 +309,8 @@ async fn test_author_cannot_delete_torrent_request_with_other_voters(pool: PgPoo
 ))]
 async fn test_staff_can_delete_torrent_request_and_refund_the_bounty(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTorrentRequest,
-    )
-    .await;
+    let (service, staff) =
+        common::create_test_app_and_login(pool.clone(), TestUser::DeleteTorrentRequest).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&staff.token))
@@ -360,12 +339,8 @@ async fn test_staff_can_delete_torrent_request_and_refund_the_bounty(pool: PgPoo
 ))]
 async fn test_staff_can_delete_torrent_request_without_refunding_the_bounty(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTorrentRequest,
-    )
-    .await;
+    let (service, staff) =
+        common::create_test_app_and_login(pool.clone(), TestUser::DeleteTorrentRequest).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&staff.token))
@@ -392,12 +367,8 @@ async fn test_staff_can_delete_torrent_request_without_refunding_the_bounty(pool
 ))]
 async fn test_filled_torrent_request_cannot_be_deleted(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTorrentRequest,
-    )
-    .await;
+    let (service, staff) =
+        common::create_test_app_and_login(pool.clone(), TestUser::DeleteTorrentRequest).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&staff.token))
@@ -421,8 +392,7 @@ async fn test_filled_torrent_request_cannot_be_deleted(pool: PgPool) {
 ))]
 async fn test_torrent_request_title_group_is_locked_once_voted_on_or_filled(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edit_request = |torrent_request_id: i64| {
         test::TestRequest::put()
@@ -473,8 +443,7 @@ async fn test_torrent_request_title_group_is_locked_once_voted_on_or_filled(pool
 ))]
 async fn test_torrent_request_vote_with_negative_bounty_is_refused(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -506,12 +475,8 @@ fn unfill_request(token: &str, reason: &str) -> actix_http::Request {
 ))]
 async fn test_author_can_unfill_torrent_request_and_bounty_is_taken_back(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, author) =
+        common::create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let filler_before = pool.find_user_with_id(101).await.unwrap();
     let uploader_before = pool.find_user_with_id(1).await.unwrap();
 
@@ -554,9 +519,7 @@ async fn test_author_can_unfill_torrent_request_and_bounty_is_taken_back(pool: P
 ))]
 async fn test_filler_without_permission_cannot_unfill_torrent_request(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, filler) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+    let (service, filler) = common::create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     let resp = test::call_service(&service, unfill_request(&filler.token, "Wrong edition")).await;
     assert_eq!(resp.status(), StatusCode::FORBIDDEN);
@@ -571,12 +534,8 @@ async fn test_filler_without_permission_cannot_unfill_torrent_request(pool: PgPo
 ))]
 async fn test_staff_can_unfill_torrent_request_and_see_the_unfills(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = common::create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageUnfilledRequests,
-    )
-    .await;
+    let (service, staff) =
+        common::create_test_app_and_login(pool, TestUser::ManageUnfilledRequests).await;
 
     let resp = test::call_service(&service, unfill_request(&staff.token, "  ")).await;
     assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
@@ -606,8 +565,7 @@ async fn test_staff_can_unfill_torrent_request_and_see_the_unfills(pool: PgPool)
 ))]
 async fn test_cannot_vote_on_filled_torrent_request(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -631,12 +589,8 @@ async fn test_cannot_vote_on_filled_torrent_request(pool: PgPool) {
 ))]
 async fn test_filler_is_notified_when_their_fill_is_undone(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, author) =
+        common::create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let resp = test::call_service(&service, unfill_request(&author.token, "Wrong edition")).await;
     assert_eq!(resp.status(), StatusCode::OK);

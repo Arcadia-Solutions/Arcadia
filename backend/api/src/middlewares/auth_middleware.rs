@@ -13,10 +13,7 @@ use actix_web::{
     web::Data,
 };
 use actix_web_httpauth::extractors::bearer::BearerAuth;
-use arcadia_storage::{
-    models::user::{Claims, TokenType},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user::{Claims, TokenType};
 use futures_util::future::{Ready, err, ok};
 use jsonwebtoken::{DecodingKey, Validation, decode, errors::ErrorKind};
 
@@ -50,7 +47,7 @@ pub fn routed_path(req: &ServiceRequest) -> &str {
     req.match_info().as_str()
 }
 
-pub async fn authenticate_user<R: RedisPoolInterface + 'static>(
+pub async fn authenticate_user(
     req: ServiceRequest,
     bearer: Option<BearerAuth>,
 ) -> std::result::Result<ServiceRequest, (actix_web::Error, ServiceRequest)> {
@@ -61,7 +58,7 @@ pub async fn authenticate_user<R: RedisPoolInterface + 'static>(
 
     #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let arc = req
-        .app_data::<Data<Arcadia<R>>>()
+        .app_data::<Data<Arcadia>>()
         .expect("app data set")
         .clone();
     let rate_limit = arc.rate_limit_policy.as_deref().and_then(|policy| {
@@ -77,10 +74,10 @@ pub async fn authenticate_user<R: RedisPoolInterface + 'static>(
 
     // it is a request from a user
     let result = if let Some(bearer) = bearer {
-        validate_bearer_auth::<R>(req, bearer).await
+        validate_bearer_auth(req, bearer).await
     } else if let Some(api_key) = req.headers().get("api-key") {
         match api_key.to_str().map(str::to_owned) {
-            Ok(api_key) => validate_user_api_key::<R>(req, &api_key).await,
+            Ok(api_key) => validate_user_api_key(req, &api_key).await,
             Err(_) => Err((ErrorUnauthorized("malformed API key"), req)),
         }
     } else {
@@ -115,10 +112,7 @@ fn rate_limit_exceeded(retry_after_seconds: u64) -> Error {
     .into()
 }
 
-fn validate_token<R: RedisPoolInterface + 'static>(
-    token: &str,
-    arc: &Data<Arcadia<R>>,
-) -> Result<i32, Error> {
+fn validate_token(token: &str, arc: &Data<Arcadia>) -> Result<i32, Error> {
     let decoding_key = DecodingKey::from_secret(arc.api.jwt_secret.as_ref());
     let mut validation = Validation::default();
     // the in-memory invalidations are only kept for the longest lifetime of a token, a leeway
@@ -148,14 +142,14 @@ fn validate_token<R: RedisPoolInterface + 'static>(
     Ok(user_id)
 }
 
-async fn validate_bearer_auth<R: RedisPoolInterface + 'static>(
+async fn validate_bearer_auth(
     req: ServiceRequest,
     bearer: BearerAuth,
 ) -> std::result::Result<ServiceRequest, (actix_web::Error, ServiceRequest)> {
     #[expect(clippy::expect_used, reason = "registered on the app at startup")]
-    let arc = req.app_data::<Data<Arcadia<R>>>().expect("app data set");
+    let arc = req.app_data::<Data<Arcadia>>().expect("app data set");
 
-    let user_id = match validate_token::<R>(bearer.token(), arc) {
+    let user_id = match validate_token(bearer.token(), arc) {
         Ok(user_id) => user_id,
         Err(e) => return Err((e, req)),
     };
@@ -168,12 +162,12 @@ async fn validate_bearer_auth<R: RedisPoolInterface + 'static>(
     Ok(req)
 }
 
-async fn validate_user_api_key<R: RedisPoolInterface + 'static>(
+async fn validate_user_api_key(
     req: ServiceRequest,
     api_key: &str,
 ) -> std::result::Result<ServiceRequest, (actix_web::Error, ServiceRequest)> {
     #[expect(clippy::expect_used, reason = "registered on the app at startup")]
-    let arc = req.app_data::<Data<Arcadia<R>>>().expect("app data set");
+    let arc = req.app_data::<Data<Arcadia>>().expect("app data set");
 
     let (user_id, scopes) = match arc.pool.find_user_id_and_scopes_with_api_key(api_key).await {
         Ok(user_id_and_scopes) => user_id_and_scopes,

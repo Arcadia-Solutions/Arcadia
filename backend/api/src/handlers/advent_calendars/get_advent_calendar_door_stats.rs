@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Path, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        advent_calendar::{AdventCalendarDoorStats, AdventCalendarDoorStatsQuery},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    advent_calendar::{AdventCalendarDoorStats, AdventCalendarDoorStatsQuery},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -28,10 +25,10 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the door stats", body=AdventCalendarDoorStats),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     path: Path<i32>,
     query: Query<AdventCalendarDoorStatsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

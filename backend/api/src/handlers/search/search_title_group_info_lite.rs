@@ -2,10 +2,7 @@ use actix_web::{
     HttpResponse,
     web::{Data, Query},
 };
-use arcadia_storage::{
-    models::title_group::{ContentType, TitleGroupLite},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::title_group::{ContentType, TitleGroupLite};
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -28,8 +25,8 @@ pub struct SearchTitleGroupLiteQuery {
         (status = 200, description = "Returns title groups with their name containing the provided string. Searches in title group names and series names. Returns up to 5 matches for regular searches, or up to 50 matches when a series name matches (to show all seasons)", body=Vec<TitleGroupLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<SearchTitleGroupLiteQuery>,
 ) -> Result<HttpResponse> {
     let title_groups = arc

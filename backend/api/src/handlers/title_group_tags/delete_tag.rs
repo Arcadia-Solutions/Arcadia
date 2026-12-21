@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{title_group_tag::DeleteTitleGroupTagRequest, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{title_group_tag::DeleteTitleGroupTagRequest, user::UserPermission};
 use serde_json::json;
 
 #[utoipa::path(
@@ -22,9 +19,9 @@ use serde_json::json;
         (status = 200, description = "Successfully deleted the title group tag"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     request: Json<DeleteTitleGroupTagRequest>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

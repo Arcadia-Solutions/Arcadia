@@ -51,7 +51,7 @@ echo 'DATABASE_URL=postgresql://arcadia:password@localhost:5432/arcadia' >> .env
 ```
 
 If you are running the database with Docker, port 5432 is not exposed to the host by default.
-See the [database port mapping overrides](compose-override.md#2-expose-internal-databaseredis-ports-for-host-debugging-development)
+See the [database port mapping overrides](compose-override.md#2-development-setup-exposing-ports-for-host-debugging)
 to expose it with `compose.override.yml`.
 
 Docker builds don't need it, they build with `SQLX_OFFLINE=true` against the committed `.sqlx`

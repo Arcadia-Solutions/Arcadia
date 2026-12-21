@@ -7,7 +7,6 @@ use arcadia_common::error::Result;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::subscription::CollageSubscription;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
-use arcadia_storage::redis::RedisPoolInterface;
 #[utoipa::path(
     get,
     operation_id = "Get collage subscriptions",
@@ -25,9 +24,9 @@ use arcadia_storage::redis::RedisPoolInterface;
         ),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchSubscriptionsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let results = arc

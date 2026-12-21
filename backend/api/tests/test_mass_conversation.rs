@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -12,7 +12,6 @@ use arcadia_storage::models::user::{Login, LoginResponse};
 use common::auth_header;
 use common::create_test_app_and_login;
 use common::{call_and_read_body_json, call_and_read_body_json_with_status};
-use mocks::mock_redis::MockRedisPool;
 use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -20,8 +19,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_mass_conversation_without_permission_is_forbidden(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/conversations/mass")
@@ -40,8 +38,7 @@ async fn test_mass_conversation_without_permission_is_forbidden(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_mass_conversation_sends_to_every_matching_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SendMassPm).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SendMassPm).await;
 
     // alice_smith and alice_wonder match, so the message must reach both of them.
     let req = test::TestRequest::post()
@@ -62,8 +59,7 @@ async fn test_mass_conversation_sends_to_every_matching_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_mass_conversation_replaces_username_placeholder(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, sender) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SendMassPm).await;
+    let (service, sender) = create_test_app_and_login(pool, TestUser::SendMassPm).await;
 
     let req = test::TestRequest::post()
         .uri("/api/conversations/mass")
@@ -118,12 +114,8 @@ async fn test_mass_conversation_replaces_username_placeholder(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_users_with_permissions"))]
 async fn test_mass_conversation_only_reaches_the_users_matching_the_permissions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SendMassPmWithPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SendMassPmWithPermissions).await;
 
     // perm_download and perm_both may download torrents, perm_upload may not.
     let req = test::TestRequest::post()

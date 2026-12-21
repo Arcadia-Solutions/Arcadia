@@ -1,11 +1,8 @@
-use crate::mocks;
-
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{connection_pool::ConnectionPool, models::user_stats::UserStatsResponse};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{
@@ -14,8 +11,7 @@ use crate::common::{
 
 async fn get_stats(pool: PgPool, query: &str) -> UserStatsResponse {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let request = test::TestRequest::get()
         .uri(&format!("/api/stats/users?{query}"))

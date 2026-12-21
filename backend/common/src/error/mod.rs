@@ -709,9 +709,6 @@ pub enum Error {
     #[error("{0}")]
     ExternalSourcePluginMessage(String),
 
-    #[error("redis error '{0}'")]
-    RedisError(String),
-
     #[error("serde error")]
     SerdeError(#[from] serde_json::Error),
 

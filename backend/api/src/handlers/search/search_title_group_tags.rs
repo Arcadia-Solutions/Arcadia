@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        title_group_tag::{SearchTitleGroupTagsQuery, TitleGroupTagEnriched},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    title_group_tag::{SearchTitleGroupTagsQuery, TitleGroupTagEnriched},
 };
 
 #[utoipa::path(
@@ -25,9 +22,9 @@ use arcadia_storage::{
         (status = 200, description = "List of matching tags with their names and synonyms", body=PaginatedResults<TitleGroupTagEnriched>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchTitleGroupTagsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let results = arc.pool.search_title_group_tags(&query).await?;
 

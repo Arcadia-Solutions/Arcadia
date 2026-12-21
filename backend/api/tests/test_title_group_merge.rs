@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -6,7 +6,6 @@ use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::{artist::ArtistRole, entity::EntityRole};
 use common::{auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::borrow::Borrow;
 use std::sync::Arc;
@@ -14,12 +13,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users", "with_merge_title_groups"))]
 async fn test_merge_title_groups_moves_all_related_data(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::MergeTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::MergeTitleGroup).await;
 
     let pg_pool: &PgPool = (*pool).borrow();
 
@@ -194,12 +188,7 @@ async fn test_merge_title_groups_moves_all_related_data(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_merge_title_groups"))]
 async fn test_cannot_merge_title_groups_with_different_content_types(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::MergeTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::MergeTitleGroup).await;
 
     // Title group 10 is 'music', title group 12 is 'software'
     let req = test::TestRequest::post()
@@ -221,12 +210,7 @@ async fn test_cannot_merge_title_groups_with_different_content_types(pool: PgPoo
 #[sqlx::test(fixtures("with_test_users", "with_merge_title_groups"))]
 async fn test_merge_title_groups_keeps_most_recent_rating_per_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::MergeTitleGroup,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::MergeTitleGroup).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-groups/merge?source_title_group_id=10&target_title_group_id=11")

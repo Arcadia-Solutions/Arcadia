@@ -1,23 +1,18 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::UserPermission};
 use common::{
     TestUser, auth_header, call_and_read_body_json, create_test_app, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_get_user_permissions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SetAndViewUserPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SetAndViewUserPermissions).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -37,8 +32,7 @@ async fn test_staff_can_get_user_permissions(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_regular_user_cannot_get_user_permissions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -52,7 +46,7 @@ async fn test_regular_user_cannot_get_user_permissions(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_user_permissions_requires_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/users/100/permissions")
@@ -65,12 +59,8 @@ async fn test_get_user_permissions_requires_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_nonexistent_user_permissions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SetAndViewUserPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SetAndViewUserPermissions).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))

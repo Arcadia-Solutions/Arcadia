@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::conversation::{ConversationMessage, UserCreatedConversationMessage},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::conversation::{ConversationMessage, UserCreatedConversationMessage};
 
 #[utoipa::path(
     post,
@@ -21,9 +18,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the conversation's message", body=ConversationMessage),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     message: Json<UserCreatedConversationMessage>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let message = arc

@@ -1,18 +1,16 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test::TestRequest};
 use arcadia_api::handlers::users::reset_passkey::ResetPasskeyResponse;
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::UserCreatedUserWarning};
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reset_passkey_replaces_the_stored_passkey(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let previous_passkey = pool
         .find_user_by_username("user_basic")
         .await
@@ -39,8 +37,7 @@ async fn test_reset_passkey_replaces_the_stored_passkey(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_banned_user_cannot_reset_passkey(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let previous_passkey = pool
         .find_user_by_username("user_basic")
         .await

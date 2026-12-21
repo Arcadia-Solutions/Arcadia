@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{ip_check::IpCheck, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{ip_check::IpCheck, user::UserPermission};
 
 #[utoipa::path(
     put,
@@ -24,11 +21,11 @@ use arcadia_storage::{
         (status = 403, description = "Insufficient permissions"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     user_id: Path<i32>,
     check: Json<IpCheck>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.pool

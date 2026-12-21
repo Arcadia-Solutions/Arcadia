@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        artist::{ArtistSearchResult, SearchArtistsQuery},
-        common::PaginatedResults,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    artist::{ArtistSearchResult, SearchArtistsQuery},
+    common::PaginatedResults,
 };
 
 #[utoipa::path(
@@ -23,10 +20,7 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the artists", body = PaginatedResults<ArtistSearchResult>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    query: Query<SearchArtistsQuery>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(query: Query<SearchArtistsQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let artists = arc.pool.search_artists(&query).await?;
     Ok(HttpResponse::Ok().json(artists))
 }

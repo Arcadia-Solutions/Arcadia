@@ -10,7 +10,6 @@ use actix_web::{
 };
 use arcadia_storage::models::arcadia_settings::HttpMethod;
 use arcadia_storage::models::bonus_points_log::BonusPointsLogAction;
-use arcadia_storage::redis::RedisPoolInterface;
 use rand::RngExt as _;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -22,14 +21,14 @@ pub enum SideEffect {
     BonusPoints { amount: i64 },
 }
 
-pub async fn side_effects_middleware<R: RedisPoolInterface + 'static>(
+pub async fn side_effects_middleware(
     req: ServiceRequest,
     next: Next<impl MessageBody + 'static>,
 ) -> Result<ServiceResponse<BoxBody>, actix_web::Error> {
     let user_id = req.extensions().get::<Authdata>().map(|a| a.sub);
     let method = http_method(req.method());
     let path = req.path().to_owned();
-    let arc = req.app_data::<Data<Arcadia<R>>>().cloned();
+    let arc = req.app_data::<Data<Arcadia>>().cloned();
 
     let response = next.call(req).await?;
 
@@ -73,11 +72,11 @@ fn is_json_response<B>(response: &ServiceResponse<B>) -> bool {
         .is_some_and(|content_type| content_type.contains("application/json"))
 }
 
-async fn compute_side_effects<R: RedisPoolInterface + 'static>(
+async fn compute_side_effects(
     user_id: Option<i32>,
     method: Option<&HttpMethod>,
     path: &str,
-    arc: Option<&Arcadia<R>>,
+    arc: Option<&Arcadia>,
 ) -> Vec<SideEffect> {
     let mut side_effects = Vec::new();
 

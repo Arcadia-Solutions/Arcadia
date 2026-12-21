@@ -5,7 +5,7 @@ use actix_web::{
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[utoipa::path(
     post,
@@ -21,9 +21,9 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
         (status = 409, description = "The torrent is not eligible for a reseed request"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     path: Path<i32>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

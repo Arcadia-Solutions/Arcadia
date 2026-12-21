@@ -1,7 +1,6 @@
 use actix_multipart::form::{MultipartForm, bytes::Bytes};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -35,9 +34,9 @@ pub struct UploadImageResponse {
         (status = 200, description = "Successfully uploaded the image", body = UploadImageResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: MultipartForm<UploadImageForm>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let image_host = arc

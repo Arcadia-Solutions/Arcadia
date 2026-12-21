@@ -2,8 +2,7 @@ use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{
-    models::arcadia_settings::AvailableShopItem, redis::RedisPoolInterface,
-    services::promotion_service::meets_requirements,
+    models::arcadia_settings::AvailableShopItem, services::promotion_service::meets_requirements,
 };
 
 #[utoipa::path(
@@ -19,10 +18,7 @@ use arcadia_storage::{
         (status = 409, description = "Not enough bonus points"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    current_user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     {
         let settings = arc.settings.lock();
         if !settings

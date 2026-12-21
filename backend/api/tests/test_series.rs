@@ -1,5 +1,3 @@
-use crate::mocks;
-
 use std::sync::Arc;
 
 use actix_web::{
@@ -13,7 +11,6 @@ use arcadia_storage::{
         title_group::TitleGroupAndAssociatedData,
     },
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{
@@ -23,8 +20,7 @@ use crate::common::{
 #[sqlx::test(fixtures("with_test_users", "with_test_series"))]
 async fn test_edit_series(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditSeries).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditSeries).await;
 
     let payload = EditedSeries {
         id: 1,
@@ -54,9 +50,8 @@ async fn test_edit_series(pool: PgPool) {
 async fn test_add_title_group_to_series(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (standard_service, standard_user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditTitleGroup).await;
+        create_test_app_and_login(pool.clone(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditTitleGroup).await;
 
     // title group 1 was created by another user, so only a title group editor can add it
     for (service, user, expected_status) in [
@@ -89,14 +84,9 @@ async fn test_add_title_group_to_series(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_series", "with_test_title_group"))]
 async fn test_remove_title_group_from_series_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (editor_service, editor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTitleGroup,
-    )
-    .await;
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (editor_service, editor) =
+        create_test_app_and_login(pool.clone(), TestUser::EditTitleGroup).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // First assign the title group to the series
     let req = test::TestRequest::post()
@@ -136,12 +126,8 @@ async fn test_remove_title_group_from_series_without_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_series", "with_test_title_group"))]
 async fn test_remove_title_group_from_series_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::RemoveTitleGroupFromSeries,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::RemoveTitleGroupFromSeries).await;
 
     // First assign the title group to the series
     let req = test::TestRequest::post()

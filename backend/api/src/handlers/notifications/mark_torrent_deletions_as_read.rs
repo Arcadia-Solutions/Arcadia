@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Deserialize;
 use serde_json::json;
 use utoipa::ToSchema;
@@ -27,9 +26,9 @@ pub struct MarkTorrentDeletionsAsReadForm {
         (status = 200, description = "Selected torrent deletion notifications marked as read"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<MarkTorrentDeletionsAsReadForm>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     if !form.torrent_ids.is_empty() {

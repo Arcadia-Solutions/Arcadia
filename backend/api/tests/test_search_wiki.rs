@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -8,14 +8,12 @@ use arcadia_storage::{
 use common::{
     TestUser, auth_header, call_and_read_body_json_with_status, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_test_wiki_articles"))]
 async fn test_search_wiki_by_title(pool: sqlx::PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/wiki?search_string=guidelines&title_only=true&page=1&page_size=10&order_by_column=created_at&order_by_direction=desc")
@@ -32,8 +30,7 @@ async fn test_search_wiki_by_title(pool: sqlx::PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_wiki_articles"))]
 async fn test_search_wiki_title_only_does_not_match_body(pool: sqlx::PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // "torrents" only appears in the body of "Upload Guidelines", not in any title
     let req = test::TestRequest::get()
@@ -51,8 +48,7 @@ async fn test_search_wiki_title_only_does_not_match_body(pool: sqlx::PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_wiki_articles"))]
 async fn test_search_wiki_includes_body(pool: sqlx::PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // "torrents" appears in the body of "Upload Guidelines"
     let req = test::TestRequest::get()
@@ -70,8 +66,7 @@ async fn test_search_wiki_includes_body(pool: sqlx::PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_wiki_articles"))]
 async fn test_search_wiki_sorted_by_title(pool: sqlx::PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/wiki?search_string=&title_only=true&page=1&page_size=10&order_by_column=title&order_by_direction=asc")

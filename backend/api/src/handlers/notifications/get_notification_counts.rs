@@ -1,7 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::notification::NotificationCounts, redis::RedisPoolInterface};
+use arcadia_storage::models::notification::NotificationCounts;
 
 #[utoipa::path(
     get,
@@ -15,10 +15,7 @@ use arcadia_storage::{models::notification::NotificationCounts, redis::RedisPool
         (status = 200, description = "Successfully got notification counts", body = NotificationCounts),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let counts = arc.pool.find_notification_counts(user.sub).await?;
 
     Ok(HttpResponse::Ok().json(serde_json::json!(counts)))

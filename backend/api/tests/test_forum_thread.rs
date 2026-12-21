@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use actix_web::http::Method;
 use common::{authenticated_request, create_test_app, login_as};
 use serde_json::{Value, json};
@@ -13,7 +13,6 @@ use arcadia_storage::models::forum::{
     ForumThreadSortDirection, UserCreatedForumPost, UserCreatedForumThread,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -28,8 +27,7 @@ use std::sync::Arc;
 ))]
 async fn test_create_thread_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 100,
@@ -64,7 +62,7 @@ async fn test_create_thread_success(pool: PgPool) {
 ))]
 async fn test_create_thread_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 100,
@@ -91,8 +89,7 @@ async fn test_create_thread_without_auth(pool: PgPool) {
 ))]
 async fn test_create_thread_with_empty_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 100,
@@ -120,8 +117,7 @@ async fn test_create_thread_with_empty_name(pool: PgPool) {
 ))]
 async fn test_create_thread_with_empty_post(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 100,
@@ -145,8 +141,7 @@ async fn test_create_thread_with_empty_post(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_thread_with_invalid_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 999, // Non-existent sub-category
@@ -180,8 +175,7 @@ async fn test_create_thread_with_invalid_sub_category(pool: PgPool) {
 ))]
 async fn test_get_thread_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread?id=100")
@@ -210,7 +204,7 @@ async fn test_get_thread_success(pool: PgPool) {
 ))]
 async fn test_get_thread_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread?id=100")
@@ -223,8 +217,7 @@ async fn test_get_thread_without_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_nonexistent_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread?id=999")
@@ -248,8 +241,7 @@ async fn test_get_nonexistent_thread(pool: PgPool) {
 ))]
 async fn test_owner_can_edit_thread_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edit_body = EditedForumThread {
         id: 100,
@@ -280,8 +272,7 @@ async fn test_owner_can_edit_thread_name(pool: PgPool) {
 ))]
 async fn test_owner_can_move_thread_to_different_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edit_body = EditedForumThread {
         id: 100,
@@ -314,9 +305,7 @@ async fn test_non_owner_cannot_edit_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // First, login as staff user (101) and create a thread owned by them
-    let (service, staff_user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+    let (service, staff_user) = create_test_app_and_login(pool.clone(), TestUser::EditArtist).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 100,
@@ -337,8 +326,7 @@ async fn test_non_owner_cannot_edit_thread(pool: PgPool) {
         common::call_and_read_body_json_with_status(&service, req, StatusCode::CREATED).await;
 
     // Now login as a different non-staff user (100) and try to edit the staff user's thread
-    let (service2, standard_user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service2, standard_user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edit_body = EditedForumThread {
         id: thread.id, // Thread owned by user 101 (staff)
@@ -370,8 +358,7 @@ async fn test_staff_can_edit_any_thread(pool: PgPool) {
 
     // Thread 100 is owned by user 100 (standard user)
     // Login as staff user
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditForumThread).await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumThread).await;
 
     let edit_body = EditedForumThread {
         id: 100, // Thread owned by user 100
@@ -403,8 +390,7 @@ async fn test_staff_can_edit_any_thread(pool: PgPool) {
 ))]
 async fn test_edit_permission_can_lock_and_unlock_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditForumThread).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditForumThread).await;
 
     for locked in [true, false] {
         let req = test::TestRequest::put()
@@ -433,8 +419,7 @@ async fn test_edit_permission_can_lock_and_unlock_thread(pool: PgPool) {
 ))]
 async fn test_owner_without_edit_permission_cannot_lock_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::put()
         .uri("/api/forum/thread")
@@ -460,7 +445,7 @@ async fn test_owner_without_edit_permission_cannot_lock_thread(pool: PgPool) {
 ))]
 async fn test_edit_thread_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let edit_body = EditedForumThread {
         id: 100,
@@ -481,8 +466,7 @@ async fn test_edit_thread_without_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_edit_nonexistent_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edit_body = EditedForumThread {
         id: 999, // Non-existent thread
@@ -510,8 +494,7 @@ async fn test_edit_nonexistent_thread(pool: PgPool) {
 ))]
 async fn test_edit_thread_with_empty_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edit_body = EditedForumThread {
         id: 100,
@@ -543,8 +526,7 @@ async fn test_edit_thread_with_empty_name(pool: PgPool) {
 ))]
 async fn test_cannot_post_in_locked_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Thread 101 is locked
     let post_body = UserCreatedForumPost {
@@ -573,8 +555,7 @@ async fn test_cannot_post_in_locked_thread(pool: PgPool) {
 ))]
 async fn test_create_thread_add_posts_edit_thread_flow(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Create thread
     let create_body = UserCreatedForumThread {
@@ -653,8 +634,7 @@ async fn test_create_thread_add_posts_edit_thread_flow(pool: PgPool) {
 ))]
 async fn test_move_thread_with_posts_between_sub_categories(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Get initial counters for sub-categories 100 and 101
     let req = test::TestRequest::get()
@@ -793,8 +773,7 @@ async fn test_move_thread_with_posts_between_sub_categories(pool: PgPool) {
 ))]
 async fn test_get_thread_posts_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread/posts?thread_id=100&page_size=10")
@@ -824,8 +803,7 @@ async fn test_get_thread_posts_success(pool: PgPool) {
 ))]
 async fn test_get_forum_latest_post_in_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum")
@@ -868,8 +846,7 @@ async fn test_get_forum_latest_post_in_sub_category(pool: PgPool) {
 ))]
 async fn test_get_thread_posts_with_multiple_posts_pagination(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Create a thread
     let create_body = UserCreatedForumThread {
@@ -951,7 +928,7 @@ async fn test_get_thread_posts_with_multiple_posts_pagination(pool: PgPool) {
 ))]
 async fn test_get_thread_posts_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread/posts?thread_id=100&page_size=10")
@@ -964,8 +941,7 @@ async fn test_get_thread_posts_without_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_posts_for_nonexistent_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread/posts?thread_id=999&page_size=10")
@@ -990,8 +966,7 @@ async fn test_get_posts_for_nonexistent_thread(pool: PgPool) {
 ))]
 async fn test_get_sub_category_threads_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
@@ -1019,8 +994,7 @@ async fn test_get_sub_category_threads_success(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_show_pinned_threads(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
@@ -1047,8 +1021,7 @@ async fn test_sub_category_threads_show_pinned_threads(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_show_locked_threads(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
@@ -1075,7 +1048,7 @@ async fn test_sub_category_threads_show_locked_threads(pool: PgPool) {
 ))]
 async fn test_get_sub_category_threads_without_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = common::create_test_app(pool, MockRedisPool::default()).await;
+    let service = common::create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/sub-category?id=100&page=1&page_size=50")
@@ -1088,8 +1061,7 @@ async fn test_get_sub_category_threads_without_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_nonexistent_sub_category_threads(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/sub-category?id=999&page=1&page_size=50")
@@ -1168,8 +1140,7 @@ where
 ))]
 async fn test_sub_category_threads_sorted_by_latest_post_by_default(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let ids = get_sub_category_thread_ids(&service, &user.token, "page=1&page_size=50").await;
 
@@ -1184,8 +1155,7 @@ async fn test_sub_category_threads_sorted_by_latest_post_by_default(pool: PgPool
 ))]
 async fn test_sub_category_threads_sorted_and_paginated_by_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let first_page_by_name = get_sub_category_thread_ids(
         &service,
@@ -1212,12 +1182,7 @@ async fn test_sub_category_threads_sorted_and_paginated_by_user(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_sorted_by_created_at(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1239,12 +1204,7 @@ async fn test_sub_category_threads_sorted_by_created_at(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_sorted_by_created_at_ascending(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1266,12 +1226,7 @@ async fn test_sub_category_threads_sorted_by_created_at_ascending(pool: PgPool) 
 ))]
 async fn test_sub_category_threads_sorted_by_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1293,12 +1248,7 @@ async fn test_sub_category_threads_sorted_by_name(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_sorted_by_name_descending(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1320,12 +1270,7 @@ async fn test_sub_category_threads_sorted_by_name_descending(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_sorted_by_posts_amount(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1347,12 +1292,7 @@ async fn test_sub_category_threads_sorted_by_posts_amount(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_sorted_by_posts_amount_ascending(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1374,12 +1314,7 @@ async fn test_sub_category_threads_sorted_by_posts_amount_ascending(pool: PgPool
 ))]
 async fn test_sub_category_threads_sorted_by_views_count(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1401,12 +1336,7 @@ async fn test_sub_category_threads_sorted_by_views_count(pool: PgPool) {
 ))]
 async fn test_sub_category_threads_sorted_by_views_count_ascending(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1428,12 +1358,7 @@ async fn test_sub_category_threads_sorted_by_views_count_ascending(pool: PgPool)
 ))]
 async fn test_sub_category_threads_sorted_by_latest_post_ascending(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     set_thread_sort_by(
         &service,
@@ -1456,12 +1381,7 @@ async fn test_sub_category_threads_sorted_by_latest_post_ascending(pool: PgPool)
 ))]
 async fn test_pinned_threads_always_first_regardless_of_sort_by(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     // Thread 102 is pinned but was created before threads 100/101; name-sorting
     // must not push it below unpinned threads that sort earlier alphabetically.
@@ -1490,7 +1410,7 @@ fn edited_forum_post(content: &str) -> Option<Value> {
 ))]
 async fn test_forum_post_can_be_edited_by_its_author_or_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
     let author = login_as(&service, TestUser::Standard).await;
     let other_user = login_as(&service, TestUser::EditArtist).await;
     let moderator = login_as(&service, TestUser::EditForumPost).await;
@@ -1521,8 +1441,7 @@ async fn test_forum_post_can_be_edited_by_its_author_or_with_permission(pool: Pg
 ))]
 async fn test_locked_forum_post_cannot_be_edited_by_its_author(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, author) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let request = authenticated_request(
         Method::PUT,

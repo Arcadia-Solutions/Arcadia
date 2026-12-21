@@ -10,7 +10,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::user::{LoginResponse, UserChangedPassword},
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 use chrono::{Duration, Utc};
@@ -26,10 +25,10 @@ use chrono::{Duration, Utc};
         (status = 400, description = "Invalid password or wrong current password"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<UserChangedPassword>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     form.validate()?;
     arc.ensure_not_demo_mode()?;

@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        invitation::{InvitationHierarchy, SearchSentInvitationsQuery},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    invitation::{InvitationHierarchy, SearchSentInvitationsQuery},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the sent invitations", body = PaginatedResults<InvitationHierarchy>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchSentInvitationsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

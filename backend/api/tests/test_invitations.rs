@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use actix_web::http::Method;
 use common::authenticated_request;
 use serde_json::{Value, json};
@@ -9,7 +9,6 @@ use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::invitation::InvitationHierarchy;
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -24,12 +23,7 @@ fn search_uri(show_foreign_invitations: bool) -> String {
 #[sqlx::test(fixtures("with_test_users", "with_test_invitations"))]
 async fn test_search_sent_invitations_without_permission_only_sees_own_invitations(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri(&search_uri(false))
@@ -52,12 +46,7 @@ async fn test_search_sent_invitations_with_show_foreign_invitations_without_perm
     pool: PgPool,
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri(&search_uri(true))
@@ -71,12 +60,8 @@ async fn test_search_sent_invitations_with_show_foreign_invitations_without_perm
 #[sqlx::test(fixtures("with_test_users", "with_test_invitations"))]
 async fn test_search_sent_invitations_with_permission_sees_foreign_invitations(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::ViewForeignInvitations,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::ViewForeignInvitations).await;
 
     let req = test::TestRequest::get()
         .uri(&search_uri(true))
@@ -101,12 +86,8 @@ async fn test_search_sent_invitations_with_permission_sees_foreign_invitations(p
 #[sqlx::test(fixtures("with_test_users", "with_test_invitations"))]
 async fn test_search_sent_invitations_with_permission_but_flag_unset_only_sees_own(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::ViewForeignInvitations,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::ViewForeignInvitations).await;
 
     let req = test::TestRequest::get()
         .uri(&search_uri(false))
@@ -129,12 +110,7 @@ fn invitation() -> Option<Value> {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_invitation_available"))]
 async fn test_inviting_an_applicant_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     // inviting an applicant accepts their application, which is a staff decision
     let mut invitation = invitation().unwrap();
@@ -153,8 +129,7 @@ async fn test_inviting_an_applicant_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_invitation_requires_an_available_invitation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let request =
         authenticated_request(Method::POST, "/api/invitations", &user.token, invitation());
@@ -165,12 +140,7 @@ async fn test_invitation_requires_an_available_invitation(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_invitation_available"))]
 async fn test_invitation_consumes_an_available_invitation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let request =
         authenticated_request(Method::POST, "/api/invitations", &user.token, invitation());

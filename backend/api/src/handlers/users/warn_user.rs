@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::user::{UserCreatedUserWarning, UserPermission, UserWarning},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user::{UserCreatedUserWarning, UserPermission, UserWarning};
 
 #[utoipa::path(
     post,
@@ -21,10 +18,10 @@ use arcadia_storage::{
         (status = 200, description = "Successfully warned the user", body=UserWarning),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<UserCreatedUserWarning>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.pool

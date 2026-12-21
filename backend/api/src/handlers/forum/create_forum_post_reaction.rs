@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{reaction::UserCreatedForumPostReaction, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{reaction::UserCreatedForumPostReaction, user::UserPermission};
 
 #[utoipa::path(
     post,
@@ -21,9 +18,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully reacted to the forum post"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     reaction: Json<UserCreatedForumPostReaction>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_http::Request;
 use actix_web::{
@@ -20,7 +20,6 @@ use base64::{
     engine::general_purpose::{STANDARD as BASE64_STANDARD, URL_SAFE_NO_PAD as BASE64_URL},
 };
 use common::{TestUser, auth_header, create_test_app_with_config, login_as, read_body_json_data};
-use mocks::mock_redis::MockRedisPool;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
@@ -51,7 +50,7 @@ async fn create_test_app_with_client_and_login(
         client_secret: TEST_CLIENT_SECRET.to_string(),
         redirect_uri: TEST_REDIRECT_URI.to_string(),
     });
-    let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
+    let service = create_test_app_with_config(pool, config).await;
     let user = login_as(&service, TestUser::Standard).await;
     (service, user)
 }

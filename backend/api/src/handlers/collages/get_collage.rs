@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::collage::CollageEnriched, redis::RedisPoolInterface};
+use arcadia_storage::models::collage::CollageEnriched;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -26,9 +26,9 @@ pub struct GetCollageQuery {
         (status = 200, description = "Collage information", body=CollageEnriched),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetCollageQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let collage = arc.pool.find_collage_enriched(query.id, user.sub).await?;

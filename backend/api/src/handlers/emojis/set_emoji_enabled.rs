@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{emoji::EmojiEnabledUpdate, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{emoji::EmojiEnabledUpdate, user::UserPermission};
 
 #[utoipa::path(
     put,
@@ -22,9 +19,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully updated whether the emoji is enabled"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     update: Json<EmojiEnabledUpdate>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

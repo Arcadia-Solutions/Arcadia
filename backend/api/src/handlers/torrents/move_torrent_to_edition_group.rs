@@ -9,9 +9,8 @@ use utoipa::ToSchema;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{torrent::Torrent, user::UserPermission, user_edit_change_log::NewUserEditChangeLog},
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    torrent::Torrent, user::UserPermission, user_edit_change_log::NewUserEditChangeLog,
 };
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -32,9 +31,9 @@ pub struct MoveTorrentToEditionGroup {
         (status = 200, description = "Successfully moved the torrent to the target edition group", body=Torrent),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<MoveTorrentToEditionGroup>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        title_group_tag::{SearchTitleGroupAppliedTagsQuery, TitleGroupAppliedTag},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    title_group_tag::{SearchTitleGroupAppliedTagsQuery, TitleGroupAppliedTag},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 200, description = "Paginated list of the tags applied to title groups", body=PaginatedResults<TitleGroupAppliedTag>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchTitleGroupAppliedTagsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

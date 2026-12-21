@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -13,7 +13,6 @@ use arcadia_storage::models::{
     },
 };
 use common::{TestUser, auth_header, create_test_app_and_login, login_as};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -48,8 +47,7 @@ fn search_ratings_request(token: &str, parameters: &str) -> actix_http::Request 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_create_and_edit_rating_updates_aggregates(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let rating: TitleGroupRating = common::call_and_read_body_json_with_status(
         &service,
@@ -128,8 +126,7 @@ async fn test_create_and_edit_rating_updates_aggregates(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_only_moderators_can_delete_ratings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let rating: TitleGroupRating = common::call_and_read_body_json_with_status(
         &service,
@@ -180,8 +177,7 @@ async fn test_only_moderators_can_delete_ratings(pool: PgPool) {
 ))]
 async fn test_search_ratings_filters_by_rating_and_content(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // title group 1 has a single rating, 80 with the comment "Great"
     for (parameters, expected_total_items) in [
@@ -232,8 +228,7 @@ async fn test_search_ratings_filters_by_rating_and_content(pool: PgPool) {
 ))]
 async fn test_rating_requires_snatch_or_seeding_when_enabled(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let response = test::call_service(&service, create_rating_request(&user.token, 2, 80)).await;
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
@@ -249,8 +244,7 @@ async fn test_rating_requires_snatch_or_seeding_when_enabled(pool: PgPool) {
 ))]
 async fn test_search_torrents_sorts_by_rating(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let search = |parameters: &str| {
         test::TestRequest::get()

@@ -15,13 +15,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis
-    restart: always
-    volumes:
-      - redis_data:/data
-    command: ["redis-server", "--requirepass", "${ARCADIA_REDIS__PASSWORD:-password}"]
-
   backend:
     build:
       context: ./
@@ -36,8 +29,6 @@ services:
       ARCADIA_DATABASE__USER: ${ARCADIA_DATABASE__USER:-arcadia}
       ARCADIA_DATABASE__PASSWORD: ${ARCADIA_DATABASE__PASSWORD:-password}
       ARCADIA_DATABASE__NAME: ${ARCADIA_DATABASE__NAME:-arcadia}
-      ARCADIA_REDIS__HOST: redis
-      ARCADIA_REDIS__PASSWORD: ${ARCADIA_REDIS__PASSWORD:-password}
       ARCADIA_ERGO__API_BEARER_TOKEN: ${ARCADIA_ERGO__API_BEARER_TOKEN:-changeme}
       ARCADIA_ERGO__AUTH_CALLBACK_TOKEN: ${ARCADIA_ERGO__AUTH_CALLBACK_TOKEN:-changeme}
       RUST_BACKTRACE: 1
@@ -51,8 +42,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      redis:
-        condition: service_started
       otel-lgtm:
         condition: service_started
         required: false
@@ -274,7 +263,6 @@ services:
       - .:/arcadia:ro
       - ${BACKUP_DIR:-/var/backups/arcadia}:/var/backups/arcadia
       - ${RESTIC_PASSWORD_FILE:-/root/.arcadia-restic-password}:/root/.arcadia-restic-password:ro
-      - redis_data:/data/redis_data:ro
       - ergo_data:/data/ergo_data:ro
       - elysia_storage:/data/elysia_storage:ro
 
@@ -286,7 +274,6 @@ secrets:
 
 volumes:
   db_data:
-  redis_data:
   lgtm_data:
   elysia_database:
   elysia_storage:

@@ -1,10 +1,7 @@
-use crate::mocks;
-
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{connection_pool::ConnectionPool, models::forum_stats::ForumStatsResponse};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{
@@ -14,8 +11,7 @@ use crate::common::{
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_stats"))]
 async fn test_forum_stats_posts_no_grouping(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let request = test::TestRequest::get()
         .uri("/api/stats/forum?from=2025-01-01&to=2025-02-28&interval=month&group_by=none&metric=posts")
@@ -38,8 +34,7 @@ async fn test_forum_stats_posts_no_grouping(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_stats"))]
 async fn test_forum_stats_threads_group_by_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let request = test::TestRequest::get()
         .uri("/api/stats/forum?from=2025-01-01&to=2025-02-28&interval=month&group_by=user&metric=threads")

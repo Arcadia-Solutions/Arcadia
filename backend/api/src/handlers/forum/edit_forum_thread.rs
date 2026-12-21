@@ -11,7 +11,6 @@ use arcadia_storage::{
         user::UserPermission,
         user_edit_change_log::NewUserEditChangeLog,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -24,8 +23,8 @@ use arcadia_storage::{
         (status = 200, description = "Edits the thread's information", body=ForumThreadEnriched)
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     user: Authdata,
     edited_forum_thread: Json<EditedForumThread>,
     req: HttpRequest,

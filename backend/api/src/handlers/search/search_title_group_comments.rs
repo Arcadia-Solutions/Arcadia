@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        title_group_comment::{TitleGroupCommentSearchQuery, TitleGroupCommentSearchResult},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    title_group_comment::{TitleGroupCommentSearchQuery, TitleGroupCommentSearchResult},
 };
 
 #[utoipa::path(
@@ -23,9 +20,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully searched title group comments", body=PaginatedResults<TitleGroupCommentSearchResult>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<TitleGroupCommentSearchQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let results = arc.pool.search_title_group_comments(&query).await?;
 

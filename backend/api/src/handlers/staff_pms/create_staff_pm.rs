@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::staff_pm::{StaffPm, UserCreatedStaffPm},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::staff_pm::{StaffPm, UserCreatedStaffPm};
 
 #[utoipa::path(
 	post,
@@ -17,9 +14,9 @@ use arcadia_storage::{
 	security(("http" = ["Bearer"])) ,
 	responses((status = 201, description = "Created staff PM conversation", body = StaffPm))
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     mut conversation: Json<UserCreatedStaffPm>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let created = arc

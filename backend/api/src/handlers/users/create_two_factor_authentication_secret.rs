@@ -1,7 +1,6 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::{Deserialize, Serialize};
 use totp_rs::{Builder, Secret};
 use utoipa::ToSchema;
@@ -25,10 +24,7 @@ pub struct TwoFactorAuthenticationSecret {
         (status = 400, description = "Two factor authentication is already enabled"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    current_user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;
 
     if arc

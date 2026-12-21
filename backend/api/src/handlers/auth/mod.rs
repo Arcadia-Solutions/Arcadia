@@ -12,17 +12,17 @@ use actix_web::{
     web::{ServiceConfig, post, resource},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{redis::RedisPoolInterface, sqlx::types::ipnetwork::IpNetwork};
+use arcadia_storage::sqlx::types::ipnetwork::IpNetwork;
 
-pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
-    cfg.service(resource("/register").route(post().to(self::register::exec::<R>)));
-    cfg.service(resource("/login").route(post().to(self::login::exec::<R>)));
-    cfg.service(resource("/logout").route(post().to(self::logout::exec::<R>)));
-    cfg.service(resource("/refresh-token").route(post().to(self::refresh_token::exec::<R>)));
-    cfg.service(resource("/apply").route(post().to(self::create_user_application::exec::<R>)));
-    cfg.service(resource("/oauth-authorize").route(post().to(self::oauth_authorize::exec::<R>)));
-    cfg.service(resource("/irc").route(post().to(self::irc_auth::exec::<R>)));
-    cfg.service(resource("/reset-password").route(post().to(self::reset_password::exec::<R>)));
+pub fn config(cfg: &mut ServiceConfig) {
+    cfg.service(resource("/register").route(post().to(self::register::exec)));
+    cfg.service(resource("/login").route(post().to(self::login::exec)));
+    cfg.service(resource("/logout").route(post().to(self::logout::exec)));
+    cfg.service(resource("/refresh-token").route(post().to(self::refresh_token::exec)));
+    cfg.service(resource("/apply").route(post().to(self::create_user_application::exec)));
+    cfg.service(resource("/oauth-authorize").route(post().to(self::oauth_authorize::exec)));
+    cfg.service(resource("/irc").route(post().to(self::irc_auth::exec)));
+    cfg.service(resource("/reset-password").route(post().to(self::reset_password::exec)));
 }
 
 pub(crate) fn client_ip(

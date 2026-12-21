@@ -14,7 +14,7 @@ use actix_web::{
     web::{Data, Path, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::title_group::ContentType, redis::RedisPoolInterface};
+use arcadia_storage::models::title_group::ContentType;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -48,10 +48,10 @@ pub struct GetExternalSourceDataPath {
         (status = 200, description = "Successfully got the external source data", body=ExternalDBData),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     path: Path<GetExternalSourceDataPath>,
     query: Query<GetExternalSourceDataQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     // the ids handled here are the ones declared in `BUILT_IN_EXTERNAL_SOURCES`,

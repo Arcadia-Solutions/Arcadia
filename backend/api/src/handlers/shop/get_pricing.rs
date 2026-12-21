@@ -4,7 +4,6 @@ use arcadia_common::error::Result;
 use arcadia_storage::{
     models::arcadia_settings::AvailableShopItem,
     models::shop::{FreeleechTokenDiscountTier, PromotionPricing, ShopPricing, UploadDiscountTier},
-    redis::RedisPoolInterface,
     services::promotion_service::meets_requirements,
 };
 
@@ -18,10 +17,7 @@ use arcadia_storage::{
         (status = 200, description = "Shop pricing and discount tiers", body = ShopPricing),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    current_user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let (
         upload_base_price_per_gb,
         upload_discount_tiers,
@@ -81,8 +77,8 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     Ok(HttpResponse::Ok().json(pricing))
 }
 
-async fn get_promotion_pricing<R: RedisPoolInterface + 'static>(
-    arc: &Data<Arcadia<R>>,
+async fn get_promotion_pricing(
+    arc: &Data<Arcadia>,
     user_id: i32,
 ) -> Result<Option<PromotionPricing>> {
     let user_stats = arc.pool.get_user_stats(user_id).await?;

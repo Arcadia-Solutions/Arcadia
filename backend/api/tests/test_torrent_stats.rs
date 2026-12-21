@@ -1,12 +1,9 @@
-use crate::mocks;
-
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
     connection_pool::ConnectionPool, models::torrent_stats::TorrentStatsResponse,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{
@@ -16,8 +13,7 @@ use crate::common::{
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_no_grouping(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-02-28&interval=month&group_by=none")
@@ -51,8 +47,7 @@ async fn test_torrent_stats_no_grouping(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_group_by_video_resolution(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-01-31&interval=month&group_by=video_resolution")
@@ -77,8 +72,7 @@ async fn test_torrent_stats_group_by_video_resolution(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_group_by_upload_method(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-01-31&interval=month&group_by=upload_method")
@@ -101,8 +95,7 @@ async fn test_torrent_stats_group_by_upload_method(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_group_by_content_type(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-02-28&interval=month&group_by=content_type")
@@ -124,8 +117,7 @@ async fn test_torrent_stats_group_by_content_type(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_excludes_deleted(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     // Query only January
     let req = test::TestRequest::get()
@@ -144,8 +136,7 @@ async fn test_torrent_stats_excludes_deleted(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_fills_empty_periods(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     // Query Oct 2024 - Apr 2025: periods before the first torrent (Jan 2025) should be excluded,
     // but March (after first torrent, no data) should be filled with zeros
@@ -176,8 +167,7 @@ async fn test_torrent_stats_fills_empty_periods(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_title_groups_per_release_year(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-02-28&interval=month&group_by=none")
@@ -206,8 +196,7 @@ async fn test_torrent_stats_title_groups_per_release_year(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_title_groups_per_release_year_respects_period(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     // All title groups in fixture were created on 2025-01-01, so querying 2024 returns none
     let req = test::TestRequest::get()
@@ -224,8 +213,7 @@ async fn test_torrent_stats_title_groups_per_release_year_respects_period(pool: 
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_deletions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-02-28&interval=month&group_by=none")
@@ -253,8 +241,7 @@ async fn test_torrent_stats_deletions(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_torrent_stats"))]
 async fn test_torrent_stats_snatches(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ViewStatsDetails).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewStatsDetails).await;
 
     let req = test::TestRequest::get()
         .uri("/api/stats/torrents?from=2025-01-01&to=2025-02-28&interval=month&group_by=content_type")

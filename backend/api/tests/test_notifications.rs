@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -11,7 +11,6 @@ use arcadia_storage::models::{
     torrent_request_comment::TorrentRequestComment,
 };
 use common::{TestUser, auth_header, create_test_app, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -22,12 +21,10 @@ async fn test_subscriber_receives_notification_on_new_title_group_comment(pool: 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard) will create comments
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B (EditTitleGroupComment) will subscribe and receive notifications
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -99,8 +96,7 @@ async fn test_subscriber_receives_notification_on_new_title_group_comment(pool: 
 async fn test_comment_creator_does_not_receive_own_notification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User subscribes to title group 1
     let sub_req = test::TestRequest::post()
@@ -148,12 +144,10 @@ async fn test_no_duplicate_unread_title_group_notifications(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A creates comments
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B subscribes
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -219,12 +213,10 @@ async fn test_subscriber_receives_notification_on_new_forum_post(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A creates posts
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B subscribes and receives notifications
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -286,8 +278,7 @@ async fn test_subscriber_receives_notification_on_new_forum_post(pool: PgPool) {
 async fn test_post_creator_does_not_receive_own_notification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User subscribes to thread 100
     let sub_req = test::TestRequest::post()
@@ -338,12 +329,10 @@ async fn test_no_duplicate_unread_forum_notifications(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A creates posts
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B subscribes
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -400,12 +389,10 @@ async fn test_include_read_filter_title_group_notifications(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A creates comments
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B subscribes
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -471,12 +458,10 @@ async fn test_conversation_counter_increments_for_receiver(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard, id=100) will create a conversation
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B (EditTitleGroupComment, id=103) will receive the conversation
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -528,12 +513,10 @@ async fn test_staff_receives_notification_on_new_staff_pm(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard) creates a staff PM
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B (Staff with ReadStaffPm permission, id=138) should receive notification
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -589,12 +572,10 @@ async fn test_creator_receives_notification_on_staff_reply(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard) creates a staff PM
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B (Staff) will reply
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -667,8 +648,7 @@ async fn test_message_creator_does_not_receive_own_staff_pm_notification(pool: P
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard) creates a staff PM
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User A creates a staff PM
     let create_body = UserCreatedStaffPm {
@@ -709,12 +689,10 @@ async fn test_notifications_marked_as_read_when_staff_pm_resolved(pool: PgPool) 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard) creates a staff PM
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B (Staff) will resolve the PM
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -803,12 +781,10 @@ async fn test_subscriber_receives_notification_on_new_torrent_request_comment(po
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A (Standard) will create comments
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B (EditTitleGroupComment) will subscribe and receive notifications
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -863,8 +839,7 @@ async fn test_subscriber_receives_notification_on_new_torrent_request_comment(po
 async fn test_comment_creator_does_not_receive_own_torrent_request_notification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User subscribes to torrent request 1
     let sub_req = test::TestRequest::post()
@@ -905,12 +880,10 @@ async fn test_no_duplicate_unread_torrent_request_notifications(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A creates comments
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B subscribes
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -958,8 +931,7 @@ async fn test_no_duplicate_unread_torrent_request_notifications(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_unread_announcements_counts_unseen_threads_in_subcategory_1(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // The initdb creates one thread (id=1) in subcategory 1 (Announcements).
     // A fresh user has never viewed it, so announcements should be 1.
@@ -974,8 +946,7 @@ async fn test_unread_announcements_counts_unseen_threads_in_subcategory_1(pool: 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_unread_announcements_decreases_after_viewing_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // View the announcement thread's posts (thread id=1), which creates a read marker
     let req = test::TestRequest::get()
@@ -999,8 +970,7 @@ async fn test_unread_announcements_stays_read_after_new_post_in_thread(pool: PgP
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A views the announcement
-    let (service_a, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service_a, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/thread/posts?thread_id=1&page_size=10")
@@ -1010,9 +980,7 @@ async fn test_unread_announcements_stays_read_after_new_post_in_thread(pool: PgP
     assert_eq!(resp.status(), StatusCode::OK);
 
     // User B posts a new reply in the announcement thread
-    let (service_b, user_b) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+    let (service_b, user_b) = create_test_app_and_login(pool.clone(), TestUser::EditArtist).await;
 
     let post_body = UserCreatedForumPost {
         content: "New reply in announcement".into(),
@@ -1046,12 +1014,10 @@ async fn test_subscriber_receives_notification_on_new_thread_in_sub_category(poo
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // User A creates threads
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User B subscribes and receives notifications
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -1119,8 +1085,7 @@ async fn test_subscriber_receives_notification_on_new_thread_in_sub_category(poo
 async fn test_thread_creator_does_not_receive_own_sub_category_notification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     // User subscribes to sub-category 100
     let sub_req = test::TestRequest::post()
@@ -1172,11 +1137,9 @@ async fn test_thread_creator_does_not_receive_own_sub_category_notification(pool
 async fn test_viewing_thread_clears_sub_category_new_thread_notifications(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
-    let mock_redis = MockRedisPool::default();
-    let service_b = create_test_app(pool.clone(), mock_redis).await;
+    let service_b = create_test_app(pool.clone()).await;
     let login_req = test::TestRequest::post()
         .uri("/api/auth/login")
         .set_json(serde_json::json!({
@@ -1302,9 +1265,8 @@ async fn login_second_user(
 async fn test_subscriber_receives_notification_on_new_title_group_of_artist(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
-    let service_b = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
+    let service_b = create_test_app(pool.clone()).await;
     let user_b = login_second_user(&service_b).await;
 
     // User B subscribes to artist 1
@@ -1357,13 +1319,8 @@ async fn test_subscriber_receives_notification_on_artist_affiliated_to_existing_
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user_a) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTitleGroup,
-    )
-    .await;
-    let service_b = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::EditTitleGroup).await;
+    let service_b = create_test_app(pool.clone()).await;
     let user_b = login_second_user(&service_b).await;
 
     let sub_req = test::TestRequest::post()
@@ -1403,9 +1360,8 @@ async fn test_only_one_notification_when_several_subscribed_artists_share_a_titl
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user_a) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
-    let service_b = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
+    let service_b = create_test_app(pool.clone()).await;
     let user_b = login_second_user(&service_b).await;
 
     for artist_id in [1, 2] {
@@ -1440,8 +1396,7 @@ async fn test_only_one_notification_when_several_subscribed_artists_share_a_titl
 async fn test_affiliation_creator_does_not_receive_own_artist_notification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let sub_req = test::TestRequest::post()
         .uri("/api/subscriptions/artist-title-groups?artist_id=1")
@@ -1476,8 +1431,7 @@ async fn test_affiliation_creator_does_not_receive_own_artist_notification(pool:
 ))]
 async fn test_title_group_torrent_notifications_are_listed(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let notif_req = test::TestRequest::get()
         .uri("/api/notifications?include_read=false")
@@ -1506,8 +1460,7 @@ async fn test_title_group_torrent_notifications_are_listed(pool: PgPool) {
 ))]
 async fn test_visiting_title_group_marks_torrent_notifications_as_read(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let title_group_req = test::TestRequest::get()
         .uri("/api/title-groups?id=1")
@@ -1528,13 +1481,8 @@ async fn test_visiting_title_group_marks_torrent_notifications_as_read(pool: PgP
 async fn test_visiting_title_group_marks_artist_notifications_as_read(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service, user_a) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTitleGroup,
-    )
-    .await;
-    let service_b = create_test_app(pool.clone(), MockRedisPool::default()).await;
+    let (service, user_a) = create_test_app_and_login(pool.clone(), TestUser::EditTitleGroup).await;
+    let service_b = create_test_app(pool.clone()).await;
     let user_b = login_second_user(&service_b).await;
 
     let sub_req = test::TestRequest::post()
@@ -1583,8 +1531,7 @@ async fn test_visiting_title_group_marks_artist_notifications_as_read(pool: PgPo
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_polling_notification_counts_does_not_update_last_seen(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let last_seen_before = pool.find_user_with_id(100).await.unwrap().last_seen;
 
     let req = test::TestRequest::get()

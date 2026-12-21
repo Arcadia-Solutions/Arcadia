@@ -1,10 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{user::UserPermission, user_badge::UserBadgeListItem},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{user::UserPermission, user_badge::UserBadgeListItem};
 
 #[utoipa::path(
     get,
@@ -16,10 +13,7 @@ use arcadia_storage::{
         (status = 200, description = "List of user badges (secret badges hidden if viewer lacks view_invisible_user_badges)", body=Vec<UserBadgeListItem>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let viewer_can_see_secret = arc
         .pool
         .user_has_permission(user.sub, &UserPermission::ViewInvisibleUserBadges)

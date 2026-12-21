@@ -1,4 +1,3 @@
-use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Json},
@@ -128,7 +127,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             })
             .await?;
     }
-    invalidate_home_cache(&arc, &[HomeCacheSection::LatestUploads]).await;
+    arc.home_page_cache.latest_uploads.invalidate();
 
     Ok(HttpResponse::Ok().json(updated_torrent))
 }

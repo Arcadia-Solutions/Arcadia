@@ -31,19 +31,11 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         return Err(Error::InvalidOrExpiredRefreshToken);
     }
 
-    let is_invalidated = arc
-        .auth
-        .is_invalidated(old_refresh_token.claims.sub, old_refresh_token.claims.iat)
-        .await?;
-    if is_invalidated {
-        return Err(Error::InvalidatedToken);
-    }
-
-    // each refresh token is redeemed once, a replayed one is refused
+    // each refresh token is redeemed once, a replayed or invalidated one is refused
     let Some(jti) = &old_refresh_token.claims.jti else {
         return Err(Error::InvalidOrExpiredRefreshToken);
     };
-    if !arc.auth.redeem_refresh_token(jti).await? {
+    if !arc.pool.redeem_refresh_token(jti).await? {
         return Err(Error::InvalidOrExpiredRefreshToken);
     }
 

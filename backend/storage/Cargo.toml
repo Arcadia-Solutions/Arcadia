@@ -24,6 +24,7 @@ deadpool-redis = { workspace = true, features = ["rt_tokio_1"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["preserve_order"] }
 sha2.workspace = true
+parking_lot.workspace = true
 strum = { workspace = true, features = ["derive"] }
 musicbrainz_rs.workspace = true
 rand = { workspace = true, default-features = true }

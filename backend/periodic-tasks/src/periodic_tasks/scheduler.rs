@@ -5,7 +5,9 @@ use std::time::Duration;
 use tokio_cron_scheduler::{Job, JobScheduler, JobSchedulerError};
 
 use arcadia_shared::telemetry::{PeriodicTaskInstruments, instrument_periodic_task};
-use arcadia_storage::{connection_pool::ConnectionPool, redis::RedisPool};
+use arcadia_storage::{
+    connection_pool::ConnectionPool, services::token_invalidation_service::TokenInvalidations,
+};
 
 use crate::config::{PeriodicTasksConfig, formula_to_sql};
 
@@ -73,7 +75,7 @@ where
 /// The pools and the configuration are the ones of the service running the tasks.
 pub async fn run_periodic_tasks(
     pool: Arc<ConnectionPool>,
-    redis_pool: Arc<RedisPool>,
+    token_invalidations: Arc<TokenInvalidations>,
     config: PeriodicTasksConfig,
 ) -> Result<JobScheduler, Box<dyn std::error::Error>> {
     let scheduler = JobScheduler::new().await?;
@@ -120,7 +122,7 @@ pub async fn run_periodic_tasks(
             &pool,
             config.inactive_user_ban_seconds,
             "inactive_user_ban",
-            move |pool| ban_inactive_users(pool, Arc::clone(&redis_pool)),
+            move |pool| ban_inactive_users(pool, Arc::clone(&token_invalidations)),
         )?)
         .await?;
 
@@ -172,6 +174,18 @@ pub async fn run_periodic_tasks(
             config.reseed_request_cleanup_seconds,
             "reseed_request_cleanup",
             |pool| async move { pool.remove_resolved_reseed_requests().await },
+        )?)
+        .await?;
+
+    let refresh_tokens_pool = Arc::clone(&pool);
+    scheduler
+        .add(cron_job(
+            "0 0 4 * * *",
+            "expired_refresh_tokens_cleanup",
+            move || {
+                let pool = Arc::clone(&refresh_tokens_pool);
+                async move { pool.delete_expired_refresh_tokens().await }
+            },
         )?)
         .await?;
 

@@ -1,4 +1,3 @@
-use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
     HttpRequest, HttpResponse,
@@ -44,7 +43,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
 
     let created = arc.pool.create_site_highlight(&payload, user.sub).await?;
-    invalidate_home_cache(&arc, &[HomeCacheSection::SiteHighlights]).await;
+    arc.home_page_cache.site_highlights.invalidate();
 
     Ok(HttpResponse::Ok().json(created))
 }

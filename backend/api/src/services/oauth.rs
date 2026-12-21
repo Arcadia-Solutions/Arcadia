@@ -1,19 +1,18 @@
-use arcadia_common::error::Result;
-use arcadia_storage::redis::{RedisInterface, RedisPoolInterface};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD as BASE64_URL};
+use parking_lot::Mutex;
 use rand::RngExt as _;
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use serde_json::{from_str, to_string};
 use sha2::{Digest, Sha256};
+use std::{
+    collections::HashMap,
+    time::{Duration, Instant},
+};
 use subtle::ConstantTimeEq;
 
 /// Both the authorization codes and the opaque access tokens are only used during the login.
-pub const OAUTH_TOKEN_LIFETIME_SECONDS: usize = 600;
+pub const OAUTH_TOKEN_LIFETIME: Duration = Duration::from_secs(600);
 
 /// A single-use authorization code, exchanged for an access token at the token endpoint. The
-/// only client and its redirect URI are configured, so neither is stored. Access tokens store
-/// the bare user id.
-#[derive(Serialize, Deserialize)]
+/// only client and its redirect URI are configured, so neither is stored.
 pub struct AuthorizationCode {
     pub user_id: i32,
     pub code_challenge: String,
@@ -27,62 +26,54 @@ pub fn secrets_match(presented_secret: &str, expected_secret: &str) -> bool {
         .into()
 }
 
-/// The codes and tokens are never stored as is, only their SHA256 hash is part of the key.
-fn redis_key(kind: &str, token: &str) -> String {
-    format!(
-        "oauth_{kind}:{}",
-        BASE64_URL.encode(Sha256::digest(token.as_bytes()))
-    )
+/// Values stored under random tokens until they expire, kept in memory: losing them on a restart
+/// only makes the users logging in at that moment start over.
+pub struct ExpiringTokens<Value> {
+    entries: Mutex<HashMap<String, (Value, Instant)>>,
 }
 
-/// Generates 32 random bytes, base64url encoded without padding, and stores `value` under it
-/// until it expires. Used for both the authorization codes and the access tokens.
-pub async fn store_with_new_token<R: RedisPoolInterface, T: Serialize>(
-    redis_pool: &R,
-    kind: &str,
-    value: &T,
-) -> Result<String> {
-    let raw_bytes: [u8; 32] = rand::rng().random();
-    let token = BASE64_URL.encode(raw_bytes);
-    redis_pool
-        .connection()
-        .await?
-        .set_ex(
-            redis_key(kind, &token),
-            to_string(value)?,
-            OAUTH_TOKEN_LIFETIME_SECONDS,
-        )
-        .await?;
-    Ok(token)
+impl<Value> Default for ExpiringTokens<Value> {
+    fn default() -> Self {
+        Self {
+            entries: Mutex::default(),
+        }
+    }
 }
 
-/// Reads the value stored under a token.
-pub async fn find_by_token<R: RedisPoolInterface, T: DeserializeOwned>(
-    redis_pool: &R,
-    kind: &str,
-    token: &str,
-) -> Result<Option<T>> {
-    let value = redis_pool
-        .connection()
-        .await?
-        .get(redis_key(kind, token))
-        .await?;
-    Ok(value.map(|value| from_str(&value)).transpose()?)
+impl<Value> ExpiringTokens<Value> {
+    /// Generates 32 random bytes, base64url encoded without padding, and stores `value` under
+    /// it until it expires.
+    pub fn store_with_new_token(&self, value: Value) -> String {
+        let raw_bytes: [u8; 32] = rand::rng().random();
+        let token = BASE64_URL.encode(raw_bytes);
+        let now = Instant::now();
+        let mut entries = self.entries.lock();
+        // the expired entries are removed here, there are only as many as logins in the last
+        // OAUTH_TOKEN_LIFETIME
+        entries.retain(|_, (_, expires_at)| *expires_at > now);
+        entries.insert(token.clone(), (value, now + OAUTH_TOKEN_LIFETIME));
+        token
+    }
+
+    /// Reads the value stored under a token and removes it, so that it can never be used twice.
+    pub fn take(&self, token: &str) -> Option<Value> {
+        self.entries
+            .lock()
+            .remove(token)
+            .filter(|(_, expires_at)| *expires_at > Instant::now())
+            .map(|(value, _)| value)
+    }
 }
 
-/// Reads the value stored under a token and deletes it atomically, so that it can never be
-/// used twice, even under concurrent requests.
-pub async fn take_by_token<R: RedisPoolInterface, T: DeserializeOwned>(
-    redis_pool: &R,
-    kind: &str,
-    token: &str,
-) -> Result<Option<T>> {
-    let value = redis_pool
-        .connection()
-        .await?
-        .get_del(redis_key(kind, token))
-        .await?;
-    Ok(value.map(|value| from_str(&value)).transpose()?)
+impl<Value: Clone> ExpiringTokens<Value> {
+    /// Reads the value stored under a token.
+    pub fn find(&self, token: &str) -> Option<Value> {
+        self.entries
+            .lock()
+            .get(token)
+            .filter(|(_, expires_at)| *expires_at > Instant::now())
+            .map(|(value, _)| value.clone())
+    }
 }
 
 /// PKCE S256 check: `BASE64URL(SHA256(code_verifier))` must equal the stored challenge.

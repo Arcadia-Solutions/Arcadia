@@ -9,10 +9,8 @@ use url::form_urlencoded;
 use utoipa::ToSchema;
 
 use crate::{
-    Arcadia,
-    handlers::oauth::OAuthErrorResponse,
-    middlewares::auth_middleware::Authdata,
-    services::oauth::{AuthorizationCode, store_with_new_token},
+    Arcadia, handlers::oauth::OAuthErrorResponse, middlewares::auth_middleware::Authdata,
+    services::oauth::AuthorizationCode,
 };
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -125,15 +123,12 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     };
 
     // the client is configured by the admins, so it is trusted: the user is not asked to consent
-    let code = store_with_new_token(
-        &*arc.redis_pool,
-        "code",
-        &AuthorizationCode {
+    let code = arc
+        .oauth_authorization_codes
+        .store_with_new_token(AuthorizationCode {
             user_id: user.sub,
             code_challenge,
-        },
-    )
-    .await?;
+        });
 
     redirect(&[("code", &code)])
 }

@@ -1,4 +1,3 @@
-use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use actix_multipart::form::MultipartForm;
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_shared::tracker::models::torrent::APIInsertTorrent;
@@ -91,9 +90,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
             "insert new torrent",
         )
         .await;
-    // after notifying the tracker, so that a slow or unreachable redis can't delay the tracker
-    // learning about the change, which affects announces
-    invalidate_home_cache(&arc, &[HomeCacheSection::LatestUploads]).await;
+    arc.home_page_cache.latest_uploads.invalidate();
 
     Ok(HttpResponse::Created().json(torrent))
 }

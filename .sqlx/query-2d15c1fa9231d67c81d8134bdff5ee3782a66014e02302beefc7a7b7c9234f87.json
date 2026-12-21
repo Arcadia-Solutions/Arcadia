@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE users SET tokens_invalidated_at = GREATEST(tokens_invalidated_at, $2)\n             WHERE id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d15c1fa9231d67c81d8134bdff5ee3782a66014e02302beefc7a7b7c9234f87"
+}

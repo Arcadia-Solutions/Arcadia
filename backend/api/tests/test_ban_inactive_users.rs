@@ -1,10 +1,8 @@
-use crate::mocks;
-
-use arcadia_api::services::auth::Auth;
 use arcadia_periodic_tasks::periodic_tasks::inactive_users;
-use arcadia_storage::connection_pool::ConnectionPool;
+use arcadia_storage::{
+    connection_pool::ConnectionPool, services::token_invalidation_service::TokenInvalidations,
+};
 use chrono::Utc;
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -81,14 +79,18 @@ async fn test_ban_inactive_users_invalidates_their_tokens(pool: PgPool) {
     let mut settings = pool.get_arcadia_settings().await.unwrap();
     settings.inactive_user_ban_after_days = Some(180);
     pool.update_arcadia_settings(&settings).await.unwrap();
-    let redis_pool = Arc::new(MockRedisPool::default());
+    let token_invalidations = Arc::new(TokenInvalidations::load(Arc::clone(&pool)).await.unwrap());
     let token_issued_at = Utc::now().timestamp() - 1;
 
-    inactive_users::ban_inactive_users(Arc::clone(&pool), Arc::clone(&redis_pool))
+    inactive_users::ban_inactive_users(Arc::clone(&pool), Arc::clone(&token_invalidations))
         .await
         .unwrap();
 
-    let auth = Auth::new(redis_pool);
-    assert!(auth.is_invalidated(200, token_issued_at).await.unwrap());
-    assert!(!auth.is_invalidated(201, token_issued_at).await.unwrap());
+    assert!(token_invalidations.is_invalidated(200, token_issued_at));
+    assert!(!token_invalidations.is_invalidated(201, token_issued_at));
+
+    // the invalidation is saved, it survives a restart
+    let reloaded_token_invalidations = TokenInvalidations::load(pool).await.unwrap();
+    assert!(reloaded_token_invalidations.is_invalidated(200, token_issued_at));
+    assert!(!reloaded_token_invalidations.is_invalidated(201, token_issued_at));
 }

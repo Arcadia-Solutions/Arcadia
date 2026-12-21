@@ -1,4 +1,3 @@
-use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
     HttpRequest, HttpResponse,
@@ -39,7 +38,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     arc.pool
         .delete_title_group_comment(path.into_inner())
         .await?;
-    invalidate_home_cache(&arc, &[HomeCacheSection::LatestTitleGroupComments]).await;
+    arc.home_page_cache.latest_title_group_comments.invalidate();
 
     Ok(HttpResponse::Ok().finish())
 }

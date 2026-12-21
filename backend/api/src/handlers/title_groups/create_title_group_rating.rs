@@ -1,4 +1,3 @@
-use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
     HttpRequest, HttpResponse,
@@ -56,7 +55,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .pool
         .create_title_group_rating(&rating, user.sub)
         .await?;
-    invalidate_home_cache(&arc, &[HomeCacheSection::LatestTitleGroupRatings]).await;
+    arc.home_page_cache.latest_title_group_ratings.invalidate();
 
     Ok(HttpResponse::Created().json(created_rating))
 }

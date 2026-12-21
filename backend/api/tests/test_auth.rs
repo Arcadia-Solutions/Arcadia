@@ -5,25 +5,18 @@ use actix_web::{
 };
 use arcadia_api::config::Config;
 use arcadia_storage::models::user::{Claims, TokenType};
-use arcadia_storage::services::token_invalidation_service::InvalidationEntry;
-use arcadia_storage::{
-    connection_pool::ConnectionPool, models::user::RefreshToken, redis::RedisInterface,
-};
+use arcadia_storage::{connection_pool::ConnectionPool, models::user::RefreshToken};
 use chrono::{TimeDelta, Utc};
 use jsonwebtoken::{EncodingKey, Header, encode};
 use mocks::mock_redis::MockRedisPool;
 use serde::{Deserialize, Serialize};
-use serde_json::to_string;
 use sqlx::PgPool;
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
 use crate::common::TestUser;
-use crate::{
-    common::{
-        Profile, auth_header, call_and_read_body_json, create_test_app, create_test_app_and_login,
-        create_test_app_with_config, read_body_json_data,
-    },
-    mocks::mock_redis::MockRedis,
+use crate::common::{
+    Profile, auth_header, call_and_read_body_json, create_test_app, create_test_app_and_login,
+    create_test_app_with_config, read_body_json_data,
 };
 
 #[derive(PartialEq, Debug, Serialize)]
@@ -397,46 +390,21 @@ async fn test_login_with_schema_admin(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_refresh_with_invalidated_token(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
 
-    // invalidate user tokens
-    let req = TestRequest::get()
-        .uri("/api/users/me")
-        .insert_header(("authorization", format!("Bearer {}", user.token.clone())))
+    let req = TestRequest::post()
+        .uri("/api/auth/logout")
+        .insert_header(auth_header(&user.token))
         .to_request();
+    assert_eq!(call_service(&service, req).await.status(), StatusCode::OK);
 
-    let resp = call_service(&service, req).await;
-    assert_eq!(resp.status(), StatusCode::OK);
-    let profile = read_body_json_data::<Profile, _>(resp).await;
-
-    tokio::time::sleep(Duration::from_secs(1)).await;
-    let mut redis_conn = MockRedis::default();
-    let entry = InvalidationEntry::new(profile.user.id);
-    redis_conn
-        .set(profile.user.id.to_string(), to_string(&entry).unwrap())
-        .await
-        .unwrap();
-
-    let (service, _) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::with_conn(redis_conn),
-        TestUser::Standard,
-    )
-    .await;
-
-    let payload = RefreshToken {
-        refresh_token: user.refresh_token.clone(),
-    };
     let req = TestRequest::post()
         .uri("/api/auth/refresh-token")
-        .set_json(payload)
+        .set_json(RefreshToken {
+            refresh_token: user.refresh_token.clone(),
+        })
         .to_request();
-
     let resp = call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
 }
@@ -445,12 +413,8 @@ async fn test_refresh_with_invalidated_token(pool: PgPool) {
 async fn test_banned_user_token_invalidation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    // Create shared Redis pool and mock connection
-    let redis_conn = MockRedis::default();
-    let redis_pool = MockRedisPool::with_conn(redis_conn);
-
     // Login with regular user
-    let service = create_test_app(Arc::clone(&pool), redis_pool).await;
+    let service = create_test_app(Arc::clone(&pool), MockRedisPool::default()).await;
 
     let req = TestRequest::post()
         .uri("/api/auth/login")

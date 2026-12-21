@@ -115,12 +115,15 @@ fn rate_limit_exceeded(retry_after_seconds: u64) -> Error {
     .into()
 }
 
-async fn validate_token<R: RedisPoolInterface + 'static>(
+fn validate_token<R: RedisPoolInterface + 'static>(
     token: &str,
     arc: &Data<Arcadia<R>>,
 ) -> Result<i32, Error> {
     let decoding_key = DecodingKey::from_secret(arc.api.jwt_secret.as_ref());
-    let validation = Validation::default();
+    let mut validation = Validation::default();
+    // the in-memory invalidations are only kept for the longest lifetime of a token, a leeway
+    // would let an invalidated token through after they are dropped
+    validation.leeway = 0;
 
     let token_data =
         decode::<Claims>(token, &decoding_key, &validation).map_err(|err| match err.kind() {
@@ -134,13 +137,11 @@ async fn validate_token<R: RedisPoolInterface + 'static>(
 
     let user_id = token_data.claims.sub;
 
-    let is_invalidated = arc
+    if arc
         .auth
+        .token_invalidations
         .is_invalidated(user_id, token_data.claims.iat)
-        .await
-        .map_err(ErrorInternalServerError)?;
-
-    if is_invalidated {
+    {
         return Err(ErrorUnauthorized("token invalidated"));
     }
 
@@ -154,7 +155,7 @@ async fn validate_bearer_auth<R: RedisPoolInterface + 'static>(
     #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let arc = req.app_data::<Data<Arcadia<R>>>().expect("app data set");
 
-    let user_id = match validate_token::<R>(bearer.token(), arc).await {
+    let user_id = match validate_token::<R>(bearer.token(), arc) {
         Ok(user_id) => user_id,
         Err(e) => return Err((e, req)),
     };

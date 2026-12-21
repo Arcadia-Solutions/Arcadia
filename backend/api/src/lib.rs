@@ -1,6 +1,6 @@
 use arcadia_storage::{
     connection_pool::ConnectionPool, models::arcadia_settings::ArcadiaSettings,
-    redis::RedisPoolInterface,
+    redis::RedisPoolInterface, services::token_invalidation_service::TokenInvalidations,
 };
 use musicbrainz_rs::client::MusicBrainzClient;
 use parking_lot::Mutex;
@@ -12,8 +12,10 @@ use crate::{
     middlewares::rate_limit::RateLimitPolicy,
     services::{
         auth::Auth,
+        home_cache_service::HomePageCache,
         image_host_service::{ImageHost, configured_image_host},
         image_service::validate_image_url,
+        oauth::{AuthorizationCode, ExpiringTokens},
     },
 };
 
@@ -38,7 +40,11 @@ fn outbound_client_builder() -> reqwest::ClientBuilder {
 pub struct Arcadia<R: RedisPoolInterface> {
     pub pool: Arc<ConnectionPool>,
     pub redis_pool: Arc<R>,
-    pub auth: Auth<R>,
+    pub auth: Auth,
+    pub home_page_cache: HomePageCache,
+    pub oauth_authorization_codes: ExpiringTokens<AuthorizationCode>,
+    /// user id the access token was issued to
+    pub oauth_access_tokens: ExpiringTokens<i32>,
     pub settings: Arc<Mutex<ArcadiaSettings>>,
     /// HTTP client for external requests (scrapers, external APIs), optionally proxied.
     pub http_client: reqwest::Client,
@@ -91,12 +97,12 @@ pub fn build_http_client(http_proxy: Option<&str>) -> reqwest::Client {
 }
 
 impl<R: RedisPoolInterface> Arcadia<R> {
-    pub fn new(
+    pub async fn new(
         pool: Arc<ConnectionPool>,
         redis_pool: Arc<R>,
         config: Config,
         settings: ArcadiaSettings,
-    ) -> Self {
+    ) -> arcadia_common::error::Result<Self> {
         let http_client = build_http_client(config.api.http_proxy.as_deref());
 
         for plugin in &config.scrapers {
@@ -114,9 +120,14 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             .as_ref()
             .map(|rate_limits| Arc::new(RateLimitPolicy::new(rate_limits)));
 
-        Self {
+        let token_invalidations = Arc::new(TokenInvalidations::load(Arc::clone(&pool)).await?);
+
+        Ok(Self {
+            auth: Auth::new(Arc::clone(&pool), token_invalidations),
+            home_page_cache: HomePageCache::default(),
+            oauth_authorization_codes: ExpiringTokens::default(),
+            oauth_access_tokens: ExpiringTokens::default(),
             pool,
-            auth: Auth::new(Arc::clone(&redis_pool)),
             redis_pool,
             settings: Arc::new(Mutex::new(settings)),
             http_client,
@@ -125,7 +136,7 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             image_host: configured_image_host(&config),
             config,
             rate_limit_policy,
-        }
+        })
     }
 
     /// Where scraped images are rehosted, `None` when `image_host.rehost_external_images` is off.

@@ -1,9 +1,12 @@
+use actix_http::Request;
 use actix_web::{
+    Error,
+    dev::{Service, ServiceResponse},
     http::{StatusCode, header::HeaderValue},
     test::{TestRequest, call_service, read_body},
 };
 use arcadia_api::config::Config;
-use arcadia_storage::models::user::{Claims, TokenType};
+use arcadia_storage::models::user::{Claims, LoginResponse, TokenType};
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::RefreshToken};
 use chrono::{TimeDelta, Utc};
 use jsonwebtoken::{EncodingKey, Header, encode};
@@ -792,4 +795,94 @@ async fn test_expired_token_is_rejected(pool: PgPool) {
     let response = call_service(&service, request).await;
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     assert_eq!(read_body(response).await, "jwt token expired");
+}
+
+async fn refresh_status<S>(service: &S, refresh_token: &str) -> StatusCode
+where
+    S: Service<Request, Response = ServiceResponse, Error = Error>,
+{
+    let req = TestRequest::post()
+        .uri("/api/auth/refresh-token")
+        .set_json(RefreshToken {
+            refresh_token: refresh_token.to_string(),
+        })
+        .to_request();
+    call_service(service, req).await.status()
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_password_change_replaces_the_refresh_token(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
+
+    let req = TestRequest::put()
+        .insert_header(auth_header(&user.token))
+        .uri("/api/users/password")
+        .set_json(serde_json::json!({
+            "current_password": "test_password",
+            "new_password": "BrandNewPassword123",
+            "new_password_verify": "BrandNewPassword123",
+        }))
+        .to_request();
+    let resp = call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let new_tokens = read_body_json_data::<LoginResponse, _>(resp).await;
+
+    assert_eq!(
+        refresh_status(&service, &user.refresh_token).await,
+        StatusCode::UNAUTHORIZED
+    );
+    // issued after the invalidation, even though it happened in the same second
+    assert_eq!(
+        refresh_status(&service, &new_tokens.refresh_token).await,
+        StatusCode::OK
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_refresh_token_survives_a_restart(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (_, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
+
+    let restarted_service = create_test_app(pool).await;
+    assert_eq!(
+        refresh_status(&restarted_service, &user.refresh_token).await,
+        StatusCode::OK
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_refresh_tokens"))]
+async fn test_expired_refresh_token_is_rejected(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let service = create_test_app(pool).await;
+
+    // the token itself is still valid, only its row is expired
+    let config = Config::load();
+    let claims = Claims {
+        sub: 100,
+        exp: (Utc::now() + TimeDelta::days(1)).timestamp(),
+        iat: Utc::now().timestamp(),
+        typ: TokenType::Refresh,
+        jti: Some("expired_jti".to_string()),
+    };
+    let refresh_token = encode(
+        &Header::default(),
+        &claims,
+        &EncodingKey::from_secret(config.api.jwt_secret.as_bytes()),
+    )
+    .unwrap();
+
+    assert_eq!(
+        refresh_status(&service, &refresh_token).await,
+        StatusCode::UNAUTHORIZED
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_refresh_tokens"))]
+async fn test_delete_expired_refresh_tokens(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+
+    assert_eq!(pool.delete_expired_refresh_tokens().await.unwrap(), 1);
+    assert_eq!(pool.delete_expired_refresh_tokens().await.unwrap(), 0);
+    assert!(pool.redeem_refresh_token("valid_jti").await.unwrap());
 }

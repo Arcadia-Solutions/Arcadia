@@ -3,17 +3,8 @@ set -e
 
 echo "=== Pre-push checks ==="
 
-echo "Checking sqlx prepare in backend/storage..."
-(cd backend/storage && cargo sqlx prepare --check)
-
-echo "Checking sqlx prepare in backend/periodic-tasks..."
-(cd backend/periodic-tasks && cargo sqlx prepare --check)
-
-echo "Checking sqlx prepare in shared..."
-(cd shared && cargo sqlx prepare --check)
-
-echo "Checking sqlx prepare in tracker/arcadia_tracker..."
-(cd tracker/arcadia_tracker && cargo sqlx prepare --check)
+echo "Checking sqlx prepare..."
+cargo sqlx prepare --workspace --check
 
 echo "Running cargo clippy..."
 cargo clippy --all-targets -- -D warnings

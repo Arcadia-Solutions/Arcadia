@@ -37,11 +37,12 @@ pub async fn reset_demo<R: RedisPoolInterface>(
     // The cached settings can differ from the fixtures' (e.g. the default css sheet was renamed)
     *arc.settings.lock() = arc.pool.get_arcadia_settings().await?;
 
-    // The ids of the removed users are given again to the next registered ones, who must not be
-    // reachable with the tokens of the previous owners
-    for user_id in 1..=highest_user_id {
-        arc.auth.invalidate(user_id).await?;
-    }
+    // The fixture users must not be reachable with the tokens issued before the reset
+    let previous_user_ids: Vec<i32> = (1..=highest_user_id).collect();
+    arc.auth
+        .token_invalidations
+        .invalidate(&previous_user_ids)
+        .await?;
 
     Ok(highest_user_id as u64)
 }

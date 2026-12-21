@@ -36,7 +36,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         arc.pool
             .require_permission(user.sub, &UserPermission::BanUser, req.path())
             .await?;
-        arc.auth.invalidate(form.user_id).await?;
+        arc.auth
+            .token_invalidations
+            .invalidate(&[form.user_id])
+            .await?;
     }
     let user_warning = arc.pool.create_user_warning(user.sub, &form).await?;
 

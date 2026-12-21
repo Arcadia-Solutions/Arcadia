@@ -1,4 +1,3 @@
-use crate::services::home_cache_service::{HomeCacheSection, invalidate_home_cache};
 use actix_web::{
     HttpResponse,
     web::{Data, Json},
@@ -72,7 +71,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     let updated_title_group = arc.pool.update_title_group(&form, title_group.id).await?;
     // the name and covers of the title group are shown in each of these sections
-    invalidate_home_cache(&arc, &HomeCacheSection::TITLE_GROUP_SECTIONS).await;
+    arc.home_page_cache.invalidate_title_group_sections();
 
     fetch_title_group_public_ratings(
         &arc,

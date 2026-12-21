@@ -19,7 +19,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 ) -> Result<HttpResponse> {
     // The demo accounts are shared, logging out of one must not log out the other visitors
     if !arc.api.demo_mode {
-        arc.auth.invalidate(auth.sub).await?;
+        arc.auth.token_invalidations.invalidate(&[auth.sub]).await?;
     }
     Ok(HttpResponse::Ok().finish())
 }

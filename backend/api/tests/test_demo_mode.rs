@@ -5,7 +5,7 @@ use actix_web::{
     test::{TestRequest, call_service},
 };
 use arcadia_api::config::Config;
-use arcadia_storage::connection_pool::ConnectionPool;
+use arcadia_storage::{connection_pool::ConnectionPool, models::user::Register};
 use common::{TestUser, auth_header, create_test_app_with_config, login_as};
 use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
@@ -33,6 +33,25 @@ async fn test_reset_database_to_fixtures(pool: PgPool) {
         "RatioKing"
     );
     pool.username_to_id("picolo").await.unwrap();
+
+    // the ids of the removed users are not given again
+    let settings = pool.get_arcadia_settings().await.unwrap();
+    let registered_user = pool
+        .create_user(
+            &Register {
+                username: "newcomer".into(),
+                password: String::new(),
+                password_verify: String::new(),
+                email: "newcomer@testdomain.com".into(),
+            },
+            "10.10.4.88".parse().unwrap(),
+            "",
+            &None,
+            &settings,
+        )
+        .await
+        .unwrap();
+    assert!(registered_user.id > highest_user_id);
 }
 
 #[sqlx::test(fixtures("with_test_users"))]

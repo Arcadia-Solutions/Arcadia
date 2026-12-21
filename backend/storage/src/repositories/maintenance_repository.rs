@@ -327,6 +327,14 @@ impl ConnectionPool {
             .await
             .map_err(sqlx::Error::from)?;
         sqlx::raw_sql(fixtures).execute(&mut *tx).await?;
+        // the ids of the removed users are never given again, so that their tokens can not reach
+        // the next registered users, even once their in-memory invalidation is lost on a restart
+        sqlx::query!(
+            "SELECT setval('users_id_seq', GREATEST($1, (SELECT MAX(id) FROM users)))",
+            highest_user_id
+        )
+        .fetch_one(&mut *tx)
+        .await?;
 
         tx.commit().await?;
 

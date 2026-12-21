@@ -55,7 +55,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
 
     // the sessions opened without the second factor are closed
-    arc.auth.invalidate(current_user.sub).await?;
+    arc.auth
+        .token_invalidations
+        .invalidate(&[current_user.sub])
+        .await?;
 
     // the user keeps browsing with tokens issued after the invalidation instead of having to
     // log in again

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM refresh_tokens\n             USING users\n             WHERE refresh_tokens.jti_hash = $1\n               AND users.id = refresh_tokens.user_id\n               AND refresh_tokens.expires_at > NOW()\n               AND (users.tokens_invalidated_at IS NULL\n                    OR refresh_tokens.issued_at > users.tokens_invalidated_at)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "20e90cef5137111a265ea24a67d46253374152bb5f05a08ed7c8451769cab8cc"
+}

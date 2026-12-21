@@ -745,4 +745,84 @@ impl ConnectionPool {
         .await?
         .ok_or_else(|| Error::UserNotFound(username.to_string()))
     }
+
+    pub async fn create_refresh_token(
+        &self,
+        jti: &str,
+        user_id: i32,
+        issued_at: DateTime<Utc>,
+        expires_at: DateTime<Utc>,
+    ) -> Result<()> {
+        sqlx::query!(
+            "INSERT INTO refresh_tokens (jti_hash, user_id, issued_at, expires_at)
+             VALUES ($1, $2, $3, $4)",
+            &hash_secret(jti),
+            user_id,
+            issued_at,
+            expires_at
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// Consumes the refresh token, returns false if it was already redeemed, expired, issued
+    /// before the user's tokens were invalidated or never issued.
+    pub async fn redeem_refresh_token(&self, jti: &str) -> Result<bool> {
+        let result = sqlx::query!(
+            "DELETE FROM refresh_tokens
+             USING users
+             WHERE refresh_tokens.jti_hash = $1
+               AND users.id = refresh_tokens.user_id
+               AND refresh_tokens.expires_at > NOW()
+               AND (users.tokens_invalidated_at IS NULL
+                    OR refresh_tokens.issued_at > users.tokens_invalidated_at)",
+            &hash_secret(jti)
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(result.rows_affected() == 1)
+    }
+
+    pub async fn delete_expired_refresh_tokens(&self) -> Result<u64> {
+        let result = sqlx::query!("DELETE FROM refresh_tokens WHERE expires_at <= NOW()")
+            .execute(&self.pool)
+            .await?;
+        Ok(result.rows_affected())
+    }
+
+    pub async fn invalidate_users_tokens(
+        &self,
+        user_ids: &[i32],
+        invalidated_at: DateTime<Utc>,
+    ) -> Result<()> {
+        sqlx::query!(
+            "UPDATE users SET tokens_invalidated_at = GREATEST(tokens_invalidated_at, $2)
+             WHERE id = ANY($1)",
+            user_ids,
+            invalidated_at
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// Returns the id and the token invalidation date of the users whose tokens were invalidated
+    /// after `since`.
+    pub async fn find_token_invalidations_since(
+        &self,
+        since: DateTime<Utc>,
+    ) -> Result<Vec<(i32, DateTime<Utc>)>> {
+        let rows = sqlx::query!(
+            r#"SELECT id, tokens_invalidated_at AS "tokens_invalidated_at!"
+               FROM users WHERE tokens_invalidated_at > $1"#,
+            since
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| (row.id, row.tokens_invalidated_at))
+            .collect())
+    }
 }

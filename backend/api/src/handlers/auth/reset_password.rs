@@ -37,7 +37,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
 
     arc.pool.revoke_password_reset_token(user_id).await?;
     // whoever was logged in with the old password is logged out
-    arc.auth.invalidate(user_id).await?;
+    arc.auth.token_invalidations.invalidate(&[user_id]).await?;
 
     Ok(HttpResponse::Ok().finish())
 }

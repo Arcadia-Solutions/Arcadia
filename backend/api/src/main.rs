@@ -113,12 +113,11 @@ async fn main() -> std::io::Result<()> {
         .await
         .expect("failed to load arcadia settings from database");
 
-    let arc = Data::new(Arcadia::new(
-        Arc::clone(&pool),
-        Arc::clone(&redis_pool),
-        config,
-        settings,
-    ));
+    let arc = Data::new(
+        Arcadia::new(Arc::clone(&pool), Arc::clone(&redis_pool), config, settings)
+            .await
+            .expect("failed to load the token invalidations from the database"),
+    );
 
     // Before the periodic tasks start, so that none of them runs while the database is being reset
     let demo_fixtures = arc.api.demo_mode.then(|| {
@@ -137,7 +136,7 @@ async fn main() -> std::io::Result<()> {
     // the entire application fails to start
     let scheduler = run_periodic_tasks(
         Arc::clone(&pool),
-        Arc::clone(&redis_pool),
+        Arc::clone(&arc.auth.token_invalidations),
         arc.periodic_tasks.clone(),
     )
     .await

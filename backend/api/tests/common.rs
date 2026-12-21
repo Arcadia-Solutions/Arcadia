@@ -61,7 +61,9 @@ pub async fn create_test_app_with_config<R: RedisPoolInterface + 'static>(
         .await
         .expect("failed to load arcadia settings from database");
 
-    let arc = Arcadia::<R>::new(pool, Arc::new(redis_pool), config, settings);
+    let arc = Arcadia::<R>::new(pool, Arc::new(redis_pool), config, settings)
+        .await
+        .expect("failed to create the app state");
 
     // TODO: CORS?
     test::init_service(
@@ -457,10 +459,9 @@ pub async fn arcadia_with_plugin(
         .await
         .expect("failed to load arcadia settings from database");
 
-    web::Data::new(Arcadia::<MockRedisPool>::new(
-        pool,
-        Arc::new(MockRedisPool::default()),
-        config,
-        settings,
-    ))
+    web::Data::new(
+        Arcadia::<MockRedisPool>::new(pool, Arc::new(MockRedisPool::default()), config, settings)
+            .await
+            .expect("failed to create the app state"),
+    )
 }

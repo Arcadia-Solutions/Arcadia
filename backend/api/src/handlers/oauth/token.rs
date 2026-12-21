@@ -4,10 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     Arcadia,
-    services::oauth::{
-        AuthorizationCode, OAUTH_TOKEN_LIFETIME_SECONDS, pkce_challenge_matches,
-        store_with_new_token, take_by_token,
-    },
+    services::oauth::{OAUTH_TOKEN_LIFETIME, pkce_challenge_matches},
 };
 
 use super::{OAuthErrorResponse, authenticate_client};
@@ -52,9 +49,7 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     let Some(code) = token_request.code.as_deref() else {
         return invalid_grant();
     };
-    let Ok(Some(authorization_code)) =
-        take_by_token::<_, AuthorizationCode>(&*arc.redis_pool, "code", code).await
-    else {
+    let Some(authorization_code) = arc.oauth_authorization_codes.take(code) else {
         return invalid_grant();
     };
     let code_verifier = token_request.code_verifier.as_deref().unwrap_or_default();
@@ -65,19 +60,13 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
     }
 
     // userinfo checks the ban when the token is used, which happens right after this
-    let Ok(access_token) = store_with_new_token(
-        &*arc.redis_pool,
-        "access_token",
-        &authorization_code.user_id,
-    )
-    .await
-    else {
-        return HttpResponse::InternalServerError().json(OAuthErrorResponse::new("server_error"));
-    };
+    let access_token = arc
+        .oauth_access_tokens
+        .store_with_new_token(authorization_code.user_id);
 
     HttpResponse::Ok().json(TokenResponse {
         access_token,
         token_type: "Bearer",
-        expires_in: OAUTH_TOKEN_LIFETIME_SECONDS as i64,
+        expires_in: OAUTH_TOKEN_LIFETIME.as_secs() as i64,
     })
 }

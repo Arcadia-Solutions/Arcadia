@@ -274,9 +274,6 @@ pub enum Error {
     #[error("invalid or expired password reset token")]
     InvalidOrExpiredPasswordResetToken,
 
-    #[error("invalided token")]
-    InvalidatedToken,
-
     #[error("JWT error")]
     JwtError(#[source] jsonwebtoken::errors::Error),
 
@@ -1046,9 +1043,7 @@ impl actix_web::ResponseError for Error {
             | Error::NoPublicRatingProvider(_) => StatusCode::BAD_REQUEST,
 
             // 401 Unauthorized
-            Error::InvalidOrExpiredRefreshToken | Error::InvalidatedToken => {
-                StatusCode::UNAUTHORIZED
-            }
+            Error::InvalidOrExpiredRefreshToken => StatusCode::UNAUTHORIZED,
 
             // 403 Forbidden
             Error::AccountBanned

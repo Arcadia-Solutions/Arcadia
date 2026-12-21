@@ -49,7 +49,10 @@ pub async fn exec<R: RedisPoolInterface + 'static>(
         .await?;
 
     // every session opened with the old password is closed
-    arc.auth.invalidate(target_user_id).await?;
+    arc.auth
+        .token_invalidations
+        .invalidate(&[target_user_id])
+        .await?;
     arc.pool.revoke_password_reset_token(target_user_id).await?;
 
     // the user keeps browsing with tokens issued after the invalidation instead of having to

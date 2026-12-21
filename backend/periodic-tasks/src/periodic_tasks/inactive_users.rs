@@ -1,12 +1,11 @@
 use arcadia_storage::{
-    connection_pool::ConnectionPool, redis::RedisPoolInterface,
-    services::token_invalidation_service::invalidate_user_tokens,
+    connection_pool::ConnectionPool, services::token_invalidation_service::TokenInvalidations,
 };
 use std::sync::Arc;
 
-pub async fn ban_inactive_users<R: RedisPoolInterface>(
+pub async fn ban_inactive_users(
     pool: Arc<ConnectionPool>,
-    redis_pool: Arc<R>,
+    token_invalidations: Arc<TokenInvalidations>,
 ) -> Result<u64, Box<dyn std::error::Error>> {
     let settings = pool.get_arcadia_settings().await?;
 
@@ -17,9 +16,7 @@ pub async fn ban_inactive_users<R: RedisPoolInterface>(
 
     let banned_user_ids = pool.ban_inactive_users(inactive_days).await?;
     // the banned users must not keep using the tokens they were issued
-    for user_id in &banned_user_ids {
-        invalidate_user_tokens(&*redis_pool, *user_id).await?;
-    }
+    token_invalidations.invalidate(&banned_user_ids).await?;
     log::info!("Banned {} inactive users", banned_user_ids.len());
     Ok(banned_user_ids.len() as u64)
 }

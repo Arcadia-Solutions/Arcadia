@@ -39,7 +39,7 @@ actix-cors = "0.7.1"
 actix-http = "3.12.1"
 actix-multipart = "0.8.0"
 actix-multipart-rfc7578 = "0.11.0"
-actix-web-httpauth = "0.8.2"
+actix-web-httpauth = "0.9.0"
 anyhow = "1.0.102"
 argon2 = "0.6.0"
 async-stream = "0.3"
@@ -83,7 +83,7 @@ strum = "0.28"
 subtle = "2"
 thiserror = { version = "2.0.18", default-features = false }
 # reqwest 0.13 support is not released on crates.io yet (latest is 1.0.0-alpha.5), switch back once it is
-tmdb-api = { git = "https://github.com/jdrouet/tmdb-api", rev = "6a5060d6a84045e307e65052e612dec141999453" }
+tmdb-api = { git = "https://github.com/jdrouet/tmdb-api", rev = "17c3b3e14497c4e435e56b8c8c59743721a6c3dd" }
 totp-rs = { version = "6.0.0", default-features = false, features = ["std", "gen_secret", "otpauth"] }
 tokio = { version = "1.52.3", default-features = false }
 tokio-cron-scheduler = "0.15"

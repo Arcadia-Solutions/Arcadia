@@ -7,7 +7,6 @@ use arcadia_common::error::Result;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
 use arcadia_storage::models::torrent_request::TorrentRequestWithTitleGroupLite;
-use arcadia_storage::redis::RedisPoolInterface;
 
 use arcadia_storage::models::torrent_request::{
     SearchTorrentRequestsQuery, TorrentRequestSearchOrderBy,
@@ -26,9 +25,9 @@ use arcadia_storage::models::torrent_request::{
         (status = 200, description = "Successfully retrieved torrent request comments subscriptions", body = PaginatedResults<TorrentRequestWithTitleGroupLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchSubscriptionsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let torrent_request_search = SearchTorrentRequestsQuery {

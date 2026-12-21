@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[utoipa::path(
 	put,
@@ -15,11 +15,7 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
 	security(("http" = ["Bearer"])) ,
 	responses((status = 200, description = "Unresolved staff PM", body = arcadia_storage::models::staff_pm::StaffPm))
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-    id: Path<i64>,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata, id: Path<i64>) -> Result<HttpResponse> {
     let can_unresolve_staff_pm = arc
         .pool
         .user_has_permission(user.sub, &UserPermission::UnresolveStaffPm)

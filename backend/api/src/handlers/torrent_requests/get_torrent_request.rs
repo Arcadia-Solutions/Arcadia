@@ -6,7 +6,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::{torrent_request::TorrentRequestAndAssociatedData, user::UserPermission},
-    redis::RedisPoolInterface,
     repositories::notification_repository::MentionParent,
 };
 use serde::Deserialize;
@@ -30,8 +29,8 @@ pub struct GetTorrentRequestQuery {
         (status = 200, description = "Successfully got the torrent request with associated data", body=TorrentRequestAndAssociatedData),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetTorrentRequestQuery>,
     user: Authdata,
 ) -> Result<HttpResponse> {

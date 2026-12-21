@@ -9,7 +9,6 @@ use arcadia_storage::{
         forum::{ForumCategory, UserCreatedForumCategory},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -25,9 +24,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the forum category", body=ForumCategory),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     forum_category: Json<UserCreatedForumCategory>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

@@ -33,7 +33,6 @@ Also don't forget to use `sudo` if you aren't in the `docker` group!
     
     This starts the core services:
     - PostgreSQL database (`db`)
-    - Redis cache (`redis`)
     - Backend API and periodic task runner (`backend`), which applies the database migrations on startup
     - BitTorrent tracker (`tracker`, listening on host port `8081`)
     - Frontend UI and reverse proxy (`frontend`, powered by Caddy on host port `5173`)
@@ -73,15 +72,14 @@ By default, Docker Compose uses development credentials (`arcadia` / `password`)
    ```bash
    cp example.env .env
    ```
-   Edit `.env` and replace all placeholder passwords (`ARCADIA_DATABASE__PASSWORD`, `ARCADIA_REDIS__PASSWORD`, etc.) with strong random values (e.g. generated via `openssl rand -hex 32`).
+   Edit `.env` and replace all placeholder passwords (`ARCADIA_DATABASE__PASSWORD`, etc.) with strong random values (e.g. generated via `openssl rand -hex 32`).
 
 2. **Configure URLs and Secrets in `config.yml`**:
    Update settings marked `# Production:` in [`config.example.yml`](https://github.com/Arcadia-Solutions/arcadia/blob/main/config.example.yml) (`api.jwt_secret`, `tracker.api_key`, public URLs, and `smtp:`). See also the [Configuration Reference](configuration.md).
 
 Docker Compose automatically propagates credentials from `.env` across the stack:
 - **`db`**: Configures PostgreSQL user, password, database, and healthcheck.
-- **`redis`**: Configures Redis server password authentication (`--requirepass`).
-- **`backend` & `tracker`**: Injects database and Redis credentials via environment variables, overriding values from `config.yml`. Leave the `database:` and `redis:` sections commented out in `config.yml` (any values placed there are overridden and ignored).
+- **`backend` & `tracker`**: Injects database credentials via environment variables, overriding values from `config.yml`. Leave the `database:` section commented out in `config.yml` (any values placed there are overridden and ignored).
 
 > [!NOTE]
 > PostgreSQL only uses `POSTGRES_PASSWORD` when initializing a new database cluster. If you change `ARCADIA_DATABASE__PASSWORD` on an existing installation after the `db_data` volume has already been initialized, you must also update the password inside PostgreSQL:

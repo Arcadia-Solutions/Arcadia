@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -10,7 +10,6 @@ use arcadia_storage::models::forum::{
 };
 use arcadia_storage::models::user::UserLite;
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -26,8 +25,7 @@ use std::sync::Arc;
 ))]
 async fn test_allowed_user_can_create_thread_in_restricted_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 102,
@@ -60,8 +58,7 @@ async fn test_allowed_user_can_create_thread_in_restricted_sub_category(pool: Pg
 async fn test_non_allowed_user_cannot_create_thread_in_restricted_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     // user_edit_art (id=101) has create_forum_thread permission but is NOT in the allowed posters
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 102,
@@ -91,8 +88,7 @@ async fn test_non_allowed_user_cannot_create_thread_in_restricted_sub_category(p
 async fn test_non_allowed_user_cannot_move_thread_into_restricted_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     // user_edit_art (id=101) is NOT in the allowed posters of sub-category 102
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     let req = test::TestRequest::post()
         .uri("/api/forum/thread")
@@ -130,8 +126,7 @@ async fn test_non_allowed_user_cannot_move_thread_into_restricted_sub_category(p
 ))]
 async fn test_unrestricted_sub_category_allows_any_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let create_body = UserCreatedForumThread {
         forum_sub_category_id: 100,
@@ -165,12 +160,7 @@ async fn test_unrestricted_sub_category_allows_any_user(pool: PgPool) {
 ))]
 async fn test_staff_can_enable_restriction_on_sub_category(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     let edit_body = EditedForumSubCategory {
         id: 100,
@@ -205,12 +195,7 @@ async fn test_staff_can_enable_restriction_on_sub_category(pool: PgPool) {
 ))]
 async fn test_staff_can_add_allowed_poster(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     let body = ForumSubCategoryAllowedPoster {
         forum_sub_category_id: 100,
@@ -247,12 +232,7 @@ async fn test_staff_can_add_allowed_poster(pool: PgPool) {
 ))]
 async fn test_staff_can_remove_allowed_poster(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
 
     // Remove user_basic (100) from the restricted sub-category (102)
     let body = ForumSubCategoryAllowedPoster {
@@ -288,8 +268,7 @@ async fn test_staff_can_remove_allowed_poster(pool: PgPool) {
 ))]
 async fn test_non_staff_cannot_manage_allowed_posters(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let body = ForumSubCategoryAllowedPoster {
         forum_sub_category_id: 100,
@@ -317,12 +296,7 @@ async fn test_non_staff_cannot_manage_allowed_posters(pool: PgPool) {
 ))]
 async fn test_restrict_sub_category_then_verify_enforcement(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ForumSubCategoryFlow,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ForumSubCategoryFlow).await;
 
     // Step 1: Enable restriction on sub-category 100
     let edit_body = EditedForumSubCategory {

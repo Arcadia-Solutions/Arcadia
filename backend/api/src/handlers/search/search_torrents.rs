@@ -2,14 +2,11 @@ use actix_web::{HttpRequest, HttpResponse, web::Data};
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        title_group::TitleGroupHierarchyLite,
-        torrent::TorrentSearch,
-        user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    title_group::TitleGroupHierarchyLite,
+    torrent::TorrentSearch,
+    user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
 #[utoipa::path(
@@ -22,11 +19,7 @@ use arcadia_storage::{
         (status = 200, description = "Title groups and their torrents found", body=PaginatedResults<TitleGroupHierarchyLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    req: HttpRequest,
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(req: HttpRequest, arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let qs_config = serde_qs::Config::new().max_depth(5);
     let mut form: TorrentSearch = qs_config
         .deserialize_str(req.query_string())

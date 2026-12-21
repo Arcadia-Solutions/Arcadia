@@ -6,7 +6,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::user::{UserClass, UserCreatedUserClass, UserPermission},
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -23,10 +22,10 @@ use arcadia_storage::{
         (status = 409, description = "User class already exists"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<UserCreatedUserClass>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     form.validate()?;

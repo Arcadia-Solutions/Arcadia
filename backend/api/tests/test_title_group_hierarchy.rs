@@ -1,10 +1,9 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::models::title_group::TitleGroupAndAssociatedData;
 use arcadia_storage::{connection_pool::ConnectionPool, models::torrent::PeerStatus};
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -27,8 +26,7 @@ use std::sync::Arc;
 ))]
 async fn test_get_title_group_hierarchy_returns_all_associated_data(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/title-groups?id=1")

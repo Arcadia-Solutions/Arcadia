@@ -1,7 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserSettingsResponse, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserSettingsResponse;
 
 #[utoipa::path(
     get,
@@ -15,10 +15,7 @@ use arcadia_storage::{models::user::UserSettingsResponse, redis::RedisPoolInterf
         (status = 200, description = "Successfully retrieved user settings", body = UserSettingsResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let settings = arc.pool.get_user_settings(user.sub).await?;
     Ok(HttpResponse::Ok().json(settings))
 }

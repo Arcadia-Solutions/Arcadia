@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::artist::ArtistEnriched, redis::RedisPoolInterface};
+use arcadia_storage::models::artist::ArtistEnriched;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -26,9 +26,9 @@ pub struct GetArtistQuery {
         (status = 200, description = "Successfully got the artist", body=ArtistEnriched),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetArtistQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let enriched = arc.pool.find_artist_enriched(query.id, user.sub).await?;

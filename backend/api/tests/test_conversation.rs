@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_http::Request;
 use actix_web::Error;
@@ -11,15 +11,13 @@ use arcadia_storage::models::conversation::{
 };
 use chrono::{DateTime, TimeZone, Utc};
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login, login_as};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
 async fn test_cannot_send_message_to_locked_conversation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let message = UserCreatedConversationMessage {
         conversation_id: 100,
@@ -39,8 +37,7 @@ async fn test_cannot_send_message_to_locked_conversation(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
 async fn test_third_party_cannot_send_message_to_conversation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, third_party) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditSeries).await;
+    let (service, third_party) = create_test_app_and_login(pool, TestUser::EditSeries).await;
 
     let req = test::TestRequest::post()
         .uri("/api/conversations/messages")
@@ -83,8 +80,7 @@ fn just_now_threshold() -> DateTime<Utc> {
 #[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
 async fn test_sender_reading_conversation_marks_only_sender_as_read(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, sender) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, sender) = create_test_app_and_login(pool, TestUser::Standard).await;
     let observer = login_as(&service, TestUser::ReadAllConversationsThirdParty).await;
 
     let _ = read_conversation(&service, &sender.token, 101).await;
@@ -103,8 +99,7 @@ async fn test_sender_reading_conversation_marks_only_sender_as_read(pool: PgPool
 #[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
 async fn test_receiver_reading_conversation_marks_only_receiver_as_read(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, receiver) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist).await;
+    let (service, receiver) = create_test_app_and_login(pool, TestUser::EditArtist).await;
     let observer = login_as(&service, TestUser::ReadAllConversationsThirdParty).await;
 
     let _ = read_conversation(&service, &receiver.token, 101).await;
@@ -127,8 +122,7 @@ async fn test_receiver_reading_conversation_marks_only_receiver_as_read(pool: Pg
 #[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
 async fn test_third_party_without_permission_cannot_read_conversation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, third_party) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditSeries).await;
+    let (service, third_party) = create_test_app_and_login(pool, TestUser::EditSeries).await;
     let observer = login_as(&service, TestUser::ReadAllConversationsThirdParty).await;
 
     let req = test::TestRequest::get()
@@ -149,12 +143,8 @@ async fn test_third_party_without_permission_cannot_read_conversation(pool: PgPo
 #[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
 async fn test_third_party_with_read_all_permission_does_not_change_read_status(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, observer) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ReadAllConversationsThirdParty,
-    )
-    .await;
+    let (service, observer) =
+        create_test_app_and_login(pool, TestUser::ReadAllConversationsThirdParty).await;
 
     let response = read_conversation(&service, &observer.token, 101).await;
     assert_eq!(response.sender_last_seen_at, fixture_anchor());
@@ -170,12 +160,8 @@ async fn test_conversation_member_reading_conversation_and_read_all_permission_s
     pool: PgPool,
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, member) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ReadAllConversationsMember,
-    )
-    .await;
+    let (service, member) =
+        create_test_app_and_login(pool, TestUser::ReadAllConversationsMember).await;
     let observer = login_as(&service, TestUser::ReadAllConversationsThirdParty).await;
 
     let _ = read_conversation(&service, &member.token, 102).await;

@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Deserialize;
 use serde_json::json;
 use utoipa::ToSchema;
@@ -27,9 +26,9 @@ pub struct AppliedTitleGroupTag {
         (status = 200, description = "Successfully applied the tag to the title group"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     request: Json<AppliedTitleGroupTag>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

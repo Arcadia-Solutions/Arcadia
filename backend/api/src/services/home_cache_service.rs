@@ -11,7 +11,6 @@ use arcadia_storage::models::{
         TitleGroupRatingWithTitleGroup,
     },
 };
-use arcadia_storage::redis::RedisPoolInterface;
 use parking_lot::Mutex;
 use std::{
     sync::Arc,
@@ -98,7 +97,7 @@ pub struct HomeCache {
     pub site_highlights: Arc<Vec<SiteHighlightForHome>>,
 }
 
-pub async fn find_home_cache<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Result<HomeCache> {
+pub async fn find_home_cache(arc: &Arcadia) -> Result<HomeCache> {
     let cache = &arc.home_page_cache;
     let latest_ratings_form = SiteWideTitleGroupRatingSearchQuery {
         user_id: None,

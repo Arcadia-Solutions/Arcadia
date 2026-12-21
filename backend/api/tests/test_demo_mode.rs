@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{
     http::StatusCode,
@@ -7,7 +7,6 @@ use actix_web::{
 use arcadia_api::config::Config;
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::Register};
 use common::{TestUser, auth_header, create_test_app_with_config, login_as};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -59,7 +58,7 @@ async fn test_demo_mode_refuses_password_change(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let mut config = Config::load();
     config.api.demo_mode = true;
-    let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
+    let service = create_test_app_with_config(pool, config).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let req = TestRequest::put()

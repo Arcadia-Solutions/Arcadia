@@ -6,7 +6,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::torrent_request_vote::{TorrentRequestVote, UserCreatedTorrentRequestVote},
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -22,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully voted on the torrent_request", body=TorrentRequestVote),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     torrent_request_vote: Json<UserCreatedTorrentRequestVote>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     torrent_request_vote.validate()?;

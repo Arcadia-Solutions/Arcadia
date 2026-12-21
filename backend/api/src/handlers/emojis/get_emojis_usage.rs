@@ -1,10 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{emoji::EmojiUsage, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{emoji::EmojiUsage, user::UserPermission};
 
 #[utoipa::path(
     get,
@@ -18,11 +15,7 @@ use arcadia_storage::{
         (status = 200, description = "Successfully retrieved the amount of reactions per emoji", body=Vec<EmojiUsage>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-    req: HttpRequest,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
     arc.pool
         .require_permission(user.sub, &UserPermission::EditArcadiaSettings, req.path())
         .await?;

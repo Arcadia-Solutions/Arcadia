@@ -4,15 +4,12 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        torrent_request_comment::{
-            TorrentRequestCommentWithLocation, UserTorrentRequestCommentSearchQuery,
-        },
-        user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    torrent_request_comment::{
+        TorrentRequestCommentWithLocation, UserTorrentRequestCommentSearchQuery,
     },
-    redis::RedisPoolInterface,
+    user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
 #[utoipa::path(
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the torrent request comments of the user", body=PaginatedResults<TorrentRequestCommentWithLocation>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<UserTorrentRequestCommentSearchQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     // the comments of another user are a list that their paranoia settings can hide

@@ -1,5 +1,5 @@
+use crate::common;
 use crate::common::{authenticated_request, create_test_app_and_login};
-use crate::{common, mocks};
 use actix_web::http::Method;
 use serde_json::{Value, json};
 
@@ -26,7 +26,6 @@ use arcadia_storage::{
     },
     utils::MAX_TORRENT_TEXT_LENGTH,
 };
-use mocks::mock_redis::MockRedisPool;
 use serde::{Deserialize, de::DeserializeOwned};
 use sqlx::PgPool;
 
@@ -109,8 +108,7 @@ where
 ))]
 async fn test_valid_torrent(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -159,8 +157,7 @@ async fn test_valid_torrent(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
 async fn test_upload_torrent_with_negative_file_length_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let torrent_data = bytes::Bytes::from_static(
         b"d4:infod5:filesld6:lengthi-1e4:pathl1:aeed6:lengthi-1e4:pathl1:beee4:name1:x12:piece lengthi16384e6:pieces20:aaaaaaaaaaaaaaaaaaaaee",
@@ -184,8 +181,7 @@ async fn test_upload_torrent(pool: PgPool) {
         .unwrap();
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Get user's initial bonus points
     let initial_bonus_points: i64 =
@@ -253,19 +249,11 @@ async fn test_fill_torrent_request_uploader_only_within_first_hour(pool: PgPool)
     let pg_pool = pool.clone();
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
-    let (service_uploader, uploader) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service_uploader, uploader) =
+        common::create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
-    let (service_other_user, other_user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditArtist,
-    )
-    .await;
+    let (service_other_user, other_user) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditArtist).await;
 
     // Upload torrent as uploader.
     let uploaded_torrent: CreatedTorrent =
@@ -451,8 +439,7 @@ async fn test_fill_torrent_request_uploader_only_within_first_hour(pool: PgPool)
 ))]
 async fn test_find_torrents_by_external_link(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: Some("https://en.wikipedia.org/wiki/RollerCoaster_Tycoon".to_string()),
@@ -512,8 +499,7 @@ async fn test_find_torrents_by_external_link(pool: PgPool) {
 ))]
 async fn test_find_torrents_by_external_link_with_trailing_slash(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: Some("https://en.wikipedia.org/wiki/RollerCoaster_Tycoon/".to_string()),
@@ -573,8 +559,7 @@ async fn test_find_torrents_by_external_link_with_trailing_slash(pool: PgPool) {
 ))]
 async fn test_find_torrents_by_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: Some("Love Me Do".to_string()),
@@ -634,8 +619,7 @@ async fn test_find_torrents_by_name(pool: PgPool) {
 ))]
 async fn test_find_torrents_no_link_or_name_provided(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: Some("".to_string()),
@@ -696,8 +680,7 @@ async fn test_find_torrents_no_link_or_name_provided(pool: PgPool) {
 ))]
 async fn test_sort_torrents_by_the_public_rating_of_a_website(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // title group 1 is rated 3.0 on musicbrainz.org and 9.0 on www.discogs.com, title group 2 is rated 5.0 on en.wikipedia.org.
     // Without the sort, title group 1 comes first (older release date), and in both directions the unrated one comes last
@@ -762,12 +745,8 @@ async fn test_set_torrent_staff_checked_with_permission(pool: PgPool) {
     use serde_json::json;
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::SetTorrentStaffChecked,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool.clone(), TestUser::SetTorrentStaffChecked).await;
 
     let payload = json!({
         "torrent_id": 1,
@@ -800,8 +779,7 @@ async fn test_set_torrent_staff_checked_without_permission(pool: PgPool) {
     use serde_json::json;
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let payload = json!({
         "torrent_id": 1,
@@ -831,12 +809,8 @@ async fn test_set_torrent_staff_checked_without_permission(pool: PgPool) {
 ))]
 async fn test_get_torrent_peers_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ViewTorrentPeersAndActivities,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool, TestUser::ViewTorrentPeersAndActivities).await;
 
     let req = test::TestRequest::get()
         .uri("/api/torrents/peers?torrent_id=1")
@@ -872,8 +846,7 @@ async fn test_get_torrent_peers_with_permission(pool: PgPool) {
 ))]
 async fn test_get_torrent_peers_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/torrents/peers?torrent_id=1")
@@ -898,12 +871,8 @@ async fn test_get_torrent_peers_without_permission(pool: PgPool) {
 ))]
 async fn test_get_torrent_activities_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ViewTorrentPeersAndActivities,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool, TestUser::ViewTorrentPeersAndActivities).await;
 
     // same grabbed_at for every activity, so they are ordered by most recent activity first
     let req = test::TestRequest::get()
@@ -965,12 +934,8 @@ async fn test_edit_torrent_up_down_factors_with_permission(pool: PgPool) {
     use serde_json::json;
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTorrentUpDownFactors,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditTorrentUpDownFactors).await;
 
     let payload = json!({
         "torrent_id": 1,
@@ -1002,8 +967,7 @@ async fn test_edit_torrent_up_down_factors_without_permission(pool: PgPool) {
     use serde_json::json;
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let payload = json!({
         "torrent_id": 1,
@@ -1042,8 +1006,7 @@ async fn test_upload_torrent_blocked_by_release_date_cutoff(pool: PgPool) {
         .unwrap();
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     use actix_multipart_rfc7578::client::multipart;
 
@@ -1118,8 +1081,7 @@ async fn test_upload_torrent_bonus_points_cost_above_max(pool: PgPool) {
         .unwrap();
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     use actix_multipart_rfc7578::client::multipart;
 
@@ -1194,8 +1156,7 @@ async fn test_upload_torrent_bonus_points_cost_below_min(pool: PgPool) {
         .unwrap();
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     use actix_multipart_rfc7578::client::multipart;
 
@@ -1264,8 +1225,7 @@ async fn test_upload_torrent_bonus_points_cost_below_min(pool: PgPool) {
 ))]
 async fn test_search_torrents_by_own_bookmarks(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: None,
@@ -1327,8 +1287,7 @@ async fn test_search_torrents_by_own_bookmarks(pool: PgPool) {
 ))]
 async fn test_create_bookmark_then_search(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // search by bookmarks before creating any — should return no results
     let query = TorrentSearch {
@@ -1423,8 +1382,7 @@ async fn test_create_bookmark_then_search(pool: PgPool) {
 ))]
 async fn test_search_torrents_by_other_user_bookmarks_forbidden(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: None,
@@ -1481,8 +1439,7 @@ async fn test_search_torrents_by_other_user_bookmarks_forbidden(pool: PgPool) {
 ))]
 async fn test_search_torrents_ordered_by_bonus_points_snatch_cost(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: None,
@@ -1566,8 +1523,7 @@ async fn test_search_torrents_ordered_by_bonus_points_snatch_cost(pool: PgPool) 
 ))]
 async fn test_search_torrents_by_trumpable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // torrent 1 (title group 1) has an empty trumpable value, which means "not trumpable",
     // and torrent 2 (title group 2) has a real trumpable reason
@@ -1700,12 +1656,8 @@ fn edit_torrent_payload(torrent_id: i32, release_name: &str, trumpable: &str) ->
 ))]
 async fn test_edit_torrent_trumpable_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTorrentAndTrumpable,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditTorrentAndTrumpable).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents")
@@ -1736,12 +1688,8 @@ async fn test_edit_torrent_trumpable_with_permission(pool: PgPool) {
 ))]
 async fn test_edit_torrent_trumpable_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTorrent,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditTorrent).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents")
@@ -1775,12 +1723,8 @@ async fn test_edit_torrent_trumpable_without_permission(pool: PgPool) {
 ))]
 async fn test_edit_torrent_without_changing_trumpable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTorrent,
-    )
-    .await;
+    let (service, user) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditTorrent).await;
 
     // keep trumpable at its unchanged fixture value (empty string)
     let mut payload = edit_torrent_payload(TORRENT_ID, TORRENT_RELEASE_NAME, "");
@@ -1816,12 +1760,8 @@ async fn test_edit_torrent_without_changing_trumpable(pool: PgPool) {
 ))]
 async fn test_marking_a_torrent_as_trumpable_notifies_its_uploader(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, editor) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTorrentAndTrumpable,
-    )
-    .await;
+    let (service, editor) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditTorrentAndTrumpable).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents")
@@ -1884,12 +1824,8 @@ async fn test_marking_a_torrent_as_trumpable_notifies_its_uploader(pool: PgPool)
 ))]
 async fn test_editing_an_existing_trumpable_reason_sends_no_message(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, editor) = common::create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditTorrentAndTrumpable,
-    )
-    .await;
+    let (service, editor) =
+        common::create_test_app_and_login(pool, TestUser::EditTorrentAndTrumpable).await;
 
     for _ in 0..2 {
         let req = test::TestRequest::put()
@@ -1931,12 +1867,8 @@ async fn test_editing_an_existing_trumpable_reason_sends_no_message(pool: PgPool
 ))]
 async fn test_marking_own_torrent_as_trumpable_sends_no_message(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, editor) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditTorrentAndTrumpable,
-    )
-    .await;
+    let (service, editor) =
+        common::create_test_app_and_login(pool.clone(), TestUser::EditTorrentAndTrumpable).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents")
@@ -1992,8 +1924,7 @@ fn search_uploads_of_anonymous_uploader_request(token: &str) -> Request {
 ))]
 async fn test_searching_the_torrents_uploaded_anonymously_by_a_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, uploader) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, uploader) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // the uploader finds their own anonymous uploads, marked as anonymous
     let results: PaginatedResults<TitleGroupHierarchyLite> = common::call_and_read_body_json(
@@ -2047,8 +1978,7 @@ const SNATCHING_USER_ID: i32 = 101;
 async fn test_the_uploader_of_a_snatched_anonymous_torrent_stays_hidden(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (service, snatching_user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+        common::create_test_app_and_login(pool, TestUser::EditArtist).await;
 
     // a user seeing their own profile is allowed to see the information hidden by the paranoia
     // settings, but that must not reveal the uploader of the torrents they snatched
@@ -2075,8 +2005,7 @@ async fn test_cannot_create_title_group_edition_group_or_torrent_when_uploads_di
     pool: PgPool,
 ) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let title_group_request = test::TestRequest::post()
         .uri("/api/title-groups")
@@ -2145,8 +2074,7 @@ async fn test_cannot_create_title_group_edition_group_or_torrent_when_uploads_di
 ))]
 async fn test_torrent_search_and_user_activities_include_affiliated_artists(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/torrents/lite?torrent_snatched_by_id=100&page=1&page_size=5&order_by_column=torrent_snatched_at&order_by_direction=desc&title_group_include_empty_groups=false")
@@ -2197,12 +2125,7 @@ async fn test_torrent_with_out_of_range_piece_length_is_rejected() {
 ))]
 async fn test_uploader_can_not_change_the_snatch_cost_when_the_settings_forbid_it(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = common::create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = common::create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let mut payload = edit_torrent_payload(
         TORRENT_OF_BASIC_USER_ID,
@@ -2235,12 +2158,7 @@ fn torrent_to_delete(id: i32) -> Option<Value> {
 ))]
 async fn test_uploader_can_delete_their_recent_torrent_only(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     // torrent 1 was uploaded by another user
     let request = authenticated_request(
@@ -2273,12 +2191,7 @@ async fn test_uploader_can_delete_their_recent_torrent_only(pool: PgPool) {
 ))]
 async fn test_uploader_cannot_delete_their_torrent_after_a_day(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let request = authenticated_request(
         Method::DELETE,
@@ -2299,8 +2212,7 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
     }
 
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
     let get_home = || {
         test::TestRequest::get()
             .uri("/api/home")
@@ -2328,8 +2240,7 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_stats"))]
 async fn test_search_torrents_by_book_format_and_isbn_13(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     // title group 23 only has an audiobook edition, with the isbn-13 9780000000002
     for (book_format, isbn_13, expected_title_group_ids) in [
@@ -2385,8 +2296,7 @@ async fn test_search_torrents_by_book_format_and_isbn_13(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_stats"))]
 async fn test_search_torrents_by_edition_group_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let query = TorrentSearch {
         title_group_name: None,
@@ -2442,8 +2352,7 @@ async fn test_search_torrents_by_edition_group_name(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
 async fn test_upload_torrent_scores_rip_log(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
     let torrent_data = bytes::Bytes::from_static(include_bytes!(
         "data/debian-12.10.0-i386-netinst.iso.torrent"
     ));

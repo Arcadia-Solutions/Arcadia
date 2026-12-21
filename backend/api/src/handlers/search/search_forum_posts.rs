@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        forum::{ForumPostSearchQuery, ForumPostWithLocation},
-        user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    forum::{ForumPostSearchQuery, ForumPostWithLocation},
+    user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the forum posts of the user", body=PaginatedResults<ForumPostWithLocation>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<ForumPostSearchQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     // the posts of another user are a list that their paranoia settings can hide

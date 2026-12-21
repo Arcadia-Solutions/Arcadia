@@ -5,7 +5,6 @@ use actix_web::{
     middleware::Next,
     web::Data,
 };
-use arcadia_storage::redis::RedisPoolInterface;
 use url::form_urlencoded;
 
 use crate::Arcadia;
@@ -14,12 +13,12 @@ const PAGE_SIZE_PARAMETER: &str = "page_size";
 
 /// Caps the `page_size` query parameter of every request to `api.max_page_size`, so that a client
 /// cannot ask a paginated endpoint for an arbitrarily big page.
-pub async fn cap_page_size_middleware<R: RedisPoolInterface + 'static>(
+pub async fn cap_page_size_middleware(
     mut req: ServiceRequest,
     next: Next<impl MessageBody>,
 ) -> Result<ServiceResponse<impl MessageBody>, actix_web::Error> {
     let max_page_size = req
-        .app_data::<Data<Arcadia<R>>>()
+        .app_data::<Data<Arcadia>>()
         .map(|arcadia| arcadia.api.max_page_size);
 
     if let Some(max_page_size) = max_page_size

@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use common::create_test_app;
 
 use actix_http::Request;
@@ -17,7 +17,6 @@ use common::{
     TestUser, auth_header, call_and_read_body_json, call_and_read_body_json_with_status,
     create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -40,8 +39,7 @@ where
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_can_create_list_and_delete_api_keys(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let created = create_api_key(&service, &user.token, vec![APIKeyScope::Torrents]).await;
 
@@ -79,8 +77,7 @@ async fn test_user_can_create_list_and_delete_api_keys(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_api_key_only_reaches_the_endpoints_of_its_scopes(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let created = create_api_key(&service, &user.token, vec![APIKeyScope::User]).await;
 
@@ -110,8 +107,7 @@ async fn test_api_key_only_reaches_the_endpoints_of_its_scopes(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_cannot_create_more_api_keys_than_the_maximum(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     for _ in 0..MAXIMUM_API_KEYS_PER_USER {
         create_api_key(&service, &user.token, vec![APIKeyScope::User]).await;
@@ -133,8 +129,7 @@ async fn test_user_cannot_create_more_api_keys_than_the_maximum(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_api_key_cannot_manage_api_keys(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let created = create_api_key(&service, &user.token, vec![APIKeyScope::User]).await;
 
@@ -159,8 +154,7 @@ async fn test_api_key_cannot_manage_api_keys(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_api_key_cannot_edit_the_account(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let created = create_api_key(&service, &user.token, vec![APIKeyScope::User]).await;
 
@@ -176,8 +170,7 @@ async fn test_api_key_cannot_edit_the_account(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_cannot_delete_the_api_key_of_another_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let created = create_api_key(&service, &user.token, vec![APIKeyScope::User]).await;
     let other_user = common::login_as(&service, TestUser::EditArtist).await;
@@ -194,7 +187,7 @@ async fn test_user_cannot_delete_the_api_key_of_another_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_unknown_api_key_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let request = test::TestRequest::get()
         .uri("/api/users/me")
@@ -207,7 +200,7 @@ async fn test_unknown_api_key_is_rejected(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_non_ascii_api_key_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let request = test::TestRequest::get()
         .uri("/api/users/me")

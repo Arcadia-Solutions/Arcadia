@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::user_application::{UserApplication, UserCreatedUserApplication},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user_application::{UserApplication, UserCreatedUserApplication};
 
 #[utoipa::path(
     post,
@@ -18,8 +15,8 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created user application", body = UserApplication)
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     req: HttpRequest,
     application: Json<UserCreatedUserApplication>,
 ) -> Result<HttpResponse> {

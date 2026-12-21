@@ -1,6 +1,5 @@
 use crate::Arcadia;
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 use lettre::message::Mailbox;
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
@@ -15,7 +14,7 @@ pub struct EmailService {
 }
 
 impl EmailService {
-    pub fn new<R: RedisPoolInterface>(arcadia: &Arcadia<R>) -> Result<Self> {
+    pub fn new(arcadia: &Arcadia) -> Result<Self> {
         if !arcadia.emails_enabled() {
             return Err(Error::EmailConfigurationError(
                 "emails are disabled".to_string(),

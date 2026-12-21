@@ -4,9 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::user::UserResetPassword, redis::RedisPoolInterface, validation::Validate,
-};
+use arcadia_storage::{models::user::UserResetPassword, validation::Validate};
 
 #[utoipa::path(
     post,
@@ -19,10 +17,7 @@ use arcadia_storage::{
         (status = 400, description = "Invalid password, or invalid or expired token"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    form: Json<UserResetPassword>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(form: Json<UserResetPassword>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     // the password is validated before the token is consumed, so that a rejected
     // password does not force the user to ask for a new link
     form.validate()?;

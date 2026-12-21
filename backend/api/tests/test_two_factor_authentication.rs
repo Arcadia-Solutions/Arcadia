@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{
     http::StatusCode,
@@ -10,7 +10,6 @@ use arcadia_api::handlers::users::{
 };
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::TwoFactorAuthenticationCode};
 use common::{Profile, TestUser, auth_header, create_test_app_and_login, read_body_json_data};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::{
     sync::Arc,
@@ -51,8 +50,7 @@ fn login_request(code: Option<TwoFactorAuthenticationCode>) -> actix_http::Reque
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_two_factor_authentication(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -164,7 +162,6 @@ async fn test_staff_disables_two_factor_authentication(pool: PgPool) {
         .expect("two factor authentication enabled");
     let (service, staff) = create_test_app_and_login(
         connection_pool,
-        MockRedisPool::default(),
         TestUser::DisableUserTwoFactorAuthentication,
     )
     .await;

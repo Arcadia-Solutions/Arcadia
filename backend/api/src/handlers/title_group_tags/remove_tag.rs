@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Deserialize;
 use serde_json::json;
 use utoipa::ToSchema;
@@ -27,9 +26,9 @@ pub struct RemovedTitleGroupTag {
         (status = 200, description = "Successfully removed the tag from the title group"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     request: Json<RemovedTitleGroupTag>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     _: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

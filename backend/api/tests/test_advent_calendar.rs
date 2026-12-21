@@ -1,4 +1,3 @@
-use crate::mocks;
 use std::sync::Arc;
 
 use actix_web::{
@@ -21,7 +20,6 @@ use arcadia_storage::{
     },
 };
 use chrono::{DateTime, Duration, Utc};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{
@@ -89,12 +87,7 @@ fn create_request(token: &str, payload: &UserCreatedAdventCalendar) -> actix_htt
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_and_get_advent_calendar(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
 
     let mut second_door = door("Day 2");
     second_door.settings.bonus_points_min = 50;
@@ -135,12 +128,7 @@ async fn test_create_and_get_advent_calendar(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_update_calendar_reorders_and_removes_doors(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
 
     let payload = calendar(
         Utc::now(),
@@ -188,12 +176,7 @@ async fn test_update_calendar_reorders_and_removes_doors(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_publish_second_calendar_conflicts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
 
     let payload = calendar(Utc::now(), true, vec![door("Day 1")]);
     let first = call_service(&service, create_request(&staff.token, &payload)).await;
@@ -205,12 +188,7 @@ async fn test_publish_second_calendar_conflicts(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_calendar_rejects_invalid_rewards(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
 
     let mut invalid_door = door("Day 1");
     invalid_door.settings.upload_max = 10;
@@ -240,12 +218,8 @@ fn published_request(token: &str) -> actix_http::Request {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_open_door_applies_rewards(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut rewarding_door = door("Day 1");
@@ -323,12 +297,8 @@ async fn test_open_door_applies_rewards(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_open_door_twice_fails(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut rewarding_door = door("Day 1");
@@ -357,12 +327,8 @@ async fn test_open_door_twice_fails(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_download_removed_clamps_to_zero(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut rewarding_door = door("Day 1");
@@ -391,12 +357,7 @@ async fn test_download_removed_clamps_to_zero(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_wrong_passphrase_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut protected_door = door("Day 1");
@@ -425,12 +386,7 @@ async fn test_wrong_passphrase_rejected(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_locked_and_missed_doors_not_openable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut payload = calendar(
@@ -472,12 +428,7 @@ async fn test_locked_and_missed_doors_not_openable(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_published_calendar_hides_unopened_content(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut protected_door = door("Day 1");
@@ -538,12 +489,7 @@ async fn test_published_calendar_hides_unopened_content(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_update_calendar_keeps_openings_of_kept_doors(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let mut payload = calendar(
@@ -587,12 +533,7 @@ async fn test_update_calendar_keeps_openings_of_kept_doors(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_public_settings_button_text_visibility(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let button_text = |service_response: serde_json::Value| {
@@ -635,12 +576,7 @@ async fn test_public_settings_button_text_visibility(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reset_own_progress_allows_reopening(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
 
     let mut rewarding_door = door("Day 1");
     (
@@ -678,12 +614,7 @@ async fn test_reset_own_progress_allows_reopening(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_advent_calendar_door_openings"))]
 async fn test_door_stats_lists_openers(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageAdventCalendars,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ManageAdventCalendars).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let stats_request = |token: &str, door_id: i32, query: &str| {

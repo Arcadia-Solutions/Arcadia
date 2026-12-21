@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        user::UserPermission,
-        user_badge::{UserBadgeManualAward, UserEarnedBadge},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    user::UserPermission,
+    user_badge::{UserBadgeManualAward, UserEarnedBadge},
 };
 
 #[utoipa::path(
@@ -22,9 +19,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully awarded the badge", body=UserEarnedBadge),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     award: Json<UserBadgeManualAward>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

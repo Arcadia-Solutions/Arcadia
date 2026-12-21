@@ -5,7 +5,6 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -26,10 +25,7 @@ pub struct IrcAccountResponse {
         (status = 201, description = "Successfully created IRC account", body = IrcAccountResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;
 
     if !arc.ergo.is_enabled() {

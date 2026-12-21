@@ -12,7 +12,6 @@ use arcadia_periodic_tasks::periodic_tasks::scheduler::{
     cron_job, repeated_job, run_periodic_tasks,
 };
 use arcadia_storage::connection_pool::ConnectionPool;
-use arcadia_storage::redis::{RedisPool, RedisPoolInterface};
 use std::io::Write;
 use std::sync::Arc;
 use tracing_actix_web::TracingLogger;
@@ -96,17 +95,6 @@ async fn main() -> std::io::Result<()> {
         .await
         .expect("failed to apply the database migrations");
 
-    let redis_pool = Arc::new(RedisPool::new(
-        &config.redis.host,
-        &config.redis.password,
-        config.redis.port,
-    ));
-    // Opening a connection authenticates, so wrong host or credentials fail here instead of at first request
-    redis_pool
-        .connection()
-        .await
-        .expect("failed to connect to redis, check the redis configuration");
-
     // Load settings from database on startup
     let settings = pool
         .get_arcadia_settings()
@@ -114,7 +102,7 @@ async fn main() -> std::io::Result<()> {
         .expect("failed to load arcadia settings from database");
 
     let arc = Data::new(
-        Arcadia::new(Arc::clone(&pool), Arc::clone(&redis_pool), config, settings)
+        Arcadia::new(Arc::clone(&pool), config, settings)
             .await
             .expect("failed to load the token invalidations from the database"),
     );
@@ -201,7 +189,7 @@ async fn main() -> std::io::Result<()> {
             .wrap(cors)
             .app_data(arc.clone())
             // outside the traced scope so the health check polling doesn't create a span each time
-            .route("/health", web::get().to(health_check::<RedisPool>))
+            .route("/health", web::get().to(health_check))
             .service(
                 web::scope("")
                     .wrap(TracingLogger::default())
@@ -215,7 +203,7 @@ async fn main() -> std::io::Result<()> {
                                 Url::new("tracker", "/announce/openapi.json"),
                             ])),
                     )
-                    .configure(init::<RedisPool>),
+                    .configure(init),
             )
     })
     .bind(server_url)?

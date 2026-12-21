@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{
     http::StatusCode,
@@ -9,7 +9,6 @@ use arcadia_storage::{
     models::user::{EditedUser, GeneratedPasswordResetToken, Login, LoginResponse},
 };
 use common::{TestUser, auth_header, create_test_app_and_login, login_as, read_body_json_data};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -45,8 +44,7 @@ fn token_of(reset_url: &str) -> String {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_self_change_password_success(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -80,12 +78,8 @@ async fn test_self_change_password_success(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_self_change_password_revokes_the_reset_token(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, admin) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::GenerateResetPasswordToken,
-    )
-    .await;
+    let (service, admin) =
+        create_test_app_and_login(pool, TestUser::GenerateResetPasswordToken).await;
 
     let req = TestRequest::post()
         .insert_header(auth_header(&admin.token))
@@ -127,8 +121,7 @@ async fn test_self_change_password_revokes_the_reset_token(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_self_change_password_wrong_current_password(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -150,8 +143,7 @@ async fn test_self_change_password_wrong_current_password(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_self_change_password_mismatched_verification(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -170,8 +162,7 @@ async fn test_self_change_password_mismatched_verification(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_password_reset_token_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -185,12 +176,8 @@ async fn test_create_password_reset_token_without_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reset_password_with_generated_token(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, admin) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::GenerateResetPasswordToken,
-    )
-    .await;
+    let (service, admin) =
+        create_test_app_and_login(pool, TestUser::GenerateResetPasswordToken).await;
 
     let req = TestRequest::post()
         .insert_header(auth_header(&admin.token))
@@ -229,8 +216,7 @@ async fn test_reset_password_with_generated_token(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reset_password_with_invalid_token(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, _) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, _) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = TestRequest::post()
         .uri("/api/auth/reset-password")
@@ -251,12 +237,8 @@ async fn test_reset_password_with_invalid_token(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reset_password_with_weak_password_keeps_the_token_usable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, admin) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::GenerateResetPasswordToken,
-    )
-    .await;
+    let (service, admin) =
+        create_test_app_and_login(pool, TestUser::GenerateResetPasswordToken).await;
 
     let req = TestRequest::post()
         .insert_header(auth_header(&admin.token))
@@ -295,8 +277,7 @@ async fn test_reset_password_with_weak_password_keeps_the_token_usable(pool: PgP
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_changing_email_requires_current_password(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     for (current_password, expected_status) in [
         (None, StatusCode::BAD_REQUEST),

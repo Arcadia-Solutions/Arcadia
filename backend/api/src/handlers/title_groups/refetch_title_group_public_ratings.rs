@@ -3,10 +3,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{title_group_public_rating::PublicRating, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{title_group_public_rating::PublicRating, user::UserPermission};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -46,9 +43,9 @@ pub struct RefetchTitleGroupPublicRatingsResponse {
         (status = 200, description = "Asked the providers for the ratings, returns the title group's ratings and the failures of the providers", body = RefetchTitleGroupPublicRatingsResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<RefetchTitleGroupPublicRatingsRequest>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

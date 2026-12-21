@@ -1,11 +1,10 @@
-use crate::{common, mocks};
+use crate::common;
 
 use std::io::{Cursor, Read};
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::connection_pool::ConnectionPool;
-use mocks::mock_redis::MockRedisPool;
 use serde::Deserialize;
 use sqlx::PgPool;
 
@@ -38,8 +37,7 @@ fn read_archive_entries(body: &[u8]) -> Vec<(String, Vec<u8>)> {
 ))]
 async fn test_download_uploaded_torrents_archive(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -107,8 +105,7 @@ async fn test_download_uploaded_torrents_archive(pool: PgPool) {
 ))]
 async fn test_download_snatched_torrents_archive(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -142,8 +139,7 @@ async fn test_download_snatched_torrents_archive(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_download_torrents_archive_rejects_unknown_type(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        common::create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))

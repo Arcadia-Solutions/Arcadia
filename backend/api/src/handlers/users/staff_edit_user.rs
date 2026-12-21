@@ -6,7 +6,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::user::{EditedUser, UserPermission},
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -25,11 +24,11 @@ use arcadia_storage::{
         (status = 403, description = "Insufficient permissions"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     user_id: Path<i32>,
     form: Json<EditedUser>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.pool

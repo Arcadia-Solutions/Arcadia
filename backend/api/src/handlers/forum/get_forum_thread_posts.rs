@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        forum::{ForumPostHierarchy, GetForumThreadPostsQuery},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    forum::{ForumPostHierarchy, GetForumThreadPostsQuery},
 };
 
 #[utoipa::path(
@@ -22,8 +19,8 @@ use arcadia_storage::{
         (status = 200, description = "Returns the thread's posts", body=PaginatedResults<ForumPostHierarchy>)
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetForumThreadPostsQuery>,
     user: Authdata,
 ) -> Result<HttpResponse> {

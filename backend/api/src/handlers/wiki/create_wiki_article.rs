@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        user::UserPermission,
-        wiki::{UserCreatedWikiArticle, WikiArticle},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    user::UserPermission,
+    wiki::{UserCreatedWikiArticle, WikiArticle},
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the wiki article", body=WikiArticle),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     article: Json<UserCreatedWikiArticle>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

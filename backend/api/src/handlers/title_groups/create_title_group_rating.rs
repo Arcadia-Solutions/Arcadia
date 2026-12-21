@@ -9,7 +9,6 @@ use arcadia_storage::{
         title_group_rating::{TitleGroupRating, UserCreatedTitleGroupRating},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -26,9 +25,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the rating", body = TitleGroupRating),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     rating: Json<UserCreatedTitleGroupRating>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

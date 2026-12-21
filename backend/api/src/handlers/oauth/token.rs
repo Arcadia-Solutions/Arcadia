@@ -1,5 +1,4 @@
 use actix_web::{HttpRequest, HttpResponse, web};
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -28,11 +27,7 @@ pub struct TokenResponse {
 }
 
 /// Exchanges an authorization code for an access token. The client authenticates with HTTP Basic.
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    request: HttpRequest,
-    body: web::Bytes,
-    arc: web::Data<Arcadia<R>>,
-) -> HttpResponse {
+pub async fn exec(request: HttpRequest, body: web::Bytes, arc: web::Data<Arcadia>) -> HttpResponse {
     let client = match authenticate_client(&request, &arc) {
         Ok(client) => client,
         Err(response) => return *response,

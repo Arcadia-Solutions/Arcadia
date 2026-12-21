@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -9,15 +9,13 @@ use common::{
     TestUser, auth_header, call_and_read_body_json, call_and_read_body_json_with_status,
     create_test_app, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_create_css_sheet(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateCssSheet).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateCssSheet).await;
 
     let css_sheet = UserCreatedCssSheet {
         name: "test_sheet".into(),
@@ -43,8 +41,7 @@ async fn test_staff_can_create_css_sheet(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_regular_user_cannot_create_css_sheet(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let css_sheet = UserCreatedCssSheet {
         name: "test_sheet".into(),
@@ -65,8 +62,7 @@ async fn test_regular_user_cannot_create_css_sheet(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_css_sheets"))]
 async fn test_get_css_sheets(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -84,8 +80,7 @@ async fn test_get_css_sheets(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_css_sheets"))]
 async fn test_get_css_sheet_by_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -101,8 +96,7 @@ async fn test_get_css_sheet_by_name(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_nonexistent_css_sheet(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -116,8 +110,7 @@ async fn test_get_nonexistent_css_sheet(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_css_sheets"))]
 async fn test_staff_can_edit_css_sheet(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditCssSheet).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditCssSheet).await;
 
     let edited = EditedCssSheet {
         old_name: "test_sheet_1".into(),
@@ -145,8 +138,7 @@ async fn test_staff_can_edit_css_sheet(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_css_sheets"))]
 async fn test_regular_user_cannot_edit_css_sheet(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let edited = EditedCssSheet {
         old_name: "test_sheet_1".into(),
@@ -168,7 +160,7 @@ async fn test_regular_user_cannot_edit_css_sheet(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_css_sheets"))]
 async fn test_get_css_sheet_content_public(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     // Get CSS content (public endpoint, no auth required)
     let req = test::TestRequest::get()
@@ -186,7 +178,7 @@ async fn test_get_css_sheet_content_public(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_nonexistent_css_sheet_content(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/css/nonexistent.css")
@@ -199,7 +191,7 @@ async fn test_get_nonexistent_css_sheet_content(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_css_sheet_endpoints_require_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     // Test GET /api/css-sheets requires auth
     let req = test::TestRequest::get().uri("/api/css-sheets").to_request();
@@ -219,8 +211,7 @@ async fn test_css_sheet_endpoints_require_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_css_sheets"))]
 async fn test_edit_default_css_sheet_name_updates_default(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditCssSheet).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditCssSheet).await;
 
     // Edit the default CSS sheet name (arcadia is the default from migration)
     let edited = EditedCssSheet {

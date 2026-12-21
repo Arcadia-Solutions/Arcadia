@@ -7,8 +7,6 @@ use arcadia_storage::models::torrent_request::{
     SearchTorrentRequestsQuery, TorrentRequestWithTitleGroupLite,
 };
 
-use arcadia_storage::redis::RedisPoolInterface;
-
 #[utoipa::path(
     get,
     operation_id = "Search torrent requests",
@@ -19,8 +17,8 @@ use arcadia_storage::redis::RedisPoolInterface;
         (status = 200, description = "Paginated list of torrent requests with associated title groups", body = PaginatedResults<TorrentRequestWithTitleGroupLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<SearchTorrentRequestsQuery>,
 ) -> Result<HttpResponse> {
     let results = arc.pool.search_torrent_requests(&query, None).await?;

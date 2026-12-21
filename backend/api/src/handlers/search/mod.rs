@@ -22,55 +22,47 @@ pub mod search_users_lite;
 pub mod search_wiki;
 
 use actix_web::web::{ServiceConfig, get, post, resource};
-use arcadia_storage::redis::RedisPoolInterface;
 
-pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
+pub fn config(cfg: &mut ServiceConfig) {
     cfg.service(
-        resource("/title-groups/lite")
-            .route(get().to(self::search_title_group_info_lite::exec::<R>)),
+        resource("/title-groups/lite").route(get().to(self::search_title_group_info_lite::exec)),
     );
 
-    cfg.service(
-        resource("/title-group-tags").route(get().to(self::search_title_group_tags::exec::<R>)),
-    );
+    cfg.service(resource("/title-group-tags").route(get().to(self::search_title_group_tags::exec)));
     cfg.service(
         resource("/title-group-tags/lite")
-            .route(get().to(self::search_title_group_tags_lite::exec::<R>)),
+            .route(get().to(self::search_title_group_tags_lite::exec)),
     );
-    cfg.service(resource("/torrents/lite").route(get().to(self::search_torrents::exec::<R>)));
-    cfg.service(resource("/artists").route(get().to(self::search_artists::exec::<R>)));
-    cfg.service(resource("/artists/lite").route(get().to(self::search_artists_lite::exec::<R>)));
+    cfg.service(resource("/torrents/lite").route(get().to(self::search_torrents::exec)));
+    cfg.service(resource("/artists").route(get().to(self::search_artists::exec)));
+    cfg.service(resource("/artists/lite").route(get().to(self::search_artists_lite::exec)));
+    cfg.service(resource("/torrent-requests").route(get().to(self::search_torrent_requests::exec)));
+    cfg.service(resource("/collages").route(get().to(self::search_collages::exec)));
+    cfg.service(resource("/collages/lite").route(get().to(self::search_collages_lite::exec)));
+    cfg.service(resource("/series").route(get().to(self::search_series::exec)));
+    cfg.service(resource("/series/lite").route(get().to(self::search_series_lite::exec)));
+    cfg.service(resource("/forum").route(get().to(self::search_forum::exec)));
+    cfg.service(resource("/forum/posts").route(get().to(self::search_forum_posts::exec)));
+    cfg.service(resource("/users").route(post().to(self::search_users::exec)));
+    cfg.service(resource("/users/lite").route(get().to(self::search_users_lite::exec)));
+    cfg.service(resource("/wiki").route(get().to(self::search_wiki::exec)));
     cfg.service(
-        resource("/torrent-requests").route(get().to(self::search_torrent_requests::exec::<R>)),
-    );
-    cfg.service(resource("/collages").route(get().to(self::search_collages::exec::<R>)));
-    cfg.service(resource("/collages/lite").route(get().to(self::search_collages_lite::exec::<R>)));
-    cfg.service(resource("/series").route(get().to(self::search_series::exec::<R>)));
-    cfg.service(resource("/series/lite").route(get().to(self::search_series_lite::exec::<R>)));
-    cfg.service(resource("/forum").route(get().to(self::search_forum::exec::<R>)));
-    cfg.service(resource("/forum/posts").route(get().to(self::search_forum_posts::exec::<R>)));
-    cfg.service(resource("/users").route(post().to(self::search_users::exec::<R>)));
-    cfg.service(resource("/users/lite").route(get().to(self::search_users_lite::exec::<R>)));
-    cfg.service(resource("/wiki").route(get().to(self::search_wiki::exec::<R>)));
-    cfg.service(
-        resource("/title-group-comments")
-            .route(get().to(self::search_title_group_comments::exec::<R>)),
+        resource("/title-group-comments").route(get().to(self::search_title_group_comments::exec)),
     );
     cfg.service(
         resource("/title-group-comments/user")
-            .route(get().to(self::search_user_title_group_comments::exec::<R>)),
+            .route(get().to(self::search_user_title_group_comments::exec)),
     );
     cfg.service(
         resource("/title-group-ratings/title-group")
-            .route(get().to(self::search_title_group_ratings_of_title_group::exec::<R>)),
+            .route(get().to(self::search_title_group_ratings_of_title_group::exec)),
     );
     cfg.service(
-        resource("/title-group-ratings")
-            .route(get().to(self::search_title_group_ratings::exec::<R>)),
+        resource("/title-group-ratings").route(get().to(self::search_title_group_ratings::exec)),
     );
     cfg.service(
         resource("/torrent-request-comments/user")
-            .route(get().to(self::search_user_torrent_request_comments::exec::<R>)),
+            .route(get().to(self::search_user_torrent_request_comments::exec)),
     );
-    cfg.service(resource("/conversations").route(get().to(self::search_conversations::exec::<R>)));
+    cfg.service(resource("/conversations").route(get().to(self::search_conversations::exec)));
 }

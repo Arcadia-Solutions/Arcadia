@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::notification::Notifications, redis::RedisPoolInterface};
+use arcadia_storage::models::notification::Notifications;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -26,9 +26,9 @@ pub struct GetNotificationsQuery {
         (status = 200, description = "Successfully got all notifications", body = Notifications),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetNotificationsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let notifications = arc

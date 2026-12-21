@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -8,7 +8,6 @@ use arcadia_storage::{
 use common::{
     TestUser, auth_header, call_and_read_body_json_with_status, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use std::sync::Arc;
 
 async fn search_by_external_link(
@@ -37,8 +36,7 @@ async fn search_by_external_link(
 ))]
 async fn test_searching_by_external_link_only_matches_the_whole_link(pool: sqlx::PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // a link that is a prefix of another one must not match that other one
     let results = search_by_external_link(&service, &user.token, "https://example.com/1").await;

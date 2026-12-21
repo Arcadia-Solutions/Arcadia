@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[utoipa::path(
     get,
@@ -21,10 +21,10 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
         (status = 404, description = "User not found"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     user_id: Path<i32>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.pool

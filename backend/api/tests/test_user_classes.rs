@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -12,7 +12,6 @@ use common::{
     TestUser, auth_header, call_and_read_body_json_with_status, create_test_app,
     create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -23,8 +22,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_create_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateUserClass).await;
 
     let user_class = UserCreatedUserClass {
         name: "power_user".into(),
@@ -67,8 +65,7 @@ async fn test_staff_can_create_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_regular_user_cannot_create_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let user_class = UserCreatedUserClass {
         name: "power_user".into(),
@@ -105,7 +102,7 @@ async fn test_regular_user_cannot_create_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_user_class_requires_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let user_class = UserCreatedUserClass {
         name: "power_user".into(),
@@ -141,8 +138,7 @@ async fn test_create_user_class_requires_auth(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_user_class_with_invalid_name(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateUserClass).await;
 
     // Too short name
     let user_class = UserCreatedUserClass {
@@ -184,8 +180,7 @@ async fn test_create_user_class_with_invalid_name(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_staff_can_edit_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditUserClass).await;
 
     let edited = EditedUserClass {
         name: "advanced_user".into(),
@@ -223,8 +218,7 @@ async fn test_staff_can_edit_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_edit_nonexistent_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditUserClass).await;
 
     let edited = EditedUserClass {
         name: "new_name".into(),
@@ -265,12 +259,8 @@ async fn test_edit_nonexistent_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_can_delete_user_class_with_migration(pool: PgPool) {
     let pool_arc = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool_arc),
-        MockRedisPool::default(),
-        TestUser::DeleteUserClass,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&pool_arc), TestUser::DeleteUserClass).await;
 
     // Delete test_class and migrate users to empty_class
     let delete_body = DeleteUserClass {
@@ -290,8 +280,7 @@ async fn test_can_delete_user_class_with_migration(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_delete_with_nonexistent_target_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::DeleteUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::DeleteUserClass).await;
 
     let delete_body = DeleteUserClass {
         target_class_name: "nonexistent".into(),
@@ -310,8 +299,7 @@ async fn test_delete_with_nonexistent_target_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_delete_nonexistent_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::DeleteUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::DeleteUserClass).await;
 
     let delete_body = DeleteUserClass {
         target_class_name: "newbie".into(),
@@ -334,12 +322,8 @@ async fn test_delete_nonexistent_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_edit_user_permissions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SetAndViewUserPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SetAndViewUserPermissions).await;
 
     let permissions = UpdatedUserPermissions {
         permissions: vec![UserPermission::EditArtist, UserPermission::EditSeries],
@@ -358,12 +342,8 @@ async fn test_staff_can_edit_user_permissions(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_locked_user"))]
 async fn test_cannot_edit_permissions_of_locked_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SetAndViewUserPermissions,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::SetAndViewUserPermissions).await;
 
     let permissions = UpdatedUserPermissions {
         permissions: vec![UserPermission::EditArtist],
@@ -386,8 +366,7 @@ async fn test_cannot_edit_permissions_of_locked_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_lock_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::LockUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::LockUserClass).await;
 
     let lock_status = UserClassLockStatus { class_locked: true };
 
@@ -404,8 +383,7 @@ async fn test_staff_can_lock_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_unlock_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::LockUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::LockUserClass).await;
 
     let lock_status = UserClassLockStatus {
         class_locked: false,
@@ -428,8 +406,7 @@ async fn test_staff_can_unlock_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_staff_can_change_user_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ChangeUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ChangeUserClass).await;
 
     let class_change = UserClassChange {
         class_name: "test_class".into(),
@@ -448,8 +425,7 @@ async fn test_staff_can_change_user_class(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_locked_user"))]
 async fn test_cannot_change_class_of_locked_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ChangeUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ChangeUserClass).await;
 
     let class_change = UserClassChange {
         class_name: "newbie".into(),
@@ -468,8 +444,7 @@ async fn test_cannot_change_class_of_locked_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_cannot_change_to_nonexistent_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ChangeUserClass).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ChangeUserClass).await;
 
     let class_change = UserClassChange {
         class_name: "nonexistent_class".into(),

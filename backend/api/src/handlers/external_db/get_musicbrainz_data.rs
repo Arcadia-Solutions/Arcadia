@@ -8,14 +8,11 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        edition_group::{
-            EditionGroupAttributes, UserCreatedEditionGroup, create_default_edition_group,
-        },
-        title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
+use arcadia_storage::models::{
+    edition_group::{
+        EditionGroupAttributes, UserCreatedEditionGroup, create_default_edition_group,
     },
-    redis::RedisPoolInterface,
+    title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
 };
 use lazy_regex::regex;
 use musicbrainz_rs::{
@@ -158,11 +155,7 @@ pub enum MusicBrainzResourceType {
     ReleaseGroup,
 }
 
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    url: &str,
-    arc: &Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(url: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let (entity_type, id) = regex!(r"musicbrainz.org/(release|release-group)/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
         .captures(url).map(|caps| (match caps[1].as_ref() { "release" => MusicBrainzResourceType::Release, _ => MusicBrainzResourceType::ReleaseGroup }, caps[2].to_string()))
         .ok_or_else(|| Error::InvalidMusicbrainzUrl)?;

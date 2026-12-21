@@ -1,6 +1,6 @@
 use arcadia_storage::{
     connection_pool::ConnectionPool, models::arcadia_settings::ArcadiaSettings,
-    redis::RedisPoolInterface, services::token_invalidation_service::TokenInvalidations,
+    services::token_invalidation_service::TokenInvalidations,
 };
 use musicbrainz_rs::client::MusicBrainzClient;
 use parking_lot::Mutex;
@@ -37,9 +37,8 @@ fn outbound_client_builder() -> reqwest::ClientBuilder {
         .connect_timeout(OUTBOUND_CONNECT_TIMEOUT)
 }
 
-pub struct Arcadia<R: RedisPoolInterface> {
+pub struct Arcadia {
     pub pool: Arc<ConnectionPool>,
-    pub redis_pool: Arc<R>,
     pub auth: Auth,
     pub home_page_cache: HomePageCache,
     pub oauth_authorization_codes: ExpiringTokens<AuthorizationCode>,
@@ -59,7 +58,7 @@ pub struct Arcadia<R: RedisPoolInterface> {
     pub rate_limit_policy: Option<Arc<RateLimitPolicy>>,
 }
 
-impl<R: RedisPoolInterface> Deref for Arcadia<R> {
+impl Deref for Arcadia {
     type Target = Config;
 
     fn deref(&self) -> &Self::Target {
@@ -96,10 +95,9 @@ pub fn build_http_client(http_proxy: Option<&str>) -> reqwest::Client {
     builder.build().expect("Failed to build HTTP client")
 }
 
-impl<R: RedisPoolInterface> Arcadia<R> {
+impl Arcadia {
     pub async fn new(
         pool: Arc<ConnectionPool>,
-        redis_pool: Arc<R>,
         config: Config,
         settings: ArcadiaSettings,
     ) -> arcadia_common::error::Result<Self> {
@@ -128,7 +126,6 @@ impl<R: RedisPoolInterface> Arcadia<R> {
             oauth_authorization_codes: ExpiringTokens::default(),
             oauth_access_tokens: ExpiringTokens::default(),
             pool,
-            redis_pool,
             settings: Arc::new(Mutex::new(settings)),
             http_client,
             internal_http_client,

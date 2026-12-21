@@ -5,4 +5,3 @@ pub mod services;
 pub mod utils;
 pub mod validation;
 pub use sqlx;
-pub mod redis;

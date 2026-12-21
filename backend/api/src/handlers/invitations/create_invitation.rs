@@ -6,12 +6,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        invitation::{Invitation, SentInvitation},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    invitation::{Invitation, SentInvitation},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -26,9 +23,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully sent the invitation", body=Invitation),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     invitation: Json<SentInvitation>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

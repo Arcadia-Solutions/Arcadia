@@ -2,7 +2,6 @@ use crate::common::{
     TestUser, authenticated_request, create_test_app, create_test_app_and_login,
     create_test_app_with_config, login_as,
 };
-use crate::mocks::mock_redis::MockRedisPool;
 use actix_web::http::{Method, StatusCode};
 use actix_web::test;
 use arcadia_api::config::Config;
@@ -43,7 +42,7 @@ fn edited_title_group(name: &str) -> Option<Value> {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_title_group_can_only_be_edited_by_its_creator_or_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(Arc::clone(&pool), MockRedisPool::default()).await;
+    let service = create_test_app(Arc::clone(&pool)).await;
     let standard_user = login_as(&service, TestUser::Standard).await;
     let editor = login_as(&service, TestUser::EditTitleGroup).await;
 
@@ -77,12 +76,7 @@ async fn test_title_group_can_only_be_edited_by_its_creator_or_with_permission(p
 ))]
 async fn test_title_group_can_be_edited_by_its_creator(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let request = authenticated_request(
         Method::PUT,
@@ -151,7 +145,7 @@ async fn test_only_the_enabled_content_types_can_be_given_to_a_title_group(pool:
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let mut config = Config::load();
     config.content_types = vec![ContentType::Book];
-    let service = create_test_app_with_config(pool, MockRedisPool::default(), config).await;
+    let service = create_test_app_with_config(pool, config).await;
     let uploader = login_as(&service, TestUser::Standard).await;
     let editor = login_as(&service, TestUser::EditTitleGroup).await;
 

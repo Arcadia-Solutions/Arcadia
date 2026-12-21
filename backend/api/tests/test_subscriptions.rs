@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -9,7 +9,6 @@ use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::forum::{ForumSubCategoryLite, ForumThreadLite};
 use arcadia_storage::models::title_group::TitleGroupHierarchyLite;
 use common::{auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -24,8 +23,7 @@ use std::sync::Arc;
 ))]
 async fn test_subscribe_and_unsubscribe_title_group_torrents(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Subscribe
     let req = test::TestRequest::post()
@@ -78,8 +76,7 @@ async fn test_subscribe_and_unsubscribe_title_group_torrents(pool: PgPool) {
 ))]
 async fn test_subscribe_and_unsubscribe_forum_thread_posts(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Subscribe
     let req = test::TestRequest::post()
@@ -169,8 +166,7 @@ async fn test_subscriptions_affiliated_artists_with_dummy_for_many_artists(pool:
     .await
     .unwrap();
 
-    let (service, user) =
-        create_test_app_and_login(pool_arc, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool_arc, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/subscriptions/title-group-torrents?page=1&page_size=20&order_by_column=subscribed_at&order_by_direction=desc")
@@ -196,8 +192,7 @@ async fn test_subscriptions_affiliated_artists_with_dummy_for_many_artists(pool:
 ))]
 async fn test_subscribe_and_unsubscribe_forum_sub_category_threads(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Subscribe
     let req = test::TestRequest::post()
@@ -245,8 +240,7 @@ async fn test_subscribe_and_unsubscribe_forum_sub_category_threads(pool: PgPool)
 ))]
 async fn test_duplicate_forum_sub_category_subscription_fails(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Subscribe first time
     let req = test::TestRequest::post()
@@ -268,8 +262,7 @@ async fn test_duplicate_forum_sub_category_subscription_fails(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_artist"))]
 async fn test_subscribe_and_unsubscribe_artist_title_groups(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // Subscribe
     let req = test::TestRequest::post()

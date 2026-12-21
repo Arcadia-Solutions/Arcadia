@@ -4,9 +4,8 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::title_group_bookmark::{TitleGroupBookmark, UserCreatedTitleGroupBookmark},
-    redis::RedisPoolInterface,
+use arcadia_storage::models::title_group_bookmark::{
+    TitleGroupBookmark, UserCreatedTitleGroupBookmark,
 };
 
 #[utoipa::path(
@@ -20,9 +19,9 @@ use arcadia_storage::{
     responses(
         (status = 201, description = "Successfully created the bookmark", body=TitleGroupBookmark),)
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     bookmark: Json<UserCreatedTitleGroupBookmark>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let bookmark = arc

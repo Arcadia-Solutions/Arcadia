@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::connection_pool::ConnectionPool;
@@ -7,7 +7,6 @@ use common::{
     TestUser, auth_header, call_and_read_body_json, call_and_read_body_json_with_status,
     create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -19,8 +18,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -34,8 +32,7 @@ async fn test_search_donations_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchDonation).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -57,8 +54,7 @@ async fn test_search_donations_with_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_with_filters(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchDonation).await;
 
     // Filter by donated_by_id
     let req = test::TestRequest::get()
@@ -78,8 +74,7 @@ async fn test_search_donations_with_filters(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_with_amount_filter(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchDonation).await;
 
     // Filter by min_amount
     let req = test::TestRequest::get()
@@ -98,8 +93,7 @@ async fn test_search_donations_with_amount_filter(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_with_created_by_filter(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchDonation).await;
 
     // Filter by created_by_id
     let req = test::TestRequest::get()
@@ -121,8 +115,7 @@ async fn test_search_donations_with_created_by_filter(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_create_donation_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -141,8 +134,7 @@ async fn test_create_donation_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_create_donation_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateDonation).await;
 
     let req = test::TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -167,8 +159,7 @@ async fn test_create_donation_with_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_create_donation_with_invalid_amount(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateDonation).await;
 
     // Test with zero amount
     let req = test::TestRequest::post()
@@ -202,8 +193,7 @@ async fn test_create_donation_with_invalid_amount(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_create_donation_with_nonexistent_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateDonation).await;
 
     let req = test::TestRequest::post()
         .insert_header(auth_header(&user.token))
@@ -226,8 +216,7 @@ async fn test_create_donation_with_nonexistent_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_edit_donation_as_creator_with_create_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateDonation).await;
 
     // User 122 (user_don_crt) created donation id 1
     let req = test::TestRequest::put()
@@ -252,8 +241,7 @@ async fn test_edit_donation_as_creator_with_create_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_edit_donation_as_non_creator_without_edit_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::CreateDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::CreateDonation).await;
 
     // User 122 (user_don_crt) did NOT create donation id 6 (created by user 100)
     let req = test::TestRequest::put()
@@ -275,8 +263,7 @@ async fn test_edit_donation_as_non_creator_without_edit_permission(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_edit_donation_with_edit_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditDonation).await;
 
     // User 123 (user_don_edit) has edit_donation permission, can edit any donation
     let req = test::TestRequest::put()
@@ -301,8 +288,7 @@ async fn test_edit_donation_with_edit_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_edit_donation_with_invalid_amount(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditDonation).await;
 
     let req = test::TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -323,8 +309,7 @@ async fn test_edit_donation_with_invalid_amount(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_edit_nonexistent_donation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditDonation).await;
 
     let req = test::TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -349,8 +334,7 @@ async fn test_edit_nonexistent_donation(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_delete_donation_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -367,12 +351,8 @@ async fn test_delete_donation_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_delete_donation_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::DeleteDonation,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::DeleteDonation).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -386,12 +366,8 @@ async fn test_delete_donation_with_permission(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::OK);
 
     // Verify the donation was deleted by searching
-    let (service2, user2) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::SearchDonation,
-    )
-    .await;
+    let (service2, user2) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::SearchDonation).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user2.token))
@@ -406,8 +382,7 @@ async fn test_delete_donation_with_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_delete_nonexistent_donation(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::DeleteDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::DeleteDonation).await;
 
     let req = test::TestRequest::delete()
         .insert_header(auth_header(&user.token))
@@ -428,8 +403,7 @@ async fn test_delete_nonexistent_donation(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_ordering(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchDonation).await;
 
     // Order by amount descending
     let req = test::TestRequest::get()
@@ -449,8 +423,7 @@ async fn test_search_donations_ordering(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_donations"))]
 async fn test_search_donations_pagination(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::SearchDonation).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchDonation).await;
 
     // Get first page with 2 items
     let req = test::TestRequest::get()

@@ -1,5 +1,4 @@
 use actix_web::{HttpResponse, web::Data};
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Serialize;
 
 use crate::Arcadia;
@@ -23,7 +22,7 @@ pub struct OpenIdConfiguration {
 
 /// OpenID Connect discovery document. The authorization endpoint is the frontend page that
 /// forwards the request to the authorize endpoint with the user's credentials.
-pub async fn exec<R: RedisPoolInterface + 'static>(arc: Data<Arcadia<R>>) -> HttpResponse {
+pub async fn exec(arc: Data<Arcadia>) -> HttpResponse {
     let Some(oidc) = &arc.oidc else {
         return HttpResponse::NotFound().finish();
     };

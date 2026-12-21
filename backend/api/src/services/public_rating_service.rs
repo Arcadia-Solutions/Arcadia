@@ -2,12 +2,9 @@ use std::time::Duration;
 
 use actix_web::web::Data;
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{
-        title_group::ContentType,
-        title_group_public_rating::{CollectedPublicRating, PublicRatingToFetch},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    title_group::ContentType,
+    title_group_public_rating::{CollectedPublicRating, PublicRatingToFetch},
 };
 use chrono::{DateTime, NaiveDate, TimeDelta, Utc};
 use futures::future::join_all;
@@ -67,7 +64,7 @@ struct PluginRatingQuery<'a> {
 }
 
 /// TMDB when its API key is set, and the scraper plugins collecting ratings.
-fn rating_providers<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Vec<String> {
+fn rating_providers(arc: &Arcadia) -> Vec<String> {
     arc.api
         .tmdb_api_key
         .as_ref()
@@ -84,7 +81,7 @@ fn rating_providers<R: RedisPoolInterface>(arc: &Arcadia<R>) -> Vec<String> {
 
 /// The provider asked for the rating of the link: TMDB for its own links when its API key is set,
 /// else the first plugin collecting the ratings of the link's website.
-fn link_provider<'a, R: RedisPoolInterface>(arc: &'a Arcadia<R>, link: &str) -> Option<&'a str> {
+fn link_provider<'a>(arc: &'a Arcadia, link: &str) -> Option<&'a str> {
     if arc.api.tmdb_api_key.is_some() && extract_media_type_and_id(link).is_ok() {
         return Some(TMDB_PROVIDER);
     }
@@ -96,8 +93,8 @@ fn link_provider<'a, R: RedisPoolInterface>(arc: &'a Arcadia<R>, link: &str) -> 
 
 /// Creates the ratings to fetch for the given links, or reassigns them when their provider changed,
 /// those no provider handles are skipped. Returns how many were created or reassigned.
-pub async fn create_public_ratings_to_fetch<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+pub async fn create_public_ratings_to_fetch(
+    arc: &Arcadia,
     external_links: &[String],
 ) -> Result<u64> {
     let (external_links, providers): (Vec<String>, Vec<String>) = external_links
@@ -112,8 +109,8 @@ pub async fn create_public_ratings_to_fetch<R: RedisPoolInterface>(
 
 /// Saves the rating a plugin found while scraping a title, when it is the provider of the link. A
 /// failure is only logged, the rating is asked for once the title group is created.
-pub async fn save_scraped_public_rating<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+pub async fn save_scraped_public_rating(
+    arc: &Arcadia,
     plugin_id: &str,
     scraped_rating: &ScrapedPublicRating,
 ) {
@@ -143,8 +140,8 @@ pub async fn save_scraped_public_rating<R: RedisPoolInterface>(
 /// Creates the ratings of the title group's links, then fetches the new ones in the background.
 /// The title group is saved already, so a failure is only logged: its ratings are created again at
 /// its next edit or by the maintenance tool.
-pub async fn fetch_title_group_public_ratings<R: RedisPoolInterface + 'static>(
-    arc: &Data<Arcadia<R>>,
+pub async fn fetch_title_group_public_ratings(
+    arc: &Data<Arcadia>,
     title_group_id: i32,
     external_links: &[String],
 ) {
@@ -158,10 +155,7 @@ pub async fn fetch_title_group_public_ratings<R: RedisPoolInterface + 'static>(
 
 /// Fetches every rating due in the background. Restricted to the given links when
 /// `external_links` is set.
-pub fn spawn_public_ratings_fetch<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    external_links: Option<Vec<String>>,
-) {
+pub fn spawn_public_ratings_fetch(arc: Data<Arcadia>, external_links: Option<Vec<String>>) {
     tokio::spawn(async move {
         if let Err(error) = fetch_all_due_public_ratings(&arc, external_links.as_deref()).await {
             log::error!("could not fetch the public ratings: {error}");
@@ -170,9 +164,7 @@ pub fn spawn_public_ratings_fetch<R: RedisPoolInterface + 'static>(
 }
 
 /// Deletes the ratings of the links no title group lists anymore, then fetches every rating due.
-pub async fn run_public_ratings_periodic_task<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
-) -> Result<u64> {
+pub async fn run_public_ratings_periodic_task(arc: &Arcadia) -> Result<u64> {
     // a rating scraped with a title stays this long for the title to be uploaded
     arc.pool
         .delete_unlisted_public_ratings(arc.periodic_tasks.public_ratings_retry_seconds.get() as f64)
@@ -183,8 +175,8 @@ pub async fn run_public_ratings_periodic_task<R: RedisPoolInterface>(
 /// Asks the providers for every rating that was never asked for, or not for
 /// `public_ratings_retry_seconds`, `public_ratings_batch_size` at a time. Restricted to the given
 /// links when `external_links` is set. Returns how many were asked for.
-pub async fn fetch_all_due_public_ratings<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+pub async fn fetch_all_due_public_ratings(
+    arc: &Arcadia,
     external_links: Option<&[String]>,
 ) -> Result<u64> {
     let providers = rating_providers(arc);
@@ -224,8 +216,8 @@ pub async fn fetch_all_due_public_ratings<R: RedisPoolInterface>(
 /// Asks the providers for the ratings of the given links right away, however recently they were
 /// asked, creating the missing ones. Errors when no provider handles one of the links, returns the
 /// links whose provider failed otherwise.
-pub async fn refetch_public_ratings<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+pub async fn refetch_public_ratings(
+    arc: &Arcadia,
     external_links: &[String],
 ) -> Result<Vec<PublicRatingFetchFailure>> {
     if let Some(link) = external_links
@@ -267,8 +259,8 @@ pub async fn refetch_public_ratings<R: RedisPoolInterface>(
 
 /// A provider failing is only logged and returned, the rating is asked for again at the next
 /// retry. `manual` makes the provider refresh the rating even when the stored one is recent.
-async fn fetch_public_rating<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+async fn fetch_public_rating(
+    arc: &Arcadia,
     rating_to_fetch: &PublicRatingToFetch,
     manual: bool,
 ) -> Result<Option<String>> {
@@ -302,8 +294,8 @@ async fn fetch_public_rating<R: RedisPoolInterface>(
     Ok(None)
 }
 
-async fn ask_plugin<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+async fn ask_plugin(
+    arc: &Arcadia,
     rating_to_fetch: &PublicRatingToFetch,
     manual_fetch: bool,
 ) -> std::result::Result<RatingAnswer, String> {
@@ -341,8 +333,8 @@ async fn ask_plugin<R: RedisPoolInterface>(
     serde_json::from_slice::<RatingAnswer>(&body).map_err(|error| error.to_string())
 }
 
-async fn ask_tmdb<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
+async fn ask_tmdb(
+    arc: &Arcadia,
     rating_to_fetch: &PublicRatingToFetch,
     manual: bool,
 ) -> std::result::Result<RatingAnswer, String> {

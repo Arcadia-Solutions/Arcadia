@@ -11,7 +11,7 @@ use utoipa::ToSchema;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct EditTorrentUpDownFactors {
@@ -32,9 +32,9 @@ pub struct EditTorrentUpDownFactors {
         (status = 200, description = "Torrent upload/download factors updated"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EditTorrentUpDownFactors>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

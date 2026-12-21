@@ -9,7 +9,6 @@ use actix_web::{
     web::{Bytes, Data},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::redis::RedisPoolInterface;
 use async_zip::{Compression, ZipEntryBuilder, base::write::ZipFileWriter};
 use chrono::Utc;
 use tokio::io::AsyncReadExt;
@@ -31,8 +30,8 @@ use crate::Arcadia;
 ///
 /// This is source-agnostic: the caller resolves which torrent ids go in (uploaded, snatched, and
 /// later an artist's or a collage's torrents), and this builds and streams the archive.
-pub async fn stream_torrents_archive<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn stream_torrents_archive(
+    arc: Data<Arcadia>,
     user_id: i32,
     torrent_ids: Vec<i32>,
     archive_file_name: String,

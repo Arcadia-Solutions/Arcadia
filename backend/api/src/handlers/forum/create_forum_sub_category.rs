@@ -10,7 +10,6 @@ use arcadia_storage::{
         forum::{ForumSubCategory, UserCreatedForumSubCategory},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -26,9 +25,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the forum sub-category", body=ForumSubCategory),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     forum_sub_category: Json<UserCreatedForumSubCategory>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

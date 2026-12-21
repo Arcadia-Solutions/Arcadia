@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        css_sheet::{CssSheet, UserCreatedCssSheet},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    css_sheet::{CssSheet, UserCreatedCssSheet},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the CSS sheet", body = CssSheet),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     css_sheet: Json<UserCreatedCssSheet>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

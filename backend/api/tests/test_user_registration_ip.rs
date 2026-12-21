@@ -1,11 +1,10 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::ip_check::{IpCheck, IpCheckResult, UserRegistrationIp};
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -14,12 +13,7 @@ const BASIC_USER_ID: i32 = 100;
 #[sqlx::test(fixtures("with_test_users", "with_test_user_registration_ip_check"))]
 async fn test_get_user_registration_ip_with_its_check(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ViewRegistrationIps,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewRegistrationIps).await;
 
     let req = test::TestRequest::get()
         .uri(&format!("/api/users/{BASIC_USER_ID}/registration-ip"))
@@ -41,12 +35,8 @@ async fn test_get_user_registration_ip_with_its_check(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_set_user_registration_ip_check(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ViewRegistrationIps,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::ViewRegistrationIps).await;
 
     let check = IpCheck {
         provider: "vpnapi".into(),
@@ -73,12 +63,7 @@ async fn test_set_user_registration_ip_check(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_check_private_user_registration_ip(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ViewRegistrationIps,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ViewRegistrationIps).await;
 
     let req = test::TestRequest::get()
         .uri(&format!("/api/users/{BASIC_USER_ID}/registration-ip/check"))

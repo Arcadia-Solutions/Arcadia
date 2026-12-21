@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use actix_web::http::Method;
 use common::{authenticated_request, create_test_app, login_as};
 use serde_json::Value;
@@ -8,15 +8,13 @@ use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::staff_pm::UserCreatedStaffPmMessage;
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_test_staff_pm"))]
 async fn test_cannot_reply_to_resolved_staff_pm(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::StaffPm).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::StaffPm).await;
 
     // Staff PM 100 is resolved
     let message = UserCreatedStaffPmMessage {
@@ -37,7 +35,7 @@ async fn test_cannot_reply_to_resolved_staff_pm(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_staff_pm"))]
 async fn test_staff_pm_is_only_visible_to_its_creator_and_staff(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
     let creator = login_as(&service, TestUser::Standard).await;
     let other_user = login_as(&service, TestUser::EditArtist).await;
     let staff = login_as(&service, TestUser::StaffPm).await;
@@ -67,7 +65,7 @@ async fn test_staff_pm_is_only_visible_to_its_creator_and_staff(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_staff_pm"))]
 async fn test_staff_pm_can_only_be_unresolved_by_its_creator_or_with_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
     let creator = login_as(&service, TestUser::Standard).await;
     // can read and resolve staff PMs, but not unresolve them
     let staff = login_as(&service, TestUser::StaffPm).await;

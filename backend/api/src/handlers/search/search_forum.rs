@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        forum::{ForumSearchQuery, ForumSearchResult},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    forum::{ForumSearchQuery, ForumSearchResult},
 };
 
 #[utoipa::path(
@@ -23,9 +20,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the series and some data about them", body=PaginatedResults<ForumSearchResult>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<ForumSearchQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let results = arc.pool.search_forum_threads(&query, user.sub).await?;

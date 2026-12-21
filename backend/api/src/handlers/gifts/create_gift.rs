@@ -6,7 +6,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::gift::{Gift, UserCreatedGift},
-    redis::RedisPoolInterface,
     services::bonus_points_service::format_bonus_points,
     validation::Validate,
 };
@@ -23,9 +22,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully sent the gift", body=Gift),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     gift: Json<UserCreatedGift>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     gift.validate()?;

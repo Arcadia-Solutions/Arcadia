@@ -19,5 +19,5 @@ git submodule update --init elysia
 
 Review the [Configuration Reference](configuration.md) for secret and environment variable details, then choose your deployment route:
 
-- **[Docker Deployment](run-docker.md)** (Recommended): Containerized setup with bundled PostgreSQL, Redis, Caddy reverse proxy, and automatic migrations.
+- **[Docker Deployment](run-docker.md)** (Recommended): Containerized setup with bundled PostgreSQL, Caddy reverse proxy, and automatic migrations.
 - **[Bare-Metal Installation](run-bare-metal.md)**: Manual setup running directly on the host system.

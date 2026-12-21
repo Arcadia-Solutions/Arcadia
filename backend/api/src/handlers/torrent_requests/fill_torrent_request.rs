@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::torrent_request::TorrentRequestFill, redis::RedisPoolInterface};
+use arcadia_storage::models::torrent_request::TorrentRequestFill;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -25,9 +25,9 @@ pub struct TorrentRequestFillResponse {
         (status = 200, description = "Successfully filled the torrent request", body = TorrentRequestFillResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     torrent_request_fill: Json<TorrentRequestFill>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let filler_is_uploader = arc

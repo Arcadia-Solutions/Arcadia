@@ -7,7 +7,6 @@ use utoipa::{IntoParams, ToSchema};
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
 pub struct GetTorrentTitleGroupQuery {
@@ -29,9 +28,9 @@ pub struct TorrentTitleGroupId {
         (status = 200, description = "Title group ID for the torrent", body=TorrentTitleGroupId),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetTorrentTitleGroupQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     _user: Authdata,
 ) -> Result<HttpResponse> {
     let title_group_id = arc

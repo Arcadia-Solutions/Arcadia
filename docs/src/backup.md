@@ -183,7 +183,7 @@ mode it stops the running services first and starts them again at the end, and o
 the database volumes (`db_data`, `ergo_database`, `elysia_database`): postgres and mariadb only
 apply the passwords of `.env` when their volume is created, so a volume created before `.env` was
 edited refuses them. Answer yes on a new server; `-y` leaves the volumes alone. In host mode, stop
-arcadia, elysia, ergo and redis yourself first, and create the postgres role of the `database` section
+arcadia, elysia and ergo yourself first, and create the postgres role of the `database` section
 (and Elysia's database owner) on a new server. Run `backup/restore.sh` from the deployment checkout (the same directory the stack was started from), because in docker mode the restore derives the compose project name from the directory to locate the real data volumes.
 
 ### On a new server

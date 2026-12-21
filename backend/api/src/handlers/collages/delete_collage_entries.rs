@@ -3,7 +3,6 @@ use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
 use arcadia_common::error::Result;
 use arcadia_storage::models::collage::DeleteCollageEntriesQuery;
 use arcadia_storage::models::user::UserPermission;
-use arcadia_storage::redis::RedisPoolInterface;
 
 #[utoipa::path(
     delete,
@@ -18,9 +17,9 @@ use arcadia_storage::redis::RedisPoolInterface;
         (status = 200, description = "Successfully deleted the collage entry"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<DeleteCollageEntriesQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

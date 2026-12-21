@@ -8,11 +8,8 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::title_group::{
-        ContentType, TitleGroupCategory, UserCreatedTitleGroup, create_default_title_group,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::title_group::{
+    ContentType, TitleGroupCategory, UserCreatedTitleGroup, create_default_title_group,
 };
 use chrono::NaiveDate;
 use lazy_regex::regex;
@@ -144,11 +141,7 @@ pub enum ComicVineResourceType {
     Volume,
 }
 
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    url: &str,
-    arc: &Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(url: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     if let Some(response) = check_if_existing_title_group_with_link_exists(&arc.pool, url).await? {
         return Ok(response);
     }

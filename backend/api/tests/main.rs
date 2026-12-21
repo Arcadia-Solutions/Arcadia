@@ -5,7 +5,6 @@
 )]
 
 pub mod common;
-pub mod mocks;
 
 mod test_advent_calendar;
 mod test_advent_calendar_service;

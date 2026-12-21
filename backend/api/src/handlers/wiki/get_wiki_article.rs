@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::wiki::WikiArticleHierarchy, redis::RedisPoolInterface};
+use arcadia_storage::models::wiki::WikiArticleHierarchy;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -26,10 +26,7 @@ pub struct GetWikiArticleQuery {
         (status = 200, description = "Successfully found the wiki article", body=WikiArticleHierarchy),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    query: Query<GetWikiArticleQuery>,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(query: Query<GetWikiArticleQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let article = arc.pool.find_wiki_article(query.id).await?;
 
     Ok(HttpResponse::Ok().json(article))

@@ -1,19 +1,17 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::conversation::ConversationSearchResult;
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users", "with_test_searchable_conversations"))]
 async fn test_search_conversations_no_filter(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/search/conversations?page=1&page_size=50&search_titles_only=true&order_by_column=last_message&order_by_direction=desc&all_conversations=false")
@@ -30,8 +28,7 @@ async fn test_search_conversations_no_filter(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_searchable_conversations"))]
 async fn test_search_conversations_by_subject(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // "jazz" appears in subjects of conversations 200 and 202
     let req = test::TestRequest::get()
@@ -49,8 +46,7 @@ async fn test_search_conversations_by_subject(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_searchable_conversations"))]
 async fn test_search_conversations_by_content(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // "jazz" in titles: conversation 202 ("Jazz collection")
     // "jazz" in message content: conversation 200 ("Have you listened to any good jazz albums lately?")
@@ -73,8 +69,7 @@ async fn test_search_conversations_by_content(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_searchable_conversations"))]
 async fn test_search_conversations_content_only_match(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     // "seeding" only in message content of conversation 201, not in any subject
     // titles_only=true should return nothing

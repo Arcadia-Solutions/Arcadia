@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::notification::NotificationKind, redis::RedisPoolInterface};
+use arcadia_storage::models::notification::NotificationKind;
 
 #[utoipa::path(
     post,
@@ -19,9 +19,9 @@ use arcadia_storage::{models::notification::NotificationKind, redis::RedisPoolIn
         (status = 200, description = "All the notifications of this kind were marked as read"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     kind: Path<NotificationKind>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

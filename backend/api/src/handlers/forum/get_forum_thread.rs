@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::forum::ForumThreadEnrichedHierarchy, redis::RedisPoolInterface};
+use arcadia_storage::models::forum::ForumThreadEnrichedHierarchy;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -23,8 +23,8 @@ pub struct GetForumThreadQueryId {
         (status = 200, description = "Returns the thread's information", body=ForumThreadEnrichedHierarchy)
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query_id: Query<GetForumThreadQueryId>,
     user: Authdata,
 ) -> Result<HttpResponse> {

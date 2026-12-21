@@ -9,7 +9,6 @@ use arcadia_storage::{
         advent_calendar::{AdventCalendar, UserCreatedAdventCalendar},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -26,9 +25,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the advent calendar", body=AdventCalendar),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     payload: Json<UserCreatedAdventCalendar>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

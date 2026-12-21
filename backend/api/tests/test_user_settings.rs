@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -9,15 +9,13 @@ use arcadia_storage::{
 use common::{
     TestUser, auth_header, call_and_read_body_json, create_test_app, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_user_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -32,12 +30,8 @@ async fn test_update_user_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // First, create a CSS sheet as staff user
-    let (service, staff_user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::CreateCssSheet,
-    )
-    .await;
+    let (service, staff_user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::CreateCssSheet).await;
 
     let css_sheet = UserCreatedCssSheet {
         name: "custom_sheet".into(),
@@ -54,8 +48,7 @@ async fn test_update_user_settings(pool: PgPool) {
     test::call_service(&service, create_req).await;
 
     // Now test updating user settings as regular user (reuse same pool, create new service)
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let new_settings = UserSettings {
         css_sheet_name: "custom_sheet".into(),
@@ -90,7 +83,7 @@ async fn test_update_user_settings(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_user_settings_requires_auth(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let service = create_test_app(pool, MockRedisPool::default()).await;
+    let service = create_test_app(pool).await;
 
     let req = test::TestRequest::get()
         .uri("/api/users/settings")

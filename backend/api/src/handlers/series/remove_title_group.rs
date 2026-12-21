@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::UserPermission;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -27,9 +26,9 @@ pub struct RemoveTitleGroupFromSeriesRequest {
         (status = 200, description = "Successfully removed the title group from the series"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<RemoveTitleGroupFromSeriesRequest>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

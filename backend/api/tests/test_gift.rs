@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -7,7 +7,6 @@ use arcadia_storage::models::gift::{Gift, UserCreatedGift};
 use common::{
     TestUser, auth_header, call_and_read_body_json_with_status, create_test_app_and_login,
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -24,12 +23,7 @@ async fn test_gift_updates_sender_and_receiver_balances_and_sends_message(pool: 
     assert_eq!(receiver_before.bonus_points, 500);
     assert_eq!(receiver_before.freeleech_tokens, 5);
 
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let gift = UserCreatedGift {
         message: "Test gift".into(),
@@ -112,12 +106,7 @@ async fn test_concurrent_gifts_can_not_spend_more_than_the_balance(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users", "with_test_gift_balance"))]
 async fn test_negative_gift_is_refused(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/gifts")

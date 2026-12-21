@@ -1,5 +1,4 @@
 use actix_web::{HttpRequest, HttpResponse, http::header::AUTHORIZATION, web};
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Serialize;
 
 use crate::Arcadia;
@@ -14,10 +13,7 @@ pub struct UserinfoResponse {
 }
 
 /// Claims of the user the access token was issued to.
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    request: HttpRequest,
-    arc: web::Data<Arcadia<R>>,
-) -> HttpResponse {
+pub async fn exec(request: HttpRequest, arc: web::Data<Arcadia>) -> HttpResponse {
     // the bearer here is an opaque OAuth token, not an Arcadia JWT: it is looked up
     // in memory instead of going through the authentication middleware
     let invalid_token =

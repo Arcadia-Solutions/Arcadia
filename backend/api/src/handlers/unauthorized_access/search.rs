@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        unauthorized_access::{SearchUnauthorizedAccessQuery, UnauthorizedAccess},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    unauthorized_access::{SearchUnauthorizedAccessQuery, UnauthorizedAccess},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -27,8 +24,8 @@ use arcadia_storage::{
         ("bearer" = [])
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     user: Authdata,
     query: Query<SearchUnauthorizedAccessQuery>,
     req: HttpRequest,

@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -9,7 +9,6 @@ use arcadia_storage::models::forum::{
     UserCreatedForumSubCategory,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use serde_json::Value;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -21,9 +20,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reorder_categories(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ForumCategoryFlow)
-            .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ForumCategoryFlow).await;
 
     // Create three categories — they get incremental sort_order
     let mut category_ids = Vec::new();
@@ -97,8 +94,7 @@ async fn test_reorder_categories(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_category"))]
 async fn test_non_staff_cannot_reorder_categories(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let reorder_body = ReorderForumCategories {
         categories: vec![ReorderForumCategoryEntry {
@@ -124,12 +120,7 @@ async fn test_non_staff_cannot_reorder_categories(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_category"))]
 async fn test_reorder_sub_categories(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ForumSubCategoryFlow,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ForumSubCategoryFlow).await;
 
     // Create three sub-categories in category 100
     let mut sub_category_ids = Vec::new();
@@ -216,8 +207,7 @@ async fn test_reorder_sub_categories(pool: PgPool) {
 ))]
 async fn test_non_staff_cannot_reorder_sub_categories(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let reorder_body = ReorderForumSubCategories {
         forum_category_id: 100,
@@ -250,9 +240,7 @@ async fn test_non_staff_cannot_reorder_sub_categories(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_created_categories_get_incremental_sort_order(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ForumCategoryFlow)
-            .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ForumCategoryFlow).await;
 
     let first = UserCreatedForumCategory {
         name: "First Category".into(),
@@ -290,12 +278,7 @@ async fn test_created_categories_get_incremental_sort_order(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_category"))]
 async fn test_created_sub_categories_get_incremental_sort_order(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ForumSubCategoryFlow,
-    )
-    .await;
+    let (service, staff) = create_test_app_and_login(pool, TestUser::ForumSubCategoryFlow).await;
 
     let first = UserCreatedForumSubCategory {
         forum_category_id: 100,
@@ -340,12 +323,8 @@ async fn test_created_sub_categories_get_incremental_sort_order(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_forum_category"))]
 async fn test_reordering_a_mix_of_known_and_unknown_categories_changes_nothing(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ForumCategoryFlow,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::ForumCategoryFlow).await;
 
     // Category 100 is a valid target, 999 does not exist. The whole request must be rejected,
     // and category 100 must keep its original sort order rather than the update for 100 being
@@ -385,12 +364,8 @@ async fn test_reordering_a_mix_of_known_and_unknown_categories_changes_nothing(p
 ))]
 async fn test_reordering_a_mix_of_known_and_unknown_sub_categories_changes_nothing(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ForumSubCategoryFlow,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::ForumSubCategoryFlow).await;
 
     // Sub-category 100 is a valid target, 999 does not exist. The whole request must be
     // rejected, and sub-category 100 must keep its original sort order rather than the update

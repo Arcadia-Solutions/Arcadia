@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -11,7 +11,6 @@ use arcadia_storage::models::edition_group::{
 use arcadia_storage::models::title_group::ContentType;
 use common::auth_header;
 use common::create_test_app_and_login;
-use mocks::mock_redis::MockRedisPool;
 use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -19,8 +18,7 @@ use std::sync::Arc;
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
 async fn test_user_with_permission_can_edit_edition_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditEditionGroup).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditEditionGroup).await;
 
     let req_body = EditedEditionGroup {
         id: 1,
@@ -57,8 +55,7 @@ async fn test_user_with_permission_can_edit_edition_group(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
 async fn test_user_without_permission_cannot_edit_edition_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req_body = EditedEditionGroup {
         id: 1,
@@ -86,12 +83,8 @@ async fn test_user_without_permission_cannot_edit_edition_group(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
 async fn test_user_with_permission_can_delete_edition_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteEditionGroup,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteEditionGroup).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/edition-groups?edition_group_id=2")
@@ -109,8 +102,7 @@ async fn test_user_with_permission_can_delete_edition_group(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
 async fn test_user_without_permission_cannot_delete_edition_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/edition-groups?edition_group_id=2")
@@ -138,12 +130,7 @@ async fn test_creator_can_delete_own_recent_edition_group(pool: PgPool) {
         .await
         .unwrap();
 
-    let (service, user) = create_test_app_and_login(
-        pool_arc.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool_arc.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/edition-groups?edition_group_id=2")
@@ -171,12 +158,7 @@ async fn test_creator_cannot_delete_old_edition_group(pool: PgPool) {
         .await
         .unwrap();
 
-    let (service, user) = create_test_app_and_login(
-        pool_arc.clone(),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool_arc.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/edition-groups?edition_group_id=1")
@@ -201,12 +183,8 @@ async fn test_creator_cannot_delete_old_edition_group(pool: PgPool) {
 ))]
 async fn test_user_with_permission_can_move_torrent(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::MoveTorrentToOtherEditionGroup,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::MoveTorrentToOtherEditionGroup).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents/move-to-edition-group")
@@ -232,12 +210,8 @@ async fn test_user_with_permission_can_move_torrent(pool: PgPool) {
 ))]
 async fn test_user_with_permission_can_move_old_torrent(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::MoveTorrentToOtherEditionGroup,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::MoveTorrentToOtherEditionGroup).await;
 
     // Torrent 4 is older than 24h but permission holder can still move it
     let req = test::TestRequest::put()
@@ -265,8 +239,7 @@ async fn test_user_with_permission_can_move_old_torrent(pool: PgPool) {
 async fn test_creator_can_move_own_recent_torrent(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     // user_basic (id=100) is the creator of torrent 3 (created with NOW)
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents/move-to-edition-group")
@@ -293,8 +266,7 @@ async fn test_creator_can_move_own_recent_torrent(pool: PgPool) {
 async fn test_creator_cannot_move_own_old_torrent(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     // user_basic (id=100) is the creator of torrent 4 (created 48h ago)
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents/move-to-edition-group")
@@ -322,9 +294,7 @@ async fn test_creator_cannot_move_own_old_torrent(pool: PgPool) {
 async fn test_non_creator_without_permission_cannot_move_torrent(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     // user_edit_art (id=101) is NOT the creator of torrent 3
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::EditArtist).await;
 
     let req = test::TestRequest::put()
         .uri("/api/torrents/move-to-edition-group")
@@ -351,12 +321,8 @@ async fn test_non_creator_without_permission_cannot_move_torrent(pool: PgPool) {
 ))]
 async fn test_cannot_move_torrent_to_edition_group_in_different_title_group(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::MoveTorrentToOtherEditionGroup,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::MoveTorrentToOtherEditionGroup).await;
 
     // Edition group 2 belongs to title_group 2, torrent 3 belongs to edition_group 1 (title_group 1)
     let req = test::TestRequest::put()

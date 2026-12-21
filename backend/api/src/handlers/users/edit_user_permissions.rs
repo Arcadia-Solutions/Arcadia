@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json, Path},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::user::{UpdatedUserPermissions, UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user::{UpdatedUserPermissions, UserPermission};
 use serde_json::json;
 
 #[utoipa::path(
@@ -25,11 +22,11 @@ use serde_json::json;
         (status = 404, description = "User not found"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     user_id: Path<i32>,
     form: Json<UpdatedUserPermissions>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;

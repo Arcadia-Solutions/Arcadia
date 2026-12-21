@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::OrderByDirection,
-        torrent::{TorrentSearch, TorrentSearchOrderByColumn},
-        user::{HideableUserList, ParanoiaHiddenInformation, PublicProfile, UserPermission},
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::OrderByDirection,
+    torrent::{TorrentSearch, TorrentSearchOrderByColumn},
+    user::{HideableUserList, ParanoiaHiddenInformation, PublicProfile, UserPermission},
 };
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -33,8 +30,8 @@ pub struct GetUserQuery {
         (status = 200, description = "Successfully got the user's profile", body=PublicProfile),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetUserQuery>,
     requesting_user: Authdata,
 ) -> Result<HttpResponse> {

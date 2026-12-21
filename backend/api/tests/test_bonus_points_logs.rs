@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -7,7 +7,6 @@ use arcadia_storage::models::bonus_points_log::{BonusPointsLog, BonusPointsLogAc
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::shop::BuyUploadRequest;
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -25,12 +24,7 @@ fn search_uri(actions: &str, user_id: i32) -> String {
 #[sqlx::test(fixtures("with_test_users", "with_test_shop_balance"))]
 async fn test_search_bonus_points_logs_returns_shop_purchase(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let buy = test::TestRequest::post()
         .uri("/api/shop/buy-upload")
@@ -71,12 +65,8 @@ async fn test_search_bonus_points_logs_returns_shop_purchase(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_shop_balance"))]
 async fn test_search_foreign_bonus_points_logs(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, standard_user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::Standard,
-    )
-    .await;
+    let (service, standard_user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
 
     let buy = test::TestRequest::post()
         .uri("/api/shop/buy-upload")
@@ -88,12 +78,8 @@ async fn test_search_foreign_bonus_points_logs(pool: PgPool) {
     let resp = test::call_service(&service, buy).await;
     assert!(resp.status().is_success());
 
-    let (service, privileged_user) = create_test_app_and_login(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        TestUser::SeeForeignBonusPointsLogs,
-    )
-    .await;
+    let (service, privileged_user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::SeeForeignBonusPointsLogs).await;
 
     // the standard user searching the logs of another user, without the permission
     let forbidden = test::TestRequest::get()

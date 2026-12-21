@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use actix_web::http::{Method, StatusCode};
 use arcadia_api::config::Config;
 use common::{authenticated_request, create_test_app_with_config, login_as, spawn_http_server};
@@ -7,15 +7,13 @@ use serde_json::{Value, json};
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use common::{Profile, TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_get_me_for_regular_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .insert_header(auth_header(&user.token))
@@ -30,8 +28,7 @@ async fn test_get_me_for_regular_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_moderation_requires_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     for (method, uri, body) in [
         (Method::DELETE, "/api/users/101/warnings", None),
@@ -55,8 +52,7 @@ async fn test_user_moderation_requires_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_other_users_email_is_hidden_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let request = authenticated_request(Method::GET, "/api/users?id=101", &user.token, None);
     let profile: Value = call_and_read_body_json(&service, request).await;
@@ -76,12 +72,8 @@ async fn test_irc_account_creation_and_password_reset(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (ergo_url, ergo_requests) =
         spawn_http_server("200 OK", json!({ "success": true }).to_string());
-    let service = create_test_app_with_config(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        config_with_irc_enabled(&ergo_url),
-    )
-    .await;
+    let service =
+        create_test_app_with_config(Arc::clone(&pool), config_with_irc_enabled(&ergo_url)).await;
     let user = login_as(&service, TestUser::Standard).await;
     let irc_request =
         |method: Method| authenticated_request(method, "/api/users/irc", &user.token, None);
@@ -132,12 +124,8 @@ async fn test_irc_account_creation_fails_when_ergo_refuses_it(pool: PgPool) {
         "200 OK",
         json!({ "success": false, "error": "taken", "errorCode": "ACCOUNT_EXISTS" }).to_string(),
     );
-    let service = create_test_app_with_config(
-        Arc::clone(&pool),
-        MockRedisPool::default(),
-        config_with_irc_enabled(&ergo_url),
-    )
-    .await;
+    let service =
+        create_test_app_with_config(Arc::clone(&pool), config_with_irc_enabled(&ergo_url)).await;
     let user = login_as(&service, TestUser::Standard).await;
 
     let request = authenticated_request(Method::POST, "/api/users/irc", &user.token, None);

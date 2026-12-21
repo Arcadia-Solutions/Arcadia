@@ -1,13 +1,10 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::OrderByDirection,
-        torrent::{TorrentSearch, TorrentSearchOrderByColumn},
-        user::Profile,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::OrderByDirection,
+    torrent::{TorrentSearch, TorrentSearchOrderByColumn},
+    user::Profile,
 };
 
 #[utoipa::path(
@@ -22,10 +19,7 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the user's profile", body=Profile),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    user: Authdata,
-    arc: Data<Arcadia<R>>,
-) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
     let mut current_user = arc.pool.find_user_with_id(user.sub).await?;
     current_user.password_hash = String::from("");
     let torrent_clients = arc.pool.get_user_torrent_clients(current_user.id).await?;

@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use crate::common::TestUser;
 use actix_web::http::StatusCode;
@@ -10,7 +10,6 @@ use arcadia_storage::models::title_group_tag::{
     TitleGroupTagLite,
 };
 use common::{auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -19,12 +18,8 @@ async fn test_soft_delete_tag_then_recreate_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // Step 1: delete the tag (soft delete)
-    let (service, delete_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, delete_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let delete_body = DeleteTitleGroupTagRequest {
         id: 1,
@@ -53,7 +48,7 @@ async fn test_soft_delete_tag_then_recreate_is_rejected(pool: PgPool) {
 
     // Step 3: attempt to recreate the same tag — should fail with the deletion reason
     let (service, standard_user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+        create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-group-tags")
@@ -68,8 +63,7 @@ async fn test_soft_delete_tag_then_recreate_is_rejected(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_tag"))]
 async fn test_create_tag_returns_existing_non_deleted_tag(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-group-tags")
@@ -98,12 +92,8 @@ async fn test_delete_tag_removes_it_from_all_title_groups(pool: PgPool) {
     assert!(title_group.tags.contains(&"action".to_string()));
 
     // Delete the tag
-    let (service, delete_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, delete_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let delete_body = DeleteTitleGroupTagRequest {
         id: 1,
@@ -127,12 +117,8 @@ async fn test_delete_tag_removes_it_from_all_title_groups(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_tag"))]
 async fn test_searching_deleted_tags(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, delete_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, delete_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let delete_body = DeleteTitleGroupTagRequest {
         id: 1,
@@ -182,12 +168,8 @@ async fn test_searching_deleted_tags(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group_tag"))]
 async fn test_restoring_deleted_tag(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, manage_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, manage_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/title-group-tags")
@@ -233,12 +215,8 @@ async fn test_restoring_deleted_tag(pool: PgPool) {
 ))]
 async fn test_merging_tags(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, manage_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, manage_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-group-tags/merge")
@@ -268,12 +246,8 @@ async fn test_merging_tags(pool: PgPool) {
 ))]
 async fn test_applying_deleted_tag_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, manage_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, manage_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let req = test::TestRequest::delete()
         .uri("/api/title-group-tags")
@@ -324,12 +298,8 @@ async fn test_resolving_scraped_tag_names(pool: PgPool) {
 ))]
 async fn test_search_title_group_applied_tags(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, manage_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, manage_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     let search = |filters: &str| {
         test::TestRequest::get()
@@ -386,12 +356,8 @@ async fn test_search_title_group_applied_tags(pool: PgPool) {
 ))]
 async fn test_search_title_group_applied_tags_excluding_title_group_creator(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, manage_user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageTitleGroupTags,
-    )
-    .await;
+    let (service, manage_user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageTitleGroupTags).await;
 
     // user 100 applied "action" on title group 1 and "drama" on their own title group 3
     for (exclude_title_group_creator, expected_tag_names, expected_user_applied_tags_amount) in [

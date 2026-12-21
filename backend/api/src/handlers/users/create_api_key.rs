@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::user::{CreatedAPIKey, UserCreatedAPIKey},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user::{CreatedAPIKey, UserCreatedAPIKey};
 
 #[utoipa::path(
     post,
@@ -22,9 +19,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the API key", body=CreatedAPIKey),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     body: Json<UserCreatedAPIKey>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let created_api_key = arc.pool.create_api_key(&body, user.sub).await?;

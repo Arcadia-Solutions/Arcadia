@@ -51,8 +51,6 @@ bytes = "1.11.1"
 cambia-core = { git = "https://github.com/rokkhonorg/cambia", rev = "b62eae9c5bd392ace50d02c3d785c3e70038d468", default-features = false, features = ["eac", "xld", "whipper", "ops_ev"] }
 cargo-husky = { version = "1.5", default-features = false }
 chrono = { version = "0.4.44", default-features = false }
-deadpool = "0.13.0"
-deadpool-redis = "0.23.0"
 futures = "0.3"
 futures-util = "0.3.32"
 governor = "0.10.4"
@@ -69,7 +67,6 @@ opentelemetry_sdk = "0.33"
 parking_lot = "0.13.0"
 percent-encoding = "2.3.2"
 rand = { version = "0.10.1", default-features = false }
-redis = "1.2.1"
 lazy-regex = "3.6.2"
 reqwest = "0.13"
 ringmap = "0.2.5"

@@ -4,9 +4,8 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::torrent_request_comment::{TorrentRequestComment, UserCreatedTorrentRequestComment},
-    redis::RedisPoolInterface,
+use arcadia_storage::models::torrent_request_comment::{
+    TorrentRequestComment, UserCreatedTorrentRequestComment,
 };
 
 #[utoipa::path(
@@ -22,9 +21,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully commented on the torrent request", body = TorrentRequestComment),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     torrent_request_comment: Json<UserCreatedTorrentRequestComment>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let comment = arc

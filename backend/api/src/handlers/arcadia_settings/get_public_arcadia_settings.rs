@@ -1,7 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::arcadia_settings::PublicArcadiaSettings, redis::RedisPoolInterface};
+use arcadia_storage::models::arcadia_settings::PublicArcadiaSettings;
 use chrono::Utc;
 
 #[utoipa::path(
@@ -16,10 +16,7 @@ use chrono::Utc;
         (status = 200, description = "Successfully retrieved Arcadia public settings", body=PublicArcadiaSettings),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let settings = arc.settings.lock().clone();
     let running_advent_calendar_button_text = arc
         .pool

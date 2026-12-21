@@ -9,7 +9,6 @@ use arcadia_common::error::Result;
 use arcadia_shared::tracker::models::env::ArcadiaSettingsForTracker;
 use arcadia_storage::{
     models::{arcadia_settings::ArcadiaSettings, user::UserPermission},
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 use reqwest::Method;
@@ -27,9 +26,9 @@ use reqwest::Method;
         (status = 200, description = "Successfully updated Arcadia settings", body=ArcadiaSettings),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     settings: Json<ArcadiaSettings>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{forum::CreateRelatedForumThread, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{forum::CreateRelatedForumThread, user::UserPermission};
 
 #[utoipa::path(
     post,
@@ -22,9 +19,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the related forum thread"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     payload: Json<CreateRelatedForumThread>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

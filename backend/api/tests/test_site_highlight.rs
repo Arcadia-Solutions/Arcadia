@@ -1,5 +1,3 @@
-use crate::mocks;
-
 use std::sync::Arc;
 
 use actix_web::{
@@ -12,7 +10,6 @@ use arcadia_storage::{
         CreateSiteHighlight, EditSiteHighlight, SiteHighlight, SiteHighlightItemType,
     },
 };
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{
@@ -33,12 +30,8 @@ fn default_create_payload() -> CreateSiteHighlight {
 #[sqlx::test(fixtures("with_test_users", "with_test_series"))]
 async fn test_create_site_highlight_inserts_related_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageSiteHighlights,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageSiteHighlights).await;
 
     let payload = default_create_payload();
 
@@ -68,12 +61,8 @@ async fn test_create_site_highlight_inserts_related_thread(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_series"))]
 async fn test_delete_site_highlight_keeps_related_thread(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageSiteHighlights,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageSiteHighlights).await;
 
     let req = test::TestRequest::post()
         .uri("/api/site-highlights")
@@ -100,8 +89,7 @@ async fn test_delete_site_highlight_keeps_related_thread(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_create_site_highlight_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/site-highlights")
@@ -122,12 +110,8 @@ async fn test_create_site_highlight_without_permission(pool: PgPool) {
 ))]
 async fn test_edit_site_highlight_keeps_old_related_thread_when_toggle_off(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageSiteHighlights,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageSiteHighlights).await;
 
     let create_payload = CreateSiteHighlight {
         forum_thread_id: 100,
@@ -174,12 +158,8 @@ async fn test_edit_site_highlight_keeps_old_related_thread_when_toggle_off(pool:
 ))]
 async fn test_edit_site_highlight_removes_old_related_thread_by_default(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ManageSiteHighlights,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool.clone(), TestUser::ManageSiteHighlights).await;
 
     let create_payload = CreateSiteHighlight {
         forum_thread_id: 100,
@@ -221,12 +201,7 @@ async fn test_edit_site_highlight_removes_old_related_thread_by_default(pool: Pg
 #[sqlx::test(fixtures("with_test_users", "with_test_series"))]
 async fn test_create_site_highlight_position_conflict_returns_409(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ManageSiteHighlights,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ManageSiteHighlights).await;
 
     let payload = CreateSiteHighlight {
         position: 5,

@@ -9,7 +9,6 @@ use arcadia_storage::{
         torrent_request::{TorrentRequest, UserCreatedTorrentRequest},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -25,9 +24,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully created the torrent_request", body=TorrentRequest),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     mut torrent_request: Json<UserCreatedTorrentRequest>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

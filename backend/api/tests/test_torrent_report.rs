@@ -1,10 +1,9 @@
-use crate::{common, mocks};
+use crate::common;
 
 use std::sync::Arc;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{connection_pool::ConnectionPool, models::torrent_report::TorrentReport};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 
 use crate::common::{TestUser, auth_header, create_test_app_and_login};
@@ -19,8 +18,7 @@ async fn test_create_and_delete_torrent_report(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     // Create torrent report as standard user
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/torrents/reports")
@@ -45,12 +43,8 @@ async fn test_create_and_delete_torrent_report(pool: PgPool) {
     );
 
     // Delete report as user with delete_torrent_report permission
-    let (service_delete, user_delete) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::DeleteTorrentReport,
-    )
-    .await;
+    let (service_delete, user_delete) =
+        create_test_app_and_login(pool.clone(), TestUser::DeleteTorrentReport).await;
 
     let req = test::TestRequest::delete()
         .uri(&format!(

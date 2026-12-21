@@ -4,7 +4,6 @@ use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::collage::{Collage, EditedCollage};
 use arcadia_storage::models::user::UserPermission;
 use arcadia_storage::models::user_edit_change_log::NewUserEditChangeLog;
-use arcadia_storage::redis::RedisPoolInterface;
 use arcadia_storage::utils::compute_diff;
 
 #[utoipa::path(
@@ -19,9 +18,9 @@ use arcadia_storage::utils::compute_diff;
         (status = 200, description = "Successfully edited the collage", body=Collage),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EditedCollage>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let collage = arc.pool.find_collage(form.id).await?;

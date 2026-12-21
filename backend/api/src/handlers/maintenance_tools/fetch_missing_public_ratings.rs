@@ -5,7 +5,7 @@ use crate::{
 };
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -28,11 +28,7 @@ pub struct FetchMissingPublicRatingsResponse {
         (status = 200, description = "Created the missing ratings of every title group's external links, they are fetched in the background", body = FetchMissingPublicRatingsResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-    req: HttpRequest,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;

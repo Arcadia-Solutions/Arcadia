@@ -1,5 +1,4 @@
 use crate::common::{TestUser, auth_header, create_test_app_with_rate_limits, login_as};
-use crate::mocks::mock_redis::MockRedisPool;
 use actix_http::Request;
 use actix_web::Error;
 use actix_web::dev::{Service, ServiceResponse};
@@ -287,12 +286,8 @@ async fn rate_limited_service(
     pool: PgPool,
     rate_limits: RateLimitsConfig,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
-    create_test_app_with_rate_limits(
-        Arc::new(ConnectionPool::with_pg_pool(pool)),
-        MockRedisPool::default(),
-        rate_limits,
-    )
-    .await
+    create_test_app_with_rate_limits(Arc::new(ConnectionPool::with_pg_pool(pool)), rate_limits)
+        .await
 }
 
 fn login_request(forwarded_for: &str) -> Request {

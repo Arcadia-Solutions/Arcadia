@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -12,7 +12,6 @@ use arcadia_storage::models::{
     torrent_request_comment::TorrentRequestComment,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -39,18 +38,11 @@ where
 ))]
 async fn test_forum_post_mentions_notify_on_creation_and_only_new_ones_on_edit(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, author) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let (title_group_comment_editor_service, title_group_comment_editor) =
-        create_test_app_and_login(
-            pool.clone(),
-            MockRedisPool::default(),
-            TestUser::EditTitleGroupComment,
-        )
-        .await;
+        create_test_app_and_login(pool.clone(), TestUser::EditTitleGroupComment).await;
     let (artist_editor_service, artist_editor) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+        create_test_app_and_login(pool.clone(), TestUser::EditArtist).await;
 
     // mentions of existing users are linked, the self mention doesn't notify, quotes, unknown
     // usernames, email addresses and urls are ignored, and the double mention notifies once
@@ -167,15 +159,9 @@ async fn test_forum_post_mentions_notify_on_creation_and_only_new_ones_on_edit(p
 ))]
 async fn test_mention_in_hidden_forum_thread_does_not_notify(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, author) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let (title_group_comment_editor_service, title_group_comment_editor) =
-        create_test_app_and_login(
-            pool.clone(),
-            MockRedisPool::default(),
-            TestUser::EditTitleGroupComment,
-        )
-        .await;
+        create_test_app_and_login(pool.clone(), TestUser::EditTitleGroupComment).await;
 
     let req = test::TestRequest::post()
         .uri("/api/forum/post")
@@ -202,18 +188,11 @@ async fn test_mention_in_hidden_forum_thread_does_not_notify(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_title_group_comment_mentions_notify_on_creation_and_edit(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, author) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let (title_group_comment_editor_service, title_group_comment_editor) =
-        create_test_app_and_login(
-            pool.clone(),
-            MockRedisPool::default(),
-            TestUser::EditTitleGroupComment,
-        )
-        .await;
+        create_test_app_and_login(pool.clone(), TestUser::EditTitleGroupComment).await;
     let (artist_editor_service, artist_editor) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::EditArtist)
-            .await;
+        create_test_app_and_login(pool.clone(), TestUser::EditArtist).await;
 
     let req = test::TestRequest::post()
         .uri("/api/title-groups/comments")
@@ -270,15 +249,9 @@ async fn test_title_group_comment_mentions_notify_on_creation_and_edit(pool: PgP
 ))]
 async fn test_torrent_request_comment_mention_notifies(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, author) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, author) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let (title_group_comment_editor_service, title_group_comment_editor) =
-        create_test_app_and_login(
-            pool.clone(),
-            MockRedisPool::default(),
-            TestUser::EditTitleGroupComment,
-        )
-        .await;
+        create_test_app_and_login(pool.clone(), TestUser::EditTitleGroupComment).await;
 
     let req = test::TestRequest::post()
         .uri("/api/torrent-requests/comment")

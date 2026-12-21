@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
@@ -11,7 +11,6 @@ use arcadia_storage::models::user_edit_change_log::{
     SearchUserEditChangeLogsQuery, UserEditChangeLogSortByColumn,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use serde_json::Value;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -33,8 +32,7 @@ fn get_forum_thread_103(token: &str) -> actix_http::Request {
 ))]
 async fn test_hidden_forum_items_are_not_listed_nor_reachable(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum")
@@ -106,12 +104,8 @@ fn edited_sub_category_101(
 ))]
 async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, editor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, editor) =
+        create_test_app_and_login(pool.clone(), TestUser::EditForumSubCategory).await;
 
     // removing themselves would hide the sub category from the editor
     let req = test::TestRequest::put()
@@ -164,8 +158,7 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     assert_eq!(sub_category["minimum_user_class_name"], "member");
 
     // user_basic now sees thread 103, but not who else is allowed in its sub category
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let resp = test::call_service(&service, get_forum_thread_103(&user.token)).await;
     assert_eq!(resp.status(), StatusCode::OK);
     let req = test::TestRequest::get()
@@ -177,12 +170,8 @@ async fn test_editing_allowed_users_of_a_forum_item(pool: PgPool) {
     assert!(sub_category["allowed_users"].is_null());
 
     // an editor who can't see the sub category can't change who is allowed in it
-    let (service, editor_without_access) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ForumSubCategoryFlow,
-    )
-    .await;
+    let (service, editor_without_access) =
+        create_test_app_and_login(pool, TestUser::ForumSubCategoryFlow).await;
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor_without_access.token))
@@ -205,17 +194,12 @@ async fn test_minimum_user_class_of_a_forum_item(pool: PgPool) {
 
     // user_basic (100) is promoted to elite, which comes after member
     pool.change_user_class(100, "elite", false).await.unwrap();
-    let (service, user) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let resp = test::call_service(&service, get_forum_thread_103(&user.token)).await;
     assert_eq!(resp.status(), StatusCode::OK);
 
-    let (service, editor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, editor) =
+        create_test_app_and_login(pool.clone(), TestUser::EditForumSubCategory).await;
     let req = test::TestRequest::put()
         .uri("/api/forum/sub-category")
         .insert_header(auth_header(&editor.token))
@@ -233,12 +217,8 @@ async fn test_minimum_user_class_of_a_forum_item(pool: PgPool) {
     );
 
     // clearing the minimum user class shows the sub category to every class
-    let (flow_service, newbie) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ForumSubCategoryFlow,
-    )
-    .await;
+    let (flow_service, newbie) =
+        create_test_app_and_login(pool.clone(), TestUser::ForumSubCategoryFlow).await;
     let resp = test::call_service(&flow_service, get_forum_thread_103(&newbie.token)).await;
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
     let req = test::TestRequest::put()
@@ -259,8 +239,7 @@ async fn test_minimum_user_class_of_a_forum_item(pool: PgPool) {
         .to_request();
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::OK);
-    let (elite_service, elite) =
-        create_test_app_and_login(pool.clone(), MockRedisPool::default(), TestUser::Standard).await;
+    let (elite_service, elite) = create_test_app_and_login(pool.clone(), TestUser::Standard).await;
     let resp = test::call_service(&elite_service, get_forum_thread_103(&elite.token)).await;
     assert_eq!(resp.status(), StatusCode::OK);
 
@@ -281,12 +260,8 @@ async fn test_minimum_user_class_of_a_forum_item(pool: PgPool) {
     );
 
     // restricting category 100 to elites hides it from its newbie editor
-    let (service, category_editor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditForumCategory,
-    )
-    .await;
+    let (service, category_editor) =
+        create_test_app_and_login(pool.clone(), TestUser::EditForumCategory).await;
     let req = test::TestRequest::put()
         .uri("/api/forum/category")
         .insert_header(auth_header(&category_editor.token))
@@ -314,12 +289,8 @@ async fn test_minimum_user_class_of_a_forum_item(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::OK);
 
     // being allowed in sub category 101 doesn't override its hidden category
-    let (service, allowed_user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::EditForumSubCategory,
-    )
-    .await;
+    let (service, allowed_user) =
+        create_test_app_and_login(pool, TestUser::EditForumSubCategory).await;
     let resp = test::call_service(&service, get_forum_thread_103(&allowed_user.token)).await;
     assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 }

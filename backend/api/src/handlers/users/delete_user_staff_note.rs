@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[utoipa::path(
     delete,
@@ -22,10 +22,10 @@ use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
         (status = 404, description = "User staff note not found"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     path: Path<(i32, i64)>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let (user_id, staff_note_id) = path.into_inner();
 

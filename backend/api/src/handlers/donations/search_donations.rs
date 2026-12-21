@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        donation::{SearchDonationsQuery, SearchDonationsResponse},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    donation::{SearchDonationsQuery, SearchDonationsResponse},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -25,9 +22,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully retrieved donations with aggregates", body=SearchDonationsResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchDonationsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

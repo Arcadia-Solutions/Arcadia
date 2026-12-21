@@ -1,6 +1,5 @@
 use crate::Arcadia;
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use reqwest::Method;
 
 /// The demo database is reset to the fixtures every day at midnight UTC.
@@ -17,10 +16,7 @@ pub const DEMO_FIXTURES: Option<&str> = None;
 
 /// Resets the database to the `fixtures`, along with what keeps a copy of its data. Returns the
 /// number of users whose tokens were invalidated.
-pub async fn reset_demo<R: RedisPoolInterface>(
-    arc: &Arcadia<R>,
-    fixtures: &'static str,
-) -> Result<u64> {
+pub async fn reset_demo(arc: &Arcadia, fixtures: &'static str) -> Result<u64> {
     let highest_user_id = arc.pool.reset_database_to_fixtures(fixtures).await?;
 
     // Right after the reset, so the tracker stops flushing its updates of the previous database

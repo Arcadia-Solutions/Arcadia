@@ -8,7 +8,7 @@ use utoipa::{IntoParams, ToSchema};
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{models::user::UserPermission, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserPermission;
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
 pub struct DeleteEditionGroupQuery {
@@ -28,9 +28,9 @@ pub struct DeleteEditionGroupQuery {
         (status = 200, description = "Successfully deleted the edition group"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<DeleteEditionGroupQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let has_permission = arc

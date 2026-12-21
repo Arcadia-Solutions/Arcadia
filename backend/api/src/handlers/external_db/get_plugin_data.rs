@@ -15,9 +15,8 @@ use arcadia_common::{
     error::{Error, Result},
     isbn::isbn_10_to_13,
 };
-use arcadia_storage::{
-    models::{edition_group::create_default_edition_group, title_group::ContentType},
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    edition_group::create_default_edition_group, title_group::ContentType,
 };
 use serde::{Deserialize, Serialize};
 
@@ -36,11 +35,11 @@ pub struct PluginFailure {
     pub error: String,
 }
 
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     source_id: &str,
     url: &str,
     content_type: Option<ContentType>,
-    arc: &Data<Arcadia<R>>,
+    arc: &Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let plugin = arc

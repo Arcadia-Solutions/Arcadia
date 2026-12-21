@@ -1,6 +1,5 @@
 use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::Error;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::Serialize;
 
 use crate::Arcadia;
@@ -15,10 +14,10 @@ pub struct OAuthUserStatus {
 
 /// Whether the user (the `sub` the client received from userinfo) may still use the client,
 /// for live ban checks.
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     request: HttpRequest,
     user_id: web::Path<i32>,
-    arc: web::Data<Arcadia<R>>,
+    arc: web::Data<Arcadia>,
 ) -> HttpResponse {
     // the client is configured by the admins, so it is trusted to check any user id
     if let Err(response) = authenticate_client(&request, &arc) {

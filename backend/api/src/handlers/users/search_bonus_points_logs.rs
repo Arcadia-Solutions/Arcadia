@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        bonus_points_log::{BonusPointsLog, SearchBonusPointsLogsQuery},
-        common::PaginatedResults,
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    bonus_points_log::{BonusPointsLog, SearchBonusPointsLogsQuery},
+    common::PaginatedResults,
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -24,9 +21,9 @@ use arcadia_storage::{
         (status = 200, description = "Paginated bonus points logs of the searched user", body = PaginatedResults<BonusPointsLog>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     req: HttpRequest,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     query: Query<SearchBonusPointsLogsQuery>,
 ) -> Result<HttpResponse> {

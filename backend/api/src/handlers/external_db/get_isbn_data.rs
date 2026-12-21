@@ -11,15 +11,12 @@ use arcadia_common::{
     error::{Error, Result},
     isbn::isbn_10_to_13,
 };
-use arcadia_storage::{
-    models::{
-        artist::{AffiliatedArtistHierarchy, UserCreatedAffiliatedArtist, UserCreatedArtist},
-        edition_group::{
-            EditionGroupAttributes, UserCreatedEditionGroup, create_default_edition_group,
-        },
-        title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
+use arcadia_storage::models::{
+    artist::{AffiliatedArtistHierarchy, UserCreatedAffiliatedArtist, UserCreatedArtist},
+    edition_group::{
+        EditionGroupAttributes, UserCreatedEditionGroup, create_default_edition_group,
     },
-    redis::RedisPoolInterface,
+    title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
 };
 use chrono::{DateTime, NaiveDate};
 use futures::future::try_join_all;
@@ -137,11 +134,7 @@ fn parse_date(date: &str) -> Option<NaiveDate> {
 
 /// `isbn` is the isbn of the book: every external source is called with the same query parameter,
 /// which lets the interface call all of them the same way.
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    isbn: &str,
-    arc: &Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(isbn: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     // ISBN-10 may end with an X check digit, both forms are accepted with or without hyphens
     let isbn = isbn.replace('-', "");
     if !lazy_regex::regex_is_match!(r"^(?:\d{9}[\dXx]|\d{13})$", &isbn) {

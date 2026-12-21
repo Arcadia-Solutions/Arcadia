@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::{staff_pm::StaffPmHierarchy, user::UserPermission};
-use arcadia_storage::redis::RedisPoolInterface;
 
 #[utoipa::path(
 	get,
@@ -16,11 +15,7 @@ use arcadia_storage::redis::RedisPoolInterface;
 	security(("http" = ["Bearer"])) ,
 	responses((status = 200, description = "Staff PM conversation details", body = StaffPmHierarchy))
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-    id: Path<i64>,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata, id: Path<i64>) -> Result<HttpResponse> {
     let staff_pm_id = id.into_inner();
     let can_read_staff_pm = arc
         .pool

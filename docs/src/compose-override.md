@@ -39,9 +39,6 @@ services:
   db:
     ports:
       - "5432:5432"
-  redis:
-    ports:
-      - "6379:6379"
   backend:
     ports:
       - "8080:8080"

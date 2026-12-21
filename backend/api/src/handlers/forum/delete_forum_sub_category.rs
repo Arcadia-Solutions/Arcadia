@@ -5,10 +5,7 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::forum::ForumItemId;
-use arcadia_storage::{
-    models::{forum::DeleteForumSubCategoryQuery, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{forum::DeleteForumSubCategoryQuery, user::UserPermission};
 use serde_json::json;
 
 #[utoipa::path(
@@ -27,9 +24,9 @@ use serde_json::json;
         (status = 400, description = "Forum sub-category has threads and cannot be deleted"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     delete_request: Query<DeleteForumSubCategoryQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

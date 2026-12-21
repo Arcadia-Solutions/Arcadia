@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserSettings, redis::RedisPoolInterface};
+use arcadia_storage::models::user::UserSettings;
 use serde_json::json;
 
 #[utoipa::path(
@@ -19,10 +19,10 @@ use serde_json::json;
         (status = 200, description = "Successfully updated user settings"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     settings: Json<UserSettings>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     arc.pool.update_user_settings(user.sub, &settings).await?;
     Ok(HttpResponse::Ok().json(json!({"status": "success"})))

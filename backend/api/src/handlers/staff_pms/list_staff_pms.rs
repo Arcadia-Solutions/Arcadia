@@ -3,7 +3,6 @@ use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::models::staff_pm::StaffPmOverview;
 use arcadia_storage::models::user::UserPermission;
-use arcadia_storage::redis::RedisPoolInterface;
 
 #[utoipa::path(
 	get,
@@ -13,10 +12,7 @@ use arcadia_storage::redis::RedisPoolInterface;
 	security(("http" = ["Bearer"])) ,
 	responses((status = 200, description = "List staff PM conversations", body = [StaffPmOverview]))
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let can_read_staff_pm = arc
         .pool
         .user_has_permission(user.sub, &UserPermission::ReadStaffPm)

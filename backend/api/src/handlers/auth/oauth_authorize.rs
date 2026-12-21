@@ -3,7 +3,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::redis::RedisPoolInterface;
 use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 use utoipa::ToSchema;
@@ -66,10 +65,10 @@ fn redirect_location(
         (status = 400, description = "Unknown client or redirect URI", body = OAuthErrorResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     authorization: Json<OAuthAuthorize>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let request: AuthorizationRequest =
         serde_urlencoded::from_str(&authorization.authorization_query).unwrap_or_default();

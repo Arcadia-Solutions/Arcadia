@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::reaction::{ForumPostReactionUsers, GetForumPostReactionUsersQuery},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::reaction::{ForumPostReactionUsers, GetForumPostReactionUsersQuery};
 
 #[utoipa::path(
     get,
@@ -22,9 +19,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully retrieved the users who reacted", body=Vec<ForumPostReactionUsers>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<GetForumPostReactionUsersQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     arc.pool

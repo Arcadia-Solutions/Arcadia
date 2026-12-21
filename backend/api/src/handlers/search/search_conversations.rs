@@ -4,13 +4,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        common::PaginatedResults,
-        conversation::{ConversationSearchQuery, ConversationSearchResult},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    common::PaginatedResults,
+    conversation::{ConversationSearchQuery, ConversationSearchResult},
+    user::UserPermission,
 };
 
 #[utoipa::path(
@@ -26,10 +23,10 @@ use arcadia_storage::{
         (status = 200, description = "Search conversations", body=PaginatedResults<ConversationSearchResult>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     req: HttpRequest,
     query: Query<ConversationSearchQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
     let all_conversations = query.all_conversations;

@@ -14,7 +14,7 @@ use actix_web::{
     web::Data,
 };
 use arcadia_common::error::Error;
-use arcadia_storage::{models::arcadia_settings::HttpMethod, redis::RedisPoolInterface};
+use arcadia_storage::models::arcadia_settings::HttpMethod;
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter, clock::Clock};
 use parking_lot::Mutex;
 use std::{
@@ -251,11 +251,11 @@ pub fn rate_limit_client_ip(
 /// Wrapped as the innermost middleware of the `/api` scope so it runs after the authentication
 /// and can key on the user id. Every request therefore pays the authentication work before being
 /// throttled; failed authentications are limited by the authentication middleware itself.
-pub async fn rate_limit_middleware<R: RedisPoolInterface + 'static>(
+pub async fn rate_limit_middleware(
     req: ServiceRequest,
     next: Next<impl MessageBody + 'static>,
 ) -> Result<ServiceResponse<BoxBody>, actix_web::Error> {
-    let Some(arc) = req.app_data::<Data<Arcadia<R>>>().cloned() else {
+    let Some(arc) = req.app_data::<Data<Arcadia>>().cloned() else {
         return Ok(next.call(req).await?.map_into_boxed_body());
     };
     let Some(policy) = arc.rate_limit_policy.as_deref() else {

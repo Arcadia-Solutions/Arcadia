@@ -2,7 +2,7 @@ use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::{
-    models::advent_calendar::PublishedAdventCalendar, redis::RedisPoolInterface,
+    models::advent_calendar::PublishedAdventCalendar,
     services::advent_calendar_service::build_published_advent_calendar,
 };
 use chrono::Utc;
@@ -19,10 +19,7 @@ use chrono::Utc;
         (status = 200, description = "Successfully got the published advent calendar", body=PublishedAdventCalendar),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let calendar = arc.pool.find_published_advent_calendar().await?;
     let openings = arc
         .pool

@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -7,7 +7,6 @@ use arcadia_storage::models::user_staff_note::{
     EditedUserStaffNote, UserCreatedStaffNote, UserStaffNoteWithAuthor,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -16,8 +15,7 @@ const BASIC_USER_ID: i32 = 100;
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_get_user_staff_notes_requires_write_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::get()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes"))
@@ -31,9 +29,7 @@ async fn test_get_user_staff_notes_requires_write_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_note_writer_only_sees_own_notes(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::WriteUserStaffNote)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::WriteUserStaffNote).await;
 
     let req = test::TestRequest::get()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes"))
@@ -53,12 +49,8 @@ async fn test_note_writer_only_sees_own_notes(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_viewer_of_foreign_notes_sees_every_note(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::ViewForeignUserStaffNotes,
-    )
-    .await;
+    let (service, user) =
+        create_test_app_and_login(pool, TestUser::ViewForeignUserStaffNotes).await;
 
     let req = test::TestRequest::get()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes"))
@@ -73,9 +65,7 @@ async fn test_viewer_of_foreign_notes_sees_every_note(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_staff_can_create_note(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::WriteUserStaffNote)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::WriteUserStaffNote).await;
 
     let req = test::TestRequest::post()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes"))
@@ -96,9 +86,7 @@ async fn test_staff_can_create_note(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_author_can_edit_and_delete_own_recent_note_without_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::WriteUserStaffNote)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::WriteUserStaffNote).await;
 
     let edit_req = test::TestRequest::put()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes/1000"))
@@ -144,9 +132,7 @@ async fn test_author_can_edit_and_delete_own_recent_note_without_permission(pool
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_author_cannot_edit_note_older_than_the_window(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::WriteUserStaffNote)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::WriteUserStaffNote).await;
 
     let req = test::TestRequest::put()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes/1001"))
@@ -163,9 +149,7 @@ async fn test_author_cannot_edit_note_older_than_the_window(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_note_writer_cannot_edit_note_of_another_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::WriteUserStaffNote)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::WriteUserStaffNote).await;
 
     let req = test::TestRequest::put()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes/1002"))
@@ -182,9 +166,7 @@ async fn test_note_writer_cannot_edit_note_of_another_user(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_permission_holder_can_edit_and_delete_old_note_of_another_user(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditUserStaffNotes)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditUserStaffNotes).await;
 
     let edit_req = test::TestRequest::put()
         .uri(&format!("/api/users/{BASIC_USER_ID}/staff-notes/1001"))
@@ -207,9 +189,7 @@ async fn test_permission_holder_can_edit_and_delete_old_note_of_another_user(poo
 #[sqlx::test(fixtures("with_test_users", "with_test_user_staff_notes"))]
 async fn test_note_of_another_user_is_not_found(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::EditUserStaffNotes)
-            .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditUserStaffNotes).await;
 
     // the note 1000 belongs to the user 100, not to the user 192
     let req = test::TestRequest::delete()

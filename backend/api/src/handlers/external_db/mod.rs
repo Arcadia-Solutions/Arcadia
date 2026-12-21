@@ -6,7 +6,7 @@ pub mod get_plugin_data;
 pub mod get_tmdb_data;
 
 use actix_web::web::{ServiceConfig, get, resource};
-use arcadia_storage::{models::title_group::ContentType, redis::RedisPoolInterface};
+use arcadia_storage::models::title_group::ContentType;
 use std::collections::BTreeMap;
 
 use crate::handlers::scrapers::ExternalSource;
@@ -47,9 +47,7 @@ pub fn built_in_external_sources() -> Vec<ExternalSource> {
         .collect()
 }
 
-pub fn config<R: RedisPoolInterface + 'static>(cfg: &mut ServiceConfig) {
+pub fn config(cfg: &mut ServiceConfig) {
     // a single route serves every external source, built in ones as well as plugins
-    cfg.service(
-        resource("/{source_id}").route(get().to(self::get_external_source_data::exec::<R>)),
-    );
+    cfg.service(resource("/{source_id}").route(get().to(self::get_external_source_data::exec)));
 }

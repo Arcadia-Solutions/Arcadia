@@ -3,16 +3,13 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        forum::{ForumPostAndThreadName, ForumSearchQuery, ForumSearchResult},
-        home_stats::HomeStats,
-        site_highlight::SiteHighlightForHome,
-        title_group::TitleGroupHierarchyLite,
-        title_group_comment::TitleGroupCommentSearchResult,
-        title_group_rating::TitleGroupRatingWithTitleGroup,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    forum::{ForumPostAndThreadName, ForumSearchQuery, ForumSearchResult},
+    home_stats::HomeStats,
+    site_highlight::SiteHighlightForHome,
+    title_group::TitleGroupHierarchyLite,
+    title_group_comment::TitleGroupCommentSearchResult,
+    title_group_rating::TitleGroupRatingWithTitleGroup,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -38,10 +35,7 @@ pub struct HomePage {
         (status = 200, description = "Successfully got the home page", body=HomePage),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
-    user: Authdata,
-) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
     let search_forum_threads_form = ForumSearchQuery {
         thread_name: None,
         page_size: 5,

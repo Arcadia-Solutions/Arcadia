@@ -17,42 +17,36 @@ use arcadia_storage::models::{title_group::ContentType, user::Login};
 use arcadia_storage::{
     connection_pool::ConnectionPool,
     models::user::{LoginResponse, User},
-    redis::RedisPoolInterface,
 };
 use serde::{Deserialize, de::DeserializeOwned};
 use std::sync::Arc;
-
-use crate::mocks::mock_redis::MockRedisPool;
 
 #[derive(Deserialize)]
 pub struct Profile {
     pub user: User,
 }
 
-pub async fn create_test_app<R: RedisPoolInterface + 'static>(
+pub async fn create_test_app(
     pool: Arc<ConnectionPool>,
-    redis_pool: R,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
-    create_test_app_with_config(pool, redis_pool, Config::load()).await
+    create_test_app_with_config(pool, Config::load()).await
 }
 
 /// The test requests carry no peer address, so the address of an anonymous client can only come
 /// from a header. Every test request of the tests using this sets `X-Forwarded-For`.
-pub async fn create_test_app_with_rate_limits<R: RedisPoolInterface + 'static>(
+pub async fn create_test_app_with_rate_limits(
     pool: Arc<ConnectionPool>,
-    redis_pool: R,
     rate_limits: RateLimitsConfig,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
     let mut config = Config::load();
     config.api.reverse_proxy_client_ip_header_name = Some("X-Forwarded-For".to_owned());
     config.rate_limits = Some(rate_limits);
-    create_test_app_with_config(pool, redis_pool, config).await
+    create_test_app_with_config(pool, config).await
 }
 
 // For tests needing configuration the test config file does not provide.
-pub async fn create_test_app_with_config<R: RedisPoolInterface + 'static>(
+pub async fn create_test_app_with_config(
     pool: Arc<ConnectionPool>,
-    redis_pool: R,
     config: Config,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
     // Load settings from database for tests
@@ -61,7 +55,7 @@ pub async fn create_test_app_with_config<R: RedisPoolInterface + 'static>(
         .await
         .expect("failed to load arcadia settings from database");
 
-    let arc = Arcadia::<R>::new(pool, Arc::new(redis_pool), config, settings)
+    let arc = Arcadia::new(pool, config, settings)
         .await
         .expect("failed to create the app state");
 
@@ -69,7 +63,7 @@ pub async fn create_test_app_with_config<R: RedisPoolInterface + 'static>(
     test::init_service(
         App::new()
             .app_data(web::Data::new(arc))
-            .configure(arcadia_api::routes::init::<R>),
+            .configure(arcadia_api::routes::init),
     )
     .await
 }
@@ -267,15 +261,14 @@ impl TestUser {
 }
 
 // Requires "with_test_users" fixture.
-pub async fn create_test_app_and_login<R: RedisPoolInterface + 'static>(
+pub async fn create_test_app_and_login(
     pool: Arc<ConnectionPool>,
-    redis_pool: R,
     test_user: TestUser,
 ) -> (
     impl Service<Request, Response = ServiceResponse, Error = Error>,
     LoginResponse,
 ) {
-    let service = create_test_app(pool, redis_pool).await;
+    let service = create_test_app(pool).await;
     let user = login_as(&service, test_user).await;
     (service, user)
 }
@@ -451,7 +444,7 @@ pub fn website(content_types: Vec<ContentType>) -> ExternalSourceWebsite {
 pub async fn arcadia_with_plugin(
     pool: Arc<ConnectionPool>,
     plugin: ExternalSourcePlugin,
-) -> web::Data<Arcadia<MockRedisPool>> {
+) -> web::Data<Arcadia> {
     let mut config = Config::load();
     config.scrapers = vec![plugin];
     let settings = pool
@@ -460,7 +453,7 @@ pub async fn arcadia_with_plugin(
         .expect("failed to load arcadia settings from database");
 
     web::Data::new(
-        Arcadia::<MockRedisPool>::new(pool, Arc::new(MockRedisPool::default()), config, settings)
+        Arcadia::new(pool, config, settings)
             .await
             .expect("failed to create the app state"),
     )

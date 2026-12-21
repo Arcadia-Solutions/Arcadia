@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
@@ -9,7 +9,6 @@ use arcadia_storage::models::reaction::ForumPostReactionUsers;
 use common::{
     Profile, TestUser, auth_header, call_and_read_body_json, create_test_app_and_login, login_as,
 };
-use mocks::mock_redis::MockRedisPool;
 use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -24,12 +23,7 @@ use std::sync::Arc;
 ))]
 async fn test_react_twice_is_idempotent_and_unreact_removes(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ReactToContent,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::ReactToContent).await;
     let user_id = current_user_id(&service, &user.token).await;
 
     for _ in 0..2 {
@@ -83,12 +77,7 @@ async fn test_react_twice_is_idempotent_and_unreact_removes(pool: PgPool) {
 ))]
 async fn test_several_emojis_and_unknown_emoji(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ReactToContent,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::ReactToContent).await;
     let user_id = current_user_id(&service, &user.token).await;
 
     for emoji_id in [100, 101] {
@@ -126,8 +115,7 @@ async fn test_several_emojis_and_unknown_emoji(pool: PgPool) {
 ))]
 async fn test_user_without_permission_cannot_react(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req = test::TestRequest::post()
         .uri("/api/forum/post/reaction")
@@ -155,12 +143,7 @@ async fn test_user_without_permission_cannot_react(pool: PgPool) {
 ))]
 async fn test_deleting_a_post_deletes_its_reactions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ReactToContent,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::ReactToContent).await;
     let user_id = current_user_id(&service, &user.token).await;
 
     let req = test::TestRequest::post()
@@ -207,8 +190,7 @@ where
 ))]
 async fn test_thread_posts_carry_their_reactions(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ReactToContent).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::ReactToContent).await;
 
     let req = test::TestRequest::post()
         .uri("/api/forum/post/reaction")
@@ -255,12 +237,8 @@ async fn test_thread_posts_carry_their_reactions(pool: PgPool) {
 ))]
 async fn test_reaction_users_are_grouped_by_emoji(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, reactor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ReactToContent,
-    )
-    .await;
+    let (service, reactor) =
+        create_test_app_and_login(pool.clone(), TestUser::ReactToContent).await;
 
     for emoji_id in [100, 101] {
         let req = test::TestRequest::post()
@@ -309,8 +287,7 @@ async fn test_reaction_users_are_grouped_by_emoji(pool: PgPool) {
 ))]
 async fn test_reaction_users_stay_grouped_when_emojis_share_a_sort_order(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, reactor) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::ReactToContent).await;
+    let (service, reactor) = create_test_app_and_login(pool, TestUser::ReactToContent).await;
 
     let req = test::TestRequest::get()
         .uri("/api/forum/post/reaction/users?forum_post_id=100")
@@ -366,12 +343,8 @@ async fn test_reaction_users_stay_grouped_when_emojis_share_a_sort_order(pool: P
 ))]
 async fn test_reacted_by_current_user_is_false_for_a_user_who_did_not_react(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, reactor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ReactToContent,
-    )
-    .await;
+    let (service, reactor) =
+        create_test_app_and_login(pool.clone(), TestUser::ReactToContent).await;
 
     let req = test::TestRequest::post()
         .uri("/api/forum/post/reaction")
@@ -409,12 +382,8 @@ struct ErrorResponse {
 ))]
 async fn test_reacting_with_a_disabled_emoji_is_rejected(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, staff) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::EditArcadiaSettings,
-    )
-    .await;
+    let (service, staff) =
+        create_test_app_and_login(pool.clone(), TestUser::EditArcadiaSettings).await;
 
     let req = test::TestRequest::put()
         .uri("/api/emojis/enabled")
@@ -445,12 +414,8 @@ async fn test_reacting_with_a_disabled_emoji_is_rejected(pool: PgPool) {
 ))]
 async fn test_existing_reaction_on_a_disabled_emoji_is_still_returned(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, reactor) = create_test_app_and_login(
-        pool.clone(),
-        MockRedisPool::default(),
-        TestUser::ReactToContent,
-    )
-    .await;
+    let (service, reactor) =
+        create_test_app_and_login(pool.clone(), TestUser::ReactToContent).await;
     let user_id = current_user_id(&service, &reactor.token).await;
 
     // React while the emoji is still enabled.

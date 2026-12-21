@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::collage::{CollageLite, SearchCollagesLiteQuery},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::collage::{CollageLite, SearchCollagesLiteQuery};
 
 #[utoipa::path(
     get,
@@ -20,9 +17,9 @@ use arcadia_storage::{
         (status = 200, description = "Successfully got the collages lite and some data about them", body=Vec<CollageLite>),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<SearchCollagesLiteQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let collages = arc.pool.search_collages_lite(&query).await?;
 

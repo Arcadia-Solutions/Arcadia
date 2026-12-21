@@ -4,7 +4,7 @@ use actix_web::{
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::series::SeriesEnriched, redis::RedisPoolInterface};
+use arcadia_storage::models::series::SeriesEnriched;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -23,8 +23,8 @@ pub struct GetSeriesQuery {
         (status = 200, description = "Successfully got the series", body=SeriesEnriched),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
-    arc: Data<Arcadia<R>>,
+pub async fn exec(
+    arc: Data<Arcadia>,
     query: Query<GetSeriesQuery>,
     user: Authdata,
 ) -> Result<HttpResponse> {

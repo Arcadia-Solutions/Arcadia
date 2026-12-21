@@ -1,4 +1,4 @@
-use crate::{common, mocks};
+use crate::common;
 
 use actix_web::{http::StatusCode, test};
 use arcadia_storage::{
@@ -7,7 +7,6 @@ use arcadia_storage::{
 };
 use chrono::Utc;
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
-use mocks::mock_redis::MockRedisPool;
 use sqlx::PgPool;
 use std::sync::Arc;
 use urlencoding::encode;
@@ -15,8 +14,7 @@ use urlencoding::encode;
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_without_permission_cannot_search_unauthorized_access(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) =
-        create_test_app_and_login(pool, MockRedisPool::default(), TestUser::Standard).await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();
@@ -38,12 +36,7 @@ async fn test_user_without_permission_cannot_search_unauthorized_access(pool: Pg
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_user_with_permission_can_search_unauthorized_access(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUnauthorizedAccess,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUnauthorizedAccess).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();
@@ -68,12 +61,7 @@ async fn test_user_with_permission_can_search_unauthorized_access(pool: PgPool) 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_filters_by_user_id(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUnauthorizedAccess,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUnauthorizedAccess).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();
@@ -95,12 +83,7 @@ async fn test_search_filters_by_user_id(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_filters_by_permission(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUnauthorizedAccess,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUnauthorizedAccess).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();
@@ -122,12 +105,7 @@ async fn test_search_filters_by_permission(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_sorts_by_permission_column(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUnauthorizedAccess,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUnauthorizedAccess).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();
@@ -151,12 +129,7 @@ async fn test_search_sorts_by_permission_column(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_pagination_works(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUnauthorizedAccess,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUnauthorizedAccess).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();
@@ -181,12 +154,7 @@ async fn test_search_pagination_works(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_search_respects_page_size_limit(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (service, user) = create_test_app_and_login(
-        pool,
-        MockRedisPool::default(),
-        TestUser::SearchUnauthorizedAccess,
-    )
-    .await;
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUnauthorizedAccess).await;
 
     let from_date_str = (Utc::now() - chrono::Duration::days(30)).to_rfc3339();
     let to_date_str = Utc::now().to_rfc3339();

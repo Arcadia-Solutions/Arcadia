@@ -8,10 +8,7 @@ use chrono::Local;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::{
-    models::{torrent::TorrentToDelete, user::UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::{torrent::TorrentToDelete, user::UserPermission};
 
 #[utoipa::path(
     delete,
@@ -25,9 +22,9 @@ use arcadia_storage::{
         (status = 200, description = "Torrent deleted"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<TorrentToDelete>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

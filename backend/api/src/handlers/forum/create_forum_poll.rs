@@ -9,7 +9,6 @@ use arcadia_storage::{
         forum::{ForumPoll, UserCreatedForumPoll},
         user::UserPermission,
     },
-    redis::RedisPoolInterface,
     validation::Validate,
 };
 
@@ -25,9 +24,9 @@ use arcadia_storage::{
         (status = 201, description = "Successfully created the forum poll", body=ForumPoll),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     forum_poll: Json<UserCreatedForumPoll>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

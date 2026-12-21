@@ -1,6 +1,6 @@
 # Integrations Overview
 
-Arcadia provides optional bundled services managed through Docker Compose profiles. By default, running `docker compose up -d` starts only the core services (`db`, `redis`, `backend`, `tracker`, `frontend`).
+Arcadia provides optional bundled services managed through Docker Compose profiles. By default, running `docker compose up -d` starts only the core services (`db`, `backend`, `tracker`, `frontend`).
 
 To activate optional integrations, specify their profile:
 

@@ -7,7 +7,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::LoginResponse, redis::RedisPoolInterface};
+use arcadia_storage::models::user::LoginResponse;
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -40,10 +40,10 @@ pub struct EnabledTwoFactorAuthentication {
         (status = 400, description = "Invalid code or two factor authentication already enabled"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     form: Json<EnableTwoFactorAuthentication>,
     current_user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;
 

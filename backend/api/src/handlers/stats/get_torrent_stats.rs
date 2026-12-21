@@ -1,12 +1,9 @@
 use crate::Arcadia;
 use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::{
-        torrent_stats::{TorrentStatsQuery, TorrentStatsResponse},
-        user::UserPermission,
-    },
-    redis::RedisPoolInterface,
+use arcadia_storage::models::{
+    torrent_stats::{TorrentStatsQuery, TorrentStatsResponse},
+    user::UserPermission,
 };
 
 use crate::middlewares::auth_middleware::Authdata;
@@ -22,9 +19,9 @@ use crate::middlewares::auth_middleware::Authdata;
         (status = 200, description = "Torrent stats. Only returns deleted torrents and title groups per release year when no grouping is selected.", body = TorrentStatsResponse),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     query: Query<TorrentStatsQuery>,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {

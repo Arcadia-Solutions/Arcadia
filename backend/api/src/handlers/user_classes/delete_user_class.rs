@@ -4,10 +4,7 @@ use actix_web::{
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::user::{DeleteUserClass, UserPermission},
-    redis::RedisPoolInterface,
-};
+use arcadia_storage::models::user::{DeleteUserClass, UserPermission};
 use serde_json::json;
 
 #[utoipa::path(
@@ -26,11 +23,11 @@ use serde_json::json;
         (status = 404, description = "User class not found or target class not found"),
     )
 )]
-pub async fn exec<R: RedisPoolInterface + 'static>(
+pub async fn exec(
     name: Path<String>,
     form: Json<DeleteUserClass>,
     user: Authdata,
-    arc: Data<Arcadia<R>>,
+    arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.ensure_not_demo_mode()?;

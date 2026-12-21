@@ -6,11 +6,17 @@
     </ContentContainer>
   </div>
   <ContentContainer class="search-form">
-    <FloatLabel>
-      <InputText v-model="searchForm.receiver_username" size="small" />
-      <label>{{ t('invitation.receiver_username') }}</label>
-    </FloatLabel>
-    <div v-if="userStore.permissions.includes('view_foreign_invitations')" class="show-foreign-invites">
+    <div class="text-filters">
+      <FloatLabel>
+        <InputText v-model="searchForm.receiver_username" size="small" class="username-input" />
+        <label>{{ t('invitation.receiver_username') }}</label>
+      </FloatLabel>
+      <FloatLabel v-if="canViewForeignInvitations">
+        <InputText v-model="searchForm.inviter_notes" size="small" class="notes-input" />
+        <label>{{ t('invitation.notes') }}</label>
+      </FloatLabel>
+    </div>
+    <div v-if="canViewForeignInvitations" class="show-foreign-invites">
       <Checkbox v-model="searchForm.show_foreign_invitations" inputId="show_foreign_invitations" size="small" binary />
       <label for="show_foreign_invitations">{{ t('invitation.show_foreign_invites') }}</label>
     </div>
@@ -114,6 +120,7 @@ const userStore = useUserStore()
 
 interface SearchForm {
   receiver_username: string
+  inviter_notes: string
   order_by_column: InvitationSearchOrderByColumn
   order_by_direction: OrderByDirection
   page: number
@@ -123,6 +130,7 @@ interface SearchForm {
 
 const searchForm = ref<SearchForm>({
   receiver_username: '',
+  inviter_notes: '',
   order_by_column: InvitationSearchOrderByColumn.CreatedAt,
   order_by_direction: OrderByDirection.Desc,
   page: 1,
@@ -144,9 +152,8 @@ const isOrderByDirection = (value: unknown): value is OrderByDirection => typeof
 
 const sortOrder = computed(() => (searchForm.value.order_by_direction === OrderByDirection.Asc ? 1 : -1))
 
-const foreignInvitesColumnVisible = computed(
-  () => userStore.permissions.includes('view_foreign_invitations') && route.query.show_foreign_invitations === 'true',
-)
+const canViewForeignInvitations = computed(() => userStore.permissions.includes('view_foreign_invitations'))
+const foreignInvitesColumnVisible = computed(() => canViewForeignInvitations.value && route.query.show_foreign_invitations === 'true')
 
 const onSort = (event: DataTableSortEvent) => {
   if (typeof event.sortField === 'string' && isOrderByColumn(event.sortField)) {
@@ -165,6 +172,7 @@ const updateUrl = () => {
   router.push({
     query: {
       receiver_username: searchForm.value.receiver_username || undefined,
+      inviter_notes: searchForm.value.inviter_notes || undefined,
       order_by_column: searchForm.value.order_by_column,
       order_by_direction: searchForm.value.order_by_direction,
       page: searchForm.value.page.toString(),
@@ -179,13 +187,15 @@ const fetchSearchResults = () => {
 
   searchForm.value.page = route.query.page ? parseInt(route.query.page.toString()) : 1
   searchForm.value.receiver_username = route.query.receiver_username?.toString() ?? ''
+  searchForm.value.inviter_notes = canViewForeignInvitations.value ? (route.query.inviter_notes?.toString() ?? '') : ''
   searchForm.value.order_by_column = isOrderByColumn(orderByColumn) ? orderByColumn : InvitationSearchOrderByColumn.CreatedAt
   searchForm.value.order_by_direction = isOrderByDirection(orderByDirection) ? orderByDirection : OrderByDirection.Desc
-  searchForm.value.show_foreign_invitations = userStore.permissions.includes('view_foreign_invitations') && route.query.show_foreign_invitations === 'true'
+  searchForm.value.show_foreign_invitations = canViewForeignInvitations.value && route.query.show_foreign_invitations === 'true'
 
   loading.value = true
   searchSentInvitations({
     receiver_username: searchForm.value.receiver_username || undefined,
+    inviter_notes: searchForm.value.inviter_notes,
     order_by_column: searchForm.value.order_by_column,
     order_by_direction: searchForm.value.order_by_direction,
     page: searchForm.value.page,
@@ -227,6 +237,19 @@ watch(
   gap: 1rem;
   flex-wrap: wrap;
   align-items: center;
+}
+.text-filters {
+  display: flex;
+  gap: 1rem;
+  max-width: 100%;
+}
+.username-input {
+  width: 15em;
+  max-width: 100%;
+}
+.notes-input {
+  width: 30em;
+  max-width: 100%;
 }
 .show-foreign-invites {
   display: flex;

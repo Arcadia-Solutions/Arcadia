@@ -3890,6 +3890,7 @@ export interface SearchSentInvitations200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface SearchSentInvitationsQuery {
+    'inviter_notes': string;
     'order_by_column': InvitationSearchOrderByColumn;
     'order_by_direction': OrderByDirection;
     'page': number;
@@ -7806,6 +7807,7 @@ export const createInvitation = async (sentInvitation: SentInvitation, options?:
 
 
 export interface SearchSentInvitationsRequest {
+    'inviter_notes': string;
     'page': number;
     'page_size': number;
     'order_by_column': InvitationSearchOrderByColumn;
@@ -7820,7 +7822,7 @@ export const searchSentInvitations = async (request: SearchSentInvitationsReques
     const response = await globalAxios.request<SearchSentInvitations200Response>({
         url: `/api/invitations`,
         method: 'GET',
-        params: { 'receiver_username': request['receiver_username'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'show_foreign_invitations': request['show_foreign_invitations'] },
+        params: { 'receiver_username': request['receiver_username'], 'inviter_notes': request['inviter_notes'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'show_foreign_invitations': request['show_foreign_invitations'] },
         ...options
     });
     return response.data.data;

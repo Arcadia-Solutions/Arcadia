@@ -56,6 +56,7 @@ pub enum InvitationSearchOrderByColumn {
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct SearchSentInvitationsQuery {
     pub receiver_username: Option<String>,
+    pub inviter_notes: String,
     pub page: u32,
     pub page_size: u32,
     pub order_by_column: InvitationSearchOrderByColumn,

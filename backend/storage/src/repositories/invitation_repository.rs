@@ -125,10 +125,12 @@ impl ConnectionPool {
             LEFT JOIN users u ON i.receiver_id = u.id
             WHERE (i.sender_id = $1 OR $3 = true)
               AND ($2::TEXT IS NULL OR u.username ILIKE '%' || $2 || '%')
+              AND ($4 = '' OR i.inviter_notes ILIKE '%' || $4 || '%')
             "#,
             current_user_id,
             query.receiver_username,
             show_foreign_invitations,
+            query.inviter_notes,
         )
         .fetch_one(&self.pool)
         .await?;
@@ -164,6 +166,7 @@ impl ConnectionPool {
             LEFT JOIN users s ON i.sender_id = s.id
             WHERE (i.sender_id = $1 OR $7 = true)
               AND ($2::TEXT IS NULL OR u.username ILIKE '%' || $2 || '%')
+              AND ($8 = '' OR i.inviter_notes ILIKE '%' || $8 || '%')
             ORDER BY
                 CASE WHEN $5 = 'created_at' AND $6 = 'asc' THEN i.created_at END ASC,
                 CASE WHEN $5 = 'created_at' AND $6 = 'desc' THEN i.created_at END DESC,
@@ -187,6 +190,7 @@ impl ConnectionPool {
             query.order_by_column.to_string(),
             query.order_by_direction.to_string(),
             show_foreign_invitations,
+            query.inviter_notes,
         )
         .fetch_all(&self.pool)
         .await?;

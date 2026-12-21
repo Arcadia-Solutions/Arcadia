@@ -1450,6 +1450,7 @@
     "sent_at": "Sent at",
     "expires_at": "Expires at",
     "inviter_notes": "Notes (only you will be able to see that)",
+    "notes": "Notes",
     "show_foreign_invites": "Show foreign invites",
     "invited_by": "Invited by"
   },

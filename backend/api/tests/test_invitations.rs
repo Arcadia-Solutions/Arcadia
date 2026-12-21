@@ -13,10 +13,14 @@ use sqlx::PgPool;
 use std::sync::Arc;
 
 fn search_uri(show_foreign_invitations: bool) -> String {
+    search_uri_with_inviter_notes(show_foreign_invitations, "")
+}
+
+fn search_uri_with_inviter_notes(show_foreign_invitations: bool, inviter_notes: &str) -> String {
     format!(
         "/api/invitations?page=1&page_size=50\
          &order_by_column=created_at&order_by_direction=desc\
-         &show_foreign_invitations={show_foreign_invitations}"
+         &show_foreign_invitations={show_foreign_invitations}&inviter_notes={inviter_notes}"
     )
 }
 
@@ -91,6 +95,26 @@ async fn test_search_sent_invitations_with_permission_but_flag_unset_only_sees_o
 
     let req = test::TestRequest::get()
         .uri(&search_uri(false))
+        .insert_header(auth_header(&user.token))
+        .to_request();
+    let results: PaginatedResults<InvitationHierarchy> =
+        call_and_read_body_json(&service, req).await;
+
+    assert_eq!(results.total_items, 1);
+    assert_eq!(
+        results.results[0].receiver_email,
+        "foreign_invite@testdomain.com"
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_invitations"))]
+async fn test_search_sent_invitations_filters_by_inviter_notes(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&pool), TestUser::ViewForeignInvitations).await;
+
+    let req = test::TestRequest::get()
+        .uri(&search_uri_with_inviter_notes(true, "irc"))
         .insert_header(auth_header(&user.token))
         .to_request();
     let results: PaginatedResults<InvitationHierarchy> =

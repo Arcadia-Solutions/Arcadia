@@ -201,6 +201,7 @@ const release_year = computed({
 
 const onOnlyYearKnownChange = () => {
   editionGroupForm.value.release_date = null
+  nextTick().then(() => formRef.value?.validate('release_date'))
 }
 
 const resolver = ({ values }: FormResolverOptions) => {
@@ -218,7 +219,7 @@ const resolver = ({ values }: FormResolverOptions) => {
   if (titleGroup.content_type === ContentType.Book && !values.book_format) {
     errors.book_format = [{ message: t('error.select_book_format') }]
   }
-  if ((values.release_date === '' || values.release_date === null) && isReleaseDateRequired(titleGroup.content_type)) {
+  if (!editionGroupForm.value.release_date && isReleaseDateRequired(titleGroup.content_type)) {
     errors.release_date = [{ message: t('error.select_date') }]
   }
   // if (values.description.length < 10) {
@@ -265,12 +266,12 @@ const onFormSubmit = ({ valid }: FormSubmitEvent) => {
 //   editionGroupForm.value.external_links.splice(index, 1)
 // }
 //
-const setReleaseDateFieldValue = () => {
-  if (editionGroupForm.value.release_date_only_year_known) {
-    formRef.value?.setFieldValue('release_date', release_year.value)
-  } else {
-    formRef.value?.setFieldValue('release_date', editionGroupForm.value.release_date)
-  }
+// Do not push a YYYY-MM-DD string into PrimeVue's Form field state for DatePicker:
+// DatePicker's string formatter parses ISO dates with `new Date(str)` (UTC midnight),
+// which shifts the date back by 1 day in timezones west of UTC. Validation reads
+// `editionGroupForm.value.release_date` directly instead.
+const validateReleaseDateField = () => {
+  formRef.value?.validate('release_date')
 }
 
 const updateEditionGroupForm = (form: UserCreatedEditionGroup) => {
@@ -279,7 +280,7 @@ const updateEditionGroupForm = (form: UserCreatedEditionGroup) => {
     ...form,
   }
   nextTick().then(() => {
-    setReleaseDateFieldValue()
+    validateReleaseDateField()
     formRef.value?.setFieldValue('source', editionGroupForm.value.source)
     formRef.value?.setFieldValue('book_format', editionGroupForm.value.book_format)
   })
@@ -297,7 +298,7 @@ onMounted(() => {
     editionGroupForm.value.release_date_only_year_known = titleGroup.original_release_date_only_year_known
     editionGroupForm.value.release_date = titleGroup.original_release_date
     nextTick().then(() => {
-      setReleaseDateFieldValue()
+      validateReleaseDateField()
     })
   }
 })

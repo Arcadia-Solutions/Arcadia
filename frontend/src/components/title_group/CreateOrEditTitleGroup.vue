@@ -349,6 +349,7 @@ const original_release_year = computed({
 
 const onOnlyYearKnownChange = () => {
   titleGroupForm.value.original_release_date = null
+  nextTick().then(() => formRef.value?.validate('original_release_date'))
 }
 
 const selectableCountries = [
@@ -440,7 +441,7 @@ const resolver = ({ values }: FormResolverOptions) => {
   // if (values.country_from == '') {
   //   errors.country_from = [{ message: t('error.select_country') }]
   // }
-  if ((values.original_release_date === null || values.original_release_date == '') && isReleaseDateRequired(titleGroupForm.value.content_type)) {
+  if (!titleGroupForm.value.original_release_date && isReleaseDateRequired(titleGroupForm.value.content_type)) {
     errors.original_release_date = [{ message: t('error.select_date') }]
   }
   // affiliated_artists_names.value.forEach((artist_name: string, index: number) => {
@@ -629,12 +630,15 @@ onMounted(() => {
       titleGroupForm.value.name_aliases.push('')
     }
     Object.entries(titleGroupForm.value).forEach(([key, value]) => {
+      // Avoid pushing a YYYY-MM-DD string into DatePicker's Form field state (see CreateOrEditEditionGroup.vue)
+      if (key === 'original_release_date') return
       try {
         formRef.value?.setFieldValue(key, value)
       } catch {
         // some fields fail because they are not in the primevueform, but they are in titleGroupForm
       }
     })
+    nextTick().then(() => formRef.value?.validate('original_release_date'))
   }
 })
 watch(

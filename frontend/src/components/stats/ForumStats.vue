@@ -94,7 +94,7 @@ import FloatLabel from 'primevue/floatlabel'
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { getForumStats, ForumStatsGroupBy, ForumStatsMetric, StatsInterval, type ForumStatsResponse } from '@/services/api-schema'
-import { baseChartOptions, CHART_COLORS, groupedAttributePieChartOptions, textColor, Chart } from '@/services/charts'
+import { baseChartOptions, CHART_COLORS, groupedAttributePieChartOptions, textColor, zoomableChartOptions, Chart } from '@/services/charts'
 import { formatDateToLocalString, formatDateTimeLabel, formatNumber } from '@/services/helpers'
 
 const { t } = useI18n()
@@ -171,7 +171,7 @@ const overallChartOptions = computed<Highcharts.Options>(() => {
   const data = overallForumStats.value.data
   return {
     ...baseChartOptions,
-    chart: { ...baseChartOptions.chart, type: 'line' },
+    chart: zoomableChartOptions('line'),
     xAxis: {
       categories: data.map((d) => formatDateTimeLabel(d.period, interval.value)),
       labels: { style: { color: textColor() } },
@@ -215,7 +215,7 @@ const groupedData = computed(() => {
 
     const lineOptions: Highcharts.Options = {
       ...baseChartOptions,
-      chart: { ...baseChartOptions.chart, type: 'line' },
+      chart: zoomableChartOptions('line'),
       xAxis: {
         categories: periods.map((p) => formatDateTimeLabel(p, interval.value)),
         labels: { style: { color: textColor() } },

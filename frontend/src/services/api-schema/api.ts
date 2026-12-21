@@ -2381,6 +2381,19 @@ export const InvitationSearchOrderByColumn = {
 export type InvitationSearchOrderByColumn = typeof InvitationSearchOrderByColumn[keyof typeof InvitationSearchOrderByColumn];
 
 
+/**
+ * the invitation through which a user joined, as shown on their profile
+ */
+export interface InviteInfo {
+    'created_at': string;
+    'expires_at': string;
+    'id': number;
+    'inviter_notes'?: string | null;
+    'message': string;
+    'receiver_email': string;
+    'sender': UserLite;
+    'user_application'?: UserApplication | null;
+}
 export interface IpCheck {
     /**
      * Name of the provider in the configuration.
@@ -3554,6 +3567,10 @@ export interface PublicPeer {
 }
 export interface PublicProfile {
     'earned_badges': Array<UserEarnedBadgeWithDetails>;
+    /**
+     * only sent to the users who can see foreign invitations
+     */
+    'invite_info'?: InviteInfo | null;
     'last_five_snatched_torrents': Array<TitleGroupHierarchyLite>;
     'last_five_uploaded_torrents': Array<TitleGroupHierarchyLite>;
     'torrent_clients': Array<TorrentClient>;

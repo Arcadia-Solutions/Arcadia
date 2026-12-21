@@ -7,6 +7,7 @@ use utoipa::ToSchema;
 
 use crate::models::arcadia_settings::DisplayableUserStats;
 use crate::models::common::OrderByDirection;
+use crate::models::invitation::InviteInfo;
 use crate::models::peer::TorrentClient;
 
 use super::title_group::TitleGroupHierarchyLite;
@@ -489,6 +490,8 @@ pub struct PublicProfile {
     pub last_five_snatched_torrents: Vec<TitleGroupHierarchyLite>,
     pub torrent_clients: Vec<TorrentClient>,
     pub earned_badges: Vec<UserEarnedBadgeWithDetails>,
+    /// only sent to the users who can see foreign invitations
+    pub invite_info: Option<InviteInfo>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema, FromRow)]

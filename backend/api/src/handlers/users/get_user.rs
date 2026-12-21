@@ -137,11 +137,22 @@ pub async fn exec(
         .find_user_earned_badges(query.id, Some(super::PROFILE_EARNED_BADGES_AMOUNT))
         .await?;
 
+    let invite_info = if arc
+        .pool
+        .user_has_permission(requesting_user.sub, &UserPermission::ViewForeignInvitations)
+        .await?
+    {
+        arc.pool.find_invite_info_of_user(query.id).await?
+    } else {
+        None
+    };
+
     Ok(HttpResponse::Ok().json(PublicProfile {
         user,
         last_five_uploaded_torrents: uploaded_torrents,
         last_five_snatched_torrents: snatched_torrents,
         torrent_clients,
         earned_badges,
+        invite_info,
     }))
 }

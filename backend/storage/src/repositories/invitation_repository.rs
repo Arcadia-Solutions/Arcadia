@@ -2,8 +2,11 @@ use crate::{
     connection_pool::ConnectionPool,
     models::{
         common::PaginatedResults,
-        invitation::{Invitation, InvitationHierarchy, SearchSentInvitationsQuery, SentInvitation},
-        user::UserLiteAvatar,
+        invitation::{
+            Invitation, InvitationHierarchy, InviteInfo, SearchSentInvitationsQuery, SentInvitation,
+        },
+        user::{UserLite, UserLiteAvatar},
+        user_application::UserApplication,
     },
 };
 use arcadia_common::error::{Error, Result};
@@ -11,7 +14,7 @@ use rand::{
     distr::{Alphanumeric, SampleString},
     rng,
 };
-use sqlx::PgConnection;
+use sqlx::{PgConnection, types::Json};
 
 impl ConnectionPool {
     pub async fn create_invitation(
@@ -107,6 +110,35 @@ impl ConnectionPool {
         }
 
         Ok(())
+    }
+
+    pub async fn find_invite_info_of_user(&self, user_id: i32) -> Result<Option<InviteInfo>> {
+        let invite_info = sqlx::query_as!(
+            InviteInfo,
+            r#"
+            SELECT
+                i.id,
+                i.created_at,
+                i.expires_at,
+                ROW(s.id, s.username, s.warned, s.banned) AS "sender!: UserLite",
+                i.message,
+                i.inviter_notes,
+                i.receiver_email,
+                (
+                    SELECT to_jsonb(a)
+                    FROM user_applications a
+                    WHERE a.id = i.user_application_id
+                ) AS "user_application: Json<UserApplication>"
+            FROM invitations i
+            JOIN users s ON i.sender_id = s.id
+            WHERE i.receiver_id = $1
+            "#,
+            user_id
+        )
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(invite_info)
     }
 
     pub async fn search_sent_invitations(

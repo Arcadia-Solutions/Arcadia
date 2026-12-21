@@ -1,11 +1,12 @@
 use chrono::{DateTime, Local};
 use serde::{Deserialize, Serialize};
-use sqlx::prelude::FromRow;
+use sqlx::{prelude::FromRow, types::Json};
 use strum::Display;
 use utoipa::{IntoParams, ToSchema};
 
 use crate::models::common::OrderByDirection;
-use crate::models::user::UserLiteAvatar;
+use crate::models::user::{UserLite, UserLiteAvatar};
+use crate::models::user_application::UserApplication;
 
 #[derive(Debug, Serialize, Deserialize, FromRow, Default, ToSchema)]
 pub struct Invitation {
@@ -79,4 +80,20 @@ pub struct InvitationHierarchy {
     pub receiver_email: String,
     pub receiver: Option<UserLiteAvatar>,
     pub user_application_id: Option<i64>,
+}
+
+/// the invitation through which a user joined, as shown on their profile
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct InviteInfo {
+    pub id: i64,
+    #[schema(value_type = String, format = DateTime)]
+    pub created_at: DateTime<Local>,
+    #[schema(value_type = String, format = DateTime)]
+    pub expires_at: DateTime<Local>,
+    pub sender: UserLite,
+    pub message: String,
+    pub inviter_notes: Option<String>,
+    pub receiver_email: String,
+    #[schema(value_type = Option<UserApplication>)]
+    pub user_application: Option<Json<UserApplication>>,
 }

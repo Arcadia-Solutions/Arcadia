@@ -127,6 +127,27 @@ async fn test_search_sent_invitations_filters_by_inviter_notes(pool: PgPool) {
     );
 }
 
+#[sqlx::test(fixtures("with_test_users", "with_test_invitations"))]
+async fn test_invite_info_on_profile_requires_permission(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let profile_seen_by = |test_user| {
+        let pool = Arc::clone(&pool);
+        async move {
+            let (service, user) = create_test_app_and_login(pool, test_user).await;
+            let request =
+                authenticated_request(Method::GET, "/api/users?id=101", &user.token, None);
+            call_and_read_body_json::<Value, _>(&service, request).await
+        }
+    };
+
+    let invite_info = &profile_seen_by(TestUser::ViewForeignInvitations).await["invite_info"];
+    assert_eq!(invite_info["inviter_notes"], "Met on IRC");
+    assert_eq!(invite_info["sender"]["username"], "user_frgn_inv");
+    assert_eq!(invite_info["user_application"]["body"], "please let me in");
+
+    assert!(profile_seen_by(TestUser::Standard).await["invite_info"].is_null());
+}
+
 fn invitation() -> Option<Value> {
     Some(json!({ "message": "hello", "receiver_email": "friend@testdomain.com" }))
 }

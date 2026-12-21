@@ -102,6 +102,51 @@
         </template>
       </LatestTorrents>
       <UserRegistrationIp v-if="userStore.permissions.includes('view_registration_ips')" :key="`registration-ip-${user.id}`" :userId="user.id" />
+      <ContentContainer v-if="inviteInfo" :containerTitle="t('invitation.invitation', 1)">
+        <div class="invite-info">
+          <div>
+            <span class="label">{{ t('invitation.invited_by') }}:</span> <UsernameEnriched :user="inviteInfo.sender" />
+          </div>
+          <div>
+            <span class="label">{{ t('invitation.sent_at') }}:</span> <TimeAgo :date="inviteInfo.created_at" />
+          </div>
+          <div>
+            <span class="label">{{ t('user.email') }}:</span> {{ inviteInfo.receiver_email }}
+          </div>
+          <div>
+            <span class="label">{{ t('invitation.message') }}:</span> {{ inviteInfo.message }}
+          </div>
+          <div v-if="inviteInfo.inviter_notes">
+            <span class="label">{{ t('invitation.notes') }}:</span> {{ inviteInfo.inviter_notes }}
+          </div>
+          <template v-if="inviteInfo.user_application">
+            <div class="label">{{ t('staff.user_application.user_application', 1) }}</div>
+            <div class="invite-info user-application">
+              <div>
+                <span class="label">{{ t('general.sent') }}:</span> <TimeAgo :date="inviteInfo.user_application.created_at" />
+              </div>
+              <div>
+                <span class="label">{{ t('user.email') }}:</span> {{ inviteInfo.user_application.email }}
+              </div>
+              <div>
+                <span class="label">{{ t('staff.user_application.ip') }}:</span> {{ inviteInfo.user_application.applied_from_ip }}
+              </div>
+              <div>
+                <span class="label">{{ t('staff.user_application.referral') }}:</span> {{ inviteInfo.user_application.referral }}
+              </div>
+              <div>
+                <span class="label">{{ t('staff.user_application.status') }}:</span> {{ inviteInfo.user_application.status }}
+              </div>
+              <div>
+                <span class="label">{{ t('staff.user_application.body') }}:</span> {{ inviteInfo.user_application.body }}
+              </div>
+              <div v-if="inviteInfo.user_application.staff_note">
+                <span class="label">{{ t('staff.user_application.staff_note') }}:</span> {{ inviteInfo.user_application.staff_note }}
+              </div>
+            </div>
+          </template>
+        </div>
+      </ContentContainer>
       <UserStaffNotes v-if="userStore.permissions.includes('write_user_staff_note')" :key="user.id" :userId="user.id" />
     </div>
     <UserSidebar :user class="sidebar" />
@@ -168,6 +213,7 @@ import { useRoute } from 'vue-router'
 import UserSidebar from '@/components/user/UserSidebar.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
+import TimeAgo from '@/components/TimeAgo.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { useI18n } from 'vue-i18n'
@@ -197,6 +243,7 @@ import {
   type TorrentClient,
   type User,
   type UserEarnedBadgeWithDetails,
+  type InviteInfo,
   type UserWarning,
 } from '@/services/api-schema'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
@@ -208,6 +255,7 @@ const user = ref<User | PublicUser | null>(null)
 const uploadedTorrents = ref<TitleGroupHierarchyLite[]>([])
 const snatchedTorrents = ref<TitleGroupHierarchyLite[]>([])
 const earnedBadges = ref<UserEarnedBadgeWithDetails[]>([])
+const inviteInfo = ref<InviteInfo | null>(null)
 const siteName = config.site_name
 
 const userStore = useUserStore()
@@ -310,6 +358,7 @@ const fetchUser = () => {
         last_five_snatched_torrents: snatchedTorrents.value,
         earned_badges: earnedBadges.value,
       } = profile)
+      inviteInfo.value = null
       userStore.setUser(profile.user)
       document.title = `User '${profile.user.username}' - ${siteName}`
     })
@@ -323,6 +372,7 @@ const fetchUser = () => {
         last_five_snatched_torrents: snatchedTorrents.value,
         earned_badges: earnedBadges.value,
       } = profile)
+      inviteInfo.value = profile.invite_info ?? null
       document.title = `User '${user.value.username}' - ${siteName}`
     })
   }
@@ -344,12 +394,23 @@ watch(
 </script>
 
 <style scoped>
+.invite-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  .label {
+    font-weight: bold;
+  }
+}
+.user-application {
+  margin-left: 1rem;
+}
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.username-enriched {
+.top-bar .username-enriched {
   font-weight: bold;
   font-size: 1.3em;
 }

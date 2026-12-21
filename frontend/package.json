@@ -69,7 +69,6 @@
     "oxlint": "^0.18.0",
     "postcss-html": "^2.0.1",
     "prettier": "3.10.3",
-    "sass-embedded": "^1.85.1",
     "sirv": "^3.0.0",
     "stylelint": "^18.1.0",
     "typescript": "~6.0.3",

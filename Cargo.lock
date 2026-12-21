@@ -255,17 +255,17 @@ dependencies = [
 
 [[package]]
 name = "actix-web-httpauth"
-version = "0.8.3"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7cc7d1a844a6e987662f0cb5a2a7571cde1def4581a8dd2b9ccb1fd326e84cac"
+checksum = "0e133b70c2b89813ed9d46d67b7dea35c3be23d74150d63842ad0fed8440f4cd"
 dependencies = [
- "actix-utils",
  "actix-web",
  "base64 0.23.1",
+ "err-report",
  "futures-core",
  "futures-util",
- "log",
  "pin-project-lite",
+ "tracing",
 ]
 
 [[package]]
@@ -1638,6 +1638,12 @@ name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+
+[[package]]
+name = "err-report"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5bb4f001d0c6b9fb6de1fde9a65b19c0958dd4b5e6bce04676a10a33255f367d"
 
 [[package]]
 name = "errno"
@@ -4978,7 +4984,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "tmdb-api"
 version = "1.0.0-alpha.5"
-source = "git+https://github.com/jdrouet/tmdb-api?rev=6a5060d6a84045e307e65052e612dec141999453#6a5060d6a84045e307e65052e612dec141999453"
+source = "git+https://github.com/jdrouet/tmdb-api?rev=17c3b3e14497c4e435e56b8c8c59743721a6c3dd#17c3b3e14497c4e435e56b8c8c59743721a6c3dd"
 dependencies = [
  "chrono 0.4.45",
  "reqwest",

@@ -509,8 +509,8 @@ impl ConnectionPool {
         Ok(())
     }
 
-    /// The tracker drops banned users' passkeys when it (re)loads its state,
-    /// so unbanned users must be (re)inserted for their announces to be accepted.
+    /// Banned users are not known by the tracker, so unbanned ones must be inserted again for their
+    /// announces to be accepted.
     async fn notify_tracker_users_unbanned(&self, users: &[UnbannedUser]) {
         for user in users {
             let payload = APIInsertUser {
@@ -1479,7 +1479,7 @@ impl ConnectionPool {
     /// Bans users who haven't been active for the given number of days.
     /// Skips users who are already banned or have the ImmuneActivityPruning permission.
     /// Creates a warning entry for each banned user.
-    /// Returns the ids of the banned users.
+    /// Returns the ids of the banned users, which the caller must delete from the tracker.
     pub async fn ban_inactive_users(&self, inactive_days: i32) -> Result<Vec<i32>> {
         let mut tx = self.pool.begin().await?;
 

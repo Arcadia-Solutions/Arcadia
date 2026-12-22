@@ -17,6 +17,7 @@ mod test_artist_peer_stats;
 mod test_auth;
 mod test_auth_validations;
 mod test_ban_inactive_users;
+mod test_ban_tracker_notifications;
 mod test_bonus_points;
 mod test_bonus_points_logs;
 mod test_change_user_password;

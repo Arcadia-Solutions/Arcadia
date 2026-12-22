@@ -15,10 +15,11 @@ use arcadia_api::{
 };
 use arcadia_storage::models::{title_group::ContentType, user::Login};
 use arcadia_storage::{
-    connection_pool::ConnectionPool,
+    connection_pool::{ConnectionPool, TrackerConfig},
     models::user::{LoginResponse, User},
 };
 use serde::{Deserialize, de::DeserializeOwned};
+use sqlx::PgPool;
 use std::sync::Arc;
 
 #[derive(Deserialize)]
@@ -429,6 +430,61 @@ pub fn spawn_http_server(
     });
 
     (format!("http://{address}"), receiver)
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TrackerRequest {
+    pub method: String,
+    pub path: String,
+    pub api_key: Option<String>,
+    /// `Null` when the request has no body.
+    pub body: serde_json::Value,
+}
+
+/// A local HTTP server recording the requests the backend sends to the tracker.
+pub struct FakeTracker(std::sync::mpsc::Receiver<String>);
+
+impl FakeTracker {
+    pub const API_KEY: &str = "fake_tracker_api_key";
+
+    /// The requests received since the previous call, oldest first.
+    pub fn take_requests(&self) -> Vec<TrackerRequest> {
+        self.0
+            .try_iter()
+            .map(|request| {
+                let (head, body) = request.split_once("\r\n\r\n").expect("complete request");
+                let mut request_line = head.split(' ').map(str::to_owned);
+                TrackerRequest {
+                    method: request_line.next().expect("request method"),
+                    path: request_line.next().expect("request path"),
+                    api_key: head
+                        .lines()
+                        .filter_map(|line| line.split_once(':'))
+                        .find(|(name, _)| name.eq_ignore_ascii_case("x-api-key"))
+                        .map(|(_, value)| value.trim().to_owned()),
+                    body: if body.is_empty() {
+                        serde_json::Value::Null
+                    } else {
+                        serde_json::from_str(body).expect("valid JSON body")
+                    },
+                }
+            })
+            .collect()
+    }
+}
+
+pub fn pool_with_tracker_url(pool: PgPool, url: &str) -> Arc<ConnectionPool> {
+    let mut pool = ConnectionPool::with_pg_pool(pool);
+    pool.tracker_config = TrackerConfig {
+        url_internal: url.parse().expect("valid tracker url"),
+        api_key: FakeTracker::API_KEY.to_owned(),
+    };
+    Arc::new(pool)
+}
+
+pub fn pool_with_fake_tracker(pool: PgPool) -> (Arc<ConnectionPool>, FakeTracker) {
+    let (url, requests) = spawn_http_server("200 OK", String::new());
+    (pool_with_tracker_url(pool, &url), FakeTracker(requests))
 }
 
 pub fn website(content_types: Vec<ContentType>) -> ExternalSourceWebsite {

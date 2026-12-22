@@ -68,8 +68,8 @@ impl ConnectionPool {
         Ok(())
     }
 
-    /// Creates a ConnectionPool from an existing PgPool, without tracker config.
-    /// Used in tests where tracker notifications are disabled.
+    /// Creates a ConnectionPool from an existing PgPool, with a placeholder tracker config.
+    /// Used in tests.
     #[expect(
         clippy::unwrap_used,
         clippy::expect_used,
@@ -78,7 +78,8 @@ impl ConnectionPool {
     pub fn with_pg_pool(pool: PgPool) -> Self {
         Self {
             pool,
-            // Dummy config for tests - notifications are disabled via notify_tracker parameter
+            // notifications are still sent to this url, where no tracker is expected to answer:
+            // they fail, which is only logged
             tracker_config: TrackerConfig {
                 url_internal: Url::parse("http://localhost").unwrap(),
                 api_key: String::new(),
@@ -117,7 +118,8 @@ impl ConnectionPool {
             request = request.json(body);
         }
 
-        if let Err(error) = request.send().await {
+        let response = request.send().await;
+        if let Err(error) = response.and_then(reqwest::Response::error_for_status) {
             log::warn!("Failed to {action_description} in tracker: {error}");
         }
     }

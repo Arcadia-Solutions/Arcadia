@@ -12,8 +12,10 @@ use actix_web::{
     App, Error,
     body::MessageBody,
     dev::{Service, ServiceResponse},
+    http::StatusCode,
     test,
 };
+use arcadia_shared::tracker::models::user::{APIDeleteUser, APIInsertUser, UserDeletionReason};
 use arcadia_tracker::routes::init;
 use serde::{Deserialize, de::DeserializeOwned};
 use sqlx::PgPool;
@@ -1908,4 +1910,123 @@ async fn test_concurrent_announces_are_only_charged_when_accepted(pool: PgPool) 
         balances(&pool).await.contains(&(10, 1000 - 50 * accepted)),
         "{first:?} {second:?}"
     );
+}
+
+const API_KEY: &str = "amazing_api_key_of_32_characters";
+const USER_NOT_FOUND: &str = "User does not exist. Please re-download the .torrent file.";
+
+async fn delete_user(
+    service: &impl Service<Request, Response = ServiceResponse, Error = Error>,
+    user_id: u32,
+    api_key: Option<&str>,
+) -> StatusCode {
+    let mut req = test::TestRequest::delete()
+        .uri(&format!("/api/users/{user_id}"))
+        .set_json(APIDeleteUser {
+            reason: UserDeletionReason::Banned,
+        });
+    if let Some(api_key) = api_key {
+        req = req.insert_header(("x-api-key", api_key));
+    }
+    // the authentication middleware refuses with an error, which `call_service` panics on
+    match test::try_call_service(service, req.to_request()).await {
+        Ok(response) => response.status(),
+        Err(error) => error.as_response_error().status_code(),
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent",
+    "with_test_torrent_2"
+))]
+async fn test_deleted_user_is_refused_until_inserted_again(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET max_snatches_per_day = 1 WHERE id = 10",
+    )
+    .await;
+    let service = create_test_app(pool).await;
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_1, 1, 1000, "started").await,
+        Ok(())
+    );
+
+    // the second deletion is the one of an already banned user
+    for _ in 0..2 {
+        assert_eq!(
+            delete_user(&service, 10, Some(API_KEY)).await,
+            StatusCode::OK
+        );
+        // refused on the torrent they are already a peer of too
+        for (torrent, event) in [
+            (&TORRENT_1, ""),
+            (&TORRENT_1, "stopped"),
+            (&TORRENT_2, "started"),
+        ] {
+            assert_eq!(
+                announce(&service, BP_USER, torrent, 1, 1000, event).await,
+                Err(USER_NOT_FOUND.to_string())
+            );
+        }
+    }
+    assert_eq!(
+        announce(&service, LOW_BP_USER, &TORRENT_1, 1, 1000, "started").await,
+        Ok(())
+    );
+
+    let req = test::TestRequest::put()
+        .uri("/api/users")
+        .insert_header(("x-api-key", API_KEY))
+        .set_json(APIInsertUser {
+            id: 10,
+            passkey: BP_USER.parse().expect("valid passkey"),
+            max_snatches_per_day: Some(1),
+        })
+        .to_request();
+    assert_eq!(
+        test::call_service(&service, req).await.status(),
+        StatusCode::OK
+    );
+
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_1, 1, 1000, "").await,
+        Ok(())
+    );
+    // the snatch made before the deletion still counts
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_2, 1, 1000, "started").await,
+        snatch_limit_reached(1)
+    );
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_delete_user_without_effect_on_the_existing_users(pool: PgPool) {
+    let service = create_test_app(pool).await;
+
+    for (user_id, api_key, status) in [
+        (999, Some(API_KEY), StatusCode::OK),
+        (10, None, StatusCode::UNAUTHORIZED),
+        (10, Some(""), StatusCode::UNAUTHORIZED),
+        (
+            10,
+            Some("wrong_api_key_of_32_characters__"),
+            StatusCode::UNAUTHORIZED,
+        ),
+    ] {
+        assert_eq!(delete_user(&service, user_id, api_key).await, status);
+        assert_eq!(
+            announce(&service, BP_USER, &TORRENT_1, 1, 1000, "started").await,
+            Ok(()),
+            "{user_id} {api_key:?}"
+        );
+    }
 }

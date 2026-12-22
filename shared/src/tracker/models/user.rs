@@ -36,6 +36,18 @@ pub struct APIUpdateUserMaxSnatchesPerDay {
     pub max_snatches_per_day: Option<u32>,
 }
 
+/// Why the tracker must stop accepting a user
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum UserDeletionReason {
+    Banned,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
+pub struct APIDeleteUser {
+    pub reason: UserDeletionReason,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Map(pub IndexMap<u32, User>);
 

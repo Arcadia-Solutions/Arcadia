@@ -4,7 +4,11 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::user::{UserCreatedUserWarning, UserPermission, UserWarning};
+use arcadia_shared::tracker::models::user::UserDeletionReason;
+use arcadia_storage::{
+    models::user::{UserCreatedUserWarning, UserPermission, UserWarning},
+    services::tracker_service::delete_users_from_tracker,
+};
 
 #[utoipa::path(
     post,
@@ -39,6 +43,9 @@ pub async fn exec(
             .await?;
     }
     let user_warning = arc.pool.create_user_warning(user.sub, &form).await?;
+    if form.ban {
+        delete_users_from_tracker(&arc.pool, &[form.user_id], UserDeletionReason::Banned).await;
+    }
 
     Ok(HttpResponse::Created().json(user_warning))
 }

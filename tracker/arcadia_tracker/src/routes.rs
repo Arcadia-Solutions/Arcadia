@@ -8,7 +8,7 @@ use crate::{
         reload,
         settings::update_settings,
         torrents::{delete_torrent, update_torrent_factors, upsert_torrent},
-        users::{update_user_max_snatches_per_day, upsert_user},
+        users::{delete_user, update_user_max_snatches_per_day, upsert_user},
     },
     middleware::authenticate_backend,
 };
@@ -26,6 +26,7 @@ pub fn init(cfg: &mut web::ServiceConfig) {
                     .route(put().to(update_torrent_factors::exec)),
             )
             .service(resource("/users").route(put().to(upsert_user::exec)))
+            .service(resource("/users/{id}").route(delete().to(delete_user::exec)))
             .service(
                 resource("/users/{id}/max-snatches-per-day")
                     .route(put().to(update_user_max_snatches_per_day::exec)),

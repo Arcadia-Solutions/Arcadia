@@ -62,7 +62,7 @@
     "jiti": "^2.4.2",
     "jsdom": "^31.0.0",
     "knip": "^6.49.0",
-    "npm-run-all2": "^7.0.2",
+    "npm-run-all2": "^9.0.0",
     "oxlint": "^0.18.0",
     "postcss-html": "^2.0.1",
     "prettier": "3.10.3",

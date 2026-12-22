@@ -67,7 +67,7 @@ pub async fn exec(
         .generate_login_tokens(
             current_user.sub,
             &arc.api.jwt_secret,
-            true,
+            current_user.remember_me,
             Utc::now() + Duration::seconds(1),
         )
         .await?;

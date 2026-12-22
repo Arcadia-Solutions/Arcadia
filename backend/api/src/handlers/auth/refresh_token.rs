@@ -46,7 +46,7 @@ pub async fn exec(arc: web::Data<Arcadia>, form: web::Json<RefreshToken>) -> Res
         .generate_login_tokens(
             old_refresh_token.claims.sub,
             &arc.api.jwt_secret,
-            true,
+            old_refresh_token.claims.remember_me,
             Utc::now(),
         )
         .await?;

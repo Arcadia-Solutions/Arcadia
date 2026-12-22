@@ -291,6 +291,14 @@ pub struct Claims {
     /// only set on refresh tokens, identifies them so that each one is redeemed once
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub jti: Option<String>,
+    /// carried over to the tokens replacing this one, so that the session keeps its duration. The
+    /// refresh tokens issued before this claim existed all come from remembered sessions
+    #[serde(default = "default_remember_me")]
+    pub remember_me: bool,
+}
+
+fn default_remember_me() -> bool {
+    true
 }
 
 #[derive(Serialize, Deserialize, Debug, ToSchema)]

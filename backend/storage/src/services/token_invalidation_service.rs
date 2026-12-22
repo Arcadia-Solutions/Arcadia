@@ -9,7 +9,10 @@ use std::{
 
 pub static AUTH_TOKEN_SHORT_DURATION: LazyLock<Duration> = LazyLock::new(|| Duration::hours(1));
 pub static AUTH_TOKEN_LONG_DURATION: LazyLock<Duration> = LazyLock::new(|| Duration::days(1));
-pub static REFRESH_TOKEN_DURATION: LazyLock<Duration> = LazyLock::new(|| Duration::days(90));
+/// Each refresh issues a new refresh token, so this bounds the inactivity of a session rather than
+/// its total duration.
+pub static REFRESH_TOKEN_SHORT_DURATION: LazyLock<Duration> = LazyLock::new(|| Duration::hours(3));
+pub static REFRESH_TOKEN_LONG_DURATION: LazyLock<Duration> = LazyLock::new(|| Duration::days(90));
 
 /// The token invalidations are saved in the database, and the recent ones are kept in memory so
 /// that checking the authentication token of a request does not query the database. An

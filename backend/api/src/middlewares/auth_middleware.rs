@@ -20,6 +20,8 @@ use jsonwebtoken::{DecodingKey, Validation, decode, errors::ErrorKind};
 #[derive(Debug, Clone)]
 pub struct Authdata {
     pub sub: i32,
+    /// whether the session was opened with "remember me", always false with an API key
+    pub remember_me: bool,
 }
 
 impl FromRequest for Authdata {
@@ -112,7 +114,7 @@ fn rate_limit_exceeded(retry_after_seconds: u64) -> Error {
     .into()
 }
 
-fn validate_token(token: &str, arc: &Data<Arcadia>) -> Result<i32, Error> {
+fn validate_token(token: &str, arc: &Data<Arcadia>) -> Result<Authdata, Error> {
     let decoding_key = DecodingKey::from_secret(arc.api.jwt_secret.as_ref());
     let mut validation = Validation::default();
     // the in-memory invalidations are only kept for the longest lifetime of a token, a leeway
@@ -139,7 +141,10 @@ fn validate_token(token: &str, arc: &Data<Arcadia>) -> Result<i32, Error> {
         return Err(ErrorUnauthorized("token invalidated"));
     }
 
-    Ok(user_id)
+    Ok(Authdata {
+        sub: user_id,
+        remember_me: token_data.claims.remember_me,
+    })
 }
 
 async fn validate_bearer_auth(
@@ -149,15 +154,15 @@ async fn validate_bearer_auth(
     #[expect(clippy::expect_used, reason = "registered on the app at startup")]
     let arc = req.app_data::<Data<Arcadia>>().expect("app data set");
 
-    let user_id = match validate_token(bearer.token(), arc) {
-        Ok(user_id) => user_id,
+    let authdata = match validate_token(bearer.token(), arc) {
+        Ok(authdata) => authdata,
         Err(e) => return Err((e, req)),
     };
 
     if !ROUTES_NOT_UPDATING_LAST_SEEN.contains(&routed_path(&req)) {
-        let _ = arc.pool.update_last_seen_and_streak(user_id).await;
+        let _ = arc.pool.update_last_seen_and_streak(authdata.sub).await;
     }
-    req.extensions_mut().insert(Authdata { sub: user_id });
+    req.extensions_mut().insert(authdata);
 
     Ok(req)
 }
@@ -186,7 +191,10 @@ async fn validate_user_api_key(
         ));
     }
 
-    req.extensions_mut().insert(Authdata { sub: user_id });
+    req.extensions_mut().insert(Authdata {
+        sub: user_id,
+        remember_me: false,
+    });
 
     Ok(req)
 }

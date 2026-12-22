@@ -9,7 +9,7 @@ use arcadia_api::config::Config;
 use arcadia_storage::models::user::{Claims, LoginResponse, TokenType};
 use arcadia_storage::{connection_pool::ConnectionPool, models::user::RefreshToken};
 use chrono::{TimeDelta, Utc};
-use jsonwebtoken::{EncodingKey, Header, encode};
+use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -781,6 +781,7 @@ async fn test_expired_token_is_rejected(pool: PgPool) {
         iat: issued_at.timestamp(),
         typ: TokenType::Access,
         jti: None,
+        remember_me: true,
     };
     let expired_token = encode(
         &Header::default(),
@@ -840,6 +841,59 @@ async fn test_password_change_replaces_the_refresh_token(pool: PgPool) {
     );
 }
 
+fn assert_refresh_token_lasts(tokens: &LoginResponse, duration: TimeDelta) {
+    let claims = decode::<Claims>(
+        &tokens.refresh_token,
+        &DecodingKey::from_secret(Config::load().api.jwt_secret.as_bytes()),
+        &Validation::default(),
+    )
+    .unwrap()
+    .claims;
+    assert_eq!(claims.exp - claims.iat, duration.num_seconds());
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_session_keeps_its_duration_when_its_tokens_are_replaced(pool: PgPool) {
+    let service = create_test_app(Arc::new(ConnectionPool::with_pg_pool(pool))).await;
+
+    for (remember_me, duration, username) in [
+        (false, TimeDelta::hours(3), "user_basic"),
+        (true, TimeDelta::days(90), "user_edit_tor"),
+    ] {
+        let req = TestRequest::post()
+            .uri("/api/auth/login")
+            .set_json(serde_json::json!({
+                "username": username,
+                "password": "test_password",
+                "remember_me": remember_me,
+            }))
+            .to_request();
+        let tokens = call_and_read_body_json::<LoginResponse, _>(&service, req).await;
+        assert_refresh_token_lasts(&tokens, duration);
+
+        let req = TestRequest::post()
+            .uri("/api/auth/refresh-token")
+            .set_json(RefreshToken {
+                refresh_token: tokens.refresh_token,
+            })
+            .to_request();
+        let tokens = call_and_read_body_json::<LoginResponse, _>(&service, req).await;
+        assert_refresh_token_lasts(&tokens, duration);
+
+        let req = TestRequest::put()
+            .insert_header(auth_header(&tokens.token))
+            .uri("/api/users/password")
+            .set_json(serde_json::json!({
+                "current_password": "test_password",
+                "new_password": "BrandNewPassword123",
+                "new_password_verify": "BrandNewPassword123",
+            }))
+            .to_request();
+        let tokens = call_and_read_body_json::<LoginResponse, _>(&service, req).await;
+        assert_refresh_token_lasts(&tokens, duration);
+    }
+}
+
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_refresh_token_survives_a_restart(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -865,6 +919,7 @@ async fn test_expired_refresh_token_is_rejected(pool: PgPool) {
         iat: Utc::now().timestamp(),
         typ: TokenType::Refresh,
         jti: Some("expired_jti".to_string()),
+        remember_me: true,
     };
     let refresh_token = encode(
         &Header::default(),

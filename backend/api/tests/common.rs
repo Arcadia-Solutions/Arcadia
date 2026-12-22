@@ -308,6 +308,66 @@ pub fn authenticated_request(
     }
 }
 
+pub async fn build_test_torrent_upload_request(token: &str, release_group: &str) -> Request {
+    let torrent_data = bytes::Bytes::from_static(include_bytes!(
+        "data/debian-12.10.0-i386-netinst.iso.torrent"
+    ));
+    build_torrent_upload_request(token, release_group, torrent_data, &[]).await
+}
+
+pub async fn build_torrent_upload_request(
+    token: &str,
+    release_group: &str,
+    torrent_data: bytes::Bytes,
+    logs: &[&str],
+) -> Request {
+    use actix_multipart_rfc7578::client::multipart;
+
+    let mut form = multipart::Form::default();
+
+    form.add_text("release_name", "test release name");
+    form.add_text("release_group", release_group);
+    form.add_text("description", "This is a test description");
+    form.add_text("uploaded_as_anonymous", "true");
+    form.add_text("mediainfo", "test mediainfo");
+    for log in logs {
+        form.add_text("logs", log.to_string());
+    }
+    form.add_text("languages", "English");
+    form.add_text("container", "MKV");
+    form.add_text("edition_group_id", "1");
+    form.add_text("duration", "3600");
+    form.add_text("audio_codec", "flac");
+    form.add_text("audio_bitrate", "1200");
+    form.add_text("audio_channels", "5.1");
+    form.add_text("audio_bitrate_sampling", "256");
+    form.add_text("video_codec", "h264");
+    form.add_text("features", "DV,HDR");
+    form.add_text("subtitle_languages", "English,French");
+    form.add_text("video_resolution", "1080p");
+    form.add_text("extras", "");
+    form.add_text("bonus_points_snatch_cost", "0");
+
+    form.add_reader_file(
+        "torrent_file",
+        std::io::Cursor::new(torrent_data),
+        "torrent_file.torrent",
+    );
+
+    let content_type = form.content_type();
+
+    let payload = actix_web::body::to_bytes(multipart::Body::from(form))
+        .await
+        .unwrap();
+
+    test::TestRequest::post()
+        .uri("/api/torrents")
+        .insert_header(auth_header(token))
+        .insert_header(("Content-Type", content_type))
+        .set_payload(payload)
+        .to_request()
+}
+
 pub fn auth_header(token: &str) -> impl TryIntoHeaderPair {
     (AUTHORIZATION, format!("Bearer {}", token))
 }

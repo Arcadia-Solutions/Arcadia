@@ -70,7 +70,6 @@
     "stylelint": "^18.1.0",
     "typescript": "~6.0.3",
     "vite": "^6.2.1",
-    "vite-plugin-vue-devtools": "^7.7.2",
     "vitest": "^4.1.12",
     "vue-tsc": "^3.3.14",
     "yaml": "^2.9.0"

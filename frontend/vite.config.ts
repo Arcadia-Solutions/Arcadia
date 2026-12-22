@@ -9,7 +9,6 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import { parse } from 'yaml'
 import sirv from 'sirv'
-// import vueDevTools from 'vite-plugin-vue-devtools'
 
 // The whole project is configured by a single config.yml at the root of the repository.
 // Its `frontend` section is inlined in the bundle at build time, which means the frontend
@@ -156,7 +155,6 @@ export default defineConfig({
     kiwiDevServer(),
     customIconsPlugin(),
     primeTrimPlugin(),
-    // vueDevTools(),
     {
       name: 'arcadia-site-name',
       transformIndexHtml: (html) =>

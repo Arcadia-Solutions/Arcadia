@@ -123,13 +123,18 @@ async fn fetch_record<T: DeserializeOwned>(
     Err(Error::ExternalSourcePluginError("openlibrary".to_owned()))
 }
 
-/// OpenLibrary dates are free text, only the common forms are parsed
-fn parse_date(date: &str) -> Option<NaiveDate> {
-    date.parse::<i32>()
+/// The date with its missing month and day set to the first ones, and whether only its year can be
+/// relied on. OpenLibrary dates are free text, only the common forms are parsed.
+fn parse_date(date: &str) -> (Option<NaiveDate>, bool) {
+    if let Ok(full_date) = NaiveDate::parse_from_str(date, "%B %d, %Y") {
+        return (Some(full_date), false);
+    }
+    let incomplete_date = date
+        .parse()
         .ok()
-        .and_then(|y| NaiveDate::from_ymd_opt(y, 1, 1))
-        .or_else(|| NaiveDate::parse_from_str(date, "%B %d, %Y").ok())
-        .or_else(|| NaiveDate::parse_from_str(&format!("1 {date}"), "%d %B %Y").ok())
+        .and_then(|year| NaiveDate::from_ymd_opt(year, 1, 1))
+        .or_else(|| NaiveDate::parse_from_str(&format!("1 {date}"), "%d %B %Y").ok());
+    (incomplete_date, incomplete_date.is_some())
 }
 
 /// `isbn` is the isbn of the book: every external source is called with the same query parameter,
@@ -216,11 +221,16 @@ pub async fn exec(isbn: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<Htt
         .into_iter()
         .collect();
 
+    let (original_release_date, original_release_date_only_year_known) = work
+        .first_publish_date
+        .as_deref()
+        .map_or((None, false), parse_date);
     let title_group = UserCreatedTitleGroup {
         name: work.title,
         description: work.description.map(String::from).unwrap_or_default(),
         external_links: vec![work_group_url],
-        original_release_date: work.first_publish_date.as_deref().and_then(parse_date),
+        original_release_date,
+        original_release_date_only_year_known,
         covers,
         content_type: ContentType::Book,
         affiliated_artists: artists
@@ -274,7 +284,6 @@ pub async fn exec(isbn: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<Htt
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::Datelike;
 
     #[test]
     fn test_deserialization_moby_dick() {
@@ -313,14 +322,17 @@ mod tests {
     #[test]
     fn test_parse_date() {
         // OpenLibrary published date is not normalized, try a couple varieties.
-
-        let date1 = parse_date("1970").unwrap();
-        assert_eq!((date1.year(), date1.month(), date1.day()), (1970, 1, 1));
-
-        let date2 = parse_date("February 19, 1994").unwrap();
-        assert_eq!((date2.year(), date2.month(), date2.day()), (1994, 2, 19));
-
-        let date3 = parse_date("April 1993").unwrap();
-        assert_eq!((date3.year(), date3.month(), date3.day()), (1993, 4, 1));
+        for (date, expected) in [
+            (
+                "February 19, 1994",
+                (NaiveDate::from_ymd_opt(1994, 2, 19), false),
+            ),
+            ("April 1993", (NaiveDate::from_ymd_opt(1993, 4, 1), true)),
+            ("1970", (NaiveDate::from_ymd_opt(1970, 1, 1), true)),
+            ("circa 1970", (None, false)),
+            ("", (None, false)),
+        ] {
+            assert_eq!(parse_date(date), expected, "{date}");
+        }
     }
 }

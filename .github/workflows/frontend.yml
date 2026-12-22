@@ -3,6 +3,8 @@ name: Frontend CI
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - "frontend/**"
       - "!**.md" # In the case that markdown is going to be used for documentation, don't forget to change this ;)
@@ -15,8 +17,12 @@ on:
       - "!**.md"
       - ".github/workflows/frontend.yml"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lint:
+  lint-and-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,25 +50,5 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run build-only
         if: ${{ !cancelled() }}
-
-  test:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./frontend
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Setup configuration
-        working-directory: ./
-        run: cp config.ci.yml config.yml
-
-      - run: npm ci
       - run: npm run test:unit -- --run
+        if: ${{ !cancelled() }}

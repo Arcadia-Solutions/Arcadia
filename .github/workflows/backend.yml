@@ -3,39 +3,49 @@ name: Backend CI
 on:
   workflow_dispatch:
   push:
-    paths:
+    branches:
+      - main
+    paths: &paths
       - "backend/**"
       - "shared/**"
       - "tracker/**"
+      - ".sqlx/**"
       - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain"
+      - "clippy.toml"
+      - ".rustfmt.toml"
+      - "config.ci.yml"
       - "scripts/check_versions_non_root_toml.sh"
       - "scripts/check_sqlx_compile_time_only.sh"
+      - "frontend/src/services/api-schema/**"
+      - "frontend/.openapi-generator/**"
+      - "frontend/openapitools.json"
       - "!**.md" # In the case that markdown is going to be used for documentation, don't forget to change this ;)
       - ".github/workflows/backend.yml"
   pull_request:
     branches:
       - main
-    paths:
-      - "backend/**"
-      - "shared/**"
-      - "tracker/**"
-      - "Cargo.toml"
-      - "scripts/check_versions_non_root_toml.sh"
-      - "scripts/check_sqlx_compile_time_only.sh"
-      - "!**.md"
-      - ".github/workflows/backend.yml"
+    paths: *paths
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
+  # replaces the target-cpu=native of .cargo/config.toml: the cache is shared between runners with different CPUs
+  RUSTFLAGS: "-C target-cpu=x86-64-v2"
 
 jobs:
-  test-and-build:
+  # A single job, so that the toolchain, the cache and the compiled dependencies are shared by the
+  # checks. They all run even when a previous one failed, to report every problem at once.
+  rust:
     runs-on: ubuntu-latest
-    container: rust:1.98-bullseye
 
     # DATABASE_URL is only needed by the sqlx tooling, the services read config.yml
     env:
-      DATABASE_URL: postgresql://arcadia:password@arcadiadb:5432/arcadia
+      DATABASE_URL: postgresql://arcadia:password@localhost:5432/arcadia
       SQLX_OFFLINE: "true"
 
     services:
@@ -45,49 +55,108 @@ jobs:
           POSTGRES_USER: arcadia
           POSTGRES_PASSWORD: password
         ports:
-          - 5433:5432
+          - 5432:5432
+        # in memory: the tests create one database each
         options: >-
+          --tmpfs /var/lib/postgresql
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
-    defaults:
-      run:
-        working-directory: ./backend
-
     steps:
       - uses: actions/checkout@v4
 
+      # v2 is the first version whose cache keeps the crates with a hyphen in their name with
+      # the build directory layout of recent cargo versions
       - name: Install Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
-          components: llvm-tools-preview
+          components: clippy, rustfmt, llvm-tools-preview
+          # the caches of the other branches can't be reused elsewhere, and evict the ones of main
+          cache-save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Install cargo-llvm-cov
-        run: cargo install cargo-llvm-cov --version 0.9.1 --locked
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.1,cargo-machete
 
       - name: Setup configuration
-        working-directory: ./
         run: cp config.ci.yml config.yml
 
+      - name: Check that member crates inherit dependency versions from the workspace
+        if: ${{ !cancelled() }}
+        run: scripts/check_versions_non_root_toml.sh
+
+      - name: Check that queries are checked at compile time
+        if: ${{ !cancelled() }}
+        run: scripts/check_sqlx_compile_time_only.sh
+
+      - name: Check for unused dependencies
+        if: ${{ !cancelled() }}
+        run: cargo machete
+
+      - name: Rustfmt Check
+        if: ${{ !cancelled() }}
+        run: cargo fmt --all -- --check
+
+      - name: Check clippy for new warnings
+        if: ${{ !cancelled() }}
+        run: cargo clippy --all-targets -- -D warnings
+
+      # reuses the dependencies checked by clippy
+      - name: Ensure schema and query metadata are in sync
+        if: ${{ !cancelled() }}
+        run: |
+          cargo install sqlx-cli --version 0.9.0 --locked
+          sqlx migrate run --source backend/storage/migrations
+          cargo sqlx prepare --workspace --check
+
       - name: Run tests
+        if: ${{ !cancelled() }}
         run: cargo llvm-cov --workspace --no-report
 
       # `shared` counts for the tracker: it mostly holds its peers, stats and database flushes
       - name: Measure the coverage
         run: |
-          cargo llvm-cov report --json --summary-only --output-path backend.json --ignore-filename-regex '/(tracker/arcadia_tracker|shared)/|/vendored/'
-          cargo llvm-cov report --json --summary-only --output-path tracker.json --ignore-filename-regex '/backend/'
+          mkdir coverage
+          cargo llvm-cov report --json --summary-only --output-path coverage/backend.json --ignore-filename-regex '/(tracker/arcadia_tracker|shared)/|/vendored/'
+          cargo llvm-cov report --json --summary-only --output-path coverage/tracker.json --ignore-filename-regex '/backend/'
 
       - uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: backend/*.json
+          path: coverage/*.json
+
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        if: ${{ !cancelled() }}
+        working-directory: ./frontend
+        run: npm ci
+
+      # the generator jar is downloaded from Maven Central, which rate limits the shared runner IPs
+      - uses: actions/cache@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: frontend/node_modules/@openapitools/openapi-generator-cli/versions
+          key: openapi-generator-${{ hashFiles('frontend/openapitools.json') }}
+
+      # the spec is printed by the binary built for the tests, whose coverage is not wanted here
+      - name: Check that the api client is up to date
+        if: ${{ !cancelled() }}
+        run: |
+          LLVM_PROFILE_FILE=/dev/null target/llvm-cov-target/debug/arcadia-api openapi > "$RUNNER_TEMP/openapi.json"
+          (cd frontend && OPENAPI_SPEC="$RUNNER_TEMP/openapi.json" npm run gen:api)
+          test -z "$(git status --porcelain -- frontend/src/services/api-schema)" || { git diff -- frontend/src/services/api-schema; echo "api-schema is out of date, run npm run gen:api"; exit 1; }
 
   # Pushes the coverage badges shown on the README to the `badges` branch
   coverage-badges:
-    needs: test-and-build
+    needs: rust
     if: github.repository == 'Arcadia-Solutions/Arcadia' && github.ref == 'refs/heads/main'
     concurrency: coverage-badges
     runs-on: ubuntu-latest
@@ -117,95 +186,3 @@ jobs:
           git add .
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit --quiet --message "chore: update the coverage badges"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
-
-  lint:
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: ./
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          components: clippy
-          cache-workspaces: ./
-
-      - name: Check that queries are checked at compile time
-        run: scripts/check_sqlx_compile_time_only.sh
-
-      - name: Check clippy for new warnings
-        run: cargo clippy --all-targets -- -D warnings
-        env:
-          SQLX_OFFLINE: "true"
-
-  dependencies:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Check that member crates inherit dependency versions from the workspace
-        run: scripts/check_versions_non_root_toml.sh
-
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-machete
-
-      - name: Check for unused dependencies
-        run: cargo machete
-
-  formatting:
-    name: cargo fmt
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
-        with:
-          components: rustfmt
-          cache: false
-      - name: Rustfmt Check
-        run: cargo fmt --all -- --check
-
-  schema-check:
-    runs-on: ubuntu-latest
-    container: rust:1.98-bullseye
-    env:
-      DATABASE_URL: postgresql://arcadia:password@arcadiadb:5432/arcadia
-    defaults:
-      run:
-        working-directory: ./backend/storage
-
-    services:
-      arcadiadb:
-        image: postgres:18
-        env:
-          POSTGRES_USER: arcadia
-          POSTGRES_PASSWORD: password
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
-
-      - name: Install sqlx
-        run: |
-          cargo install sqlx-cli --version 0.9.0
-          sqlx migrate run
-
-      - name: Ensure schema and query metadata are in sync
-        working-directory: ./
-        run: cargo sqlx prepare --workspace --check

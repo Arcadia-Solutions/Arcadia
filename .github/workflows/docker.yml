@@ -15,29 +15,27 @@ on:
       - "**.md"
       - "docs/**"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # the builds of main fill the cache, they are not cancelled
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # lists the images whose build inputs changed, each filter mirrors what its Dockerfile copies
   changes:
     runs-on: ubuntu-latest
     outputs:
-      services: ${{ github.event_name == 'workflow_dispatch' && '["backend","tracker","frontend","backup_cron"]' || steps.filter.outputs.changes }}
+      services: ${{ github.event_name == 'workflow_dispatch' && '["rust","frontend","backup_cron"]' || steps.filter.outputs.changes }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
         id: filter
         with:
           filters: |
-            backend:
+            # the backend and the tracker, both copy the whole cargo workspace
+            rust:
               - &common [.github/workflows/docker.yml, .dockerignore, compose.yml, config.ci.yml]
-              - &workspace [Cargo.toml, Cargo.lock, rust-toolchain, .sqlx/**, shared/**, backend/**/Cargo.toml, backend/api/vendored/**]
-              - &backend backend/**
-              - tracker/arcadia_tracker/**
-            tracker:
-              - *common
-              - *workspace
-              # its smoke test runs the backend image, which applies the migrations
-              - *backend
-              - tracker/arcadia_tracker/**
+              - [Cargo.toml, Cargo.lock, rust-toolchain, .sqlx/**, shared/**, backend/**, tracker/arcadia_tracker/**]
             frontend:
               - *common
               - frontend/**
@@ -51,9 +49,6 @@ jobs:
     needs: changes
     if: needs.changes.outputs.services != '[]'
     runs-on: ubuntu-latest
-    env:
-      # the images that serve http, smoke tested below
-      SMOKE: ${{ matrix.service == 'backend' || matrix.service == 'tracker' }}
     strategy:
       fail-fast: false
       matrix:
@@ -76,27 +71,33 @@ jobs:
           # the local checkout rather than the git context, which lacks config.yml
           source: .
           files: compose.yml
-          # the tracker waits for the backend, which applies the migrations, so its smoke test
-          # needs the backend image too
-          targets: ${{ matrix.service }}${{ matrix.service == 'tracker' && ',backend' || '' }}
-          load: ${{ env.SMOKE == 'true' }}
+          targets: ${{ matrix.service == 'rust' && 'backend,tracker' || matrix.service }}
+          # only the rust images are smoke tested below
+          load: ${{ matrix.service == 'rust' }}
           # tags match compose's own image names for the arcadia-ci project, so `up --no-build`
-          # runs the images built here
+          # runs the images built here. Pull requests only read the cache, theirs would evict the
+          # one of main, and skip the slow release optimizations.
           set: |
-            ${{ matrix.service }}.tags=arcadia-ci-${{ matrix.service }}
-            ${{ matrix.service }}.cache-from=type=gha,scope=${{ matrix.service }}
-            ${{ matrix.service }}.cache-to=type=gha,scope=${{ matrix.service }},mode=max
             backend.tags=arcadia-ci-backend
+            tracker.tags=arcadia-ci-tracker
             backend.cache-from=type=gha,scope=backend
+            tracker.cache-from=type=gha,scope=tracker
+            frontend.cache-from=type=gha,scope=frontend
+            backup_cron.cache-from=type=gha,scope=backup_cron
+            ${{ github.ref == 'refs/heads/main' && 'backend.cache-to=type=gha,scope=backend,mode=max' || '' }}
+            ${{ github.ref == 'refs/heads/main' && 'tracker.cache-to=type=gha,scope=tracker,mode=max' || '' }}
+            ${{ github.ref == 'refs/heads/main' && 'frontend.cache-to=type=gha,scope=frontend,mode=max' || '' }}
+            ${{ github.ref == 'refs/heads/main' && 'backup_cron.cache-to=type=gha,scope=backup_cron,mode=max' || '' }}
             *.args.TARGET_CPU=x86-64-v2
+            *.args.PRODUCTION_BUILD=${{ github.event_name != 'pull_request' }}
 
-      # starts the service with its database and checks it answers, which catches a runtime image
-      # that cannot run the binary (e.g. "GLIBC_2.38 not found")
+      # starts the tracker, the backend it waits for and their database, and checks they answer,
+      # which catches a runtime image that cannot run the binary (e.g. "GLIBC_2.38 not found")
       - name: Smoke test
-        if: env.SMOKE == 'true'
+        if: matrix.service == 'rust'
         # waits on the compose healthcheck, which calls /health
-        run: docker compose -p arcadia-ci up -d --no-build --wait --wait-timeout 180 ${{ matrix.service }}
+        run: docker compose -p arcadia-ci up -d --no-build --wait --wait-timeout 180 tracker
 
       - name: Smoke test logs
-        if: failure() && env.SMOKE == 'true'
+        if: failure() && matrix.service == 'rust'
         run: docker compose -p arcadia-ci logs

@@ -82,6 +82,10 @@
       <label>{{ t('user_class.required_seeding_size') }}</label>
     </FloatLabel>
     <FloatLabel>
+      <InputNumber v-model="userClass.required_average_seeding_time_in_hours" name="required_average_seeding_time_in_hours" :min="0" />
+      <label>{{ t('user_class.required_average_seeding_time_in_hours') }}</label>
+    </FloatLabel>
+    <FloatLabel>
       <InputNumber v-model="userClass.required_title_group_comments" name="required_title_group_comments" :min="0" />
       <label>{{ t('user_class.required_title_group_comments') }}</label>
     </FloatLabel>
@@ -145,6 +149,7 @@ const userClass = ref<UserCreatedUserClass>({
   required_torrent_uploads_in_unique_title_groups: 0,
   required_torrent_snatched: 0,
   required_seeding_size: 0,
+  required_average_seeding_time_in_hours: 0,
   required_title_group_comments: 0,
 })
 

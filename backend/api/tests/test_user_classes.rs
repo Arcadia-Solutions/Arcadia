@@ -46,6 +46,7 @@ async fn test_staff_can_create_user_class(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 72,
         promotion_cost_bonus_points: 0,
     };
 
@@ -60,6 +61,7 @@ async fn test_staff_can_create_user_class(pool: PgPool) {
 
     assert_eq!(created.name, "power_user");
     assert_eq!(created.new_permissions.len(), 2);
+    assert_eq!(created.required_average_seeding_time_in_hours, 72);
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -86,6 +88,7 @@ async fn test_regular_user_cannot_create_user_class(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 0,
         promotion_cost_bonus_points: 0,
     };
 
@@ -123,6 +126,7 @@ async fn test_create_user_class_requires_auth(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 0,
         promotion_cost_bonus_points: 0,
     };
 
@@ -160,6 +164,7 @@ async fn test_create_user_class_with_invalid_name(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 0,
         promotion_cost_bonus_points: 0,
     };
 
@@ -201,6 +206,7 @@ async fn test_staff_can_edit_user_class(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 48,
         promotion_cost_bonus_points: 0,
     };
 
@@ -213,6 +219,7 @@ async fn test_staff_can_edit_user_class(pool: PgPool) {
     let updated: UserClass =
         call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
     assert_eq!(updated.name, "advanced_user");
+    assert_eq!(updated.required_average_seeding_time_in_hours, 48);
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
@@ -239,6 +246,7 @@ async fn test_edit_nonexistent_user_class(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 0,
         promotion_cost_bonus_points: 0,
     };
 
@@ -757,6 +765,7 @@ async fn test_edit_class_permissions_propagate_to_classes_above(pool: PgPool) {
         required_forum_posts_in_unique_threads: 0,
         required_title_group_comments: 0,
         required_seeding_size: 0,
+        required_average_seeding_time_in_hours: 0,
         promotion_cost_bonus_points: 0,
     };
 

@@ -576,9 +576,10 @@ impl ConnectionPool {
                     required_title_group_comments,
                     required_seeding_size,
                     max_snatches_per_day,
-                    promotion_cost_bonus_points
+                    promotion_cost_bonus_points,
+                    required_average_seeding_time_in_hours
                 )
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
                 RETURNING
                     name,
                     new_permissions as "new_permissions: Vec<UserPermission>",
@@ -598,6 +599,7 @@ impl ConnectionPool {
                     required_forum_posts_in_unique_threads,
                     required_title_group_comments,
                     required_seeding_size,
+                    required_average_seeding_time_in_hours,
                     promotion_cost_bonus_points
             "#,
             user_class.name,
@@ -618,7 +620,8 @@ impl ConnectionPool {
             user_class.required_title_group_comments,
             user_class.required_seeding_size,
             user_class.max_snatches_per_day,
-            user_class.promotion_cost_bonus_points
+            user_class.promotion_cost_bonus_points,
+            user_class.required_average_seeding_time_in_hours
         )
         .fetch_one(&self.pool)
         .await
@@ -655,6 +658,7 @@ impl ConnectionPool {
                     required_forum_posts_in_unique_threads,
                     required_title_group_comments,
                     required_seeding_size,
+                    required_average_seeding_time_in_hours,
                     promotion_cost_bonus_points
                 FROM user_classes
                 WHERE name = $1
@@ -702,6 +706,7 @@ impl ConnectionPool {
                     uc.required_forum_posts_in_unique_threads,
                     uc.required_title_group_comments,
                     uc.required_seeding_size,
+                    uc.required_average_seeding_time_in_hours,
                     uc.promotion_cost_bonus_points
                 FROM user_classes uc
                 LEFT JOIN class_chain cc ON uc.name = cc.name
@@ -751,7 +756,8 @@ impl ConnectionPool {
                     required_title_group_comments = $17,
                     required_seeding_size = $18,
                     max_snatches_per_day = $19,
-                    promotion_cost_bonus_points = $20
+                    promotion_cost_bonus_points = $20,
+                    required_average_seeding_time_in_hours = $21
                 WHERE name = $1
                 RETURNING
                     name,
@@ -771,6 +777,7 @@ impl ConnectionPool {
                     required_forum_posts_in_unique_threads,
                     required_title_group_comments,
                     required_seeding_size,
+                    required_average_seeding_time_in_hours,
                     max_snatches_per_day,
                     promotion_cost_bonus_points
             "#,
@@ -793,7 +800,8 @@ impl ConnectionPool {
             edited_class.required_title_group_comments,
             edited_class.required_seeding_size,
             edited_class.max_snatches_per_day,
-            edited_class.promotion_cost_bonus_points
+            edited_class.promotion_cost_bonus_points,
+            edited_class.required_average_seeding_time_in_hours
         )
         .fetch_one(&self.pool)
         .await
@@ -1405,6 +1413,7 @@ impl ConnectionPool {
                 u.snatched,
                 u.forum_posts,
                 u.seeding_size,
+                u.average_seeding_time,
                 COALESCE(
                     (SELECT COUNT(*)
                      FROM torrents t
@@ -1464,6 +1473,7 @@ impl ConnectionPool {
                 u.snatched,
                 u.forum_posts,
                 u.seeding_size,
+                u.average_seeding_time,
                 -- maintained by the repository on upload and recomputed by the maintenance task
                 u.torrents as "torrent_uploads!",
                 COALESCE(
@@ -1522,6 +1532,7 @@ impl ConnectionPool {
                 required_forum_posts_in_unique_threads,
                 required_title_group_comments,
                 required_seeding_size,
+                required_average_seeding_time_in_hours,
                 promotion_cost_bonus_points
             FROM user_classes
             WHERE previous_user_class = $1

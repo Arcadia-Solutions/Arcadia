@@ -629,6 +629,7 @@ pub struct UserClass {
     pub required_forum_posts_in_unique_threads: i32,
     pub required_title_group_comments: i32,
     pub required_seeding_size: i64,
+    pub required_average_seeding_time_in_hours: i32,
     pub promotion_cost_bonus_points: i64,
 }
 
@@ -652,6 +653,7 @@ pub struct UserCreatedUserClass {
     pub required_forum_posts_in_unique_threads: i32,
     pub required_title_group_comments: i32,
     pub required_seeding_size: i64,
+    pub required_average_seeding_time_in_hours: i32,
     pub promotion_cost_bonus_points: i64,
 }
 
@@ -675,6 +677,7 @@ pub struct EditedUserClass {
     pub required_forum_posts_in_unique_threads: i32,
     pub required_title_group_comments: i32,
     pub required_seeding_size: i64,
+    pub required_average_seeding_time_in_hours: i32,
     pub promotion_cost_bonus_points: i64,
 }
 
@@ -849,6 +852,7 @@ pub struct UserWithStats {
     pub snatched: i32,
     pub forum_posts: i32,
     pub seeding_size: i64,
+    pub average_seeding_time: i64,
     pub torrent_uploads: i32,
     pub torrent_uploads_in_unique_title_groups: i32,
     pub title_group_comments: i32,

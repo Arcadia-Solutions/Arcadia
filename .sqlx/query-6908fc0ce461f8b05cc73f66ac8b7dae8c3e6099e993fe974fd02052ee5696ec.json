@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                u.id,\n                u.class_name,\n                u.class_locked,\n                u.warned,\n                u.bonus_points,\n                u.created_at,\n                u.uploaded,\n                u.downloaded,\n                u.snatched,\n                u.forum_posts,\n                u.seeding_size,\n                -- maintained by the repository on upload and recomputed by the maintenance task\n                u.torrents as \"torrent_uploads!\",\n                COALESCE(\n                    (SELECT COUNT(DISTINCT eg.title_group_id)\n                     FROM torrents t\n                     INNER JOIN edition_groups eg ON t.edition_group_id = eg.id\n                     WHERE t.created_by_id = u.id),\n                    0\n                )::int as \"torrent_uploads_in_unique_title_groups!\",\n                -- maintained by the repository on comment creation and deletion\n                u.title_group_comments,\n                COALESCE(\n                    (SELECT COUNT(DISTINCT fp.forum_thread_id)\n                     FROM forum_posts fp\n                     WHERE fp.created_by_id = u.id),\n                    0\n                )::int as \"forum_posts_in_unique_threads!\"\n            FROM users u\n            WHERE u.banned = false\n              AND u.class_locked = false\n              AND u.class_name = ANY($3::varchar[])\n              AND u.id > $2\n            ORDER BY u.id\n            LIMIT $1\n            ",
+  "query": "\n            SELECT\n                u.id,\n                u.class_name,\n                u.class_locked,\n                u.warned,\n                u.bonus_points,\n                u.created_at,\n                u.uploaded,\n                u.downloaded,\n                u.snatched,\n                u.forum_posts,\n                u.seeding_size,\n                u.average_seeding_time,\n                -- maintained by the repository on upload and recomputed by the maintenance task\n                u.torrents as \"torrent_uploads!\",\n                COALESCE(\n                    (SELECT COUNT(DISTINCT eg.title_group_id)\n                     FROM torrents t\n                     INNER JOIN edition_groups eg ON t.edition_group_id = eg.id\n                     WHERE t.created_by_id = u.id),\n                    0\n                )::int as \"torrent_uploads_in_unique_title_groups!\",\n                -- maintained by the repository on comment creation and deletion\n                u.title_group_comments,\n                COALESCE(\n                    (SELECT COUNT(DISTINCT fp.forum_thread_id)\n                     FROM forum_posts fp\n                     WHERE fp.created_by_id = u.id),\n                    0\n                )::int as \"forum_posts_in_unique_threads!\"\n            FROM users u\n            WHERE u.banned = false\n              AND u.class_locked = false\n              AND u.class_name = ANY($3::varchar[])\n              AND u.id > $2\n            ORDER BY u.id\n            LIMIT $1\n            ",
   "describe": {
     "columns": [
       {
@@ -126,6 +126,17 @@
       },
       {
         "ordinal": 11,
+        "name": "average_seeding_time",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "average_seeding_time"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
         "name": "torrent_uploads!",
         "type_info": "Int4",
         "origin": {
@@ -136,13 +147,13 @@
         }
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "torrent_uploads_in_unique_title_groups!",
         "type_info": "Int4",
         "origin": "Expression"
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "title_group_comments",
         "type_info": "Int4",
         "origin": {
@@ -153,7 +164,7 @@
         }
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "forum_posts_in_unique_threads!",
         "type_info": "Int4",
         "origin": "Expression"
@@ -179,10 +190,11 @@
       false,
       false,
       false,
+      false,
       null,
       false,
       null
     ]
   },
-  "hash": "b547a8f2bfbfca4fa46b4f239a6f9aa3d91ccf1135b7ed6ca88364052fe86afc"
+  "hash": "6908fc0ce461f8b05cc73f66ac8b7dae8c3e6099e993fe974fd02052ee5696ec"
 }

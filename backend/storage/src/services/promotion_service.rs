@@ -35,6 +35,10 @@ pub fn meets_requirements(user: &UserWithStats, class: &UserClass) -> bool {
         return false;
     }
 
+    if user.average_seeding_time < i64::from(class.required_average_seeding_time_in_hours) * 3600 {
+        return false;
+    }
+
     if user.torrent_uploads < class.required_torrent_uploads {
         return false;
     }
@@ -82,6 +86,7 @@ mod tests {
             required_forum_posts_in_unique_threads: 5,
             required_title_group_comments: 3,
             required_seeding_size: 10_000_000_000,
+            required_average_seeding_time_in_hours: 72,
             promotion_cost_bonus_points: 500,
         }
     }
@@ -99,6 +104,7 @@ mod tests {
             snatched: 13,
             forum_posts: 19,
             seeding_size: 10_000_000_000,
+            average_seeding_time: 72 * 3600,
             torrent_uploads: 11,
             torrent_uploads_in_unique_title_groups: 7,
             title_group_comments: 3,
@@ -114,13 +120,16 @@ mod tests {
         ));
 
         type LowerStat = fn(&mut UserWithStats);
-        let just_below: [(&str, LowerStat); 10] = [
+        let just_below: [(&str, LowerStat); 11] = [
             ("account age", |user| user.created_at += Duration::hours(1)),
             ("uploaded", |user| user.uploaded -= 1),
             ("downloaded", |user| user.downloaded -= 1),
             ("snatched", |user| user.snatched -= 1),
             ("forum posts", |user| user.forum_posts -= 1),
             ("seeding size", |user| user.seeding_size -= 1),
+            ("average seeding time", |user| {
+                user.average_seeding_time -= 1;
+            }),
             ("torrent uploads", |user| user.torrent_uploads -= 1),
             ("torrent uploads in unique title groups", |user| {
                 user.torrent_uploads_in_unique_title_groups -= 1;

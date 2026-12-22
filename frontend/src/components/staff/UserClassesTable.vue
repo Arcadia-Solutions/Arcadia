@@ -139,6 +139,7 @@ const buildTableRows = () => {
     { key: 'required_torrent_uploads_in_unique_title_groups', label: t('user_class.required_torrent_uploads_in_unique_title_groups'), type: 'number' },
     { key: 'required_torrent_snatched', label: t('user_class.required_torrent_snatched'), type: 'number' },
     { key: 'required_seeding_size', label: t('user_class.required_seeding_size'), type: 'bytes' },
+    { key: 'required_average_seeding_time_in_hours', label: t('user_class.required_average_seeding_time_in_hours'), type: 'number' },
     { key: 'required_title_group_comments', label: t('user_class.required_title_group_comments'), type: 'number' },
     { key: 'new_permissions', label: t('user_class.new_permissions'), type: 'array' },
   ]

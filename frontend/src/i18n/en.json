@@ -1041,6 +1041,7 @@
     "required_torrent_uploads_in_unique_title_groups": "Required torrent uploads in unique title groups",
     "required_torrent_snatched": "Required torrent snatched",
     "required_seeding_size": "Required seeding size",
+    "required_average_seeding_time_in_hours": "Required average seeding time (hours)",
     "required_title_group_comments": "Required title group comments",
     "user_class_created_success": "User class created successfully",
     "user_class_edited_success": "User class edited successfully",

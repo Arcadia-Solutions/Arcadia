@@ -1354,6 +1354,7 @@ export interface EditedUserClass {
     'promotion_allowed_while_warned': boolean;
     'promotion_cost_bonus_points': number;
     'required_account_age_in_days': number;
+    'required_average_seeding_time_in_hours': number;
     'required_downloaded': number;
     'required_forum_posts': number;
     'required_forum_posts_in_unique_threads': number;
@@ -5853,6 +5854,7 @@ export interface UserClass {
     'promotion_allowed_while_warned': boolean;
     'promotion_cost_bonus_points': number;
     'required_account_age_in_days': number;
+    'required_average_seeding_time_in_hours': number;
     'required_downloaded': number;
     'required_forum_posts': number;
     'required_forum_posts_in_unique_threads': number;
@@ -6167,6 +6169,7 @@ export interface UserCreatedUserClass {
     'promotion_allowed_while_warned': boolean;
     'promotion_cost_bonus_points': number;
     'required_account_age_in_days': number;
+    'required_average_seeding_time_in_hours': number;
     'required_downloaded': number;
     'required_forum_posts': number;
     'required_forum_posts_in_unique_threads': number;

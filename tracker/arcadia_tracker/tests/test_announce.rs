@@ -2907,3 +2907,62 @@ async fn test_concurrent_peers_of_a_user_pay_the_snatch_cost_once(pool: PgPool) 
     );
     assert!(balances(&pool).await.contains(&(10, 50)));
 }
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_client_not_in_whitelist_is_refused_and_recorded(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    let info_hash = url_encode_info_hash(&TORRENT_1);
+    for (peer_id, allowed) in [
+        ("-TR3000-111111111111", false),
+        // another version of an allowed client
+        ("-lt0F02-111111111111", false),
+        // allowed prefix, but not at the start
+        ("-XXlt0F01-1111111111", false),
+        ("-qB4500-111111111111", true),
+    ] {
+        let req = test::TestRequest::get()
+            .uri(&format!(
+                "/announce/{BP_USER}?info_hash={info_hash}&peer_id={peer_id}&port=6969&uploaded=0&downloaded=0&left=0"
+            ))
+            .insert_header(("User-Agent", "test-agent/1.0"))
+            .peer_addr(SocketAddr::new(LOCALHOST, 0))
+            .to_request();
+        let body = test::read_body(test::call_service(&service, req).await).await;
+        let failure_reason = serde_bencode::from_bytes::<WrappedError>(&body)
+            .ok()
+            .map(|error| error.failure_reason);
+        let expected = (!allowed).then_some("torrent client not in whitelist");
+        assert_eq!(failure_reason.as_deref(), expected, "{peer_id}");
+    }
+    flush(&tracker).await;
+
+    let peers: Vec<Vec<u8>> = sqlx::query_scalar("SELECT peer_id FROM peers")
+        .fetch_all(&pool)
+        .await
+        .expect("Failed to query peers");
+    assert_eq!(peers, [b"-qB4500-111111111111"]);
+    let errors: Vec<(i32, i32, String, Vec<u8>, i64)> = sqlx::query_as(
+        "SELECT user_id, torrent_id, error_code::text, peer_id, occurrences FROM announce_errors",
+    )
+    .fetch_all(&pool)
+    .await
+    .expect("Failed to query announce errors");
+    assert_eq!(
+        errors,
+        [(
+            10,
+            1,
+            "torrent_client_not_in_whitelist".to_owned(),
+            b"-XXlt0F01-1111111111".to_vec(),
+            3
+        )]
+    );
+}

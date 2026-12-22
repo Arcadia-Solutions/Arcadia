@@ -463,18 +463,26 @@ async fn test_failed_flush_is_written_once_by_the_next_one(pool: PgPool) {
     flush(&tracker).await;
     announce(&service, BP_USER, 1, (300, 1000, 0), "completed").await;
     let completed = last_announce(&tracker, 10, 1);
+    let announce_unknown_torrent = async || {
+        let query = "port=6969&uploaded=0&downloaded=0&left=0";
+        announce_from(&service, LOCALHOST, BP_USER, &[0; 20], 1, query)
+            .await
+            .expect_err("unknown torrent");
+    };
+    announce_unknown_torrent().await;
 
     // Writes on these tables time out, after the peers are written in the same transaction as the
     // activities
     let mut lock = pool.begin().await.expect("Failed to begin");
-    sqlx::query("LOCK TABLE users, torrent_activities IN SHARE MODE")
+    sqlx::query("LOCK TABLE users, torrents, torrent_activities, announce_errors IN SHARE MODE")
         .execute(&mut *lock)
         .await
         .expect("Failed to lock");
-    // The announce is queued while the flush is waiting, before its older updates are put back
+    // The announces are queued while the flush is waiting, before its older updates are put back
     tokio::join!(
         flush(&tracker),
-        announce(&service, BP_USER, 1, (500, 1000, 0), "")
+        announce(&service, BP_USER, 1, (500, 1000, 0), ""),
+        announce_unknown_torrent()
     );
     let peer_uploaded = async || -> i64 {
         sqlx::query_scalar("SELECT uploaded FROM peers")
@@ -482,7 +490,15 @@ async fn test_failed_flush_is_written_once_by_the_next_one(pool: PgPool) {
             .await
             .expect("Failed to query peer")
     };
+    let announce_errors = async || -> Vec<i64> {
+        sqlx::query_scalar("SELECT occurrences FROM announce_errors")
+            .fetch_all(&pool)
+            .await
+            .expect("Failed to query announce errors")
+    };
     assert_eq!(peer_uploaded().await, 0);
+    assert_eq!(torrent_stats(&pool).await, (0, 1, 0));
+    assert!(announce_errors().await.is_empty());
     assert_eq!(user_stats(&pool, 10).await, (0, 0, 0, 0));
     assert_eq!(activity_stats(&pool, 10).await, (0, 0, 0, 0));
     lock.rollback().await.expect("Failed to unlock");
@@ -494,6 +510,7 @@ async fn test_failed_flush_is_written_once_by_the_next_one(pool: PgPool) {
         assert_eq!(activity_stats(&pool, 10).await, (500, 500, 1000, 1000));
         assert_eq!(activity_dates(&pool, 10).await[0], completed);
         assert_eq!(torrent_stats(&pool).await, (1, 0, 1));
+        assert_eq!(announce_errors().await, [2]);
     }
 
     // the test database can't be dropped while it is in use

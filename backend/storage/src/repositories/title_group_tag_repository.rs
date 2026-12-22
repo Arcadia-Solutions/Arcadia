@@ -337,10 +337,6 @@ impl ConnectionPool {
         request: &MergeTitleGroupTagsRequest,
         user_id: i32,
     ) -> Result<TitleGroupTag> {
-        if request.source_tag_id == request.target_tag_id {
-            return Err(Error::TitleGroupTagCannotBeMergedIntoItself);
-        }
-
         let mut transaction = self.pool.begin().await?;
 
         let source_tag = sqlx::query!(

@@ -866,10 +866,6 @@ impl ConnectionPool {
             .filter(|option| !option.is_empty())
             .collect();
 
-        if options.is_empty() {
-            return Err(Error::ForumPollOptionsInsufficient);
-        }
-
         let mut tx = self.pool.begin().await?;
 
         let thread_creator_id = sqlx::query_scalar!(

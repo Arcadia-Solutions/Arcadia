@@ -8,9 +8,8 @@ use crate::{
         title_group::{ContentType, TitleGroupCategory, TitleGroupHierarchyLite},
         torrent::{
             EditedTorrent, Features, Language, MediaKind, Torrent, TorrentHierarchyLite,
-            TorrentMedia, TorrentMediaAttributes, TorrentMediaColumns, TorrentSearch,
-            TorrentSearchOrderByColumn, TorrentToDelete, TrumpableNotification, UploadedTorrent,
-            VideoResolution,
+            TorrentMedia, TorrentMediaColumns, TorrentSearch, TorrentSearchOrderByColumn,
+            TorrentToDelete, TrumpableNotification, UploadedTorrent, VideoResolution,
         },
         torrent_activity::{
             GetTorrentActivitiesQuery, TorrentActivity, TorrentActivityAndTitleGroup,
@@ -19,9 +18,8 @@ use crate::{
         },
         user::UserLite,
     },
-    utils::{
-        NormalizedInfoFields, check_torrent_text_length, compute_torrent_info_hash, score_rip_logs,
-    },
+    utils::{NormalizedInfoFields, compute_torrent_info_hash, score_rip_logs, trimmed_non_empty},
+    validation::torrent::require_torrent_attributes,
 };
 use arcadia_common::{
     error::{Error, Result},
@@ -29,10 +27,9 @@ use arcadia_common::{
 };
 use arcadia_shared::{tracker::models::torrent::InfoHash, utils::format_title_group_name};
 use bip_metainfo::{Info, Metainfo, MetainfoBuilder};
-use serde::{Deserialize, de::IntoDeserializer};
 use serde_json::{Value, json};
 use sqlx::{PgConnection, PgExecutor, types::Json};
-use std::{collections::HashMap, str::FromStr};
+use std::collections::HashMap;
 
 use chrono::NaiveDate;
 
@@ -154,59 +151,17 @@ impl ConnectionPool {
                 })
         );
 
-        let mut features = torrent_form
-            .features
-            .split(',')
-            .filter(|f| !f.is_empty())
-            .map(|feature| {
-                Features::from_str(feature).map_err(|_| Error::InvalidFeature(feature.to_owned()))
-            })
-            .collect::<Result<Vec<Features>>>()?;
-
-        let split_list = |list: &str| -> Vec<String> {
-            list.split(',')
-                .filter(|f| !f.is_empty())
-                .map(|f| f.trim().to_owned())
-                .collect()
-        };
-        let parse_languages = |list: &str| -> Result<Vec<Language>> {
-            split_list(list)
-                .into_iter()
-                .map(|language| {
-                    Language::deserialize(language.as_str().into_deserializer())
-                        .map_err(|_: serde::de::value::Error| Error::InvalidLanguage(language))
-                })
-                .collect()
-        };
-        let extras = split_list(&torrent_form.extras);
-        let trimmed_non_empty = |text: Option<&String>| {
-            text.map(|s| s.trim())
-                .filter(|s| !s.is_empty())
-                .map(str::to_owned)
-        };
+        let mut features = torrent_form.features()?;
+        let extras = torrent_form.extras();
         let mut mediainfo = trimmed_non_empty(torrent_form.mediainfo.as_deref());
-        check_torrent_text_length("mediainfo", mediainfo.as_deref())?;
         let rip_logs = score_rip_logs(torrent_form.logs.iter().map(|log| log.as_str()))?;
         let extra_text = trimmed_non_empty(torrent_form.extra_text.as_deref());
-        let mut media = TorrentMediaAttributes {
-            languages: parse_languages(&torrent_form.languages)?,
-            subtitle_languages: parse_languages(&torrent_form.subtitle_languages)?,
-            video_codec: torrent_form.video_codec.as_deref().cloned(),
-            video_resolution: torrent_form.video_resolution.as_deref().cloned(),
-            video_resolution_other_x: torrent_form.video_resolution_other_x.as_deref().copied(),
-            video_resolution_other_y: torrent_form.video_resolution_other_y.as_deref().copied(),
-            audio_codec: torrent_form.audio_codec.as_deref().cloned(),
-            audio_channels: torrent_form.audio_channels.as_deref().cloned(),
-            audio_bitrate_sampling: torrent_form.audio_bitrate_sampling.as_deref().cloned(),
-            audio_bitrate: torrent_form.audio_bitrate.as_deref().copied(),
-            duration: torrent_form.duration.as_deref().copied(),
-            version: trimmed_non_empty(torrent_form.version.as_deref()),
-        };
+        let mut media = torrent_form.media_attributes()?;
         let media_kind =
             Self::find_media_kind_of_edition_group(&mut *tx, torrent_form.edition_group_id.0)
                 .await?;
         media_kind.clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
-        media_kind.require_torrent_attributes(&media, mediainfo.as_deref(), !extras.is_empty())?;
+        require_torrent_attributes(media_kind, &media, mediainfo.as_deref(), !extras.is_empty())?;
 
         let uploaded_torrent_id = sqlx::query_scalar!(
             r#"
@@ -393,8 +348,7 @@ impl ConnectionPool {
     ) -> Result<Torrent> {
         let mut media = edited_torrent.media.clone();
         let mut features = edited_torrent.features.clone();
-        let mut mediainfo = edited_torrent.mediainfo.clone();
-        check_torrent_text_length("mediainfo", mediainfo.as_deref())?;
+        let mut mediainfo = trimmed_non_empty(edited_torrent.mediainfo.as_ref());
         let rip_logs = score_rip_logs(edited_torrent.logs.iter().map(String::as_str))?;
 
         let mut transaction = self.pool.begin().await?;
@@ -409,7 +363,8 @@ impl ConnectionPool {
         let media_kind =
             Self::find_media_kind_of_edition_group(&mut *transaction, edition_group_id).await?;
         media_kind.clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
-        media_kind.require_torrent_attributes(
+        require_torrent_attributes(
+            media_kind,
             &media,
             mediainfo.as_deref(),
             !edited_torrent.extras.is_empty(),

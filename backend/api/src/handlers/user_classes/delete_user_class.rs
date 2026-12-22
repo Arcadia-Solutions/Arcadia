@@ -31,6 +31,8 @@ pub async fn exec(
     arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate(&name)?;
+
     arc.ensure_not_demo_mode()?;
 
     arc.pool

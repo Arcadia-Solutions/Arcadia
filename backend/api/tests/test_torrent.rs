@@ -27,7 +27,7 @@ use arcadia_storage::{
         torrent_activity::{TorrentActivityAndTitleGroup, TorrentActivityAndUser},
         user::PublicProfile,
     },
-    utils::MAX_TORRENT_TEXT_LENGTH,
+    validation::torrent::MAX_TORRENT_TEXT_LENGTH,
 };
 use serde::{Deserialize, de::DeserializeOwned};
 use sqlx::PgPool;
@@ -2467,6 +2467,15 @@ async fn test_edited_torrent_form_is_properly_validated(pool: PgPool) {
             authenticated_request(Method::PUT, "/api/torrents", &user.token, Some(payload));
         assert_validation(&service, request, StatusCode::OK, expected_error).await;
     }
+
+    // the length limit ignores the surrounding whitespace, so it must not be stored
+    change_content_type(&pool, "music").await;
+    let mut payload = edit_torrent_payload(TORRENT_ID, TORRENT_RELEASE_NAME, "");
+    payload["mediainfo"] = json!(" mediainfo\n ");
+    let request = authenticated_request(Method::PUT, "/api/torrents", &user.token, Some(payload));
+    assert_validation(&service, request, StatusCode::OK, None).await;
+    let torrent = pool.find_torrent(TORRENT_ID).await.unwrap();
+    assert_eq!(torrent.mediainfo.as_deref(), Some("mediainfo"));
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]

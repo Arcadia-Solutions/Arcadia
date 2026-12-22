@@ -102,10 +102,6 @@ impl ConnectionPool {
         link: &SimilarWikiArticlesLink,
         current_user_id: i32,
     ) -> Result<()> {
-        if link.wiki_article_id_1 == link.wiki_article_id_2 {
-            return Err(Error::WikiArticleCannotBeLinkedToItself);
-        }
-
         let (id_1, id_2) = if link.wiki_article_id_1 < link.wiki_article_id_2 {
             (link.wiki_article_id_1, link.wiki_article_id_2)
         } else {
@@ -130,10 +126,6 @@ impl ConnectionPool {
     }
 
     pub async fn unlink_similar_wiki_articles(&self, link: &SimilarWikiArticlesLink) -> Result<()> {
-        if link.wiki_article_id_1 == link.wiki_article_id_2 {
-            return Err(Error::WikiArticleCannotBeLinkedToItself);
-        }
-
         let (id_1, id_2) = if link.wiki_article_id_1 < link.wiki_article_id_2 {
             (link.wiki_article_id_1, link.wiki_article_id_2)
         } else {

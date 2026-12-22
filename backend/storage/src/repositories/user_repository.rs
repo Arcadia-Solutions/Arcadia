@@ -936,9 +936,6 @@ impl ConnectionPool {
     pub async fn delete_user_class(&self, name: &str, target_class_name: &str) -> Result<()> {
         let deleted_class = self.get_user_class_by_name(name).await?;
         let target_class = self.get_user_class_by_name(target_class_name).await?;
-        if name == target_class_name {
-            return Err(Error::UserClassCannotBeReplacedByItself);
-        }
 
         // same rules as `change_user_class`: permissions only change on a 1-hop promotion or demotion
         let mut added_permissions = Vec::new();

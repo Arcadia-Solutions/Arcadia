@@ -5,7 +5,7 @@ use crate::{
         artist::AffiliatedArtistLite,
         bonus_points_log::BonusPointsLogAction,
         common::{PaginatedResults, build_from_json_columns},
-        edition_group::{BookFormat, require_book_format},
+        edition_group::BookFormat,
         subscription::SearchSubscriptionsQuery,
         torrent::Features,
         torrent_request::{
@@ -14,6 +14,7 @@ use crate::{
             UserCreatedTorrentRequest, clear_torrent_request_attributes_of_other_media_kinds,
         },
     },
+    validation::edition_group::require_book_format,
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_shared::utils::format_title_group_name;

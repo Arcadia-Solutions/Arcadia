@@ -4,7 +4,6 @@ use crate::{
         BookFormat, EditedEditionGroup, EditionGroup, EditionGroupDetails,
         EditionGroupDetailsColumns, UserCreatedEditionGroup,
     },
-    validation::title_group::require_release_date,
 };
 use arcadia_common::error::{Error, Result};
 use sqlx::{PgConnection, types::Json};
@@ -18,11 +17,11 @@ impl ConnectionPool {
         let content_type =
             Self::find_title_group_content_type(&self.pool, edition_group_form.title_group_id)
                 .await?;
-        require_release_date(&content_type, edition_group_form.release_date)?;
+        edition_group_form.validate(&content_type)?;
         let attributes = edition_group_form
             .attributes
             .clone()
-            .validated(&content_type)?;
+            .normalized(&content_type);
 
         let created_edition_group_id = sqlx::query_scalar!(
             r#"
@@ -175,11 +174,11 @@ impl ConnectionPool {
         title_group_id: i32,
     ) -> Result<EditionGroup> {
         let content_type = Self::find_title_group_content_type(&self.pool, title_group_id).await?;
-        require_release_date(&content_type, edited_edition_group.release_date)?;
+        edited_edition_group.validate(&content_type)?;
         let attributes = edited_edition_group
             .attributes
             .clone()
-            .validated(&content_type)?;
+            .normalized(&content_type);
 
         let mut transaction = self.pool.begin().await?;
 

@@ -337,7 +337,7 @@ async fn test_deleting_a_class_moves_everything_using_it(pool: PgPool) {
         ("member", "member", StatusCode::BAD_REQUEST),
         ("test_class", "test_class", StatusCode::BAD_REQUEST),
         ("newbie", "member", StatusCode::BAD_REQUEST),
-        ("unknown", "unknown", StatusCode::NOT_FOUND),
+        ("unknown", "member", StatusCode::NOT_FOUND),
     ] {
         let response = test::call_service(&service, delete_class(name, target)).await;
         assert_eq!(response.status(), expected_status, "{name}");

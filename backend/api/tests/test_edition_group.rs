@@ -350,18 +350,34 @@ fn test_book_edition_attributes_require_a_format_and_a_valid_isbn() {
         ..EditionGroupAttributes::default()
     };
 
+    let edition_group = |attributes| EditedEditionGroup {
+        id: 1,
+        name: None,
+        release_date: None,
+        release_date_only_year_known: false,
+        description: None,
+        distributor: None,
+        covers: vec![],
+        external_links: vec![],
+        source: Some(Source::Web),
+        attributes,
+    };
     assert!(matches!(
-        attributes("9780142437230", None).validated(&ContentType::Book),
+        edition_group(attributes("9780142437230", None)).validate(&ContentType::Book),
         Err(Error::BookFormatRequired)
     ));
     assert!(matches!(
-        attributes("978-0-14", Some(BookFormat::Ebook)).validated(&ContentType::Book),
+        edition_group(attributes("978-0-14", Some(BookFormat::Ebook))).validate(&ContentType::Book),
         Err(Error::InvalidIsbn)
     ));
+    assert!(
+        edition_group(attributes("978-0-14 243723-0", Some(BookFormat::Ebook)))
+            .validate(&ContentType::Book)
+            .is_ok()
+    );
     assert_eq!(
         attributes("978-0-14 243723-0", Some(BookFormat::Ebook))
-            .validated(&ContentType::Book)
-            .unwrap()
+            .normalized(&ContentType::Book)
             .isbn_13
             .as_deref(),
         Some("9780142437230")

@@ -1,7 +1,9 @@
 use arcadia_common::error::{Error, Result};
 
 use super::Validate;
-use crate::models::user::{EditedUserClass, SearchUsersQuery, UserCreatedUserClass};
+use crate::models::user::{
+    DeleteUserClass, EditedUserClass, SearchUsersQuery, UserCreatedUserClass,
+};
 
 /// 3-30 alphanumeric characters or underscores, as the name is used in urls
 fn validate_user_class_name(name: &str) -> Result<()> {
@@ -27,6 +29,15 @@ impl Validate for SearchUsersQuery {
     fn validate(&self) -> Result<()> {
         if self.page < 1 || self.page_size < 1 {
             return Err(Error::InvalidPagination);
+        }
+        Ok(())
+    }
+}
+
+impl DeleteUserClass {
+    pub fn validate(&self, deleted_class_name: &str) -> Result<()> {
+        if self.target_class_name == deleted_class_name {
+            return Err(Error::UserClassCannotBeReplacedByItself);
         }
         Ok(())
     }

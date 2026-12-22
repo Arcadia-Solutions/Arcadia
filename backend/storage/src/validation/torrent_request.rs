@@ -2,6 +2,7 @@ use arcadia_common::error::{Error, Result};
 
 use super::{Validate, require_not_blank};
 use crate::models::{
+    arcadia_settings::TorrentRequestVoteCurrency,
     torrent_request::{
         EditedTorrentRequest, TorrentRequestMediaAttributes, TorrentRequestUnfill,
         UserCreatedTorrentRequest,
@@ -9,10 +10,18 @@ use crate::models::{
     torrent_request_vote::UserCreatedTorrentRequestVote,
 };
 
-impl Validate for UserCreatedTorrentRequestVote {
-    fn validate(&self) -> Result<()> {
+impl UserCreatedTorrentRequestVote {
+    /// Requires a bounty in at least one of the enabled currencies
+    pub fn validate(&self, vote_currencies: &[TorrentRequestVoteCurrency]) -> Result<()> {
         if self.bounty_upload < 0 || self.bounty_bonus_points < 0 {
             return Err(Error::VoteBountyNegative);
+        }
+        let has_bounty = vote_currencies.iter().any(|currency| match currency {
+            TorrentRequestVoteCurrency::Upload => self.bounty_upload > 0,
+            TorrentRequestVoteCurrency::BonusPoints => self.bounty_bonus_points > 0,
+        });
+        if !has_bounty {
+            return Err(Error::VoteBountyRequired);
         }
         Ok(())
     }
@@ -30,9 +39,9 @@ impl Validate for TorrentRequestMediaAttributes {
     }
 }
 
-impl Validate for UserCreatedTorrentRequest {
-    fn validate(&self) -> Result<()> {
-        self.initial_vote.validate()?;
+impl UserCreatedTorrentRequest {
+    pub fn validate(&self, vote_currencies: &[TorrentRequestVoteCurrency]) -> Result<()> {
+        self.initial_vote.validate(vote_currencies)?;
         self.media.validate()
     }
 }

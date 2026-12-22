@@ -1,4 +1,3 @@
-use arcadia_common::error::{Error, Result};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::{prelude::FromRow, types::Json};
@@ -28,39 +27,25 @@ pub struct EditionGroupAttributes {
     pub book_format: Option<BookFormat>,
 }
 
-/// Books are always ebooks or audiobooks, the format is cleared for the other content types
-pub fn require_book_format(
-    content_type: &ContentType,
-    book_format: Option<BookFormat>,
-) -> Result<()> {
-    if *content_type == ContentType::Book && book_format.is_none() {
-        return Err(Error::BookFormatRequired);
-    }
-    Ok(())
-}
-
 impl EditionGroupAttributes {
-    /// Requires the format of books, clears the attributes that don't exist for the content type
-    /// and removes the hyphens and spaces of the isbn-13, an empty isbn-13 clears it
-    pub fn validated(self, content_type: &ContentType) -> Result<Self> {
-        require_book_format(content_type, self.book_format)?;
+    /// Clears the attributes that don't exist for the content type and removes the hyphens and
+    /// spaces of the isbn-13, an empty isbn-13 clears it
+    pub fn normalized(self, content_type: &ContentType) -> Self {
         let mut attributes = self.of_content_type(content_type);
-        attributes.isbn_13 = match attributes.isbn_13.as_deref().map(|isbn_13| {
-            isbn_13
-                .chars()
-                .filter(|character| *character != '-' && !character.is_whitespace())
-                .collect::<String>()
-        }) {
-            Some(isbn_13) if isbn_13.is_empty() => None,
-            Some(isbn_13)
-                if isbn_13.len() != 13
-                    || !isbn_13.chars().all(|character| character.is_ascii_digit()) =>
-            {
-                return Err(Error::InvalidIsbn);
-            }
-            isbn_13 => isbn_13,
-        };
-        Ok(attributes)
+        attributes.isbn_13 = attributes.normalized_isbn_13();
+        attributes
+    }
+
+    pub fn normalized_isbn_13(&self) -> Option<String> {
+        self.isbn_13
+            .as_deref()
+            .map(|isbn_13| {
+                isbn_13
+                    .chars()
+                    .filter(|character| *character != '-' && !character.is_whitespace())
+                    .collect::<String>()
+            })
+            .filter(|isbn_13| !isbn_13.is_empty())
     }
 
     /// Clears the attributes that don't exist for the content type, books without a format are

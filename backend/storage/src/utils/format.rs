@@ -13,6 +13,12 @@ pub fn bytes_to_readable(bytes: i64) -> String {
     format!("{value:.2} {unit}")
 }
 
+pub fn trimmed_non_empty(text: Option<&String>) -> Option<String> {
+    text.map(|text| text.trim())
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -4,9 +4,8 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{
-    models::torrent_request_vote::{TorrentRequestVote, UserCreatedTorrentRequestVote},
-    validation::Validate,
+use arcadia_storage::models::torrent_request_vote::{
+    TorrentRequestVote, UserCreatedTorrentRequestVote,
 };
 
 #[utoipa::path(
@@ -26,8 +25,8 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
-    torrent_request_vote.validate()?;
     let vote_currencies = arc.settings.lock().torrent_request_vote_currencies.clone();
+    torrent_request_vote.validate(&vote_currencies)?;
 
     let vote = arc
         .pool

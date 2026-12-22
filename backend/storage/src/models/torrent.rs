@@ -1,15 +1,17 @@
 use actix_multipart::form::{MultipartForm, bytes::Bytes, text::Text};
 use arcadia_shared::tracker::models::torrent::InfoHash;
 use chrono::{DateTime, Local};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de::IntoDeserializer};
 use serde_json::Value;
 
 use crate::models::{
     edition_group::{BookFormat, Source},
     title_group::{ContentType, TitleGroupCategory},
 };
+use crate::utils::trimmed_non_empty;
 use arcadia_common::error::{Error, Result};
 use sqlx::{prelude::FromRow, types::Json};
+use std::str::FromStr;
 use strum::{Display, EnumString};
 use utoipa::{IntoParams, ToSchema};
 
@@ -435,41 +437,6 @@ impl MediaKind {
             *mediainfo = None;
         }
     }
-
-    /// Requires the same attributes as the torrent form of the frontend, extras only require
-    /// their languages
-    pub fn require_torrent_attributes(
-        self,
-        media: &TorrentMediaAttributes,
-        mediainfo: Option<&str>,
-        is_extras: bool,
-    ) -> Result<()> {
-        let is_video = self == Self::Video;
-        let has_audio = matches!(self, Self::Video | Self::Music | Self::SpokenAudio);
-        let is_other_resolution = matches!(media.video_resolution, Some(VideoResolution::Other));
-        let is_unset = |size: Option<i32>| matches!(size, None | Some(0));
-
-        let missing_field = if self != Self::Music && media.languages.is_empty() {
-            "language"
-        } else if is_extras {
-            return Ok(());
-        } else if is_video && mediainfo.is_none_or(|mediainfo| mediainfo.trim().is_empty()) {
-            "mediainfo"
-        } else if is_video && media.video_codec.is_none() {
-            "video codec"
-        } else if is_video && media.video_resolution.is_none() {
-            "video resolution"
-        } else if is_other_resolution && is_unset(media.video_resolution_other_x) {
-            "video resolution width"
-        } else if is_other_resolution && is_unset(media.video_resolution_other_y) {
-            "video resolution height"
-        } else if has_audio && media.audio_codec.is_none() {
-            "audio codec"
-        } else {
-            return Ok(());
-        };
-        Err(Error::RequiredFieldMissing(missing_field))
-    }
 }
 
 /// The columns of the media attributes, as sent by the client
@@ -779,6 +746,56 @@ pub struct UploadedTorrent {
     pub version: Option<Text<String>>,
     #[schema(value_type = i64)]
     pub bonus_points_snatch_cost: Text<i64>,
+}
+
+impl UploadedTorrent {
+    pub fn media_attributes(&self) -> Result<TorrentMediaAttributes> {
+        let parse_languages = |list: &str| -> Result<Vec<Language>> {
+            split_list(list)
+                .into_iter()
+                .map(|language| {
+                    Language::deserialize(language.as_str().into_deserializer())
+                        .map_err(|_: serde::de::value::Error| Error::InvalidLanguage(language))
+                })
+                .collect()
+        };
+        Ok(TorrentMediaAttributes {
+            languages: parse_languages(&self.languages)?,
+            subtitle_languages: parse_languages(&self.subtitle_languages)?,
+            video_codec: self.video_codec.as_deref().cloned(),
+            video_resolution: self.video_resolution.as_deref().cloned(),
+            video_resolution_other_x: self.video_resolution_other_x.as_deref().copied(),
+            video_resolution_other_y: self.video_resolution_other_y.as_deref().copied(),
+            audio_codec: self.audio_codec.as_deref().cloned(),
+            audio_channels: self.audio_channels.as_deref().cloned(),
+            audio_bitrate_sampling: self.audio_bitrate_sampling.as_deref().cloned(),
+            audio_bitrate: self.audio_bitrate.as_deref().copied(),
+            duration: self.duration.as_deref().copied(),
+            version: trimmed_non_empty(self.version.as_deref()),
+        })
+    }
+
+    pub fn features(&self) -> Result<Vec<Features>> {
+        self.features
+            .split(',')
+            .filter(|feature| !feature.is_empty())
+            .map(|feature| {
+                Features::from_str(feature).map_err(|_| Error::InvalidFeature(feature.to_owned()))
+            })
+            .collect()
+    }
+
+    pub fn extras(&self) -> Vec<String> {
+        split_list(&self.extras)
+    }
+}
+
+/// Splits the comma separated lists of the upload form
+fn split_list(list: &str) -> Vec<String> {
+    list.split(',')
+        .filter(|item| !item.is_empty())
+        .map(|item| item.trim().to_owned())
+        .collect()
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

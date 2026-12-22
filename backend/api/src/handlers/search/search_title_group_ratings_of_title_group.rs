@@ -3,10 +3,13 @@ use actix_web::{
     HttpResponse,
     web::{Data, Query},
 };
-use arcadia_common::error::{Error, Result};
-use arcadia_storage::models::{
-    common::PaginatedResults,
-    title_group_rating::{TitleGroupRatingHierarchy, TitleGroupRatingSearchQuery},
+use arcadia_common::error::Result;
+use arcadia_storage::{
+    models::{
+        common::PaginatedResults,
+        title_group_rating::{TitleGroupRatingHierarchy, TitleGroupRatingSearchQuery},
+    },
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -24,9 +27,7 @@ pub async fn exec(
     query: Query<TitleGroupRatingSearchQuery>,
     arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
-    if query.minimum_rating > query.maximum_rating {
-        return Err(Error::TitleGroupRatingRangeInverted);
-    }
+    query.validate()?;
 
     let results = arc.pool.search_title_group_ratings(&query).await?;
 

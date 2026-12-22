@@ -16,29 +16,27 @@ pub const MAX_EMOJI_IMAGE_SIZE: usize = 32 * 1024;
 const ALLOWED_EMOJI_IMAGE_MIME_TYPES: [&str; 4] =
     ["image/png", "image/webp", "image/gif", "image/svg+xml"];
 
-/// Checks that the name is neither blank nor longer than `MAX_EMOJI_NAME_LENGTH`, and returns it
-/// trimmed so a name only differing by surrounding whitespace still collides with the unique
-/// index instead of creating a second, visually identical emoji.
-pub fn validate_emoji_name(name: &str) -> Result<&str> {
-    let name = name.trim();
-
-    if name.is_empty() {
+pub fn validate_emoji_name(name: &str) -> Result<()> {
+    if name.trim().is_empty() {
         return Err(Error::InvalidEmojiName);
     }
-
-    Ok(name)
+    Ok(())
 }
 
 /// Checks that the emoji has exactly one representation, and that an image is small enough and
-/// of an allowed type. Returns the mime type of the image when there is one.
+/// of an allowed type.
 pub fn validate_emoji_representation(
-    unicode_character: Option<&str>,
-    image: Option<(&str, &[u8])>,
+    unicode_character: Option<&Text<String>>,
+    image: Option<&Bytes>,
 ) -> Result<()> {
+    let (unicode_character, image, image_mime_type) =
+        extract_emoji_representation(unicode_character, image);
     match (unicode_character, image) {
         (Some(_), None) => Ok(()),
-        (None, Some((mime_type, bytes))) => {
-            if !ALLOWED_EMOJI_IMAGE_MIME_TYPES.contains(&mime_type) {
+        (None, Some(bytes)) => {
+            if !ALLOWED_EMOJI_IMAGE_MIME_TYPES
+                .contains(&image_mime_type.as_deref().unwrap_or_default())
+            {
                 return Err(Error::InvalidEmojiImageMimeType);
             }
             if bytes.len() > MAX_EMOJI_IMAGE_SIZE {

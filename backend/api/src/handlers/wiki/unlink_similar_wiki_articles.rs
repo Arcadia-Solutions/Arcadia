@@ -4,7 +4,10 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::{user::UserPermission, wiki::SimilarWikiArticlesLink};
+use arcadia_storage::{
+    models::{user::UserPermission, wiki::SimilarWikiArticlesLink},
+    validation::Validate,
+};
 use serde_json::json;
 
 #[utoipa::path(
@@ -26,6 +29,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    link.validate()?;
+
     arc.pool
         .require_permission(
             user.sub,

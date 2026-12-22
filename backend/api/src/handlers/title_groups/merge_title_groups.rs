@@ -1,7 +1,7 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::models::user::UserPermission;
+use arcadia_storage::{models::user::UserPermission, validation::Validate};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
@@ -9,6 +9,15 @@ use utoipa::{IntoParams, ToSchema};
 pub struct MergeTitleGroupsQuery {
     pub source_title_group_id: i32,
     pub target_title_group_id: i32,
+}
+
+impl Validate for MergeTitleGroupsQuery {
+    fn validate(&self) -> Result<()> {
+        if self.source_title_group_id == self.target_title_group_id {
+            return Err(Error::CannotMergeTitleGroupIntoItself);
+        }
+        Ok(())
+    }
 }
 
 #[utoipa::path(
@@ -30,9 +39,7 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
-    if query.source_title_group_id == query.target_title_group_id {
-        return Err(Error::CannotMergeTitleGroupIntoItself);
-    }
+    query.validate()?;
 
     let source_title_group = arc
         .pool

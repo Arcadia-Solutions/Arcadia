@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use crate::{
     connection_pool::ConnectionPool,
     models::{
@@ -13,12 +11,13 @@ use crate::{
             UserEarnedBadgeWithDetails,
         },
     },
-    utils::{tag_expression::parse_tag_expression, validate_badge_criteria_shape},
+    utils::tag_expression::parse_tag_expression,
 };
 use arcadia_common::{
     error::{Error, Result},
     services::torrent_service::looks_like_url,
 };
+use serde::Deserialize;
 
 impl ConnectionPool {
     pub async fn create_user_badge_category(
@@ -112,16 +111,24 @@ impl ConnectionPool {
         Ok(categories)
     }
 
+    /// The advent calendar that the criteria of a badge refer to must exist. Criteria that can't be
+    /// parsed are ignored, the validation of the form already rejects them
+    async fn require_criteria_calendar(&self, criteria: Option<&serde_json::Value>) -> Result<()> {
+        if let Some(Ok(UserBadgeCriteria::AdventCalendarDoors { calendar_id, .. })) =
+            criteria.map(UserBadgeCriteria::deserialize)
+        {
+            self.find_advent_calendar(calendar_id).await?;
+        }
+        Ok(())
+    }
+
     pub async fn create_user_badge(
         &self,
         badge: &UserCreatedUserBadge,
         current_user_id: i32,
     ) -> Result<UserBadge> {
-        if let Some(UserBadgeCriteria::AdventCalendarDoors { calendar_id, .. }) =
-            validate_badge_criteria_shape(&badge.badge_type, badge.criteria.as_ref())?
-        {
-            self.find_advent_calendar(calendar_id).await?;
-        }
+        self.require_criteria_calendar(badge.criteria.as_ref())
+            .await?;
 
         let created = sqlx::query_as!(
             UserBadge,
@@ -159,11 +166,8 @@ impl ConnectionPool {
     }
 
     pub async fn update_user_badge(&self, edited: &EditedUserBadge) -> Result<UserBadge> {
-        if let Some(UserBadgeCriteria::AdventCalendarDoors { calendar_id, .. }) =
-            validate_badge_criteria_shape(&edited.badge_type, edited.criteria.as_ref())?
-        {
-            self.find_advent_calendar(calendar_id).await?;
-        }
+        self.require_criteria_calendar(edited.criteria.as_ref())
+            .await?;
 
         let updated = sqlx::query_as!(
             UserBadge,
@@ -206,10 +210,6 @@ impl ConnectionPool {
             .iter()
             .map(|entry| entry.sort_order)
             .collect();
-
-        if ids.iter().collect::<HashSet<_>>().len() != ids.len() {
-            return Err(Error::DuplicateUserBadgeInReorder);
-        }
 
         let mut tx = self.pool.begin().await?;
 

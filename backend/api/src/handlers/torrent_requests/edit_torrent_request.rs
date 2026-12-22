@@ -35,6 +35,7 @@ pub async fn exec(
     req: HttpRequest,
 ) -> Result<HttpResponse> {
     form.validate()?;
+
     let torrent_request = arc.pool.find_torrent_request(form.id).await?;
 
     if torrent_request.created_by_id != user.sub {

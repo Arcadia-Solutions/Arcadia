@@ -720,10 +720,6 @@ impl ConnectionPool {
         link: &SimilarTitleGroupsLink,
         current_user_id: i32,
     ) -> Result<()> {
-        if link.group_1 == link.group_2 {
-            return Err(Error::TitleGroupCannotBeLinkedToItself);
-        }
-
         let (group_1_id, group_2_id) = if link.group_1 < link.group_2 {
             (link.group_1, link.group_2)
         } else {

@@ -28,7 +28,11 @@ impl Validate for EditedForumThread {
 
 impl Validate for UserCreatedForumPoll {
     fn validate(&self) -> Result<()> {
-        require_not_blank(&self.question, Error::ForumPollQuestionEmpty)
+        require_not_blank(&self.question, Error::ForumPollQuestionEmpty)?;
+        if self.options.iter().all(|option| option.trim().is_empty()) {
+            return Err(Error::ForumPollOptionsInsufficient);
+        }
+        Ok(())
     }
 }
 

@@ -46,17 +46,6 @@ pub fn compute_torrent_info_hash(
     Ok(InfoHash::from_bytes(&info_normalized))
 }
 
-/// Longest mediainfo or rip log accepted, both are sent back with every torrent of a title group
-/// and a log is parsed while handling the request
-pub const MAX_TORRENT_TEXT_LENGTH: usize = 512 * 1024;
-
-pub fn check_torrent_text_length(field: &'static str, text: Option<&str>) -> Result<()> {
-    if text.is_some_and(|text| text.len() > MAX_TORRENT_TEXT_LENGTH) {
-        return Err(Error::TorrentTextTooLong(field, MAX_TORRENT_TEXT_LENGTH));
-    }
-    Ok(())
-}
-
 /// The rip logs of a torrent scored with the OPS rules, one log per disc
 pub struct ScoredRipLogs {
     pub texts: Vec<String>,
@@ -84,7 +73,6 @@ pub fn score_rip_logs<'a>(
     let mut checksum = LogChecksum::Valid;
     let mut deductions = Vec::new();
     for (index, text) in texts.iter().enumerate() {
-        check_torrent_text_length("log", Some(text))?;
         // cambia panics on some malformed logs (e.g. reversed slice bounds in the XLD parser)
         let response = std::panic::catch_unwind(|| {
             cambia_core::handler::parse_log_bytes(Vec::new(), text.as_bytes())

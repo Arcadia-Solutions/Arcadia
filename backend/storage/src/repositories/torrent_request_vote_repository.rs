@@ -15,14 +15,8 @@ impl ConnectionPool {
         user_id: i32,
         vote_currencies: &[TorrentRequestVoteCurrency],
     ) -> Result<TorrentRequestVote> {
-        let has_upload = vote_currencies.contains(&TorrentRequestVoteCurrency::Upload)
-            && torrent_request_vote.bounty_upload > 0;
         let has_bonus_points = vote_currencies.contains(&TorrentRequestVoteCurrency::BonusPoints)
             && torrent_request_vote.bounty_bonus_points > 0;
-
-        if !has_upload && !has_bonus_points {
-            return Err(Error::VoteBountyRequired);
-        }
 
         let mut tx = self.pool.begin().await?;
 

@@ -8,7 +8,10 @@ use crate::{
 use actix_multipart::form::{MultipartForm, bytes::Bytes, text::Text};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
-use arcadia_storage::models::{emoji::Emoji, user::UserPermission};
+use arcadia_storage::{
+    models::{emoji::Emoji, user::UserPermission},
+    validation::Validate,
+};
 use utoipa::ToSchema;
 
 #[derive(Debug, MultipartForm, ToSchema)]
@@ -21,6 +24,19 @@ pub struct EditedEmojiForm {
     pub unicode_character: Option<Text<String>>,
     #[schema(value_type = Option<String>, format = Binary, content_media_type = "application/octet-stream")]
     pub image: Option<Bytes>,
+}
+
+impl Validate for EditedEmojiForm {
+    fn validate(&self) -> Result<()> {
+        validate_emoji_name(&self.name)?;
+        let (unicode_character, image, _) =
+            extract_emoji_representation(self.unicode_character.as_ref(), self.image.as_ref());
+        // sending neither of them keeps the current representation
+        if unicode_character.is_none() && image.is_none() {
+            return Ok(());
+        }
+        validate_emoji_representation(self.unicode_character.as_ref(), self.image.as_ref())
+    }
 }
 
 #[utoipa::path(
@@ -42,23 +58,17 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::EditArcadiaSettings, req.path())
         .await?;
 
-    let name = validate_emoji_name(&form.name)?;
-
     let (unicode_character, image, image_mime_type) =
         extract_emoji_representation(form.unicode_character.as_ref(), form.image.as_ref());
 
-    // Sending neither of them keeps the current representation, so there is nothing to validate.
-    if unicode_character.is_some() || image.is_some() {
-        validate_emoji_representation(
-            unicode_character,
-            image.map(|bytes| (image_mime_type.as_deref().unwrap_or_default(), bytes)),
-        )?;
-    }
-
+    // trimmed so that a name only differing by surrounding whitespace collides with the unique index
+    let name = form.name.trim();
     let emoji = arc
         .pool
         .update_emoji(

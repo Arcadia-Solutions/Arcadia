@@ -4,9 +4,12 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::{
-    title_group_tag::{MergeTitleGroupTagsRequest, TitleGroupTag},
-    user::UserPermission,
+use arcadia_storage::{
+    models::{
+        title_group_tag::{MergeTitleGroupTagsRequest, TitleGroupTag},
+        user::UserPermission,
+    },
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -27,6 +30,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    request.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::ManageTitleGroupTags, req.path())
         .await?;

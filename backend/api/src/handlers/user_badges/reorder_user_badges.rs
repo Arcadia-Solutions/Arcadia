@@ -4,7 +4,10 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::{user::UserPermission, user_badge::ReorderUserBadges};
+use arcadia_storage::{
+    models::{user::UserPermission, user_badge::ReorderUserBadges},
+    validation::Validate,
+};
 
 #[utoipa::path(
     put,
@@ -22,6 +25,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    reorder.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::EditUserBadge, req.path())
         .await?;

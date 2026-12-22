@@ -8,10 +8,7 @@ use crate::{
     Tracker,
     announce::{
         error::{AnnounceError, Result},
-        models::{
-            announce::{Announce, AnnounceEvent},
-            warning::{AnnounceWarning, WarningCollection},
-        },
+        models::announce::{Announce, AnnounceEvent},
     },
     services::announce_service::{check_and_deduct_snatch_cost, is_torrent_client_allowed},
 };
@@ -264,7 +261,9 @@ async fn handle(
 
     let torrent_id = torrent_id_res?;
 
-    let mut warnings = WarningCollection::new();
+    // The response then has no peers and seeder/leecher counts of 0, without telling the user why:
+    // qBittorrent is known to send duplicate announces
+    let mut is_rate_limited = false;
 
     let now = Utc::now();
 
@@ -509,7 +508,7 @@ async fn handle(
                         downloaded_delta = ann.downloaded - old_peer.downloaded;
                     }
 
-                    // Warn user if peer last announced less than
+                    // Rate limit the peer if it last announced less than
                     // announce_min_enforced seconds ago and it's
                     // not their first completed event
                     if old_peer
@@ -523,7 +522,7 @@ async fn handle(
                             user_id,
                             torrent_id
                         );
-                        warnings.add(AnnounceWarning::RateLimitExceeded);
+                        is_rate_limited = true;
                     }
                 }
                 None => {
@@ -556,8 +555,8 @@ async fn handle(
         // Only provide peer list if
         // - it is not a stopped event,
         // - there exist leechers (we have to remember to update the torrent leecher count before this check)
-        // - there is no warning in the response
-        if ann.event != AnnounceEvent::Stopped && torrent.leechers > 0 && warnings.is_empty() {
+        // - the peer is not rate limited
+        if ann.event != AnnounceEvent::Stopped && torrent.leechers > 0 && !is_rate_limited {
             let mut peers: Vec<(&peer::Index, &Peer)> = Vec::with_capacity(std::cmp::min(
                 ann.numwant,
                 torrent.seeders as usize + torrent.leechers as usize,
@@ -610,12 +609,11 @@ async fn handle(
             82 // literal characters
             + 5 * 5 // numbers with estimated digit quantity for each
             + peers_ipv4.len() * 6 + 5 // bytes per ipv4 plus estimated length prefix
-            + peers_ipv6.len() * 18 + 5 // bytes per ipv6 plus estimated length prefix
-            + warnings.max_byte_length(), // max bytes per warning message plus separator
+            + peers_ipv6.len() * 18 + 5, // bytes per ipv6 plus estimated length prefix
         );
 
         response.extend(b"d8:completei");
-        if !warnings.is_empty() {
+        if is_rate_limited {
             response.extend(b"0")
         } else {
             response.extend(torrent.seeders.to_string().as_bytes());
@@ -623,7 +621,7 @@ async fn handle(
         response.extend(b"e10:downloadedi");
         response.extend(torrent.times_completed.to_string().as_bytes());
         response.extend(b"e10:incompletei");
-        if !warnings.is_empty() {
+        if is_rate_limited {
             response.extend(b"0");
         } else {
             response.extend(torrent.leechers.to_string().as_bytes());
@@ -649,13 +647,6 @@ async fn handle(
             response.extend(peers_ipv6.len().to_string().as_bytes());
             response.extend(b":");
             response.extend(peers_ipv6);
-        }
-
-        if let Some(warning_message) = warnings.into_message() {
-            response.extend(b"15:warning message");
-            response.extend(warning_message.len().to_string().as_bytes());
-            response.extend(b":");
-            response.extend(warning_message);
         }
 
         response.extend(b"e");

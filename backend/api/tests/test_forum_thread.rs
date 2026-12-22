@@ -12,6 +12,7 @@ use arcadia_storage::models::forum::{
     ForumSubCategoryHierarchy, ForumThread, ForumThreadEnriched, ForumThreadSortBy,
     ForumThreadSortDirection, UserCreatedForumPost, UserCreatedForumThread,
 };
+use arcadia_storage::models::user::UserPermission;
 use common::{TestUser, auth_header, create_test_app_and_login};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -1451,4 +1452,114 @@ async fn test_locked_forum_post_cannot_be_edited_by_its_author(pool: PgPool) {
     );
     let response = test::call_service(&service, request).await;
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
+}
+
+// ============================================================================
+// PIN AND RELATED THREADS TESTS
+// ============================================================================
+
+// thread 103 is hidden from the newbies by the access restrictions
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+    "with_test_forum_thread",
+    "with_test_forum_post",
+    "with_test_forum_access_restrictions"
+))]
+async fn test_pin_and_unpin_visible_threads_only(pool: PgPool) {
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    connection_pool
+        .update_user_permissions(100, &[UserPermission::PinForumThread])
+        .await
+        .unwrap();
+    let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
+
+    for (thread_id, pin, expected_status, pinned_threads) in [
+        (100, true, StatusCode::OK, vec![100, 102]),
+        (102, false, StatusCode::OK, vec![100]),
+        (103, true, StatusCode::NOT_FOUND, vec![100]),
+        (999, true, StatusCode::NOT_FOUND, vec![100]),
+    ] {
+        let request = authenticated_request(
+            Method::PUT,
+            "/api/forum/thread/pin",
+            &user.token,
+            Some(json!({ "thread_id": thread_id, "pin": pin })),
+        );
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), expected_status, "thread {thread_id}");
+        let pinned: Vec<i64> =
+            sqlx::query_scalar("SELECT id FROM forum_threads WHERE pinned ORDER BY id")
+                .fetch_all(&pool)
+                .await
+                .unwrap();
+        assert_eq!(pinned, pinned_threads, "thread {thread_id}");
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_series",
+    "with_test_artist",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+    "with_test_forum_thread",
+    "with_test_forum_post",
+    "with_test_forum_access_restrictions"
+))]
+async fn test_create_and_delete_related_threads(pool: PgPool) {
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    connection_pool
+        .update_user_permissions(100, &[UserPermission::ManageRelatedForumThread])
+        .await
+        .unwrap();
+    let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
+
+    for item_type in ["title_group", "series", "artist"] {
+        for (method, thread_id, expected_status, related_threads) in [
+            (Method::POST, 100, StatusCode::OK, vec![100]),
+            (Method::POST, 101, StatusCode::OK, vec![100, 101]),
+            // already related
+            (Method::POST, 100, StatusCode::OK, vec![100, 101]),
+            // hidden from the user
+            (Method::POST, 103, StatusCode::NOT_FOUND, vec![100, 101]),
+            (Method::DELETE, 100, StatusCode::OK, vec![101]),
+            (Method::DELETE, 100, StatusCode::NOT_FOUND, vec![101]),
+        ] {
+            let case = format!("{method} thread {thread_id} of the {item_type}");
+            let request = if method == Method::POST {
+                authenticated_request(
+                    method,
+                    "/api/related-forum-threads",
+                    &user.token,
+                    Some(json!({
+                        "item_type": item_type, "item_id": 1, "forum_thread_id": thread_id
+                    })),
+                )
+            } else {
+                let uri = format!(
+                    "/api/related-forum-threads?item_type={item_type}&item_id=1&forum_thread_id={thread_id}"
+                );
+                authenticated_request(method, &uri, &user.token, None)
+            };
+            let response = test::call_service(&service, request).await;
+            assert_eq!(response.status(), expected_status, "{case}");
+
+            let related: Vec<(i64, i32)> = sqlx::query_as(
+                "SELECT forum_thread_id, created_by_id FROM (
+                     SELECT 'title_group' AS item_type, title_group_id AS item_id, * FROM title_group_related_threads
+                     UNION ALL SELECT 'series', series_id, * FROM series_related_threads
+                     UNION ALL SELECT 'artist', artist_id, * FROM artist_related_threads
+                 ) related WHERE item_type = $1 AND item_id = 1 ORDER BY forum_thread_id",
+            )
+            .bind(item_type)
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+            let expected: Vec<(i64, i32)> = related_threads.iter().map(|id| (*id, 100)).collect();
+            assert_eq!(related, expected, "{case}");
+        }
+    }
 }

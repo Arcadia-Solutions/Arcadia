@@ -48,6 +48,7 @@ mod test_http_proxy;
 mod test_image_host;
 mod test_invitations;
 mod test_irc_auth;
+mod test_maintenance_tools;
 mod test_mass_conversation;
 mod test_mentions;
 mod test_migrations;

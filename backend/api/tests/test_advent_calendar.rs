@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use actix_web::{
-    http::StatusCode,
+    http::{Method, StatusCode},
     test::{self, call_service},
 };
 use arcadia_storage::{
@@ -20,10 +20,12 @@ use arcadia_storage::{
     },
 };
 use chrono::{DateTime, Duration, Utc};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 
 use crate::common::{
-    TestUser, auth_header, call_and_read_body_json_with_status, create_test_app_and_login, login_as,
+    TestUser, auth_header, authenticated_request, call_and_read_body_json_with_status,
+    create_test_app_and_login, login_as,
 };
 
 const STANDARD_USER_ID: i32 = 100;
@@ -694,4 +696,70 @@ async fn test_door_stats_lists_openers(pool: PgPool) {
     )
     .await;
     assert_eq!(not_found.status(), StatusCode::NOT_FOUND);
+}
+
+// calendar 900 has two doors of a day, opened by users 100 and 101
+#[sqlx::test(fixtures("with_test_users", "with_test_advent_calendar_badge"))]
+async fn test_list_then_delete_advent_calendars(pool: PgPool) {
+    sqlx::raw_sql(
+        "UPDATE advent_calendars SET starts_at = '2025-12-01T00:00:00Z' WHERE id = 900;
+         INSERT INTO advent_calendars (id, created_by_id, name, starts_at, button_text, published)
+         VALUES (901, 1, 'without doors', '2026-12-01T00:00:00Z', 'Open', TRUE),
+                (902, 1, 'oldest', '2024-12-01T00:00:00Z', 'Open', FALSE);
+         INSERT INTO advent_calendar_doors (id, calendar_id, position, name, duration_minutes)
+         VALUES (902, 902, 0, 'Day 1', 60);
+         INSERT INTO advent_calendar_door_openings
+             (user_id, door_id, upload, download_removed, freeleech_tokens, invitations, bonus_points)
+         VALUES (100, 902, 0, 0, 0, 0, 0);",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    let (service, user) =
+        create_test_app_and_login(connection_pool, TestUser::ManageAdventCalendars).await;
+
+    let request = authenticated_request(Method::GET, "/api/advent-calendars", &user.token, None);
+    let calendars: Value =
+        call_and_read_body_json_with_status(&service, request, StatusCode::OK).await;
+    assert_eq!(
+        calendars,
+        json!([
+            {
+                "id": 901, "name": "without doors", "starts_at": "2026-12-01T00:00:00Z",
+                "published": true, "door_count": 0, "total_duration_minutes": 0
+            },
+            {
+                "id": 900, "name": "badge_calendar", "starts_at": "2025-12-01T00:00:00Z",
+                "published": false, "door_count": 2, "total_duration_minutes": 2880
+            },
+            {
+                "id": 902, "name": "oldest", "starts_at": "2024-12-01T00:00:00Z",
+                "published": false, "door_count": 1, "total_duration_minutes": 60
+            },
+        ])
+    );
+
+    for expected_status in [StatusCode::OK, StatusCode::NOT_FOUND] {
+        let uri = "/api/advent-calendars/900";
+        let request = authenticated_request(Method::DELETE, uri, &user.token, None);
+        assert_eq!(
+            call_service(&service, request).await.status(),
+            expected_status
+        );
+        for (query, remaining_ids) in [
+            (
+                "SELECT id FROM advent_calendars ORDER BY id",
+                vec![901, 902],
+            ),
+            ("SELECT id FROM advent_calendar_doors", vec![902]),
+            (
+                "SELECT door_id FROM advent_calendar_door_openings",
+                vec![902],
+            ),
+        ] {
+            let ids: Vec<i32> = sqlx::query_scalar(query).fetch_all(&pool).await.unwrap();
+            assert_eq!(ids, remaining_ids, "{query}");
+        }
+    }
 }

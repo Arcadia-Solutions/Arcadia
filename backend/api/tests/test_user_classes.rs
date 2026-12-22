@@ -277,6 +277,79 @@ async fn test_can_delete_user_class_with_migration(pool: PgPool) {
     assert_eq!(resp.status(), StatusCode::OK);
 }
 
+// newbie <- member <- elite, test_class and empty_class are on their own
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_user_classes",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+    "with_test_forum_access_restrictions"
+))]
+async fn test_deleting_a_class_moves_everything_using_it(pool: PgPool) {
+    sqlx::raw_sql(
+        "UPDATE users SET class_name = 'member' WHERE id IN (100, 101);
+         UPDATE users SET class_name = 'elite' WHERE id = 102;
+         UPDATE forum_categories SET minimum_user_class_name = 'member' WHERE id = 100;
+         UPDATE forum_sub_categories SET minimum_user_class_name = 'elite' WHERE id = 100;",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    // the class of each user, the previous class of each class, and the minimum classes of the forum
+    let state = async || -> Vec<(String, Option<String>)> {
+        sqlx::query_as(
+            "SELECT 'user ' || id, class_name FROM users WHERE id BETWEEN 100 AND 103
+             UNION ALL SELECT 'class ' || name, previous_user_class FROM user_classes
+             UNION ALL SELECT 'category ' || id, minimum_user_class_name
+                 FROM forum_categories WHERE id = 100
+             UNION ALL SELECT 'sub category ' || id, minimum_user_class_name
+                 FROM forum_sub_categories WHERE id >= 100
+             ORDER BY 1",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap()
+    };
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    let (service, user) =
+        create_test_app_and_login(connection_pool, TestUser::DeleteUserClass).await;
+    let delete_class = |name: &str, target: &str| {
+        test::TestRequest::delete()
+            .insert_header(auth_header(&user.token))
+            .uri(&format!("/api/user-classes/{name}"))
+            .set_json(DeleteUserClass {
+                target_class_name: target.into(),
+            })
+            .to_request()
+    };
+
+    // refused: the class moving its users to itself, and the class given on signup
+    let state_before = state().await;
+    for (name, target) in [("member", "member"), ("newbie", "member")] {
+        let response = test::call_service(&service, delete_class(name, target)).await;
+        assert!(!response.status().is_success(), "{name}");
+        assert_eq!(state().await, state_before, "{name}");
+    }
+
+    let response = test::call_service(&service, delete_class("member", "empty_class")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let expected = [
+        ("category 100", Some("empty_class")),
+        ("class elite", Some("newbie")),
+        ("class empty_class", None),
+        ("class newbie", None),
+        ("class test_class", None),
+        ("sub category 100", Some("elite")),
+        ("sub category 101", Some("empty_class")),
+        ("user 100", Some("empty_class")),
+        ("user 101", Some("empty_class")),
+        ("user 102", Some("elite")),
+        ("user 103", Some("newbie")),
+    ]
+    .map(|(item, class)| (item.to_owned(), class.map(str::to_owned)));
+    assert_eq!(state().await, expected);
+}
+
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]
 async fn test_delete_with_nonexistent_target_class(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));

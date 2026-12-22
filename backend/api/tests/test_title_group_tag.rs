@@ -1,7 +1,7 @@
 use crate::common;
 
 use crate::common::TestUser;
-use actix_web::http::StatusCode;
+use actix_web::http::{Method, StatusCode};
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::common::PaginatedResults;
@@ -9,7 +9,9 @@ use arcadia_storage::models::title_group_tag::{
     DeleteTitleGroupTagRequest, TitleGroupAppliedTag, TitleGroupTag, TitleGroupTagEnriched,
     TitleGroupTagLite,
 };
-use common::{auth_header, create_test_app_and_login};
+use arcadia_storage::models::user::UserPermission;
+use common::{auth_header, authenticated_request, create_test_app_and_login};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -382,5 +384,121 @@ async fn test_search_title_group_applied_tags_excluding_title_group_creator(pool
             results.results[0].user_applied_tags_amount,
             expected_user_applied_tags_amount
         );
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_title_group_tag",
+    "with_test_title_group_tag_applied",
+    "with_test_title_group_tag_synonyms"
+))]
+async fn test_edit_tag_renames_it_and_logs_the_changes(pool: PgPool) {
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    connection_pool
+        .update_user_permissions(100, &[UserPermission::EditTitleGroupTag])
+        .await
+        .unwrap();
+    let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
+    let edit_tag = |id: i32, name: &str| {
+        let edited_tag = json!({ "id": id, "name": name, "synonyms": ["kung.fu"] });
+        authenticated_request(
+            Method::PUT,
+            "/api/title-group-tags",
+            &user.token,
+            Some(edited_tag),
+        )
+    };
+
+    for (name, stored_name) in [
+        ("martial.arts", "martial.arts"),
+        (" Martial-Arts  Film ", "martial.arts.film"),
+    ] {
+        let request = edit_tag(1, name);
+        let tag: TitleGroupTag = common::call_and_read_body_json(&service, request).await;
+        assert_eq!(tag.id, 1);
+        assert_eq!(tag.name, stored_name);
+        assert_eq!(tag.synonyms, ["kung.fu"]);
+    }
+
+    // tag 11 is deleted
+    for unknown_id in [11, 999] {
+        let response = test::call_service(&service, edit_tag(unknown_id, "unknown")).await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    let tags: Vec<(i32, String, Vec<String>)> =
+        sqlx::query_as("SELECT id, name, synonyms FROM title_group_tags ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        tags,
+        [
+            (1, "martial.arts.film".into(), vec!["kung.fu".into()]),
+            (
+                10,
+                "science.fiction".into(),
+                vec!["scifi".into(), "sci.fi".into()]
+            ),
+            (11, "blu.ray".into(), vec![]),
+        ]
+    );
+    let logs: Vec<(String, i64, i32, Value)> = sqlx::query_as(
+        "SELECT item_type, item_id, edited_by_id, edits FROM user_edit_change_logs ORDER BY id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(logs.len(), 2);
+    let edits = json!({
+        "name": { "old": "action", "new": "martial.arts" },
+        "synonyms": { "old": [], "new": ["kung.fu"] }
+    });
+    assert_eq!(logs[0], ("title_group_tag".to_owned(), 1, 100, edits));
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_title_group_tag",
+    "with_test_title_group_tag_applied",
+    "with_test_title_group_tag_synonyms"
+))]
+async fn test_remove_tag_only_from_the_given_title_group(pool: PgPool) {
+    sqlx::query(
+        "INSERT INTO title_group_applied_tags (title_group_id, tag_id, created_by_id)
+         VALUES (1, 10, 100), (2, 1, 100)",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
+
+    for (tag_name, expected_status, remaining_tags) in [
+        (
+            "unknown",
+            StatusCode::NOT_FOUND,
+            vec![(1, 1), (1, 10), (2, 1)],
+        ),
+        ("Action", StatusCode::OK, vec![(1, 10), (2, 1)]),
+    ] {
+        let request = authenticated_request(
+            Method::DELETE,
+            "/api/title-group-tags/remove",
+            &user.token,
+            Some(json!({ "title_group_id": 1, "tag_name": tag_name })),
+        );
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), expected_status, "{tag_name}");
+        let applied_tags: Vec<(i32, i32)> = sqlx::query_as(
+            "SELECT title_group_id, tag_id FROM title_group_applied_tags ORDER BY 1, 2",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(applied_tags, remaining_tags, "{tag_name}");
     }
 }

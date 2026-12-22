@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use actix_web::{
-    http::StatusCode,
+    http::{Method, StatusCode},
     test::{self, call_service},
 };
 use arcadia_storage::{
@@ -9,12 +9,15 @@ use arcadia_storage::{
     models::{
         series::{EditedSeries, Series},
         title_group::TitleGroupAndAssociatedData,
+        user::UserPermission,
     },
 };
+use serde_json::json;
 use sqlx::PgPool;
 
 use crate::common::{
-    TestUser, auth_header, call_and_read_body_json_with_status, create_test_app_and_login,
+    TestUser, auth_header, authenticated_request, call_and_read_body_json_with_status,
+    create_test_app_and_login,
 };
 
 #[sqlx::test(fixtures("with_test_users", "with_test_series"))]
@@ -156,4 +159,63 @@ async fn test_remove_title_group_from_series_with_permission(pool: PgPool) {
     // Verify the title group is no longer assigned to the series
     let title_group = pool.find_title_group(1).await.unwrap();
     assert_eq!(title_group.series_id, None);
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_series", "with_test_title_group"))]
+async fn test_create_then_delete_series(pool: PgPool) {
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    connection_pool
+        .update_user_permissions(100, &[UserPermission::DeleteSeries])
+        .await
+        .unwrap();
+    let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
+    sqlx::query("SELECT setval('series_id_seq', 1)")
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let payload = json!({
+        "name": "New Series",
+        "description": "A new series",
+        "covers": ["https://example.com/new-cover.jpg"],
+        "banners": ["https://example.com/new-banner.jpg"],
+        "tags": ["new"]
+    });
+    let request = authenticated_request(
+        Method::POST,
+        "/api/series",
+        &user.token,
+        Some(payload.clone()),
+    );
+    let series: Series =
+        call_and_read_body_json_with_status(&service, request, StatusCode::CREATED).await;
+    assert_eq!(series.id, 2);
+    assert_eq!(series.created_by_id, 100);
+    let created = json!(series);
+    for (field, value) in payload.as_object().unwrap() {
+        assert_eq!(&created[field], value, "{field}");
+    }
+
+    sqlx::query("UPDATE title_groups SET series_id = id")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let request = authenticated_request(Method::DELETE, "/api/series?id=2", &user.token, None);
+    assert_eq!(
+        call_service(&service, request).await.status(),
+        StatusCode::OK
+    );
+
+    // its title groups are kept, out of any series
+    let remaining_series: Vec<i64> = sqlx::query_scalar("SELECT id FROM series")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(remaining_series, [1]);
+    let title_groups: Vec<(i32, Option<i64>)> =
+        sqlx::query_as("SELECT id, series_id FROM title_groups ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(title_groups, [(1, Some(1)), (2, None)]);
 }

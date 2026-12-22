@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hit_and_runs SET read_status = TRUE WHERE user_id = $1 AND torrent_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "565a1df68b90650063a5f24764ba24a402b9b9975d48397d59250c8821f72e1a"
+}

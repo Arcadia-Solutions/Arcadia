@@ -1,0 +1,269 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH matching AS (\n                SELECT tg.id, ROW_NUMBER() OVER (ORDER BY\n                    CASE WHEN $1 = 'title_group_original_release_date' AND $6 = 'asc' THEN tg.original_release_date END ASC NULLS LAST,\n                    CASE WHEN $1 = 'title_group_original_release_date' AND $6 = 'desc' THEN tg.original_release_date END DESC NULLS LAST,\n                    CASE WHEN $1 = 'torrent_size' AND $6 = 'asc' THEN MIN(t.size) END ASC,\n                    CASE WHEN $1 = 'torrent_size' AND $6 = 'desc' THEN MAX(t.size) END DESC,\n                    CASE WHEN $1 = 'torrent_created_at' AND $6 = 'asc' THEN MIN(t.created_at) END ASC,\n                    CASE WHEN $1 = 'torrent_created_at' AND $6 = 'desc' THEN MAX(t.created_at) END DESC,\n                    CASE WHEN $1 = 'torrent_seeders' AND $6 = 'asc' THEN MIN(t.seeders) END ASC,\n                    CASE WHEN $1 = 'torrent_seeders' AND $6 = 'desc' THEN MAX(t.seeders) END DESC,\n                    CASE WHEN $1 = 'torrent_leechers' AND $6 = 'asc' THEN MIN(t.leechers) END ASC,\n                    CASE WHEN $1 = 'torrent_leechers' AND $6 = 'desc' THEN MAX(t.leechers) END DESC,\n                    CASE WHEN $1 = 'torrent_snatched' AND $6 = 'asc' THEN MIN(t.times_completed) END ASC,\n                    CASE WHEN $1 = 'torrent_snatched' AND $6 = 'desc' THEN MAX(t.times_completed) END DESC,\n                    CASE WHEN $1 = 'torrent_bonus_points_snatch_cost' AND $6 = 'asc' THEN MIN(t.bonus_points_snatch_cost) END ASC NULLS LAST,\n                    CASE WHEN $1 = 'torrent_bonus_points_snatch_cost' AND $6 = 'desc' THEN MAX(t.bonus_points_snatch_cost) END DESC NULLS LAST,\n                    CASE WHEN $1 = 'torrent_snatched_at' AND $6 = 'asc' THEN\n                        MIN((SELECT ta.completed_at FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20))\n                    END ASC NULLS LAST,\n                    CASE WHEN $1 = 'torrent_snatched_at' AND $6 = 'desc' THEN\n                        MAX((SELECT ta.completed_at FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20))\n                    END DESC NULLS LAST,\n                    CASE WHEN $1 = 'title_group_user_rating_average' AND $6 = 'asc' THEN tg.user_rating_average END ASC NULLS LAST,\n                    CASE WHEN $1 = 'title_group_user_rating_average' AND $6 = 'desc' THEN tg.user_rating_average END DESC NULLS LAST,\n                    CASE WHEN $1 = 'title_group_user_rating_count' AND $6 = 'asc' THEN tg.user_rating_count END ASC NULLS LAST,\n                    CASE WHEN $1 = 'title_group_user_rating_count' AND $6 = 'desc' THEN tg.user_rating_count END DESC NULLS LAST,\n                    CASE WHEN $6 = 'asc' THEN public_rating.value END ASC NULLS LAST,\n                    CASE WHEN $6 = 'desc' THEN public_rating.value END DESC NULLS LAST,\n                    tg.original_release_date ASC,\n                    tg.name ASC,\n                    tg.id ASC\n                ) AS position\n                FROM title_groups tg\n                LEFT JOIN series s ON s.id = tg.series_id\n                LEFT JOIN edition_groups eg ON eg.title_group_id = tg.id\n                LEFT JOIN torrents t ON t.edition_group_id = eg.id AND t.deleted_at IS NULL\n                LEFT JOIN LATERAL (\n                    SELECT CASE WHEN $1 = 'title_group_public_rating' THEN MAX(r.rating) ELSE MAX(r.votes)::DOUBLE PRECISION END AS value\n                    FROM public_ratings r, substring(r.external_link FROM '^[a-zA-Z]+://([^/:?#]+)') host\n                    WHERE r.external_link = ANY(tg.external_links) AND (host = $25 OR host LIKE '%.' || $25)\n                ) public_rating ON $1 IN ('title_group_public_rating', 'title_group_public_rating_votes')\n                WHERE ($4::BOOLEAN IS NULL OR t.staff_checked = $4)\n                AND ($5::BOOLEAN IS NULL OR EXISTS (SELECT 1 FROM torrent_reports tr WHERE tr.reported_torrent_id = t.id) = $5)\n                AND ($24::BOOLEAN IS NULL OR (NULLIF(t.trumpable, '') IS NOT NULL) = $24)\n                AND (\n                    $7::INT IS NULL OR\n                    (t.created_by_id = $7 AND (t.created_by_id = $8 OR $23::BOOLEAN OR NOT t.uploaded_as_anonymous))\n                )\n                AND ($9::BIGINT IS NULL OR EXISTS (SELECT 1 FROM affiliated_artists aa WHERE aa.title_group_id = tg.id AND aa.artist_id = $9))\n                AND (\n                    $10::TEXT IS NULL OR\n                    tg.name ILIKE '%' || $10 || '%' ESCAPE '\\' OR\n                    s.name ILIKE '%' || $10 || '%' ESCAPE '\\' OR\n                    EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $10 || '%')\n                )\n                AND ($11::TEXT IS NULL OR EXISTS (SELECT 1 FROM unnest(tg.external_links) link WHERE rtrim(link, '/') = $11))\n                AND ($12::BOOLEAN IS TRUE OR t.id IS NOT NULL)\n                AND ($13::BIGINT IS NULL OR tg.series_id = $13)\n                AND ($14::INT IS NULL OR EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tg.id AND ce.collage_id = $14))\n                AND (CARDINALITY($15::content_type_enum[]) = 0 OR tg.content_type = ANY($15))\n                AND (CARDINALITY($16::title_group_category_enum[]) = 0 OR tg.category = ANY($16))\n                AND (CARDINALITY($17::source_enum[]) = 0 OR eg.source = ANY($17))\n                AND (CARDINALITY($26::book_format_enum[]) = 0 OR eg.book_format = ANY($26))\n                AND ($27::TEXT IS NULL OR eg.isbn_13 = $27)\n                AND ($28::TEXT IS NULL OR eg.name ILIKE '%' || $28 || '%' ESCAPE '\\')\n                AND (CARDINALITY($18::video_resolution_enum[]) = 0 OR t.video_resolution = ANY($18))\n                AND (CARDINALITY($19::language_enum[]) = 0 OR t.languages && $19)\n                AND ($20::INT IS NULL OR EXISTS (\n                    SELECT 1 FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20 AND ta.completed_at IS NOT NULL\n                ))\n                AND ($29::INT IS NULL OR EXISTS (\n                    SELECT 1 FROM hit_and_runs har\n                    JOIN arcadia_settings settings ON settings.seed_time_requirement_hours IS NOT NULL\n                    WHERE har.torrent_id = t.id AND har.user_id = $29\n                    AND har.confirmed_at IS NOT NULL\n                ))\n                AND (\n                    $21::JSONB IS NULL OR\n                    EXISTS (\n                        SELECT 1\n                        FROM jsonb_array_elements($21) AS clause, (\n                            SELECT ARRAY(\n                                SELECT tag.name FROM title_group_applied_tags tat\n                                JOIN title_group_tags tag ON tag.id = tat.tag_id\n                                WHERE tat.title_group_id = tg.id AND tag.deleted_at IS NULL\n                            ) AS names\n                        ) title_group_tag_names\n                        WHERE COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'include'))::varchar[], '{}') <@ title_group_tag_names.names\n                        AND NOT title_group_tag_names.names && COALESCE(ARRAY(SELECT jsonb_array_elements_text(clause->'exclude'))::varchar[], '{}')\n                    )\n                )\n                AND ($22::BIGINT IS NULL OR EXISTS (SELECT 1 FROM title_group_bookmarks tgb WHERE tgb.title_group_id = tg.id AND tgb.user_id = $22))\n                GROUP BY tg.id, public_rating.value\n            )\n            SELECT\n                (SELECT COUNT(*) FROM matching) AS \"total!\",\n                ARRAY(SELECT id FROM matching WHERE position > $3 ORDER BY position LIMIT $2) AS \"ids!\"\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "ids!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Int8",
+        "Bool",
+        "Bool",
+        "Text",
+        "Int4",
+        "Int4",
+        "Int8",
+        "Text",
+        "Text",
+        "Bool",
+        "Int8",
+        "Int4",
+        {
+          "Custom": {
+            "name": "content_type_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "content_type_enum",
+                  "kind": {
+                    "Enum": [
+                      "movie",
+                      "video",
+                      "tv_show",
+                      "music",
+                      "podcast",
+                      "software",
+                      "book",
+                      "live_performance",
+                      "collection"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "title_group_category_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "title_group_category_enum",
+                  "kind": {
+                    "Enum": [
+                      "Ep",
+                      "Album",
+                      "Single",
+                      "Soundtrack",
+                      "Anthology",
+                      "Compilation",
+                      "Remix",
+                      "Bootleg",
+                      "Mixtape",
+                      "ConcertRecording",
+                      "DjMix",
+                      "FeatureFilm",
+                      "ShortFilm",
+                      "Game",
+                      "Program",
+                      "Illustrated",
+                      "Periodical",
+                      "Book",
+                      "Article",
+                      "Manual",
+                      "Other"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "source_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "source_enum",
+                  "kind": {
+                    "Enum": [
+                      "CD",
+                      "Vinyl",
+                      "Web",
+                      "Soundboard",
+                      "SACD",
+                      "DAT",
+                      "Cassette",
+                      "Blu-Ray",
+                      "LaserDisc",
+                      "DVD",
+                      "HD-DVD",
+                      "HDTV",
+                      "PDTV",
+                      "TV",
+                      "VHS",
+                      "Mixed",
+                      "Physical Book",
+                      "Unknown"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "video_resolution_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "video_resolution_enum",
+                  "kind": {
+                    "Enum": [
+                      "Other",
+                      "NTSC",
+                      "PAL",
+                      "360p",
+                      "480p",
+                      "480i",
+                      "576p",
+                      "576i",
+                      "720p",
+                      "1080p",
+                      "1080i",
+                      "1440p",
+                      "2160p",
+                      "4320p"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "language_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "language_enum",
+                  "kind": {
+                    "Enum": [
+                      "Albanian",
+                      "Arabic",
+                      "Belarusian",
+                      "Bengali",
+                      "Bosnian",
+                      "Bulgarian",
+                      "Cantonese",
+                      "Catalan",
+                      "Chinese",
+                      "Chinese Simplified",
+                      "Chinese Traditional",
+                      "Croatian",
+                      "Czech",
+                      "Danish",
+                      "Dutch",
+                      "English",
+                      "Estonian",
+                      "Finnish",
+                      "French",
+                      "German",
+                      "Greek",
+                      "Hebrew",
+                      "Hindi",
+                      "Hungarian",
+                      "Icelandic",
+                      "Indonesian",
+                      "Italian",
+                      "Japanese",
+                      "Kannada",
+                      "Korean",
+                      "Latvian",
+                      "Lithuanian",
+                      "Macedonian",
+                      "Malay",
+                      "Malayalam",
+                      "Mandarin",
+                      "Nepali",
+                      "Norwegian",
+                      "Persian",
+                      "Polish",
+                      "Portuguese",
+                      "Romanian",
+                      "Russian",
+                      "Serbian",
+                      "Slovak",
+                      "Slovenian",
+                      "Spanish",
+                      "Swedish",
+                      "Tamil",
+                      "Tagalog",
+                      "Telugu",
+                      "Thai",
+                      "Turkish",
+                      "Ukrainian",
+                      "Vietnamese",
+                      "Wolof",
+                      "Other"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Int4",
+        "Jsonb",
+        "Int8",
+        "Bool",
+        "Bool",
+        "Text",
+        {
+          "Custom": {
+            "name": "book_format_enum[]",
+            "kind": {
+              "Array": {
+                "Custom": {
+                  "name": "book_format_enum",
+                  "kind": {
+                    "Enum": [
+                      "ebook",
+                      "audiobook"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "f83949c43e25d55525de1bf41c36d13c460e90e45b764bb472bc8be18b47a1c4"
+}

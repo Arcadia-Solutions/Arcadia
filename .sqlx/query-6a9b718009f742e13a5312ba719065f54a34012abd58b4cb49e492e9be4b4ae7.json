@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE hit_and_runs\n            SET confirmed_at = NOW(), read_status = FALSE\n            WHERE confirmed_at IS NULL\n              AND created_at <= NOW() - make_interval(hours => $1)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a9b718009f742e13a5312ba719065f54a34012abd58b4cb49e492e9be4b4ae7"
+}

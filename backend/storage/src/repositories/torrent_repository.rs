@@ -945,6 +945,12 @@ impl ConnectionPool {
                 AND ($20::INT IS NULL OR EXISTS (
                     SELECT 1 FROM torrent_activities ta WHERE ta.torrent_id = t.id AND ta.user_id = $20 AND ta.completed_at IS NOT NULL
                 ))
+                AND ($29::INT IS NULL OR EXISTS (
+                    SELECT 1 FROM hit_and_runs har
+                    JOIN arcadia_settings settings ON settings.seed_time_requirement_hours IS NOT NULL
+                    WHERE har.torrent_id = t.id AND har.user_id = $29
+                    AND har.confirmed_at IS NOT NULL
+                ))
                 AND (
                     $21::JSONB IS NULL OR
                     EXISTS (
@@ -994,7 +1000,8 @@ impl ConnectionPool {
             form.order_by_public_rating_domain,
             form.edition_group_book_format.as_slice() as &[BookFormat],
             form.isbn_13_filter(),
-            form.edition_group_name_filter()
+            form.edition_group_name_filter(),
+            form.torrent_hit_and_run_by_id
         )
         .fetch_one(&self.pool)
         .await
@@ -1158,6 +1165,7 @@ impl ConnectionPool {
             torrent_snatched_by_id: None,
             torrent_created_by_username: None,
             torrent_snatched_by_username: None,
+            torrent_hit_and_run_by_id: None,
             page: 1,
             page_size: limit,
             order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,
@@ -1344,6 +1352,11 @@ impl ConnectionPool {
                     AND ta.grabbed_at IS NOT NULL
                 )
             )
+            AND ($11::INT IS NULL OR EXISTS (
+                SELECT 1 FROM hit_and_runs har
+                WHERE har.torrent_id = tar.id AND har.user_id = $11
+                AND har.confirmed_at IS NOT NULL
+            ))
 
             ORDER BY size DESC
             "#,
@@ -1356,7 +1369,8 @@ impl ConnectionPool {
             form.torrent_language.as_slice() as &[Language],
             form.torrent_snatched_by_id,
             can_see_anonymous_uploads,
-            form.torrent_trumpable
+            form.torrent_trumpable,
+            form.torrent_hit_and_run_by_id
         )
         .fetch_all(&self.pool)
         .await?;

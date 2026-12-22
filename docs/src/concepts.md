@@ -60,6 +60,17 @@ Every user belongs to a user class. Classes are chained: each one may name the c
 
 The previous classes also matter for the [forum access restrictions](#restricting-access-to-parts-of-the-forum): a user "reaches" a class when they are in it or in a class promoted from it.
 
+## Hit and runs
+
+A user gets a "hit and run" when they stop seeding a torrent they snatched or uploaded before having seeded it long enough. They are disabled by default, and enabled by setting a seed time requirement in the arcadia settings:
+
+1. When the user has not seeded the torrent for a while (24 hours for example, so that a client can be disconnected for some time), they are notified of a **pending** hit and run. Seeding the torrent again cancels it.
+2. If they still have not seeded it some time after that notification (72 hours for example), the hit and run is **confirmed**. It is then permanent: it keeps counting on their profile, even if they seed the torrent again.
+
+Hit and runs of deleted torrents are ignored. The site settings can also define an amount of confirmed hit and runs at which users are automatically warned for some days, and sent a PM. Each hit and run only counts towards one warning, so a user is warned again when they get that many new ones.
+
+Users see their own hit and runs, the ones of other users are only visible with the `view_foreign_hit_and_runs` permission. They are updated by a periodic task (`hit_and_runs_update_seconds` in `config.yml`). When the requirement is set on an existing site, the torrents snatched before that are also taken into account. Removing the requirement hides all the hit and runs without deleting them, they are visible again once it is set back.
+
 ## Upload/download factors
 
 The upload and download factors change how much of what users really upload and download is counted in their stats (and so in their ratio). They are percentages:

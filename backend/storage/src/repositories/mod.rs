@@ -13,6 +13,7 @@ pub mod forum_access_repository;
 pub mod forum_repository;
 pub mod forum_stats_repository;
 pub mod gift_repository;
+pub mod hit_and_run_repository;
 pub mod invitation_repository;
 pub mod maintenance_repository;
 pub mod master_group_repository;

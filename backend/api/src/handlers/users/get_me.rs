@@ -44,6 +44,7 @@ pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
         torrent_snatched_by_id: None,
         torrent_created_by_username: None,
         torrent_snatched_by_username: None,
+        torrent_hit_and_run_by_id: None,
         page: 1,
         page_size: 5,
         order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,
@@ -71,6 +72,8 @@ pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
         .find_user_earned_badges(current_user.id, Some(super::PROFILE_EARNED_BADGES_AMOUNT))
         .await?;
 
+    let hit_and_runs = arc.pool.count_hit_and_runs(current_user.id).await?;
+
     Ok(HttpResponse::Ok().json(Profile {
         user: current_user,
         torrent_clients,
@@ -78,5 +81,6 @@ pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
         last_five_uploaded_torrents: uploaded_torrents.results,
         last_five_snatched_torrents: snatched_torrents.results,
         earned_badges,
+        hit_and_runs,
     }))
 }

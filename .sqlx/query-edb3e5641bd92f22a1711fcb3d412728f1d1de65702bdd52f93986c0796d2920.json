@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE hit_and_runs SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "edb3e5641bd92f22a1711fcb3d412728f1d1de65702bdd52f93986c0796d2920"
+}

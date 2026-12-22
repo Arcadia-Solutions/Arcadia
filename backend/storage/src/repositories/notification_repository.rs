@@ -4,8 +4,8 @@ use crate::{
         notification::{
             NotificationAnnounceError, NotificationArtistTitleGroup, NotificationCollage,
             NotificationCounts, NotificationForumSubCategoryThread, NotificationForumThreadPost,
-            NotificationKind, NotificationMention, NotificationReseedRequest,
-            NotificationStaffPmMessage, NotificationTitleGroupComment,
+            NotificationHitAndRun, NotificationKind, NotificationMention,
+            NotificationReseedRequest, NotificationStaffPmMessage, NotificationTitleGroupComment,
             NotificationTitleGroupTorrent, NotificationTorrentDeletion,
             NotificationTorrentRequestComment, Notifications,
         },
@@ -361,7 +361,45 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotGetUnreadNotifications)?;
 
+        let hit_and_runs = sqlx::query_as!(
+            NotificationHitAndRun,
+            r#"
+            SELECT
+                har.torrent_id,
+                eg.title_group_id,
+                tg.name AS title_group_name,
+                har.confirmed_at IS NOT NULL AS "confirmed!",
+                COALESCE(
+                    har.confirmed_at,
+                    har.created_at + make_interval(hours => settings.hit_and_run_confirmation_after_hours)
+                ) AS "confirmation_at!",
+                GREATEST(
+                    settings.seed_time_requirement_hours::BIGINT * 3600 - COALESCE(ta.total_seed_time, 0),
+                    0
+                ) AS "missing_seed_time!",
+                har.created_at,
+                har.read_status
+            FROM hit_and_runs har
+            -- they are all hidden while disabled
+            JOIN arcadia_settings settings ON settings.seed_time_requirement_hours IS NOT NULL
+            JOIN torrents t ON t.id = har.torrent_id
+            JOIN edition_groups eg ON eg.id = t.edition_group_id
+            JOIN title_groups tg ON tg.id = eg.title_group_id
+            LEFT JOIN torrent_activities ta ON ta.torrent_id = har.torrent_id AND ta.user_id = har.user_id
+            WHERE har.user_id = $1
+            AND t.deleted_at IS NULL
+            AND ($2::bool = TRUE OR har.read_status = FALSE)
+            ORDER BY har.created_at DESC
+            "#,
+            user_id,
+            include_read
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(Error::CouldNotGetUnreadNotifications)?;
+
         Ok(Notifications {
+            hit_and_runs,
             mentions,
             announce_errors,
             reseed_requests,
@@ -568,6 +606,14 @@ impl ConnectionPool {
             NotificationKind::TorrentRequestComments => {
                 sqlx::query!(
                     "UPDATE notifications_torrent_request_comments SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
+                    user_id
+                )
+                .execute(&self.pool)
+                .await
+            }
+            NotificationKind::HitAndRuns => {
+                sqlx::query!(
+                    "UPDATE hit_and_runs SET read_status = TRUE WHERE user_id = $1 AND read_status = FALSE",
                     user_id
                 )
                 .execute(&self.pool)
@@ -1308,7 +1354,14 @@ impl ConnectionPool {
                  LEFT JOIN forum_posts fp ON fp.id = n.forum_post_id
                  WHERE n.user_id = $1 AND n.read_status = FALSE
                    AND (fp.id IS NULL OR forum_thread_visible($1, fp.forum_thread_id))
-                )::int4 AS "mentions!"
+                )::int4 AS "mentions!",
+                (SELECT COUNT(*)
+                 FROM hit_and_runs har
+                 JOIN arcadia_settings settings ON settings.seed_time_requirement_hours IS NOT NULL
+                 JOIN torrents t ON t.id = har.torrent_id
+                 WHERE har.user_id = $1 AND har.read_status = FALSE
+                   AND t.deleted_at IS NULL
+                )::int4 AS "hit_and_runs!"
             "#,
             user_id
         )

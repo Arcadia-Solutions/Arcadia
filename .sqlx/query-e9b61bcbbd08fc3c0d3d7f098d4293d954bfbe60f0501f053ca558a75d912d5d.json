@@ -137,7 +137,8 @@
                       "manage_advent_calendars",
                       "manage_unfilled_requests",
                       "rate_title_groups",
-                      "delete_title_group_rating"
+                      "delete_title_group_rating",
+                      "view_foreign_hit_and_runs"
                     ]
                   }
                 }
@@ -464,7 +465,8 @@
                       "manage_advent_calendars",
                       "manage_unfilled_requests",
                       "rate_title_groups",
-                      "delete_title_group_rating"
+                      "delete_title_group_rating",
+                      "view_foreign_hit_and_runs"
                     ]
                   }
                 }

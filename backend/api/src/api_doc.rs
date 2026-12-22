@@ -226,6 +226,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::notifications::mark_all_as_read::exec,
         crate::handlers::notifications::mark_torrent_deletions_as_read::exec,
         crate::handlers::notifications::mark_reseed_requests_as_read::exec,
+        crate::handlers::notifications::mark_hit_and_run_as_read::exec,
         crate::handlers::title_groups::create_title_group_comment::exec,
         crate::handlers::title_groups::edit_title_group_comment::exec,
         crate::handlers::title_groups::delete_title_group_comment::exec,

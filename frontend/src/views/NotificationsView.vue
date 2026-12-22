@@ -28,6 +28,7 @@
       <TabPanel value="collages"> <CollagesNotifications :notifications="notifications.collages" /> </TabPanel>
       <TabPanel value="torrent_request_comments"> <TorrentRequestCommentsNotifications :notifications="notifications.torrent_request_comments" /> </TabPanel>
       <TabPanel value="torrent_deletions"> <TorrentDeletionsNotifications :notifications="notifications.torrent_deletions" /> </TabPanel>
+      <TabPanel value="hit_and_runs"> <HitAndRunsNotifications :notifications="notifications.hit_and_runs" /> </TabPanel>
       <TabPanel value="announce_errors"> <AnnounceErrorsNotifications :notifications="notifications.announce_errors" /> </TabPanel>
     </TabPanels>
     <TabPanels v-else>
@@ -48,6 +49,7 @@ import ArtistTitleGroupsNotifications from '@/components/notification/ArtistTitl
 import CollagesNotifications from '@/components/notification/CollagesNotifications.vue'
 import TorrentRequestCommentsNotifications from '@/components/notification/TorrentRequestCommentsNotifications.vue'
 import TorrentDeletionsNotifications from '@/components/notification/TorrentDeletionsNotifications.vue'
+import HitAndRunsNotifications from '@/components/notification/HitAndRunsNotifications.vue'
 import AnnounceErrorsNotifications from '@/components/notification/AnnounceErrorsNotifications.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
 import { useI18n } from 'vue-i18n'
@@ -70,6 +72,7 @@ const tabs = [
   'collages',
   'torrent_request_comments',
   'torrent_deletions',
+  'hit_and_runs',
   'announce_errors',
 ] as const
 const isPageReady = ref(false)
@@ -93,6 +96,7 @@ const notifications = ref<Notifications>({
   collages: [],
   announce_errors: [],
   mentions: [],
+  hit_and_runs: [],
 })
 
 const unreadCounts = computed(() => ({
@@ -106,6 +110,7 @@ const unreadCounts = computed(() => ({
   collages: notifications.value.collages.filter((n) => !n.read_status).length,
   torrent_request_comments: notifications.value.torrent_request_comments.filter((n) => !n.read_status).length,
   torrent_deletions: notifications.value.torrent_deletions.filter((n) => !n.read_status).length,
+  hit_and_runs: notifications.value.hit_and_runs.filter((n) => !n.read_status).length,
   // announce errors have no read status, they are removed once resolved
   announce_errors: notifications.value.announce_errors.length,
 }))

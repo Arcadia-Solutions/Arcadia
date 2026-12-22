@@ -251,6 +251,8 @@ periodic_tasks:
   announce_errors_retention_seconds: 86400
   # Removing the reseed requests of torrents that have seeders again and no waiting leecher.
   reseed_request_cleanup_seconds: 900
+  # Creating, cancelling and confirming the hit and runs.
+  hit_and_runs_update_seconds: 1800
   # Asking the providers (TMDB and the scraper plugins) for the ratings due.
   public_ratings_fetch_seconds: 600
   # A rating is asked for again this long after the last attempt, whatever its outcome.

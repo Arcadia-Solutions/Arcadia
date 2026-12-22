@@ -438,6 +438,67 @@
         </div>
       </ContentContainer>
 
+      <ContentContainer class="settings-section" :containerTitle="t('hit_and_run.hit_and_run', 2)">
+        <FloatLabel>
+          <InputNumber v-model="settings.seed_time_requirement_hours" name="seed_time_requirement_hours" :min="1" :step="1" size="small" style="width: 30em" />
+          <label>{{ t('arcadia_settings.seed_time_requirement_hours') }}</label>
+        </FloatLabel>
+        <FloatLabel>
+          <InputNumber
+            v-model="settings.hit_and_run_notification_after_hours"
+            name="hit_and_run_notification_after_hours"
+            :min="1"
+            :step="1"
+            size="small"
+            style="width: 30em"
+          />
+          <label>{{ t('arcadia_settings.hit_and_run_notification_after_hours') }}</label>
+        </FloatLabel>
+        <FloatLabel>
+          <InputNumber
+            v-model="settings.hit_and_run_confirmation_after_hours"
+            name="hit_and_run_confirmation_after_hours"
+            :min="1"
+            :step="1"
+            size="small"
+            style="width: 30em"
+          />
+          <label>{{ t('arcadia_settings.hit_and_run_confirmation_after_hours') }}</label>
+        </FloatLabel>
+        <FloatLabel>
+          <InputNumber
+            v-model="settings.hit_and_run_warning_threshold"
+            name="hit_and_run_warning_threshold"
+            :min="1"
+            :step="1"
+            size="small"
+            style="width: 30em"
+          />
+          <label>{{ t('arcadia_settings.hit_and_run_warning_threshold') }}</label>
+        </FloatLabel>
+        <FloatLabel>
+          <InputNumber
+            v-model="settings.hit_and_run_warning_duration_days"
+            name="hit_and_run_warning_duration_days"
+            :min="1"
+            :step="1"
+            size="small"
+            style="width: 30em"
+          />
+          <label>{{ t('arcadia_settings.hit_and_run_warning_duration_days') }}</label>
+        </FloatLabel>
+        <BBCodeEditor
+          :label="t('arcadia_settings.hit_and_run_warning_message')"
+          :initialValue="settings.hit_and_run_warning_message ?? ''"
+          :rows="4"
+          @valueChange="(val) => (settings!.hit_and_run_warning_message = val || null)"
+          class="mt-3"
+        />
+        <Message v-if="$form.hit_and_run_warning_message?.invalid" severity="error" size="small" variant="simple">
+          {{ $form.hit_and_run_warning_message.error?.message }}
+        </Message>
+      </ContentContainer>
+
       <ContentContainer class="settings-section" :containerTitle="t('arcadia_settings.irc_settings')">
         <div class="mb-2">
           <Checkbox v-model="settings.irc_webchat_enabled" name="irc_webchat_enabled" :binary="true" inputId="irc_webchat_enabled" class="mr-1" />
@@ -605,6 +666,10 @@ const resolver = ({ values }: FormResolverOptions) => {
 
   if (values.global_snatch_bonus_points_reward_factor < 0) {
     errors.global_snatch_bonus_points_reward_factor = [{ message: t('error.field_required') }]
+  }
+
+  if (settings.value?.hit_and_run_warning_threshold && !settings.value.hit_and_run_warning_message?.trim()) {
+    errors.hit_and_run_warning_message = [{ message: t('error.field_required') }]
   }
 
   return { errors }

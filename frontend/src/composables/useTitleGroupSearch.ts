@@ -47,6 +47,7 @@ export const torrentSearchFromQuery = (query: LocationQuery, defaults: Pick<Torr
   page_size: query.page_size ? parseInt(routeValue(query.page_size)) : defaults.page_size,
   torrent_created_by_username: query.torrent_created_by_username?.toString() || null,
   torrent_snatched_by_username: query.torrent_snatched_by_username?.toString() || null,
+  torrent_hit_and_run_by_id: query.torrent_hit_and_run_by_id ? parseInt(routeValue(query.torrent_hit_and_run_by_id)) : null,
   torrent_staff_checked: parseBoolParam(query.torrent_staff_checked),
   torrent_reported: parseBoolParam(query.torrent_reported),
   torrent_trumpable: parseBoolParam(query.torrent_trumpable),

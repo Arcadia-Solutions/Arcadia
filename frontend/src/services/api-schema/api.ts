@@ -283,6 +283,23 @@ export interface ArcadiaSettings {
      */
     'global_snatch_bonus_points_reward_factor': number;
     'global_upload_factor': number;
+    /**
+     * How long after the notification a pending hit and run is confirmed, unless the user seeds the torrent again.
+     */
+    'hit_and_run_confirmation_after_hours': number;
+    /**
+     * How long a user can stop seeding a torrent before reaching the seed time requirement, until they are notified of a pending hit and run.
+     */
+    'hit_and_run_notification_after_hours': number;
+    'hit_and_run_warning_duration_days': number;
+    /**
+     * Sent to the users warned for their hit and runs, required when there is a threshold.
+     */
+    'hit_and_run_warning_message'?: string | null;
+    /**
+     * Amount of confirmed hit and runs at which a user is warned, each one only counts towards a single warning. Leave empty to never warn.
+     */
+    'hit_and_run_warning_threshold'?: number | null;
     'inactive_user_ban_after_days'?: number | null;
     'invitation_expiration_days': number;
     'irc_webchat_default_channels': Array<string>;
@@ -296,6 +313,10 @@ export interface ArcadiaSettings {
      * When enabled, a torrent seeded from several clients by the same user is rewarded once per client instead of once per torrent.
      */
     'reward_bonus_points_per_seeding_client': boolean;
+    /**
+     * How long a snatched torrent must be seeded. Leave empty to disable the hit and runs.
+     */
+    'seed_time_requirement_hours'?: number | null;
     'shop_freeleech_token_base_price': number;
     'shop_freeleech_token_discount_tiers': Array<FreeleechTokenDiscountTier>;
     'shop_upload_base_price_per_gb': number;
@@ -2653,6 +2674,7 @@ export interface NotificationCounts {
     'conversations': number;
     'forum_sub_category_threads': number;
     'forum_thread_posts': number;
+    'hit_and_runs': number;
     'mentions': number;
     'reseed_requests': number;
     'staff_pm_messages': number;
@@ -2678,6 +2700,25 @@ export interface NotificationForumThreadPost {
     'id': number;
     'read_status': boolean;
 }
+export interface NotificationHitAndRun {
+    /**
+     * when it was confirmed, or will be if the torrent is not seeded again until then
+     */
+    'confirmation_at': string;
+    /**
+     * false when it is still pending
+     */
+    'confirmed': boolean;
+    'created_at': string;
+    /**
+     * in seconds
+     */
+    'missing_seed_time': number;
+    'read_status': boolean;
+    'title_group_id': number;
+    'title_group_name': string;
+    'torrent_id': number;
+}
 /**
  * The notification tabs whose notifications can all be marked as read at once
  */
@@ -2692,7 +2733,8 @@ export const NotificationKind = {
     ArtistTitleGroups: 'artist_title_groups',
     Collages: 'collages',
     TorrentRequestComments: 'torrent_request_comments',
-    TorrentDeletions: 'torrent_deletions'
+    TorrentDeletions: 'torrent_deletions',
+    HitAndRuns: 'hit_and_runs'
 } as const;
 
 export type NotificationKind = typeof NotificationKind[keyof typeof NotificationKind];
@@ -2787,6 +2829,7 @@ export interface Notifications {
     'collages': Array<NotificationCollage>;
     'forum_sub_category_threads': Array<NotificationForumSubCategoryThread>;
     'forum_thread_posts': Array<NotificationForumThreadPost>;
+    'hit_and_runs': Array<NotificationHitAndRun>;
     'mentions': Array<NotificationMention>;
     'reseed_requests': Array<NotificationReseedRequest>;
     'staff_pm_messages': Array<NotificationStaffPmMessage>;
@@ -3514,6 +3557,10 @@ export type Platform = typeof Platform[keyof typeof Platform];
 
 export interface Profile {
     'earned_badges': Array<UserEarnedBadgeWithDetails>;
+    /**
+     * the confirmed ones, not set when the hit and runs are disabled
+     */
+    'hit_and_runs'?: number | null;
     'last_five_snatched_torrents': Array<TitleGroupHierarchyLite>;
     'last_five_uploaded_torrents': Array<TitleGroupHierarchyLite>;
     'torrent_clients': Array<TorrentClient>;
@@ -3567,6 +3614,10 @@ export interface PublicPeer {
 }
 export interface PublicProfile {
     'earned_badges': Array<UserEarnedBadgeWithDetails>;
+    /**
+     * the confirmed ones, only sent to the user themselves and to the users who can see foreign hit and runs, not set when the hit and runs are disabled
+     */
+    'hit_and_runs'?: number | null;
     /**
      * only sent to the users who can see foreign invitations
      */
@@ -5351,6 +5402,10 @@ export interface TorrentSearch {
      * resolved into `torrent_created_by_id` by the search handler
      */
     'torrent_created_by_username'?: string | null;
+    /**
+     * only the torrents this user has a confirmed hit and run on
+     */
+    'torrent_hit_and_run_by_id'?: number | null;
     'torrent_language'?: Array<Language>;
     'torrent_reported'?: boolean | null;
     'torrent_snatched_by_id'?: number | null;
@@ -6300,6 +6355,7 @@ export const UserPermission = {
     SeeForeignBonusPointsLogs: 'see_foreign_bonus_points_logs',
     ReactToContent: 'react_to_content',
     ViewForeignInvitations: 'view_foreign_invitations',
+    ViewForeignHitAndRuns: 'view_foreign_hit_and_runs',
     WriteUserStaffNote: 'write_user_staff_note',
     EditUserStaffNotes: 'edit_user_staff_notes',
     ViewForeignUserStaffNotes: 'view_foreign_user_staff_notes',
@@ -7975,6 +8031,18 @@ export const markAllNotificationsAsRead = async (kind: NotificationKind, options
 
 
 
+export const markHitAndRunNotificationAsRead = async (torrentId: number, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: `/api/notifications/hit-and-runs/{torrent_id}/read`.replace('{' + 'torrent_id' + '}', String(torrentId)),
+        method: 'POST',
+        ...options
+    });
+    return response.data;
+};
+
+
+
+
 export const markReseedRequestNotificationsAsRead = async (torrentId: number, options?: RawAxiosRequestConfig): Promise<void> => {
     const response = await globalAxios.request<void>({
         url: `/api/notifications/reseed-requests/{torrent_id}/read`.replace('{' + 'torrent_id' + '}', String(torrentId)),
@@ -8390,6 +8458,7 @@ export interface SearchTorrentsRequest {
     'torrent_snatched_by_id'?: number | null;
     'torrent_created_by_username'?: string | null;
     'torrent_snatched_by_username'?: string | null;
+    'torrent_hit_and_run_by_id'?: number | null;
     'artist_id'?: number | null;
     'collage_id'?: number | null;
     'series_id'?: number | null;
@@ -8403,7 +8472,7 @@ export const searchTorrents = async (request: SearchTorrentsRequest, options?: R
     const response = await globalAxios.request<SearchTorrents200Response>({
         url: `/api/search/torrents/lite`,
         method: 'GET',
-        params: { 'title_group_name': request['title_group_name'], 'title_group_content_type': request['title_group_content_type'], 'title_group_category': request['title_group_category'], 'title_group_tags': request['title_group_tags'], 'title_group_include_empty_groups': request['title_group_include_empty_groups'], 'edition_group_name': request['edition_group_name'], 'edition_group_source': request['edition_group_source'], 'edition_group_book_format': request['edition_group_book_format'], 'edition_group_isbn_13': request['edition_group_isbn_13'], 'torrent_video_resolution': request['torrent_video_resolution'], 'torrent_language': request['torrent_language'], 'torrent_reported': request['torrent_reported'], 'torrent_staff_checked': request['torrent_staff_checked'], 'torrent_trumpable': request['torrent_trumpable'], 'torrent_created_by_id': request['torrent_created_by_id'], 'torrent_snatched_by_id': request['torrent_snatched_by_id'], 'torrent_created_by_username': request['torrent_created_by_username'], 'torrent_snatched_by_username': request['torrent_snatched_by_username'], 'artist_id': request['artist_id'], 'collage_id': request['collage_id'], 'series_id': request['series_id'], 'user_id_bookmarks': request['user_id_bookmarks'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'order_by_public_rating_domain': request['order_by_public_rating_domain'] },
+        params: { 'title_group_name': request['title_group_name'], 'title_group_content_type': request['title_group_content_type'], 'title_group_category': request['title_group_category'], 'title_group_tags': request['title_group_tags'], 'title_group_include_empty_groups': request['title_group_include_empty_groups'], 'edition_group_name': request['edition_group_name'], 'edition_group_source': request['edition_group_source'], 'edition_group_book_format': request['edition_group_book_format'], 'edition_group_isbn_13': request['edition_group_isbn_13'], 'torrent_video_resolution': request['torrent_video_resolution'], 'torrent_language': request['torrent_language'], 'torrent_reported': request['torrent_reported'], 'torrent_staff_checked': request['torrent_staff_checked'], 'torrent_trumpable': request['torrent_trumpable'], 'torrent_created_by_id': request['torrent_created_by_id'], 'torrent_snatched_by_id': request['torrent_snatched_by_id'], 'torrent_created_by_username': request['torrent_created_by_username'], 'torrent_snatched_by_username': request['torrent_snatched_by_username'], 'torrent_hit_and_run_by_id': request['torrent_hit_and_run_by_id'], 'artist_id': request['artist_id'], 'collage_id': request['collage_id'], 'series_id': request['series_id'], 'user_id_bookmarks': request['user_id_bookmarks'], 'page': request['page'], 'page_size': request['page_size'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'order_by_public_rating_domain': request['order_by_public_rating_domain'] },
         ...options
     });
     return response.data.data;

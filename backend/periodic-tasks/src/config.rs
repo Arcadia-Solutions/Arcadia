@@ -41,10 +41,17 @@ pub struct PeriodicTasksConfig {
     /// Interval for removing the reseed requests of torrents that are healthy again, in seconds.
     #[serde(default = "default_reseed_request_cleanup_seconds")]
     pub reseed_request_cleanup_seconds: u64,
+    /// Interval for creating, cancelling and confirming the hit and runs, in seconds.
+    #[serde(default = "default_hit_and_runs_update_seconds")]
+    pub hit_and_runs_update_seconds: u64,
 }
 
 fn default_reseed_request_cleanup_seconds() -> u64 {
     900
+}
+
+fn default_hit_and_runs_update_seconds() -> u64 {
+    1800
 }
 
 /// Validates and converts a formula string to SQL expression.

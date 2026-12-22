@@ -6,6 +6,9 @@
         {{ row.label }}:
         <span v-if="row.tooltip" v-tooltip.top="row.tooltip">{{ row.text }}</span>
         <template v-else>{{ row.text }}</template>
+        <RouterLink v-if="row.link" :to="row.link" class="ml-1">
+          <i v-tooltip.top="t('general.see_the_list')" class="pi pi-list list-icon" />
+        </RouterLink>
         <br />
       </template>
     </ContentContainer>
@@ -40,6 +43,8 @@ const userStatLabel = useUserStatLabel()
 
 const props = defineProps<{
   user: User | PublicUser
+  // not set when they are disabled, or when the requesting user cannot see them
+  hitAndRuns?: number | null
 }>()
 
 // a displayed line of the sidebar. a statistic hidden site wide, or hidden by the user with their
@@ -87,6 +92,11 @@ const listRow = (stat: DisplayableUserStats, amount: number | null | undefined, 
 
 const displayedRows = (rows: (UserStatisticRow | null)[]) => rows.filter((row) => row !== null)
 
+const hitAndRunsRow = (): UserStatisticRow | null =>
+  props.hitAndRuns == null
+    ? null
+    : { label: t('hit_and_run.hit_and_run', 2), text: formatNumber(props.hitAndRuns), link: `/torrents?torrent_hit_and_run_by_id=${props.user.id}` }
+
 const statistics = computed(() => {
   const user = props.user
   return displayedRows([
@@ -102,6 +112,7 @@ const statistics = computed(() => {
     amountRow(DisplayableUserStats.Seeding, user.seeding),
     amountRow(DisplayableUserStats.Leeching, user.leeching),
     amountRow(DisplayableUserStats.Snatched, user.snatched),
+    hitAndRunsRow(),
     amountRow(DisplayableUserStats.SeedingSize, user.seeding_size, bytesToReadable),
     amountRow(DisplayableUserStats.AverageSeedingTime, user.average_seeding_time, secondsToReadable),
     // those statistics only exist on the profile of the logged in user

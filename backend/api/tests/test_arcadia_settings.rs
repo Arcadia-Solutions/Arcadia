@@ -11,6 +11,25 @@ use common::{
 use sqlx::PgPool;
 use std::sync::Arc;
 
+/// Settings accepted by the api, for the tests to change the ones they are about
+fn valid_settings() -> ArcadiaSettings {
+    ArcadiaSettings {
+        user_class_name_on_signup: "newbie".to_string(),
+        default_css_sheet_name: "arcadia".to_string(),
+        global_upload_factor: 100,
+        global_download_factor: 100,
+        shop_upload_base_price_per_gb: 100,
+        shop_freeleech_token_base_price: 500,
+        bonus_points_alias: "bonus points".to_string(),
+        invitation_expiration_days: 3,
+        reseed_requestable_after_hours: 72,
+        hit_and_run_notification_after_hours: 24,
+        hit_and_run_confirmation_after_hours: 72,
+        hit_and_run_warning_duration_days: 14,
+        ..Default::default()
+    }
+}
+
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_staff_can_get_arcadia_settings(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -61,18 +80,7 @@ async fn test_staff_can_update_arcadia_settings(pool: PgPool) {
     let (service, user) =
         create_test_app_and_login(pool.clone(), TestUser::EditArcadiaSettings).await;
 
-    let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
-        global_upload_factor: 100,
-        global_download_factor: 100,
-        shop_upload_base_price_per_gb: 100,
-        shop_freeleech_token_base_price: 500,
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
-        ..Default::default()
-    };
+    let updated_settings = valid_settings();
 
     let req = test::TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -99,17 +107,8 @@ async fn test_regular_user_cannot_update_arcadia_settings(pool: PgPool) {
     let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
         open_signups: true,
-        global_upload_factor: 100,
-        global_download_factor: 100,
-        shop_upload_base_price_per_gb: 100,
-        shop_freeleech_token_base_price: 500,
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()
@@ -128,17 +127,8 @@ async fn test_update_arcadia_settings_requires_auth(pool: PgPool) {
     let service = create_test_app(pool).await;
 
     let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
         open_signups: true,
-        global_upload_factor: 100,
-        global_download_factor: 100,
-        shop_upload_base_price_per_gb: 100,
-        shop_freeleech_token_base_price: 500,
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()
@@ -165,18 +155,7 @@ async fn test_update_arcadia_settings_updates_in_memory_cache(pool: PgPool) {
     assert_eq!(initial_settings.user_class_name_on_signup, "newbie");
 
     // Update the settings
-    let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
-        global_upload_factor: 100,
-        global_download_factor: 100,
-        shop_upload_base_price_per_gb: 100,
-        shop_freeleech_token_base_price: 500,
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
-        ..Default::default()
-    };
+    let updated_settings = valid_settings();
 
     let update_req = test::TestRequest::put()
         .insert_header(auth_header(&user.token))
@@ -207,18 +186,9 @@ async fn test_update_arcadia_settings_requires_all_automated_message_fields(pool
     let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let partial_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
         open_signups: true,
-        global_upload_factor: 100,
-        global_download_factor: 100,
         automated_message_on_signup: Some("Welcome!".to_string()),
-        shop_upload_base_price_per_gb: 100,
-        shop_freeleech_token_base_price: 500,
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()
@@ -247,13 +217,8 @@ async fn test_staff_can_enable_charging_bonus_points_on_resnatch(pool: PgPool) {
     );
 
     let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
         charge_bonus_points_on_resnatch: true,
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()
@@ -275,12 +240,8 @@ async fn test_staff_cannot_set_invitation_expiration_days_to_zero_or_less(pool: 
     let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
-        bonus_points_alias: "bonus points".to_string(),
         invitation_expiration_days: 0,
-        reseed_requestable_after_hours: 72,
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()
@@ -299,12 +260,8 @@ async fn test_staff_cannot_set_reseed_requestable_after_hours_to_zero(pool: PgPo
     let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
         reseed_requestable_after_hours: 0,
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()
@@ -323,16 +280,11 @@ async fn test_staff_cannot_leave_ratings_without_icon(pool: PgPool) {
     let (service, user) = create_test_app_and_login(pool, TestUser::EditArcadiaSettings).await;
 
     let updated_settings = ArcadiaSettings {
-        user_class_name_on_signup: "newbie".to_string(),
-        default_css_sheet_name: "arcadia".to_string(),
-        bonus_points_alias: "bonus points".to_string(),
-        invitation_expiration_days: 3,
-        reseed_requestable_after_hours: 72,
         rating_icons: vec![RatingIcon {
             minimum_rating: 40,
             icon_url: "https://example.com/icon.png".to_string(),
         }],
-        ..Default::default()
+        ..valid_settings()
     };
 
     let req = test::TestRequest::put()

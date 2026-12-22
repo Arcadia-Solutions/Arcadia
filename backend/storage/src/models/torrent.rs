@@ -847,6 +847,8 @@ pub struct TorrentSearch {
     pub torrent_created_by_username: Option<String>,
     /// resolved into `torrent_snatched_by_id` by the search handler
     pub torrent_snatched_by_username: Option<String>,
+    /// only the torrents this user has a confirmed hit and run on
+    pub torrent_hit_and_run_by_id: Option<i32>,
     // link to other tables
     pub artist_id: Option<i64>,
     pub collage_id: Option<i32>,

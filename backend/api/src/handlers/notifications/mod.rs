@@ -1,6 +1,7 @@
 pub mod get_notification_counts;
 pub mod get_notifications;
 pub mod mark_all_as_read;
+pub mod mark_hit_and_run_as_read;
 pub mod mark_reseed_requests_as_read;
 pub mod mark_torrent_deletions_as_read;
 
@@ -17,5 +18,9 @@ pub fn config(cfg: &mut ServiceConfig) {
         .service(
             resource("/reseed-requests/{torrent_id}/read")
                 .route(post().to(self::mark_reseed_requests_as_read::exec)),
+        )
+        .service(
+            resource("/hit-and-runs/{torrent_id}/read")
+                .route(post().to(self::mark_hit_and_run_as_read::exec)),
         );
 }

@@ -158,6 +158,20 @@ pub struct ArcadiaSettings {
     /// When enabled, users without two factor authentication are sent to its setup page until
     /// they enable it, and cannot disable it anymore.
     pub two_factor_authentication_required: bool,
+    /// How long a snatched torrent must be seeded. Leave empty to disable the hit and runs.
+    pub seed_time_requirement_hours: Option<i32>,
+    /// How long a user can stop seeding a torrent before reaching the seed time requirement,
+    /// until they are notified of a pending hit and run.
+    pub hit_and_run_notification_after_hours: i32,
+    /// How long after the notification a pending hit and run is confirmed, unless the user
+    /// seeds the torrent again.
+    pub hit_and_run_confirmation_after_hours: i32,
+    /// Amount of confirmed hit and runs at which a user is warned, each one only counts towards a
+    /// single warning. Leave empty to never warn.
+    pub hit_and_run_warning_threshold: Option<i32>,
+    pub hit_and_run_warning_duration_days: i32,
+    /// Sent to the users warned for their hit and runs, required when there is a threshold.
+    pub hit_and_run_warning_message: Option<String>,
 }
 
 /// The icon displayed next to the ratings greater than or equal to `minimum_rating`, up to the

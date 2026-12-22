@@ -17,5 +17,6 @@ export const useNotificationsStore = defineStore('notifications', {
     collages: 0,
     announce_errors: 0,
     mentions: 0,
+    hit_and_runs: 0,
   }),
 })

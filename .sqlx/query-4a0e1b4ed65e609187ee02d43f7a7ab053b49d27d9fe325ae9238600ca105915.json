@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO user_warnings (user_id, created_by_id, reason, expires_at, ban)\n            SELECT unnest($1::int[]), 1, 'Too many hit and runs', NOW() + make_interval(days => $2), FALSE\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4a0e1b4ed65e609187ee02d43f7a7ab053b49d27d9fe325ae9238600ca105915"
+}

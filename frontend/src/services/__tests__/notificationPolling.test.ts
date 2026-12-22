@@ -23,6 +23,7 @@ const noCounts: NotificationCounts = {
   announce_errors: 0,
   reseed_requests: 0,
   mentions: 0,
+  hit_and_runs: 0,
 }
 
 const shownNotifications: { body?: string; tag?: string }[] = []

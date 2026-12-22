@@ -178,6 +178,7 @@ pub enum UserPermission {
     SeeForeignBonusPointsLogs,
     ReactToContent,
     ViewForeignInvitations,
+    ViewForeignHitAndRuns,
     WriteUserStaffNote,
     EditUserStaffNotes,
     ViewForeignUserStaffNotes,
@@ -489,6 +490,8 @@ pub struct Profile {
     pub last_five_uploaded_torrents: Vec<TitleGroupHierarchyLite>,
     pub last_five_snatched_torrents: Vec<TitleGroupHierarchyLite>,
     pub earned_badges: Vec<UserEarnedBadgeWithDetails>,
+    /// the confirmed ones, not set when the hit and runs are disabled
+    pub hit_and_runs: Option<i64>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -500,6 +503,9 @@ pub struct PublicProfile {
     pub earned_badges: Vec<UserEarnedBadgeWithDetails>,
     /// only sent to the users who can see foreign invitations
     pub invite_info: Option<InviteInfo>,
+    /// the confirmed ones, only sent to the user themselves and to the users who can see foreign
+    /// hit and runs, not set when the hit and runs are disabled
+    pub hit_and_runs: Option<i64>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema, FromRow)]

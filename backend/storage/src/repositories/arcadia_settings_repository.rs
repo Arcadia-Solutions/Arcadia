@@ -68,7 +68,13 @@ impl ConnectionPool {
                     title_group_rating_requires_snatch_or_seeding,
                     rating_icons as "rating_icons: Vec<RatingIcon>",
                     user_rating_label,
-                    two_factor_authentication_required
+                    two_factor_authentication_required,
+                    seed_time_requirement_hours,
+                    hit_and_run_notification_after_hours,
+                    hit_and_run_confirmation_after_hours,
+                    hit_and_run_warning_threshold,
+                    hit_and_run_warning_duration_days,
+                    hit_and_run_warning_message
                 FROM arcadia_settings
                 LIMIT 1
             "#,
@@ -141,7 +147,13 @@ impl ConnectionPool {
                     title_group_rating_requires_snatch_or_seeding = $51,
                     rating_icons = $52,
                     user_rating_label = $53,
-                    two_factor_authentication_required = $54
+                    two_factor_authentication_required = $54,
+                    seed_time_requirement_hours = $55,
+                    hit_and_run_notification_after_hours = $56,
+                    hit_and_run_confirmation_after_hours = $57,
+                    hit_and_run_warning_threshold = $58,
+                    hit_and_run_warning_duration_days = $59,
+                    hit_and_run_warning_message = $60
                 RETURNING
                     user_class_name_on_signup,
                     default_css_sheet_name,
@@ -196,7 +208,13 @@ impl ConnectionPool {
                     title_group_rating_requires_snatch_or_seeding,
                     rating_icons as "rating_icons: Vec<RatingIcon>",
                     user_rating_label,
-                    two_factor_authentication_required
+                    two_factor_authentication_required,
+                    seed_time_requirement_hours,
+                    hit_and_run_notification_after_hours,
+                    hit_and_run_confirmation_after_hours,
+                    hit_and_run_warning_threshold,
+                    hit_and_run_warning_duration_days,
+                    hit_and_run_warning_message
             "#,
             settings.user_class_name_on_signup,
             settings.default_css_sheet_name,
@@ -254,6 +272,12 @@ impl ConnectionPool {
             &settings.rating_icons as &[RatingIcon],
             settings.user_rating_label,
             settings.two_factor_authentication_required,
+            settings.seed_time_requirement_hours,
+            settings.hit_and_run_notification_after_hours,
+            settings.hit_and_run_confirmation_after_hours,
+            settings.hit_and_run_warning_threshold,
+            settings.hit_and_run_warning_duration_days,
+            settings.hit_and_run_warning_message,
         )
         .fetch_one(&self.pool)
         .await

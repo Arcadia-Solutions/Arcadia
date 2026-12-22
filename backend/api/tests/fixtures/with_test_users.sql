@@ -345,3 +345,7 @@ VALUES (175, 'user_del_tgr', 'test_user_delete_title_group_rating@testdomain.com
 -- User with disable_user_two_factor_authentication permission
 INSERT INTO users (id, username, email, password_hash, registered_from_ip, passkey, class_name, css_sheet_name, permissions)
 VALUES (176, 'user_2fa_off', 'test_user_disable_user_two_factor_authentication@testdomain.com', '$argon2id$v=19$m=19456,t=2,p=1$WM6V9pJ2ya7+N+NNIUtolg$n128u9idizCHLwZ9xhKaxOttLaAVZZgvfRZlRAnfyKk', '10.10.4.88', 'd2037c66dd3e13044e0d2f9b891c3a76', 'newbie', 'arcadia', '{disable_user_two_factor_authentication}');
+
+-- User with view_foreign_hit_and_runs permission
+INSERT INTO users (id, username, email, password_hash, registered_from_ip, passkey, class_name, css_sheet_name, permissions)
+VALUES (177, 'user_frgn_har', 'test_user_view_foreign_hit_and_runs@testdomain.com', '$argon2id$v=19$m=19456,t=2,p=1$WM6V9pJ2ya7+N+NNIUtolg$n128u9idizCHLwZ9xhKaxOttLaAVZZgvfRZlRAnfyKk', '10.10.4.88', 'd2037c66dd3e13044e0d2f9b891c3a77', 'newbie', 'arcadia', '{view_foreign_hit_and_runs}');

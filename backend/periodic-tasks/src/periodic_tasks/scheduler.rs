@@ -177,6 +177,15 @@ pub async fn run_periodic_tasks(
         )?)
         .await?;
 
+    scheduler
+        .add(repeated_job(
+            &pool,
+            config.hit_and_runs_update_seconds,
+            "hit_and_runs",
+            |pool| async move { pool.update_hit_and_runs().await },
+        )?)
+        .await?;
+
     let refresh_tokens_pool = Arc::clone(&pool);
     scheduler
         .add(cron_job(

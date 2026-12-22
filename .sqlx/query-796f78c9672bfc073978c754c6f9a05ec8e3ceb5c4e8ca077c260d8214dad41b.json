@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH marked AS (\n                UPDATE hit_and_runs\n                SET warned_at = NOW()\n                WHERE confirmed_at IS NOT NULL\n                  AND warned_at IS NULL\n                  AND user_id IN (\n                      SELECT har.user_id\n                      FROM hit_and_runs har\n                      JOIN torrents t ON t.id = har.torrent_id AND t.deleted_at IS NULL\n                      JOIN users u ON u.id = har.user_id AND NOT u.banned\n                      WHERE har.confirmed_at IS NOT NULL AND har.warned_at IS NULL\n                      GROUP BY har.user_id\n                      HAVING COUNT(*) >= $1::INT\n                  )\n                RETURNING user_id\n            )\n            SELECT DISTINCT user_id AS \"user_id!\" FROM marked\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "hit_and_runs",
+            "name": "user_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "796f78c9672bfc073978c754c6f9a05ec8e3ceb5c4e8ca077c260d8214dad41b"
+}

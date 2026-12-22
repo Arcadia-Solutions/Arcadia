@@ -71,6 +71,47 @@ impl Validate for ArcadiaSettings {
             ));
         }
 
+        for (setting, value) in [
+            (
+                "seed_time_requirement_hours",
+                self.seed_time_requirement_hours,
+            ),
+            (
+                "hit_and_run_notification_after_hours",
+                Some(self.hit_and_run_notification_after_hours),
+            ),
+            (
+                "hit_and_run_confirmation_after_hours",
+                Some(self.hit_and_run_confirmation_after_hours),
+            ),
+            (
+                "hit_and_run_warning_threshold",
+                self.hit_and_run_warning_threshold,
+            ),
+            (
+                "hit_and_run_warning_duration_days",
+                Some(self.hit_and_run_warning_duration_days),
+            ),
+        ] {
+            if value.is_some_and(|value| value < 1) {
+                return Err(Error::InvalidArcadiaSettings(format!(
+                    "{setting} must be at least 1"
+                )));
+            }
+        }
+
+        if self.hit_and_run_warning_threshold.is_some()
+            && self
+                .hit_and_run_warning_message
+                .as_deref()
+                .is_none_or(|message| message.trim().is_empty())
+        {
+            return Err(Error::InvalidArcadiaSettings(
+                "hit_and_run_warning_message must be set when there is a hit_and_run_warning_threshold"
+                    .to_string(),
+            ));
+        }
+
         // every rating must get an icon, so the lowest threshold has to be 0
         let rating_icons = &self.rating_icons;
         if !rating_icons.is_empty()
@@ -97,6 +138,9 @@ mod tests {
         ArcadiaSettings {
             invitation_expiration_days: 1,
             reseed_requestable_after_hours: 1,
+            hit_and_run_notification_after_hours: 1,
+            hit_and_run_confirmation_after_hours: 1,
+            hit_and_run_warning_duration_days: 1,
             ..Default::default()
         }
     }
@@ -122,7 +166,7 @@ mod tests {
 
     #[test]
     fn test_accepted_settings() {
-        let accepted: [(&str, Change); 5] = [
+        let accepted: [(&str, Change); 6] = [
             ("lowest values", |_| {}),
             ("complete automated message", set_automated_message),
             ("equal minimum and maximum costs", |settings| {
@@ -131,6 +175,11 @@ mod tests {
             }),
             ("inactive users banned after 1 day", |settings| {
                 settings.inactive_user_ban_after_days = Some(1);
+            }),
+            ("hit and run warnings with a message", |settings| {
+                settings.seed_time_requirement_hours = Some(1);
+                settings.hit_and_run_warning_threshold = Some(1);
+                settings.hit_and_run_warning_message = Some("seed".to_string());
             }),
             ("icons for 0 and 100", |settings| {
                 settings.rating_icons = rating_icons(&[100, 0]);
@@ -146,7 +195,7 @@ mod tests {
     #[test]
     fn test_refused_settings() {
         // each refusal is told apart by the setting its message starts with
-        let refused: [(&str, Change); 15] = [
+        let refused: [(&str, Change); 21] = [
             ("All automated message", |settings| {
                 set_automated_message(settings);
                 settings.automated_message_on_signup = None;
@@ -187,6 +236,25 @@ mod tests {
             }),
             ("reseed_requestable_after_hours", |settings| {
                 settings.reseed_requestable_after_hours = 0;
+            }),
+            ("seed_time_requirement_hours", |settings| {
+                settings.seed_time_requirement_hours = Some(0);
+            }),
+            ("hit_and_run_notification_after_hours", |settings| {
+                settings.hit_and_run_notification_after_hours = 0;
+            }),
+            ("hit_and_run_confirmation_after_hours", |settings| {
+                settings.hit_and_run_confirmation_after_hours = 0;
+            }),
+            ("hit_and_run_warning_threshold", |settings| {
+                settings.hit_and_run_warning_threshold = Some(0);
+            }),
+            ("hit_and_run_warning_duration_days", |settings| {
+                settings.hit_and_run_warning_duration_days = 0;
+            }),
+            ("hit_and_run_warning_message", |settings| {
+                settings.hit_and_run_warning_threshold = Some(1);
+                settings.hit_and_run_warning_message = Some(" ".to_string());
             }),
             ("global_snatch_bonus_points_cost_factor", |settings| {
                 settings.global_snatch_bonus_points_cost_factor = -1;

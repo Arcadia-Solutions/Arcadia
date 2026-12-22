@@ -144,6 +144,23 @@ pub struct NotificationTorrentDeletion {
 }
 
 #[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]
+pub struct NotificationHitAndRun {
+    pub torrent_id: i32,
+    pub title_group_id: i32,
+    pub title_group_name: String,
+    /// false when it is still pending
+    pub confirmed: bool,
+    /// when it was confirmed, or will be if the torrent is not seeded again until then
+    #[schema(value_type = String, format = DateTime)]
+    pub confirmation_at: DateTime<Utc>,
+    /// in seconds
+    pub missing_seed_time: i64,
+    #[schema(value_type = String, format = DateTime)]
+    pub created_at: DateTime<Utc>,
+    pub read_status: bool,
+}
+
+#[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]
 pub struct NotificationAnnounceError {
     pub error_code: AnnounceErrorCode,
     /// hex encoded
@@ -175,6 +192,7 @@ pub struct NotificationCounts {
     pub announce_errors: i32,
     pub reseed_requests: i32,
     pub mentions: i32,
+    pub hit_and_runs: i32,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
@@ -191,6 +209,7 @@ pub struct Notifications {
     pub announce_errors: Vec<NotificationAnnounceError>,
     pub reseed_requests: Vec<NotificationReseedRequest>,
     pub mentions: Vec<NotificationMention>,
+    pub hit_and_runs: Vec<NotificationHitAndRun>,
 }
 
 /// The notification tabs whose notifications can all be marked as read at once
@@ -207,4 +226,5 @@ pub enum NotificationKind {
     Collages,
     TorrentRequestComments,
     TorrentDeletions,
+    HitAndRuns,
 }

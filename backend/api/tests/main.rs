@@ -44,6 +44,7 @@ mod test_forum_stats;
 mod test_forum_sub_category;
 mod test_forum_thread;
 mod test_gift;
+mod test_hit_and_runs;
 mod test_http_proxy;
 mod test_image_host;
 mod test_invitations;

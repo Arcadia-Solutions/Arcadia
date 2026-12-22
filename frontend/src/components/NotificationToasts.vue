@@ -53,6 +53,7 @@ const viewRoutes = computed<Record<string, string>>(() => ({
   torrent_deletion: '/notifications?tab=torrent_deletions',
   announce_error: '/notifications?tab=announce_errors',
   mention: '/notifications?tab=mentions',
+  hit_and_run: '/notifications?tab=hit_and_runs',
 }))
 
 watch(
@@ -71,6 +72,7 @@ watch(
     () => notificationsStore.torrent_deletions,
     () => notificationsStore.announce_errors,
     () => notificationsStore.mentions,
+    () => notificationsStore.hit_and_runs,
   ],
   ([
     newAnnouncements,
@@ -87,6 +89,7 @@ watch(
     newTorrentDeletions,
     newAnnounceErrors,
     newMentions,
+    newHitAndRuns,
   ]) => {
     removeToastGroup('bottom-right')
     nextTick().then(() => {
@@ -140,6 +143,10 @@ watch(
 
       if (newMentions > 0) {
         show('mention', t('user.mentions', [newMentions], newMentions))
+      }
+
+      if (newHitAndRuns > 0) {
+        show('hit_and_run', t('user.hit_and_runs', [newHitAndRuns], newHitAndRuns), 'warn')
       }
 
       if (newAnnounceErrors > 0) {

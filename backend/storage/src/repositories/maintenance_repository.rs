@@ -320,9 +320,14 @@ impl ConnectionPool {
         sqlx::raw_sql("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
             .execute(&mut *tx)
             .await?;
-        // run_direct, as run's future is not Send. Each migration's own transaction becomes a
-        // savepoint of this one
-        sqlx::migrate!("./migrations")
+        // The migrations run directly in this transaction instead of in a savepoint each, as the
+        // fixtures could not use the enum values they add otherwise
+        let mut migrator = sqlx::migrate!("./migrations");
+        for migration in migrator.migrations.to_mut() {
+            migration.no_tx = true;
+        }
+        // run_direct, as run's future is not Send
+        migrator
             .run_direct(None, &mut *tx, false)
             .await
             .map_err(sqlx::Error::from)?;

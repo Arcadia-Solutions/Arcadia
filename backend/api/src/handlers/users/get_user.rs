@@ -80,6 +80,7 @@ pub async fn exec(
         torrent_snatched_by_id: None,
         torrent_created_by_username: None,
         torrent_snatched_by_username: None,
+        torrent_hit_and_run_by_id: None,
         page: 1,
         page_size: 5,
         order_by_column: TorrentSearchOrderByColumn::TorrentCreatedAt,
@@ -147,6 +148,17 @@ pub async fn exec(
         None
     };
 
+    let hit_and_runs = if requesting_user.sub == query.id
+        || arc
+            .pool
+            .user_has_permission(requesting_user.sub, &UserPermission::ViewForeignHitAndRuns)
+            .await?
+    {
+        arc.pool.count_hit_and_runs(query.id).await?
+    } else {
+        None
+    };
+
     Ok(HttpResponse::Ok().json(PublicProfile {
         user,
         last_five_uploaded_torrents: uploaded_torrents,
@@ -154,5 +166,6 @@ pub async fn exec(
         torrent_clients,
         earned_badges,
         invite_info,
+        hit_and_runs,
     }))
 }

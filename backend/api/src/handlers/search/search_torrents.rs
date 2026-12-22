@@ -42,6 +42,15 @@ pub async fn exec(req: HttpRequest, arc: Data<Arcadia>, user: Authdata) -> Resul
         ));
     }
 
+    if form
+        .torrent_hit_and_run_by_id
+        .is_some_and(|user_id| user_id != user.sub)
+    {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::ViewForeignHitAndRuns, req.path())
+            .await?;
+    }
+
     // a user searching torrents uploaded or snatched by someone else is asking for a list that
     // the paranoia settings of that user can hide
     let searched_lists: Vec<(i32, HideableUserList)> = [

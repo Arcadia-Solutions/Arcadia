@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            DELETE FROM hit_and_runs har\n            USING torrent_activities ta, torrents t, users u\n            WHERE har.confirmed_at IS NULL\n              AND ta.user_id = har.user_id AND ta.torrent_id = har.torrent_id\n              AND t.id = har.torrent_id\n              AND u.id = har.user_id\n              AND (\n                  ta.total_seed_time >= $1::BIGINT * 3600\n                  OR ta.last_seen_seeding_at > har.created_at\n                  OR t.deleted_at IS NOT NULL\n                  OR u.banned\n              )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "12310c979557b012edb9dda4c72a97cd2cc8f4e706e306bf16a2bf918fb7d9b6"
+}

@@ -149,7 +149,7 @@
       </ContentContainer>
       <UserStaffNotes v-if="userStore.permissions.includes('write_user_staff_note')" :key="user.id" :userId="user.id" />
     </div>
-    <UserSidebar :user class="sidebar" />
+    <UserSidebar :user :hitAndRuns class="sidebar" />
   </div>
   <SidebarPageSkeleton v-else>
     <SkeletonList :count="3" height="15rem" class="gap-3" />
@@ -273,6 +273,7 @@ const canDownloadOwnTorrents = computed(() => {
 })
 
 const isDownloadingUploadedArchive = ref(false)
+const hitAndRuns = ref<number | null>()
 const isDownloadingSnatchedArchive = ref(false)
 
 const downloadTorrentsArchive = (kind: 'uploaded' | 'snatched') => {
@@ -357,6 +358,7 @@ const fetchUser = () => {
         last_five_uploaded_torrents: uploadedTorrents.value,
         last_five_snatched_torrents: snatchedTorrents.value,
         earned_badges: earnedBadges.value,
+        hit_and_runs: hitAndRuns.value,
       } = profile)
       inviteInfo.value = null
       userStore.setUser(profile.user)
@@ -371,6 +373,7 @@ const fetchUser = () => {
         last_five_uploaded_torrents: uploadedTorrents.value,
         last_five_snatched_torrents: snatchedTorrents.value,
         earned_badges: earnedBadges.value,
+        hit_and_runs: hitAndRuns.value,
       } = profile)
       inviteInfo.value = profile.invite_info ?? null
       document.title = `User '${user.value.username}' - ${siteName}`

@@ -1032,7 +1032,7 @@ async fn test_bonus_points_transfer_to_seeders(pool: PgPool) {
     let resp = test::call_service(&service, req).await;
     assert!(resp.status().is_success());
 
-    // Verify each seeder received 25 BP (50 / 2 seeders)
+    // Verify each seeder received 25 BP (50 / 2 seeders), no matter how many clients they have
     let seeder1_row: (i64,) = sqlx::query_as("SELECT bonus_points FROM users WHERE id = 1")
         .fetch_one(&pool)
         .await

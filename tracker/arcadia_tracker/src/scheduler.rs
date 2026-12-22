@@ -9,7 +9,7 @@ use arcadia_shared::tracker::models::{
 use chrono::{Duration, Utc};
 use std::convert::Infallible;
 use std::sync::OnceLock;
-use tokio::join;
+use tokio::{join, sync::oneshot};
 
 use crate::Tracker;
 
@@ -19,13 +19,19 @@ fn instruments() -> &'static PeriodicTaskInstruments {
     INSTRUMENTS.get_or_init(|| PeriodicTaskInstruments::register("arcadia.tracker", "tracker_task"))
 }
 
-pub async fn handle(arc: &Data<Tracker>) {
+/// Flushes the updates and reaps the peers periodically, until `stop` is received. The running
+/// flush or reap is finished before returning.
+pub async fn handle(arc: &Data<Tracker>, mut stop: oneshot::Receiver<()>) {
     let mut interval = tokio::time::interval(std::time::Duration::from_millis(1));
     let mut counter = 0_u64;
     let _ = instruments();
 
     loop {
-        interval.tick().await;
+        tokio::select! {
+            biased;
+            _ = &mut stop => return,
+            _ = interval.tick() => {}
+        }
         counter += 1;
 
         if counter.is_multiple_of(arc.flush_interval_milliseconds) {

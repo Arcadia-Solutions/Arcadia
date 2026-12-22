@@ -19,7 +19,7 @@ use arcadia_shared::tracker::models::{peer, peer_id::PeerId, torrent::APIUpdateT
 use arcadia_tracker::{
     Tracker,
     routes::init,
-    scheduler::{flush, reap},
+    scheduler::{self, flush, reap},
 };
 use chrono::{DateTime, Duration, SubsecRound, Utc};
 use client::{
@@ -498,6 +498,39 @@ async fn test_failed_flush_is_written_once_by_the_next_one(pool: PgPool) {
 
     // the test database can't be dropped while it is in use
     tracker_pool.close().await;
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_stopping_the_scheduler_does_not_lose_the_running_flush(pool: PgPool) {
+    let mut config = common::test_config();
+    config.tracker.flush_interval_milliseconds = 1;
+    let tracker = common::create_test_tracker(pool.clone(), config).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    announce(&service, BP_USER, 1, (0, 0, 1000), "started").await;
+    announce(&service, BP_USER, 1, (300, 1000, 0), "completed").await;
+
+    let mut lock = pool.begin().await.expect("Failed to begin");
+    sqlx::query("LOCK TABLE users IN SHARE MODE")
+        .execute(&mut *lock)
+        .await
+        .expect("Failed to lock");
+
+    let (stop_scheduler, stop) = tokio::sync::oneshot::channel();
+    tokio::join!(scheduler::handle(&tracker, stop), async {
+        // The flush took the updates out of the queue, and waits for the lock to write them
+        while !tracker.user_updates.lock().is_empty() {
+            tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+        }
+        stop_scheduler.send(()).expect("the scheduler is running");
+        lock.rollback().await.expect("Failed to unlock");
+    });
+
+    assert_eq!(user_stats(&pool, 10).await, (300, 300, 1000, 1000));
 }
 
 /// 1 PiB, the highest counter that is accepted

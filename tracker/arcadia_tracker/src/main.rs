@@ -45,11 +45,12 @@ async fn main() -> std::io::Result<()> {
 
     // Starts scheduler to automate flushing updates
     // to database and inactive peer removal.
+    let (stop_scheduler, stop) = tokio::sync::oneshot::channel();
     let scheduler_handle = tokio::spawn({
         let arc = arc.clone();
 
         async move {
-            scheduler::handle(&arc).await;
+            scheduler::handle(&arc, stop).await;
         }
     });
 
@@ -80,8 +81,11 @@ async fn main() -> std::io::Result<()> {
     let max_flushes = 1000;
     let mut flushes = 0;
 
-    // stop the scheduler to avoid race conditions
-    scheduler_handle.abort();
+    // Not aborted: the updates that a running flush took out of the queues would be lost
+    let _ = stop_scheduler.send(());
+    if let Err(error) = scheduler_handle.await {
+        log::error!("The scheduler did not stop properly: {error}");
+    }
 
     while flushes < max_flushes
         && (!arc.peer_updates.lock().is_empty()

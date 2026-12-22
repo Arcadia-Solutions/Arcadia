@@ -241,9 +241,11 @@ pub async fn check_and_deduct_snatch_cost(
                 sqlx::query!(
                     r#"
                     WITH seeder_info AS (
-                        SELECT DISTINCT user_id, COUNT(*) OVER () as seeder_count
+                        -- grouped, as a user seeding from several clients is only paid once
+                        SELECT user_id, COUNT(*) OVER () as seeder_count
                         FROM peers
                         WHERE torrent_id = $1 AND seeder = true AND active = true
+                        GROUP BY user_id
                     ),
                     per_seeder AS (
                         SELECT $2 / (SELECT seeder_count FROM seeder_info LIMIT 1) AS amount

@@ -109,6 +109,8 @@ jobs:
         run: |
           cargo install sqlx-cli --version 0.9.0 --locked
           sqlx migrate run --source backend/storage/migrations
+          # the tests create their databases from template1: once migrated, they don't each replay the migrations
+          sqlx migrate run --source backend/storage/migrations --database-url "${DATABASE_URL%/*}/template1"
           cargo sqlx prepare --workspace --check
 
       - name: Run tests

@@ -1565,3 +1565,347 @@ async fn test_announce_legacy_fallback_route(pool: PgPool) {
         "Should have 1 leecher (this peer)"
     );
 }
+
+const TORRENT_1: [u8; 20] =
+    *b"\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x44";
+const TORRENT_2: [u8; 20] =
+    *b"\x22\x33\x44\x55\x66\x77\x88\x99\x00\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x55";
+/// Torrent 100, uploaded by user 1, with a snatch cost of 50 BP
+const PAID_TORRENT: [u8; 20] =
+    *b"\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD";
+/// Passkey of user 10
+const BP_USER: &str = "f4037c66dd3e13044e0d2f9b891c3839";
+/// Passkey of user 11
+const LOW_BP_USER: &str = "g5037c66dd3e13044e0d2f9b891c3840";
+
+/// Announces with the `peer`th peer_id of the user, and returns the failure reason if refused.
+async fn announce(
+    service: &impl Service<Request, Response = ServiceResponse, Error = Error>,
+    passkey: &str,
+    info_hash: &[u8; 20],
+    peer: u8,
+    left: u32,
+    event: &str,
+) -> Result<(), String> {
+    let mut peer_id = test_peer_id();
+    peer_id[19] = peer;
+    let peer_id = percent_encoding::percent_encode(&peer_id, percent_encoding::NON_ALPHANUMERIC);
+    let info_hash = url_encode_info_hash(info_hash);
+    let req = test::TestRequest::get()
+        .uri(&format!(
+            "/announce/{passkey}?info_hash={info_hash}&peer_id={peer_id}&port=6969&uploaded=0&downloaded=0&left={left}&event={event}&compact=1"
+        ))
+        .insert_header(("User-Agent", "test-agent/1.0"))
+        .peer_addr(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0))
+        .to_request();
+
+    let body = test::read_body(test::call_service(service, req).await).await;
+    if let Ok(error) = serde_bencode::from_bytes::<WrappedError>(&body) {
+        return Err(error.failure_reason);
+    }
+    serde_bencode::from_bytes::<AnnounceResponse>(&body).expect("Failed to decode response");
+    Ok(())
+}
+
+async fn execute(pool: &PgPool, query: &'static str) {
+    sqlx::query(query)
+        .execute(pool)
+        .await
+        .expect("Failed to execute query");
+}
+
+/// (user id, bonus points) of all the users
+async fn balances(pool: &PgPool) -> Vec<(i32, i64)> {
+    sqlx::query_as("SELECT id, bonus_points FROM users ORDER BY id")
+        .fetch_all(pool)
+        .await
+        .expect("Failed to query users")
+}
+
+/// (user id, amount, torrent id) of all the bonus points logs
+async fn bonus_points_logs(pool: &PgPool) -> Vec<(i32, i64, i64)> {
+    sqlx::query_as(
+        "SELECT user_id, amount, item_id FROM bonus_points_logs ORDER BY user_id, item_id",
+    )
+    .fetch_all(pool)
+    .await
+    .expect("Failed to query bonus points logs")
+}
+
+fn snatch_limit_reached(max: u32) -> Result<(), String> {
+    Err(format!(
+        "You have already leeched {max} torrents in the past 24h."
+    ))
+}
+
+fn peer_limit_reached() -> Result<(), String> {
+    Err("You already have 10 peers on this torrent. Ignoring.".to_string())
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost",
+    "with_bonus_transfer_to_seeders"
+))]
+async fn test_snatch_limit_refusal_charges_and_pays_nobody(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET bonus_points = 1000, max_snatches_per_day = 0 WHERE id = 10",
+    )
+    .await;
+    let initial_balances = balances(&pool).await;
+
+    for transfer_to in [
+        "UPDATE arcadia_settings SET snatched_torrent_bonus_points_transferred_to = 'current_seeders'",
+        "UPDATE arcadia_settings SET snatched_torrent_bonus_points_transferred_to = 'uploader'",
+    ] {
+        execute(&pool, transfer_to).await;
+        let service = create_test_app(pool.clone()).await;
+
+        for _ in 0..3 {
+            assert_eq!(
+                announce(&service, BP_USER, &PAID_TORRENT, 1, 1000, "started").await,
+                snatch_limit_reached(0)
+            );
+        }
+
+        assert_eq!(balances(&pool).await, initial_balances, "{transfer_to}");
+        assert_eq!(bonus_points_logs(&pool).await, [], "{transfer_to}");
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost",
+    "with_bonus_transfer_to_uploader"
+))]
+async fn test_peer_limit_boundary_and_refusal_charges_nobody(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET max_snatches_per_day = 1 WHERE id = 10",
+    )
+    .await;
+    let initial_balances = balances(&pool).await;
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    // Exactly max_peers_per_torrent_per_user (10) peers are allowed
+    for peer in 1..=10 {
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, peer, 0, "started").await,
+            Ok(()),
+            "peer {peer}"
+        );
+    }
+
+    // The 11th is refused, seeding or leeching, and on every retry
+    for left in [0, 1000, 1000, 1000] {
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, 11, left, "started").await,
+            peer_limit_reached(),
+            "left {left}"
+        );
+    }
+    assert_eq!(balances(&pool).await, initial_balances);
+    assert_eq!(bonus_points_logs(&pool).await, []);
+
+    // Peers that are already known are not affected by the limit
+    assert_eq!(
+        announce(&service, BP_USER, &PAID_TORRENT, 10, 0, "").await,
+        Ok(())
+    );
+
+    // Once a peer is gone, a leecher can be the 10th. The refusals did not use the only daily snatch
+    assert_eq!(
+        announce(&service, BP_USER, &PAID_TORRENT, 1, 0, "stopped").await,
+        Ok(())
+    );
+    assert_eq!(
+        announce(&service, BP_USER, &PAID_TORRENT, 11, 1000, "started").await,
+        Ok(())
+    );
+    assert_eq!(
+        announce(&service, BP_USER, &PAID_TORRENT, 12, 1000, "started").await,
+        peer_limit_reached()
+    );
+    assert_eq!(
+        bonus_points_logs(&pool).await,
+        [(1, 50, 100), (10, -50, 100)]
+    );
+
+    // Inactive peers don't count towards the limit, and can come back even when it is reached
+    for (index, peer) in tracker.torrents.lock()[&100].peers.iter_mut() {
+        if index.peer_id.0[19] == 2 {
+            peer.is_active = false;
+        }
+    }
+    for (peer, expected) in [(12, Ok(())), (2, Ok(())), (13, peer_limit_reached())] {
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, peer, 0, "started").await,
+            expected,
+            "peer {peer}"
+        );
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent",
+    "with_test_torrent_2",
+    "with_test_torrent_snatch_cost",
+    "with_charge_bonus_points_on_resnatch"
+))]
+async fn test_insufficient_bonus_points_does_not_use_a_daily_snatch(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET max_snatches_per_day = 1 WHERE id = 11",
+    )
+    .await;
+    execute(
+        &pool,
+        "UPDATE torrents SET bonus_points_snatch_cost = 20 WHERE id = 2",
+    )
+    .await;
+    // Every new leech of torrent 2 is a resnatch, hence charged
+    insert_completed_activity(&pool, 2, 11).await;
+
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    // 30 BP are not enough for a cost of 50
+    for _ in 0..2 {
+        assert_eq!(
+            announce(&service, LOW_BP_USER, &PAID_TORRENT, 1, 1000, "started").await,
+            Err("Not enough bonus points to download this torrent (cost: 50 BP).".to_string())
+        );
+    }
+    assert!(tracker.torrents.lock()[&100].peers.is_empty());
+    assert_eq!(bonus_points_logs(&pool).await, []);
+
+    // The only daily snatch is still available for an affordable torrent
+    assert_eq!(
+        announce(&service, LOW_BP_USER, &TORRENT_2, 1, 1000, "started").await,
+        Ok(())
+    );
+    assert_eq!(bonus_points_logs(&pool).await, [(11, -20, 2)]);
+
+    // A failed charge must not give back the snatch that an earlier announce used
+    assert_eq!(
+        announce(&service, LOW_BP_USER, &TORRENT_2, 2, 1000, "started").await,
+        Err("Not enough bonus points to download this torrent (cost: 20 BP).".to_string())
+    );
+    assert_eq!(
+        announce(&service, LOW_BP_USER, &TORRENT_1, 1, 1000, "started").await,
+        snatch_limit_reached(1)
+    );
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_2",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_accepted_snatch_is_charged_once_and_uses_the_daily_limit(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET max_snatches_per_day = 1 WHERE id = 10",
+    )
+    .await;
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    for event in ["started", ""] {
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, 1, 1000, event).await,
+            Ok(())
+        );
+    }
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_2, 1, 1000, "started").await,
+        snatch_limit_reached(1)
+    );
+
+    // Leeching the same torrent again from a new peer is allowed at the limit. The flushed peer
+    // marks the torrent as already paid
+    arcadia_tracker::scheduler::flush(&tracker).await;
+    assert_eq!(
+        announce(&service, BP_USER, &PAID_TORRENT, 2, 1000, "started").await,
+        Ok(())
+    );
+    assert_eq!(bonus_points_logs(&pool).await, [(10, -50, 100)]);
+    assert!(balances(&pool).await.contains(&(10, 50)));
+
+    // The snatch is available again after 24h
+    tracker.users.write()[&10].recent_leeches[0].1 -= 86400;
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_2, 1, 1000, "started").await,
+        Ok(())
+    );
+}
+
+/// Whichever announce comes first, only the accepted ones may be charged.
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_2",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_concurrent_announces_are_only_charged_when_accepted(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET bonus_points = 1000, max_snatches_per_day = 1 WHERE id = 10",
+    )
+    .await;
+    execute(
+        &pool,
+        "UPDATE torrents SET bonus_points_snatch_cost = 50 WHERE id = 2",
+    )
+    .await;
+
+    // 2 torrents for a single daily snatch
+    let service = create_test_app(pool.clone()).await;
+    let (first, second) = tokio::join!(
+        announce(&service, BP_USER, &PAID_TORRENT, 1, 1000, "started"),
+        announce(&service, BP_USER, &TORRENT_2, 1, 1000, "started"),
+    );
+    assert_eq!(
+        [&first, &second].iter().filter(|r| r.is_ok()).count(),
+        1,
+        "{first:?} {second:?}"
+    );
+    assert!(balances(&pool).await.contains(&(10, 950)));
+
+    // 2 new leechers for a single peer left before the limit
+    execute(&pool, "UPDATE users SET bonus_points = 1000 WHERE id = 10").await;
+    let service = create_test_app(pool.clone()).await;
+    for peer in 1..=9 {
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, peer, 0, "started").await,
+            Ok(())
+        );
+    }
+    let (first, second) = tokio::join!(
+        announce(&service, BP_USER, &PAID_TORRENT, 10, 1000, "started"),
+        announce(&service, BP_USER, &PAID_TORRENT, 11, 1000, "started"),
+    );
+    let accepted = [&first, &second].iter().filter(|r| r.is_ok()).count() as i64;
+    assert!(accepted >= 1, "{first:?} {second:?}");
+    assert!(
+        balances(&pool).await.contains(&(10, 1000 - 50 * accepted)),
+        "{first:?} {second:?}"
+    );
+}

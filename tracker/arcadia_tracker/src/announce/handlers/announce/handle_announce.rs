@@ -24,7 +24,7 @@ use arcadia_shared::tracker::models::{
     peer::{self, Peer},
     peer_id::PeerId,
     peer_update::{self, PeerUpdate},
-    torrent::InfoHash,
+    torrent::{InfoHash, Torrent},
     torrent_update::{self, TorrentUpdate},
     user::Passkey,
     user_update::{self, UserUpdate},
@@ -184,6 +184,21 @@ fn record_announce_error(
     );
 }
 
+/// Refuses a peer that is not in the torrent's peer list yet when the user already has the
+/// maximum number of active peers on that torrent
+fn check_peer_limit(torrent: &Torrent, user_id: u32, max_peers: u8) -> Result<()> {
+    let active_peers = torrent
+        .peers
+        .iter()
+        .filter(|(index, peer)| index.user_id == user_id && peer.is_active)
+        .count();
+
+    if active_peers >= max_peers as usize {
+        return Err(AnnounceError::PeersPerTorrentPerUserLimit(max_peers));
+    }
+    Ok(())
+}
+
 async fn handle(
     arc: Data<Tracker>,
     passkey: &str,
@@ -246,10 +261,11 @@ async fn handle(
 
     let now = Utc::now();
 
-    // check and deduct bonus points snatch cost for new leeches BEFORE acquiring the main lock
-    // this avoids holding the lock across an async database call
+    // New leeches are checked against the limits, then charged the bonus points snatch cost, BEFORE
+    // acquiring the main lock: this avoids holding the lock across an async database call, and
+    // nobody is charged for an announce that a limit refuses
     if ann.event != AnnounceEvent::Stopped && ann.left != 0 {
-        let is_new_peer = {
+        let (is_new_peer, has_reserved_snatch) = {
             let torrent_guard = arc.torrents.lock();
             let torrent = torrent_guard
                 .get(&torrent_id)
@@ -259,10 +275,41 @@ async fn handle(
                 return Err(AnnounceError::TorrentIsDeleted);
             }
 
-            !torrent.peers.contains_key(&peer::Index {
+            let is_new_peer = !torrent.peers.contains_key(&peer::Index {
                 user_id,
                 peer_id: ann.peer_id,
-            })
+            });
+            let mut has_reserved_snatch = false;
+
+            if is_new_peer {
+                check_peer_limit(torrent, user_id, arc.max_peers_per_torrent_per_user)?;
+
+                // Check the daily snatch limit, and take the slot right away so that concurrent
+                // announces on other torrents can't be charged for the same slot
+                let now_ts = now.timestamp();
+                let cutoff = now_ts - 86400; // 24h in seconds
+                if let Some(user) = arc.users.write().get_mut(&user_id)
+                    && let Some(max) = user.max_snatches_per_day
+                {
+                    // Clean up torrents that started being leeched more than 24 hours ago
+                    user.recent_leeches.retain(|&(_, ts)| ts > cutoff);
+                    // Check if there is already a record of this user leeching this torrent
+                    // in the past 24h
+                    let leeched_recently = user
+                        .recent_leeches
+                        .iter()
+                        .any(|&(tid, _)| tid == torrent_id);
+                    if !leeched_recently {
+                        if user.recent_leeches.len() >= max as usize {
+                            return Err(AnnounceError::SnatchLimitReached(max));
+                        }
+                        user.recent_leeches.push((torrent_id, now_ts));
+                        has_reserved_snatch = true;
+                    }
+                }
+            }
+
+            (is_new_peer, has_reserved_snatch)
         };
 
         if is_new_peer {
@@ -277,7 +324,7 @@ async fn handle(
                     settings.global_snatch_bonus_points_reward_factor,
                 )
             };
-            check_and_deduct_snatch_cost(
+            let charge = check_and_deduct_snatch_cost(
                 &arc.pool,
                 torrent_id,
                 user_id,
@@ -286,7 +333,14 @@ async fn handle(
                 snatch_cost_factor,
                 snatch_reward_factor,
             )
-            .await?;
+            .await;
+
+            if let Err(error) = charge {
+                if has_reserved_snatch && let Some(user) = arc.users.write().get_mut(&user_id) {
+                    user.recent_leeches.retain(|&(tid, _)| tid != torrent_id);
+                }
+                return Err(error);
+            }
         }
     }
 
@@ -367,6 +421,17 @@ async fn handle(
             times_completed_delta = 0;
             // is_visible = false;
         } else {
+            // Leechers were already checked before being charged: refusing them here, because another
+            // of their peers was inserted in the meantime, would make them pay for nothing
+            if ann.left == 0
+                && !torrent.peers.contains_key(&peer::Index {
+                    user_id,
+                    peer_id: ann.peer_id,
+                })
+            {
+                check_peer_limit(torrent, user_id, arc.max_peers_per_torrent_per_user)?;
+            }
+
             // Insert the peer into the in-memory db
             let mut old_peer: Option<Peer> = None;
             let new_peer = *torrent
@@ -445,55 +510,6 @@ async fn handle(
                 }
                 None => {
                     // new peer is inserted
-
-                    // Make sure user is only allowed N peers per torrent.
-                    let mut peer_count = 0;
-
-                    for (&index, &peer) in torrent.peers.iter() {
-                        if index.user_id == user_id && peer.is_active {
-                            peer_count += 1;
-
-                            if peer_count > arc.max_peers_per_torrent_per_user {
-                                torrent.peers.swap_remove(&peer::Index {
-                                    user_id,
-                                    peer_id: ann.peer_id,
-                                });
-
-                                return Err(AnnounceError::PeersPerTorrentPerUserLimit(
-                                    arc.max_peers_per_torrent_per_user,
-                                ));
-                            }
-                        }
-                    }
-
-                    // Check daily snatch limit for new leeches
-                    if !new_peer.is_seeder {
-                        let now_ts = now.timestamp();
-                        let cutoff = now_ts - 86400; // 24h in seconds
-                        if let Some(user) = arc.users.write().get_mut(&user_id)
-                            && let Some(max) = user.max_snatches_per_day
-                        {
-                            // Clean up torrents that started being leeched more than 24 hours ago
-                            user.recent_leeches.retain(|&(_, ts)| ts > cutoff);
-                            // Check if there is already a record of this user leeching this torrent
-                            // in the past 24h
-                            let leeched_recently = user
-                                .recent_leeches
-                                .iter()
-                                .any(|&(tid, _)| tid == torrent_id);
-                            if !leeched_recently {
-                                if user.recent_leeches.len() >= max as usize {
-                                    torrent.peers.swap_remove(&peer::Index {
-                                        user_id,
-                                        peer_id: ann.peer_id,
-                                    });
-                                    return Err(AnnounceError::SnatchLimitReached(max));
-                                }
-                                user.recent_leeches.push((torrent_id, now_ts));
-                            }
-                        }
-                    }
-
                     leecher_delta = new_peer.is_included_in_leech_list() as i32;
                     seeder_delta = new_peer.is_included_in_seed_list() as i32;
                     times_completed_delta = 0;

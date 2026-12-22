@@ -20,11 +20,18 @@ const parsedContent = computed(() => {
   width: 100%;
   overflow-wrap: break-word;
   word-break: break-word;
+  /* oversized text, images or tables must not be painted over the rest of the page */
+  overflow: clip;
 }
 
 .bbcode-content :deep(img) {
   max-width: 100%;
   height: auto;
+}
+
+.bbcode-content :deep(table) {
+  display: block;
+  overflow-x: auto;
 }
 
 .bbcode-content :deep(blockquote) {

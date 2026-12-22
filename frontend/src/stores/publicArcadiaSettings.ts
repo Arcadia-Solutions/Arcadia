@@ -1,7 +1,7 @@
 import type { PublicArcadiaSettings } from '@/services/api-schema'
 import { defineStore } from 'pinia'
 
-const initialState: PublicArcadiaSettings = {
+const initialState = (): PublicArcadiaSettings => ({
   open_signups: false,
   global_download_factor: 100,
   global_upload_factor: 100,
@@ -27,17 +27,14 @@ const initialState: PublicArcadiaSettings = {
   uploads_disabled_message: null,
   two_factor_authentication_required: false,
   running_advent_calendar_button_text: null,
-}
+})
 
 export const usePublicArcadiaSettingsStore = defineStore('publicArcadiaSettings', {
-  state: (): PublicArcadiaSettings => initialState,
+  state: initialState,
 
   actions: {
     setSettings(settings: PublicArcadiaSettings) {
       Object.assign(this.$state, settings)
-    },
-    removeSettings() {
-      Object.assign(this.$state, initialState)
     },
   },
 })

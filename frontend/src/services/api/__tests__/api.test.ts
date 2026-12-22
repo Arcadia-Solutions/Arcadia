@@ -17,12 +17,14 @@ const EXPIRED = { status: 401, body: 'jwt token expired' }
 type Reply = { status?: number; body: unknown }
 const respond = (config: InternalAxiosRequestConfig, { status = 200, body }: Reply): AxiosResponse => {
   const isText = typeof body === 'string'
+  const contentType = isText ? 'text/plain' : 'application/json'
+  const text = isText ? body : JSON.stringify(body)
   const response = {
     status,
     statusText: '',
     config,
-    headers: { 'content-type': isText ? 'text/plain' : 'application/json' },
-    data: isText ? body : JSON.stringify(body),
+    headers: { 'content-type': contentType },
+    data: config.responseType === 'blob' ? new Blob([text], { type: contentType }) : text,
   }
   if (status >= 400) throw new AxiosError(`status ${status}`, undefined, config, null, response)
   return response
@@ -111,6 +113,17 @@ describe('expired access token', () => {
     expect(storedTokens()).toEqual(['access-2', 'refresh-2'])
     expect(replaceLocation).not.toHaveBeenCalled()
     expect(showToast).not.toHaveBeenCalled()
+  })
+
+  it('is refreshed for a file download, whose errors are blobs too', async () => {
+    handleRequest.mockImplementation((authorization) => (authorization === `Bearer ${validToken}` ? { body: 'd4:infoe' } : EXPIRED))
+
+    const { data } = await api.get<Blob>('/api/torrents?id=1', { responseType: 'blob' })
+
+    expect(await data.text()).toBe('d4:infoe')
+    expect(requestsTo('/api/torrents?id=1').map(({ authorization }) => authorization)).toEqual(['Bearer access-1', 'Bearer access-2'])
+    expect(storedTokens()).toEqual(['access-2', 'refresh-2'])
+    expect(replaceLocation).not.toHaveBeenCalled()
   })
 
   it('is refreshed with the latest refresh token on each expiry', async () => {
@@ -217,6 +230,28 @@ describe('other errors', () => {
     await expect(api.get('/api/a')).rejects.toBeInstanceOf(AxiosError)
     expect(showToast.mock.calls).toEqual([['error', message, 'error', 4000]])
     expect(storedTokens()).toEqual(['access-1', 'refresh-1'])
+  })
+})
+
+describe('errors of a file download', () => {
+  it('log out on a 401 for another reason than an expired token', async () => {
+    handleRequest.mockReturnValue({ status: 401, body: 'authentication error' })
+
+    expect(await isPending(api.get('/api/a', { responseType: 'blob' }))).toBe(true)
+    expect(requests).toHaveLength(1)
+    expectLoggedOut()
+  })
+
+  it.each<[unknown, string]>([
+    [{ error: 'not enough bonus points' }, 'not enough bonus points'],
+    [{}, 'An unexpected error occurred.'],
+    ['Bad Gateway', 'An unexpected error occurred.'],
+    ['', 'An unexpected error occurred.'],
+  ])('with the body %j show %j', async (body, message) => {
+    handleRequest.mockReturnValue({ status: 403, body })
+
+    await expect(api.get('/api/a', { responseType: 'blob' })).rejects.toMatchObject({ response: { status: 403, data: body } })
+    expect(showToast.mock.calls).toEqual([['error', message, 'error', 4000]])
   })
 })
 

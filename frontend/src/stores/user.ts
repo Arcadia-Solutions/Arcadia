@@ -2,7 +2,7 @@ import type { User } from '@/services/api-schema'
 import { defineStore } from 'pinia'
 import { useNotificationsStore } from './notifications'
 
-const initialState: User = {
+const initialState = (): User => ({
   artist_comments: 0,
   avatar: null,
   average_seeding_time: 0,
@@ -51,17 +51,17 @@ const initialState: User = {
   show_slug_icons: true,
   irc_password: null,
   two_factor_authentication_enabled: false,
-}
+})
 
 export const useUserStore = defineStore('user', {
-  state: (): User => initialState,
+  state: initialState,
 
   actions: {
     setUser(user: User) {
       Object.assign(this.$state, user)
     },
     removeUser() {
-      Object.assign(this.$state, initialState)
+      this.$reset()
       // zeroing the counts makes NotificationToasts clear its toasts
       useNotificationsStore().$reset()
     },

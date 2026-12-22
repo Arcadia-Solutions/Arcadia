@@ -66,6 +66,15 @@ api.interceptors.response.use(
   async (error) => {
     trackRequestEnd()
     const originalRequest = error.config
+    // the errors of a file download are blobs too, they are read like the ones of the other requests
+    if (error.response?.data instanceof Blob) {
+      const text = await error.response.data.text()
+      try {
+        error.response.data = JSON.parse(text)
+      } catch {
+        error.response.data = text
+      }
+    }
     // We add a custom property `_retry` to the original request config
     // to prevent infinite loops if the refresh token also fails or if
     // a subsequent request with the refreshed token still results in a 401.

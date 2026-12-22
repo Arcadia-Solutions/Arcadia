@@ -11,8 +11,6 @@ elysia
 target
 **/node_modules
 frontend/dist
-frontend/test-results
-frontend/playwright-report
 docs/book
 media
 volumes

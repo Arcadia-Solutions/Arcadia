@@ -8,7 +8,6 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",
-    "test:e2e": "playwright test",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "lint:oxlint": "oxlint . --fix -D correctness --ignore-path .gitignore --ignore-pattern '**/api-schema/**'",
@@ -43,7 +42,6 @@
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.0",
     "@tsconfig/node26": "^26.0.0",
     "@types/debug": "^4.1.12",
     "@types/diff": "^8.0.0",
@@ -60,7 +58,6 @@
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.0.0",
     "eslint-plugin-oxlint": "^0.18.0",
-    "eslint-plugin-playwright": "^2.2.0",
     "eslint-plugin-vue": "^10.11.1",
     "jiti": "^2.4.2",
     "jsdom": "^31.0.0",

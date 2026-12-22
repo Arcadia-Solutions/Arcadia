@@ -21,6 +21,7 @@ import {
 import { useEditionGroupStore } from '@/stores/editionGroup'
 import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 import { useTitleGroupStore } from '@/stores/titleGroup'
+import { useUserStore } from '@/stores/user'
 
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
 vi.mock('@/main', () => ({ showToast: vi.fn(), i18n: { global: { t: (key: string) => key } } }))
@@ -258,6 +259,64 @@ describe('uploading a torrent', () => {
   })
 })
 
+describe('the reason of a trumpable torrent', () => {
+  const mountEbookForm = async () => {
+    const wrapper = await mountForm({ content_type: 'book', book_format: BookFormat.Ebook })
+    await selectFile(wrapper, '.torrent', torrentFile)
+    await setField(wrapper, 'is_trumpable', true)
+    return wrapper
+  }
+  const sentReasons = () => vi.mocked(uploadTorrent).mock.calls.map(([form]) => new Map(Object.entries(form)).get('trumpable'))
+
+  it.each(['', '   '])('is required, %j is refused', async (reason) => {
+    const wrapper = await mountEbookForm()
+    await setField(wrapper, 'trumpable', reason)
+    await submit(wrapper)
+    expect(errors(wrapper)).toEqual(['error.enter_trumpable_information'])
+    expect(sentReasons()).toEqual([])
+
+    await setField(wrapper, 'trumpable', 'bad rip')
+    await submit(wrapper)
+    expect(errors(wrapper)).toEqual([])
+    expect(sentReasons()).toEqual(['bad rip'])
+  })
+
+  it('is not required anymore nor sent once unticked', async () => {
+    const wrapper = await mountEbookForm()
+    await submit(wrapper)
+    expect(sentReasons()).toEqual([])
+
+    await setField(wrapper, 'is_trumpable', false)
+    await submit(wrapper)
+    expect(sentReasons()).toEqual([null])
+  })
+
+  it('is kept when unticked then ticked again', async () => {
+    const wrapper = await mountEbookForm()
+    await setField(wrapper, 'trumpable', 'bad rip')
+    await setField(wrapper, 'is_trumpable', false)
+    await setField(wrapper, 'is_trumpable', true)
+    await submit(wrapper)
+    expect(errors(wrapper)).toEqual([])
+    expect(sentReasons()).toEqual(['bad rip'])
+  })
+})
+
+it('uploads extras once their kind is selected, without the attributes required otherwise', async () => {
+  const wrapper = await mountForm({ content_type: 'movie' })
+  await setField(wrapper, 'container', 'MKV')
+  await selectFile(wrapper, '.torrent', torrentFile)
+  await setField(wrapper, 'is_extras', true)
+  await submit(wrapper)
+  expect(errors(wrapper)).toEqual(['error.select_extras'])
+  expect(uploadTorrent).not.toHaveBeenCalled()
+
+  await choose(wrapper, 'extras', 'torrent.extras.trailer')
+  await submit(wrapper)
+  expect(errors(wrapper)).toEqual([])
+  expect(vi.mocked(uploadTorrent).mock.calls).toEqual([[expect.objectContaining({ extras: ['trailer'], video_codec: null })]])
+})
+
 describe('editing a torrent', () => {
   const sentEdits = () => request.mock.calls.filter(([{ url, method }]) => url === '/api/torrents' && method === 'PUT').map(([{ data }]) => data)
 
@@ -299,6 +358,21 @@ describe('editing a torrent', () => {
       }),
     ])
     expect(wrapper.emitted('done')).toEqual([[torrent]])
+  })
+
+  it('sends the reason it is trumpable changed by the staff', async () => {
+    useUserStore().permissions = ['edit_torrent_trumpable']
+    const wrapper = await mountForm({ content_type: 'movie' }, { initialTorrent: existingTorrent })
+    expect(wrapper.find<HTMLInputElement>('[name="trumpable"]').element.value).toBe('bad rip')
+
+    await setField(wrapper, 'trumpable', '')
+    await submit(wrapper)
+    expect(errors(wrapper)).toEqual(['error.enter_trumpable_information'])
+    expect(sentEdits()).toEqual([])
+
+    await setField(wrapper, 'trumpable', 'worse rip')
+    await submit(wrapper)
+    expect(sentEdits()).toEqual([expect.objectContaining({ trumpable: 'worse rip' })])
   })
 
   it('of extras requires a kind of extras, but none of the attributes', async () => {

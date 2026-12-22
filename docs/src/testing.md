@@ -68,15 +68,6 @@ cd frontend
 npx vitest watch
 ```
 
-### End-to-End Testing (Playwright)
-Browser-level end-to-end testing is powered by [Playwright](https://playwright.dev/). Playwright launches headless browser engines (Chromium, Firefox, WebKit) to verify user authentication, browsing, search filters, and form submissions.
-
-Run end-to-end tests:
-```bash
-cd frontend
-npm run test:e2e
-```
-
 ### Linters & Formatting
 ```bash
 cd frontend

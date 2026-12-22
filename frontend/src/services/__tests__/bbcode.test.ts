@@ -93,6 +93,37 @@ describe('parseBBCode with malicious content', () => {
   })
 })
 
+describe('parseBBCode with content hijacking the page', () => {
+  it.each([
+    // css applied to the whole page
+    ['x<style>body{display:none}</style>', 'x'],
+    ['x[style]body{display:none}[/style]', 'x<span>body{display:none}</span>'],
+    // forms asking for credentials, and the other controls
+    ['[form action=https://evil.com][input type=password name=p][button]Sign in[/button][/form]', 'Sign in'],
+    ['<form action="https://evil.com"><label>Password<textarea name="p">a</textarea></label></form>', 'Passworda'],
+    ['[select][option]a[/option][/select]', 'a'],
+    ['<dialog open>x</dialog>', 'x'],
+    // embedded content
+    ['x<svg><style>*{display:none}</style></svg><math><mtext>y</mtext></math>', 'x'],
+    ['x<video src="https://evil.com/a.mp4" autoplay></video><audio src="https://evil.com/a.mp3" autoplay></audio>', 'x'],
+    // elements covering the page, through a style or the classes of the app
+    ['[div style="position:fixed;inset:0;z-index:9999"]x[/div]', '<div>x</div>'],
+    ['[div style="position:fixed;color:red;width:100vw;margin:-999px"]x[/div]', '<div style="color: red;">x</div>'],
+    ['[div class="fixed top-0 left-0 w-screen h-screen z-5"]x[/div]', '<div>x</div>'],
+    ['[img class=fixed id=app style="position:fixed"]https://a.com/b.png[/img]', '<img src="https://a.com/b.png">'],
+    ['[color=red;position:fixed;inset:0]x[/color]', '<span style="color: red;">x</span>'],
+    ['[div style="transform:scale(99);opacity:0;content:x"]x[/div]', '<div>x</div>'],
+    // requests to other sites, revealing who reads the page
+    ['[div style="background:url(https://evil.com/a.png)"]x[/div]', '<div>x</div>'],
+    ['[div style="color:url(https://evil.com/a.png);--a:url(https://evil.com/a.png)"]x[/div]', '<div>x</div>'],
+    // names shadowing the globals of the page, or stealing its anchors
+    ['[a id=rating-1 name=location]x[/a]', '<a>x</a>'],
+    ['<img name="getElementById" id="top-bar" data-pc-name="toast" aria-label="x" src="/a.png">', '<img src="/a.png">'],
+  ])('renders %j without what is not formatting', (bbcode, expected) => {
+    expect(parseBBCode(bbcode)).toBe(expected)
+  })
+})
+
 describe('parseBBCode', () => {
   it.each([
     ['[b]x[/b]', '<span style="font-weight: bold;">x</span>'],
@@ -101,15 +132,25 @@ describe('parseBBCode', () => {
     ['[s]x[/s]', '<span style="text-decoration: line-through;">x</span>'],
     ['[b][i]x[/i] y[/b]', '<span style="font-weight: bold;"><span style="font-style: italic;">x</span> y</span>'],
     ['[color=red]x[/color]', '<span style="color: red;">x</span>'],
+    ['[color=#FFD700]x[/color]', '<span style="color: rgb(255, 215, 0);">x</span>'],
+    ['[color=rgb(1, 2, 3)]x[/color]', '<span style="color: rgb(1, 2, 3);">x</span>'],
     ['[size=20]x[/size]', '<span style="font-size: 2em;">x</span>'],
+    ['[style color=red size=20px]x[/style]', '<span style="color: red; font-size: 20px;">x</span>'],
+    ['[center]x[/center]', '<center>x</center>'],
+    ['[div style="text-align: right"]x[/div]', '<div style="text-align: right;">x</div>'],
     ['[url=https://a.com/?b=1&c=2]x[/url]', '<a href="https://a.com/?b=1&amp;c=2">x</a>'],
     ['[url]https://a.com/b[/url]', '<a href="https://a.com/b">https://a.com/b</a>'],
     ['[url=/torrents]x[/url]', '<a href="/torrents">x</a>'],
     ['[img]https://a.com/b.png[/img]', '<img src="https://a.com/b.png">'],
+    ['[img width="100" height="50" alt="a" title="t"]https://a.com/b.png[/img]', '<img width="100" height="50" alt="a" title="t" src="https://a.com/b.png">'],
+    ['[quote=someone]x[/quote]', '<blockquote><p>x</p></blockquote>'],
     ['[quote]x[/quote]', '<blockquote><p>x</p></blockquote>'],
     ['[code]x[/code]', '<pre>x</pre>'],
     ['[list][*]a[*]b[/list]', '<ul><li>a</li><li>b</li></ul>'],
     ['[list=1][*]a[/list]', '<ol type="1"><li>a</li></ol>'],
+    // the tags without a bbcode equivalent are rendered as the html ones
+    ['[table][tr][th]a[/th][td colspan=2]b[/td][/tr][/table]', '<table><tbody><tr><th>a</th><td colspan="2">b</td></tr></tbody></table>'],
+    ['[h2]a[/h2]x[sup]2[/sup]', '<h2>a</h2>x<sup>2</sup>'],
     ['a\nb\n\nc', 'a<br>\nb<br>\n<br>\nc'],
     ['[b]a\nb[/b]', '<span style="font-weight: bold;">a<br>\nb</span>'],
     ['1 < 2 & 3 > 2', '1 &lt; 2 &amp; 3 &gt; 2'],

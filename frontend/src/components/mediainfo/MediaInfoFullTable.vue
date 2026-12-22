@@ -1,17 +1,11 @@
 <template>
-  <pre class="mediainfo" v-html="purifyHtml(props.mediainfo)"></pre>
+  <pre class="mediainfo">{{ mediainfo }}</pre>
 </template>
 
 <script setup lang="ts">
-import DOMPurify from 'dompurify'
-
-const props = defineProps<{
+defineProps<{
   mediainfo: string
 }>()
-
-const purifyHtml = (html: string) => {
-  return DOMPurify.sanitize(html)
-}
 </script>
 
 <style scoped>

@@ -303,7 +303,7 @@
           </div>
           <div v-if="isTrumpable">
             <FloatLabel>
-              <InputText v-model="torrentForm.trumpable" :placeholder="t('torrent.trump_reason')" size="small" style="width: 30em" />
+              <InputText v-model="torrentForm.trumpable" :placeholder="t('torrent.trump_reason')" size="small" name="trumpable" style="width: 30em" />
             </FloatLabel>
             <Message v-if="$form.trumpable?.invalid" severity="error" size="small" variant="simple">
               {{ $form.trumpable.error?.message }}
@@ -501,10 +501,10 @@ const resolver = ({ values }: FormResolverOptions) => {
   if (!isExtras.value && mediaKind.value === 'video' && !values.mediainfo?.trim()) {
     errors.mediainfo = [{ message: t('error.enter_mediainfo') }]
   }
-  if (isExtras.value && values.extras.length === 0) {
+  if (isExtras.value && !values.extras?.length) {
     errors.extras = [{ message: t('error.select_extras') }]
   }
-  if (isTrumpable.value && values.trumpable === '') {
+  if (isTrumpable.value && !values.trumpable?.trim()) {
     errors.trumpable = [{ message: t('error.enter_trumpable_information') }]
   }
   // if (values.release_name.length < 5) {

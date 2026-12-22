@@ -48,7 +48,6 @@ export const logOut = () =>
       localStorage.removeItem('arcadia_user')
       return setLoggedInCookie(false)
     })
-    .then(() => {
-      useUserStore().removeUser()
-      router.push('/login')
-    })
+    .then(() => router.push('/login'))
+    // only once the page left is gone, as it still displays the user until then
+    .finally(() => useUserStore().removeUser())

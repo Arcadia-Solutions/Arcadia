@@ -3,20 +3,35 @@
     reason = "panicking is acceptable in test-only code"
 )]
 
+#[path = "common/announce.rs"]
+mod client;
 mod common;
 
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 
 use actix_http::Request;
 use actix_web::{
-    App, Error,
+    App, Error, FromRequest,
     body::MessageBody,
     dev::{Service, ServiceResponse},
     http::StatusCode,
     test,
 };
-use arcadia_shared::tracker::models::user::{APIDeleteUser, APIInsertUser, UserDeletionReason};
-use arcadia_tracker::routes::init;
+use arcadia_shared::tracker::models::{
+    torrent::{APIInsertTorrent, APIUpdateTorrentFactors, InfoHash},
+    user::{APIDeleteUser, APIInsertUser, APIUpdateUserMaxSnatchesPerDay, UserDeletionReason},
+};
+use arcadia_tracker::{
+    announce::handlers::announce::handle_announce::ClientIp,
+    config::Config,
+    routes::init,
+    scheduler::{flush, reap},
+};
+use chrono::Duration;
+use client::{
+    API_KEY, BP_USER, LOCALHOST, LOW_BP_USER, TORRENT_1, WrappedError, announce_from, api_put,
+    execute, test_peer_id, url_encode_info_hash,
+};
 use serde::{Deserialize, de::DeserializeOwned};
 use sqlx::PgPool;
 
@@ -93,29 +108,6 @@ where
     }
 
     deserializer.deserialize_any(BytesVisitor)
-}
-
-#[derive(Debug, Deserialize)]
-struct WrappedError {
-    #[serde(rename = "failure reason")]
-    failure_reason: String,
-}
-
-/// URL-encodes the info_hash bytes
-fn url_encode_info_hash(info_hash: &[u8; 20]) -> String {
-    percent_encoding::percent_encode(info_hash, percent_encoding::NON_ALPHANUMERIC).to_string()
-}
-
-/// Creates a valid peer_id for testing (must be 20 bytes)
-/// Uses libtorrent format which starts with '-' followed by client identifier
-fn test_peer_id() -> [u8; 20] {
-    let mut peer_id = [0u8; 20];
-    peer_id[0] = b'-';
-    // Use '-lt0F01-' prefix which is in the allowed clients list
-    peer_id[1..8].copy_from_slice(b"lt0F01-");
-    // Fill rest with test data
-    peer_id[8..].fill(b'1');
-    peer_id
 }
 
 #[sqlx::test(fixtures("with_test_user"))]
@@ -282,67 +274,6 @@ async fn test_announce_successful_started(pool: PgPool) {
         announce_resp.interval >= 1800,
         "Interval should be at least 1800"
     );
-}
-
-#[sqlx::test(fixtures(
-    "with_test_user",
-    "with_test_title_group",
-    "with_test_edition_group",
-    "with_test_torrent",
-    "with_test_peers"
-))]
-async fn test_announce_with_existing_peers(pool: PgPool) {
-    let service = create_test_app(pool).await;
-
-    let valid_passkey = "d2037c66dd3e13044e0d2f9b891c3837";
-    let info_hash_bytes = [
-        0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
-        0x00, 0x11, 0x22, 0x33, 0x44,
-    ];
-    let info_hash_encoded = url_encode_info_hash(&info_hash_bytes);
-    let peer_id = test_peer_id();
-    let peer_id_encoded =
-        percent_encoding::percent_encode(&peer_id, percent_encoding::NON_ALPHANUMERIC).to_string();
-
-    let req = test::TestRequest::get()
-        .uri(&format!(
-            "/announce/{}?info_hash={}&peer_id={}&port=6969&uploaded=0&downloaded=0&left=1000&event=started&compact=1&numwant=50",
-            valid_passkey, info_hash_encoded, peer_id_encoded
-        ))
-        .insert_header(("User-Agent", "test-agent/1.0"))
-        .peer_addr(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0))
-        .to_request();
-
-    let resp = test::call_service(&service, req).await;
-    let status = resp.status();
-
-    if !status.is_success() {
-        let body = test::read_body(resp).await;
-        let body_str = String::from_utf8_lossy(&body);
-        panic!(
-            "Expected success, got status {}. Body: {}",
-            status, body_str
-        );
-    }
-
-    let announce_resp: AnnounceResponse = read_body_bencode(resp)
-        .await
-        .expect("Failed to decode announce response");
-
-    // The fixtures have 3 peers (2 seeders + 1 leecher), all with user_id 1
-    // When we announce as user_id 1, the tracker filters out peers with same user_id from peer list
-    // However, the seeder/leecher counts should reflect the total from database initially
-    // But since we're loading fresh from the database and the counts start at 0, we need to check
-    // if peers are actually loaded. The tracker should load peers from DB and count them.
-    // For now, just verify the announce was successful and we have valid counts
-    assert!(
-        announce_resp.leechers >= 1, // At least this peer should be counted
-        "Should have at least 1 leecher (this peer), got {}",
-        announce_resp.leechers
-    );
-    // Note: The in-memory tracker loads peers from DB, but seeder/leecher counts might start at 0
-    // and be updated based on active peers in the map. The fixtures peers might not be active
-    // or counted until they're part of an announce cycle.
 }
 
 #[sqlx::test(fixtures(
@@ -1568,17 +1499,11 @@ async fn test_announce_legacy_fallback_route(pool: PgPool) {
     );
 }
 
-const TORRENT_1: [u8; 20] =
-    *b"\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x44";
 const TORRENT_2: [u8; 20] =
     *b"\x22\x33\x44\x55\x66\x77\x88\x99\x00\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x55";
 /// Torrent 100, uploaded by user 1, with a snatch cost of 50 BP
 const PAID_TORRENT: [u8; 20] =
     *b"\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD";
-/// Passkey of user 10
-const BP_USER: &str = "f4037c66dd3e13044e0d2f9b891c3839";
-/// Passkey of user 11
-const LOW_BP_USER: &str = "g5037c66dd3e13044e0d2f9b891c3840";
 
 /// Announces with the `peer`th peer_id of the user, and returns the failure reason if refused.
 async fn announce(
@@ -1589,31 +1514,10 @@ async fn announce(
     left: u32,
     event: &str,
 ) -> Result<(), String> {
-    let mut peer_id = test_peer_id();
-    peer_id[19] = peer;
-    let peer_id = percent_encoding::percent_encode(&peer_id, percent_encoding::NON_ALPHANUMERIC);
-    let info_hash = url_encode_info_hash(info_hash);
-    let req = test::TestRequest::get()
-        .uri(&format!(
-            "/announce/{passkey}?info_hash={info_hash}&peer_id={peer_id}&port=6969&uploaded=0&downloaded=0&left={left}&event={event}&compact=1"
-        ))
-        .insert_header(("User-Agent", "test-agent/1.0"))
-        .peer_addr(SocketAddr::new(IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)), 0))
-        .to_request();
-
-    let body = test::read_body(test::call_service(service, req).await).await;
-    if let Ok(error) = serde_bencode::from_bytes::<WrappedError>(&body) {
-        return Err(error.failure_reason);
-    }
+    let query = format!("port=6969&uploaded=0&downloaded=0&left={left}&event={event}&compact=1");
+    let body = announce_from(service, LOCALHOST, passkey, info_hash, peer, &query).await?;
     serde_bencode::from_bytes::<AnnounceResponse>(&body).expect("Failed to decode response");
     Ok(())
-}
-
-async fn execute(pool: &PgPool, query: &'static str) {
-    sqlx::query(query)
-        .execute(pool)
-        .await
-        .expect("Failed to execute query");
 }
 
 /// (user id, bonus points) of all the users
@@ -1912,7 +1816,6 @@ async fn test_concurrent_announces_are_only_charged_when_accepted(pool: PgPool) 
     );
 }
 
-const API_KEY: &str = "amazing_api_key_of_32_characters";
 const USER_NOT_FOUND: &str = "User does not exist. Please re-download the .torrent file.";
 
 async fn delete_user(
@@ -1978,19 +1881,12 @@ async fn test_deleted_user_is_refused_until_inserted_again(pool: PgPool) {
         Ok(())
     );
 
-    let req = test::TestRequest::put()
-        .uri("/api/users")
-        .insert_header(("x-api-key", API_KEY))
-        .set_json(APIInsertUser {
-            id: 10,
-            passkey: BP_USER.parse().expect("valid passkey"),
-            max_snatches_per_day: Some(1),
-        })
-        .to_request();
-    assert_eq!(
-        test::call_service(&service, req).await.status(),
-        StatusCode::OK
-    );
+    let user = APIInsertUser {
+        id: 10,
+        passkey: BP_USER.parse().expect("valid passkey"),
+        max_snatches_per_day: Some(1),
+    };
+    assert_eq!(api_put(&service, "/api/users", user).await, StatusCode::OK);
 
     assert_eq!(
         announce(&service, BP_USER, &TORRENT_1, 1, 1000, "").await,
@@ -2027,6 +1923,485 @@ async fn test_delete_user_without_effect_on_the_existing_users(pool: PgPool) {
             announce(&service, BP_USER, &TORRENT_1, 1, 1000, "started").await,
             Ok(()),
             "{user_id} {api_key:?}"
+        );
+    }
+}
+
+const TORRENT_3: [u8; 20] =
+    *b"\x33\x44\x55\x66\x77\x88\x99\x00\x11\xAA\xBB\xCC\xDD\xEE\xFF\x00\x11\x22\x33\x66";
+
+/// The interval is random between announce_min and announce_max: with a single possible value the
+/// whole response can be compared.
+fn fixed_interval_config() -> Config {
+    let mut config = common::test_config();
+    config.tracker.announce_max = config.tracker.announce_min;
+    config
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_peers_returned_to_leechers_and_seeders(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool, fixed_interval_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    let announce = async |passkey, peer, ip: &str, port, left| {
+        let ip = ip.parse().expect("valid ip");
+        let query = format!("port={port}&uploaded=0&downloaded=0&left={left}");
+        announce_from(&service, ip, passkey, &TORRENT_1, peer, &query)
+            .await
+            .expect("accepted announce")
+    };
+
+    // Nothing to give to a seeder as long as nobody is leeching
+    announce(LOW_BP_USER, 1, "10.0.0.1", 6881, 0).await;
+    assert_eq!(
+        announce(BP_USER, 1, "10.0.1.1", 1, 0).await.as_ref(),
+        b"d8:completei2e10:downloadedi0e10:incompletei0e8:intervali1800e12:min intervali1800e5:peers0:e"
+    );
+
+    announce(LOW_BP_USER, 2, "10.0.0.2", 51413, 1000).await;
+    announce(LOW_BP_USER, 3, "2001:db8::1", 6969, 0).await;
+    announce(LOW_BP_USER, 4, "2001:db8::2", 258, 1000).await;
+    announce(LOW_BP_USER, 5, "10.0.0.5", 5, 0).await;
+    announce(LOW_BP_USER, 6, "10.0.0.6", 6, 1000).await;
+    for (index, peer) in tracker.torrents.lock()[&1].peers.iter_mut() {
+        if [5, 6].contains(&index.peer_id[19]) {
+            peer.updated_at -= Duration::hours(2);
+        }
+    }
+    reap(&tracker).await;
+
+    // The user's own seeder is counted but not returned
+    assert_eq!(
+        announce(BP_USER, 2, "10.0.1.2", 2, 1000).await.as_ref(),
+        b"d8:completei3e10:downloadedi0e10:incompletei3e8:intervali1800e12:min intervali1800e\
+        5:peers12:\x0A\x00\x00\x01\x1A\xE1\x0A\x00\x00\x02\xC8\xD5\
+        6:peers636:\
+        \x20\x01\x0D\xB8\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x1B\x39\
+        \x20\x01\x0D\xB8\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x01\x02e"
+    );
+    assert_eq!(
+        announce(BP_USER, 1, "10.0.1.1", 1, 0).await.as_ref(),
+        b"d8:completei3e10:downloadedi0e10:incompletei3e8:intervali1800e12:min intervali1800e\
+        5:peers6:\x0A\x00\x00\x02\xC8\xD5\
+        6:peers618:\
+        \x20\x01\x0D\xB8\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x01\x02e"
+    );
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_numwant_limits_the_returned_peers(pool: PgPool) {
+    let mut config = common::test_config();
+    config.tracker.numwant_default = 2;
+    config.tracker.numwant_max = 5;
+    let tracker = common::create_test_tracker(pool, config).await;
+    let service = test::init_service(App::new().app_data(tracker).configure(init)).await;
+
+    // The ports 1 to 3 are the ones of the seeders, 4 to 6 the ones of the leechers
+    for peer in 1..=6 {
+        let left = if peer <= 3 { 0 } else { 1000 };
+        let query = format!("port={peer}&uploaded=0&downloaded=0&left={left}");
+        announce_from(&service, LOCALHOST, LOW_BP_USER, &TORRENT_1, peer, &query)
+            .await
+            .expect("accepted announce");
+    }
+
+    for (params, seeders, leechers) in [
+        ("left=1000", 2, 0),
+        ("left=1000&numwant=0", 0, 0),
+        ("left=1000&numwant=1", 1, 0),
+        ("left=1000&numwant=3", 3, 0),
+        ("left=1000&numwant=4", 3, 1),
+        ("left=1000&numwant=5", 3, 2),
+        ("left=1000&numwant=6", 3, 2),
+        ("left=1000&numwant=1000000", 3, 2),
+        ("left=0&numwant=2", 0, 2),
+        ("left=0&numwant=5", 0, 3),
+        ("left=0&numwant=5&event=stopped", 0, 0),
+    ] {
+        let query = format!("port=7&uploaded=0&downloaded=0&{params}");
+        let body = announce_from(&service, LOCALHOST, BP_USER, &TORRENT_1, 1, &query)
+            .await
+            .expect("accepted announce");
+        let response: AnnounceResponse =
+            serde_bencode::from_bytes(&body).expect("Failed to decode response");
+        let mut ports: Vec<u8> = response
+            .peers
+            .unwrap_or_default()
+            .chunks(6)
+            .map(|peer| peer[5])
+            .collect();
+        ports.sort_unstable();
+        ports.dedup();
+        assert_eq!(
+            (
+                ports.iter().filter(|port| (1..=3).contains(*port)).count(),
+                ports.iter().filter(|port| (4..=6).contains(*port)).count(),
+                ports.len()
+            ),
+            (seeders, leechers, seeders + leechers),
+            "{params}"
+        );
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_announcing_too_early_returns_no_peers_but_is_credited(pool: PgPool) {
+    let mut config = fixed_interval_config();
+    config.tracker.announce_min_enforced = 1740;
+    let tracker = common::create_test_tracker(pool.clone(), config).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    let announce = async |passkey, transferred, left, event| {
+        let query = format!(
+            "port=258&uploaded={transferred}&downloaded={transferred}&left={left}&event={event}"
+        );
+        announce_from(&service, LOCALHOST, passkey, &TORRENT_1, 1, &query)
+            .await
+            .expect("accepted announce")
+    };
+    let age_peers = |seconds| {
+        for peer in tracker.torrents.lock()[&1].peers.values_mut() {
+            peer.updated_at -= Duration::seconds(seconds);
+        }
+    };
+    const LEECHING: &[u8] = b"d8:completei0e10:downloadedi0e10:incompletei2e8:intervali1800e12:min intervali1800e5:peers6:\x7F\x00\x00\x01\x01\x02e";
+    const LEECHING_TOO_EARLY: &[u8] = b"d8:completei0e10:downloadedi0e10:incompletei0e8:intervali1800e12:min intervali1800e5:peers0:e";
+    const SEEDING: &[u8] = b"d8:completei1e10:downloadedi1e10:incompletei1e8:intervali1800e12:min intervali1800e5:peers6:\x7F\x00\x00\x01\x01\x02e";
+    const SEEDING_TOO_EARLY: &[u8] = b"d8:completei0e10:downloadedi1e10:incompletei0e8:intervali1800e12:min intervali1800e5:peers0:e";
+
+    announce(LOW_BP_USER, 0, 1000, "started").await;
+    for (n, (seconds_since_previous, left, event, expected)) in [
+        (0, 1000, "started", LEECHING),
+        (0, 1000, "", LEECHING_TOO_EARLY),
+        (1700, 1000, "", LEECHING_TOO_EARLY),
+        (1740, 1000, "", LEECHING),
+        // only the first completed event is allowed at any time
+        (0, 0, "completed", SEEDING),
+        (0, 0, "completed", SEEDING_TOO_EARLY),
+        (0, 0, "", SEEDING_TOO_EARLY),
+        (1740, 0, "completed", SEEDING),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        age_peers(seconds_since_previous);
+        assert_eq!(
+            announce(BP_USER, n * 100, left, event).await.as_ref(),
+            expected,
+            "{event:?} after {seconds_since_previous}s"
+        );
+        flush(&tracker).await;
+        let credited: (i64, i64) =
+            sqlx::query_as("SELECT uploaded, downloaded - 1 FROM users WHERE id = 10")
+                .fetch_one(&pool)
+                .await
+                .expect("Failed to query user");
+        assert_eq!(credited, (n as i64 * 100, n as i64 * 100), "announce {n}");
+    }
+}
+
+#[sqlx::test]
+async fn test_client_ip_comes_from_the_reverse_proxy_header(pool: PgPool) {
+    const HEADER: &str = "X-Forwarded-For";
+    let mut config = common::test_config();
+    config.tracker.reverse_proxy_client_ip_header_name = Some(HEADER.to_owned());
+    let behind_proxy = common::create_test_tracker(pool.clone(), config).await;
+    let exposed = common::create_test_tracker(pool, common::test_config()).await;
+
+    for (tracker, header, expected) in [
+        (&behind_proxy, Some("203.0.113.7"), Some("203.0.113.7")),
+        (&behind_proxy, Some("2001:db8::1"), Some("2001:db8::1")),
+        // the first addresses are the ones that the client can forge
+        (
+            &behind_proxy,
+            Some("1.1.1.1, 2.2.2.2 ,  203.0.113.7 "),
+            Some("203.0.113.7"),
+        ),
+        (
+            &behind_proxy,
+            Some("garbage,203.0.113.7"),
+            Some("203.0.113.7"),
+        ),
+        (&behind_proxy, Some("203.0.113.7, unknown"), None),
+        (&behind_proxy, Some("203.0.113.7,"), None),
+        (&behind_proxy, Some("203.0.113.7:6881"), None),
+        (&behind_proxy, Some(""), None),
+        (&behind_proxy, None, None),
+        (&exposed, Some("203.0.113.7"), Some("127.0.0.1")),
+        (&exposed, None, Some("127.0.0.1")),
+    ] {
+        let mut req = test::TestRequest::get()
+            .app_data(tracker.clone())
+            .peer_addr(SocketAddr::new(LOCALHOST, 0));
+        if let Some(header) = header {
+            req = req.insert_header((HEADER, header));
+        }
+        let client_ip = ClientIp::extract(&req.to_http_request()).await;
+        assert_eq!(
+            client_ip
+                .map(|ip| ip.0.to_string())
+                .map_err(|error| error.to_string()),
+            expected
+                .map(str::to_owned)
+                .ok_or("Internal tracker error.".to_owned()),
+            "{header:?}"
+        );
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_stopped_unknown_peer_succeeds_without_effect_on_the_stats(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool.clone(), fixed_interval_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    for (passkey, left) in [(LOW_BP_USER, 0), (BP_USER, 1000)] {
+        assert_eq!(
+            announce(&service, passkey, &TORRENT_1, 1, left, "started").await,
+            Ok(())
+        );
+    }
+
+    for left in [0, 1000] {
+        let query = format!("port=1&uploaded=500&downloaded=700&left={left}&event=stopped");
+        let body = announce_from(&service, LOCALHOST, BP_USER, &TORRENT_1, 2, &query).await;
+        assert_eq!(
+            body.expect("accepted announce").as_ref(),
+            b"d8:completei1e10:downloadedi0e10:incompletei1e8:intervali1800e12:min intervali1800e5:peers0:e"
+        );
+    }
+    assert_eq!(tracker.torrents.lock()[&1].peers.len(), 2);
+
+    flush(&tracker).await;
+    let torrent: (i64, i64, i32) =
+        sqlx::query_as("SELECT seeders, leechers, times_completed FROM torrents WHERE id = 1")
+            .fetch_one(&pool)
+            .await
+            .expect("Failed to query torrent");
+    assert_eq!(torrent, (1, 1, 0));
+    // users start with 1 byte downloaded
+    let user: (i64, i64, i64, i64) = sqlx::query_as(
+        "SELECT uploaded, real_uploaded, downloaded, real_downloaded FROM users WHERE id = 10",
+    )
+    .fetch_one(&pool)
+    .await
+    .expect("Failed to query user");
+    assert_eq!(user, (0, 0, 1, 1));
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_malformed_query_parameters_are_refused(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool, common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    let info_hash = url_encode_info_hash(&TORRENT_1);
+    let valid = [
+        ("info_hash", info_hash.as_str()),
+        ("peer_id", "-lt0F01-111111111111"),
+        ("port", "6969"),
+        ("uploaded", "0"),
+        ("downloaded", "0"),
+        ("left", "0"),
+        ("event", "started"),
+        ("compact", "1"),
+        ("numwant", "10"),
+    ];
+    // Announces with one of the parameters replaced, or removed when there is no value
+    let announce = async |name: &str, value: Option<&str>| {
+        let query: Vec<String> = valid
+            .iter()
+            .filter_map(|&(key, valid_value)| {
+                let value = if key == name { value? } else { valid_value };
+                Some(format!("{key}={value}"))
+            })
+            .collect();
+        let req = test::TestRequest::get()
+            .uri(&format!("/announce/{BP_USER}?{}", query.join("&")))
+            .insert_header(("User-Agent", "test-agent/1.0"))
+            .peer_addr(SocketAddr::new(LOCALHOST, 0))
+            .to_request();
+        let body = test::read_body(test::call_service(&service, req).await).await;
+        serde_bencode::from_bytes::<WrappedError>(&body)
+            .ok()
+            .map(|error| error.failure_reason)
+    };
+
+    for (name, value, failure_reason) in [
+        ("info_hash", None, "missing info_hash"),
+        ("info_hash", Some(""), "invalid info_hash"),
+        (
+            "info_hash",
+            Some("1234567890123456789"),
+            "invalid info_hash",
+        ),
+        (
+            "info_hash",
+            Some("123456789012345678901"),
+            "invalid info_hash",
+        ),
+        ("peer_id", None, "missing peer_id"),
+        ("peer_id", Some("-lt0F01-11111111111"), "invalid peer id"),
+        ("peer_id", Some("-lt0F01-1111111111111"), "invalid peer id"),
+        ("port", None, "missing port"),
+        ("port", Some(""), "invalid port"),
+        ("port", Some("-1"), "invalid port"),
+        ("port", Some("65536"), "invalid port"),
+        ("uploaded", None, "Uploaded value is missing."),
+        ("uploaded", Some("-1"), "invalid uploaded"),
+        ("downloaded", None, "Downloaded value is missing."),
+        ("downloaded", Some("1.5"), "invalid downloaded"),
+        ("left", None, "Query parameter 'left' is missing."),
+        ("left", Some("-1"), "invalid left"),
+        // u64::MAX + 1
+        ("left", Some("18446744073709551616"), "invalid left"),
+        ("event", Some("finished"), "invalid event"),
+        ("compact", Some("0"), "only compact=1 supported"),
+        ("compact", Some("yes"), "invalid compact"),
+        ("numwant", Some("-1"), "invalid numwant"),
+    ] {
+        assert_eq!(
+            announce(name, value).await.as_deref(),
+            Some(failure_reason),
+            "{name}={value:?}"
+        );
+    }
+    assert!(tracker.torrents.lock()[&1].peers.is_empty());
+
+    for (name, value) in [
+        ("port", Some("65535")),
+        ("event", None),
+        ("event", Some("")),
+        ("event", Some("paused")),
+        ("compact", None),
+        ("numwant", None),
+    ] {
+        assert_eq!(announce(name, value).await, None, "{name}={value:?}");
+    }
+    assert_eq!(tracker.torrents.lock()[&1].peers.len(), 1);
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group"
+))]
+async fn test_torrent_inserted_by_the_backend_can_be_announced(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    // uploaded after the tracker started
+    execute(&pool, include_str!("fixtures/with_test_torrent_2.sql")).await;
+
+    let factors = APIUpdateTorrentFactors {
+        upload_factor: 100,
+        download_factor: 100,
+    };
+    assert_eq!(
+        api_put(&service, "/api/torrents/2/up-down-factors", factors).await,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_2, 1, 1000, "started").await,
+        Err("InfoHash not found.".to_string())
+    );
+
+    let torrent = APIInsertTorrent {
+        id: 2,
+        info_hash: InfoHash(TORRENT_2),
+        is_deleted: false,
+        seeders: 0,
+        leechers: 0,
+        times_completed: 0,
+        download_factor: 50,
+        upload_factor: 200,
+    };
+    assert_eq!(
+        api_put(&service, "/api/torrents", torrent).await,
+        StatusCode::OK
+    );
+    for (transferred, event) in [(0, "started"), (1000, "")] {
+        let query = format!(
+            "port=1&uploaded={transferred}&downloaded={transferred}&left=1000&event={event}"
+        );
+        announce_from(&service, LOCALHOST, BP_USER, &TORRENT_2, 1, &query)
+            .await
+            .expect("accepted announce");
+    }
+    flush(&tracker).await;
+
+    let activity: (i32, i32, i64, i64) =
+        sqlx::query_as("SELECT torrent_id, user_id, uploaded, downloaded FROM torrent_activities")
+            .fetch_one(&pool)
+            .await
+            .expect("Failed to query activity");
+    assert_eq!(activity, (2, 10, 2000, 500));
+    let leechers: i64 = sqlx::query_scalar("SELECT leechers FROM torrents WHERE id = 2")
+        .fetch_one(&pool)
+        .await
+        .expect("Failed to query torrent");
+    assert_eq!(leechers, 1);
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent",
+    "with_test_torrent_2",
+    "with_test_torrent_3"
+))]
+async fn test_max_snatches_per_day_update_applies_to_the_next_announce(pool: PgPool) {
+    let service = create_test_app(pool).await;
+    let set_limit = async |user_id: u32, max_snatches_per_day| {
+        let payload = APIUpdateUserMaxSnatchesPerDay {
+            id: user_id,
+            max_snatches_per_day,
+        };
+        let uri = format!("/api/users/{user_id}/max-snatches-per-day");
+        api_put(&service, &uri, payload).await
+    };
+
+    assert_eq!(set_limit(999, Some(1)).await, StatusCode::NOT_FOUND);
+
+    for (limit, torrent, expected) in [
+        (Some(0), &TORRENT_1, snatch_limit_reached(0)),
+        (Some(1), &TORRENT_1, Ok(())),
+        (Some(1), &TORRENT_2, snatch_limit_reached(1)),
+        (Some(2), &TORRENT_2, Ok(())),
+        (Some(2), &TORRENT_3, snatch_limit_reached(2)),
+        (None, &TORRENT_3, Ok(())),
+    ] {
+        assert_eq!(set_limit(10, limit).await, StatusCode::OK);
+        assert_eq!(
+            announce(&service, BP_USER, torrent, 1, 1000, "started").await,
+            expected,
+            "limit {limit:?}"
         );
     }
 }

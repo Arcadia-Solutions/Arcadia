@@ -9,7 +9,7 @@ use arcadia_storage::models::user_badge::{
     UserBadgeCategory, UserBadgeManualAward, UserCreatedUserBadgeCategory,
 };
 use common::{TestUser, auth_header, create_test_app_and_login};
-use serde_json::Value;
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -357,4 +357,67 @@ async fn test_profile_only_includes_the_most_recent_earned_badges(pool: PgPool) 
     let earned: Value =
         common::call_and_read_body_json_with_status(&service, request, StatusCode::OK).await;
     assert_eq!(earned["earned_badges"].as_array().unwrap().len(), 10);
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_user_badges"))]
+async fn test_editing_and_deleting_user_badge_categories(pool: PgPool) {
+    // the category 500 comes from the fixture and holds badges
+    sqlx::raw_sql(
+        "INSERT INTO user_badge_categories (id, name, created_by_id) VALUES (501, 'empty', 100);
+         UPDATE users SET permissions = '{edit_user_badge_category,delete_user_badge_category}'
+         WHERE id = 100;",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (service, user) = create_test_app_and_login(
+        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
+        TestUser::Standard,
+    )
+    .await;
+
+    for (method, uri, body, expected_status) in [
+        (
+            Method::PUT,
+            "/api/user-badge-categories",
+            Some(json!({ "id": 501, "name": "renamed" })),
+            StatusCode::OK,
+        ),
+        (
+            Method::PUT,
+            "/api/user-badge-categories",
+            Some(json!({ "id": 999, "name": "missing" })),
+            StatusCode::NOT_FOUND,
+        ),
+    ] {
+        let request = authenticated_request(method, uri, &user.token, body);
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), expected_status);
+    }
+    assert_eq!(
+        user_badge_categories(&pool).await,
+        [(500, "achievements".into()), (501, "renamed".into())]
+    );
+
+    for (id, expected_status) in [
+        (500, StatusCode::BAD_REQUEST),
+        (999, StatusCode::NOT_FOUND),
+        (501, StatusCode::OK),
+    ] {
+        let uri = format!("/api/user-badge-categories/{id}");
+        let request = authenticated_request(Method::DELETE, &uri, &user.token, None);
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), expected_status, "{id}");
+    }
+    assert_eq!(
+        user_badge_categories(&pool).await,
+        [(500, "achievements".into())]
+    );
+}
+
+async fn user_badge_categories(pool: &PgPool) -> Vec<(i32, String)> {
+    sqlx::query_as("SELECT id, name FROM user_badge_categories ORDER BY id")
+        .fetch_all(pool)
+        .await
+        .unwrap()
 }

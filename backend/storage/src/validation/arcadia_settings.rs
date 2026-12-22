@@ -87,3 +87,135 @@ impl Validate for ArcadiaSettings {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::arcadia_settings::RatingIcon;
+
+    fn valid_settings() -> ArcadiaSettings {
+        ArcadiaSettings {
+            invitation_expiration_days: 1,
+            reseed_requestable_after_hours: 1,
+            ..Default::default()
+        }
+    }
+
+    fn rating_icons(minimum_ratings: &[i16]) -> Vec<RatingIcon> {
+        minimum_ratings
+            .iter()
+            .map(|minimum_rating| RatingIcon {
+                minimum_rating: *minimum_rating,
+                icon_url: "https://example.com/icon.png".to_string(),
+            })
+            .collect()
+    }
+
+    fn set_automated_message(settings: &mut ArcadiaSettings) {
+        settings.automated_message_on_signup = Some("welcome".to_string());
+        settings.automated_message_on_signup_sender_id = Some(1);
+        settings.automated_message_on_signup_locked = Some(false);
+        settings.automated_message_on_signup_conversation_name = Some("Welcome".to_string());
+    }
+
+    type Change = fn(&mut ArcadiaSettings);
+
+    #[test]
+    fn test_accepted_settings() {
+        let accepted: [(&str, Change); 5] = [
+            ("lowest values", |_| {}),
+            ("complete automated message", set_automated_message),
+            ("equal minimum and maximum costs", |settings| {
+                settings.torrent_bonus_points_cost_min = 5;
+                settings.torrent_bonus_points_cost_max = 5;
+            }),
+            ("inactive users banned after 1 day", |settings| {
+                settings.inactive_user_ban_after_days = Some(1);
+            }),
+            ("icons for 0 and 100", |settings| {
+                settings.rating_icons = rating_icons(&[100, 0]);
+            }),
+        ];
+        for (case, change) in accepted {
+            let mut settings = valid_settings();
+            change(&mut settings);
+            assert!(settings.validate().is_ok(), "{case}");
+        }
+    }
+
+    #[test]
+    fn test_refused_settings() {
+        // each refusal is told apart by the setting its message starts with
+        let refused: [(&str, Change); 15] = [
+            ("All automated message", |settings| {
+                set_automated_message(settings);
+                settings.automated_message_on_signup = None;
+            }),
+            ("All automated message", |settings| {
+                set_automated_message(settings);
+                settings.automated_message_on_signup_sender_id = None;
+            }),
+            ("All automated message", |settings| {
+                set_automated_message(settings);
+                settings.automated_message_on_signup_locked = None;
+            }),
+            ("All automated message", |settings| {
+                set_automated_message(settings);
+                settings.automated_message_on_signup_conversation_name = None;
+            }),
+            (
+                "torrent_bonus_points_cost_min must be greater",
+                |settings| {
+                    settings.torrent_bonus_points_cost_min = -1;
+                },
+            ),
+            (
+                "torrent_bonus_points_cost_max must be greater",
+                |settings| {
+                    settings.torrent_bonus_points_cost_max = -1;
+                },
+            ),
+            ("torrent_bonus_points_cost_min must be less", |settings| {
+                settings.torrent_bonus_points_cost_min = 6;
+                settings.torrent_bonus_points_cost_max = 5;
+            }),
+            ("inactive_user_ban_after_days", |settings| {
+                settings.inactive_user_ban_after_days = Some(0);
+            }),
+            ("invitation_expiration_days", |settings| {
+                settings.invitation_expiration_days = 0;
+            }),
+            ("reseed_requestable_after_hours", |settings| {
+                settings.reseed_requestable_after_hours = 0;
+            }),
+            ("global_snatch_bonus_points_cost_factor", |settings| {
+                settings.global_snatch_bonus_points_cost_factor = -1;
+            }),
+            ("global_snatch_bonus_points_reward_factor", |settings| {
+                settings.global_snatch_bonus_points_reward_factor = -1;
+            }),
+            ("rating_icons", |settings| {
+                settings.rating_icons = rating_icons(&[1, 50]);
+            }),
+            ("rating_icons", |settings| {
+                settings.rating_icons = rating_icons(&[0, 101]);
+            }),
+            ("rating_icons", |settings| {
+                settings.rating_icons = rating_icons(&[0, -1]);
+            }),
+        ];
+        for (index, (message_start, change)) in refused.into_iter().enumerate() {
+            let mut settings = valid_settings();
+            change(&mut settings);
+            match settings.validate() {
+                Err(Error::InvalidArcadiaSettings(message)) => {
+                    assert!(
+                        message.starts_with(message_start),
+                        "case {index}: {message}"
+                    );
+                }
+                result => panic!("case {index} ({message_start}): {result:?}"),
+            }
+        }
+    }
+}

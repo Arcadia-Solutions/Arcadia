@@ -59,82 +59,114 @@ pub fn meets_requirements(user: &UserWithStats, class: &UserClass) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::user::UserPermission;
-    use chrono::TimeZone;
+    use chrono::Duration;
 
-    fn create_test_user() -> UserWithStats {
-        UserWithStats {
-            id: 1,
-            class_name: "user".to_string(),
-            class_locked: false,
-            warned: false,
-            bonus_points: 1000,
-            created_at: Utc.with_ymd_and_hms(2020, 1, 1, 0, 0, 0).unwrap(),
-            uploaded: 10_000_000_000,  // 10 GB
-            downloaded: 5_000_000_000, // 5 GB
-            snatched: 50,
-            forum_posts: 100,
-            seeding_size: 20_000_000_000, // 20 GB
-            torrent_uploads: 15,
-            torrent_uploads_in_unique_title_groups: 10,
-            title_group_comments: 10,
-            forum_posts_in_unique_threads: 20,
-        }
-    }
-
-    fn create_test_class() -> UserClass {
+    // every threshold is different, so comparing a stat with the threshold of another one fails
+    fn class() -> UserClass {
         UserClass {
             name: "power_user".to_string(),
-            new_permissions: vec![UserPermission::UploadTorrent],
+            new_permissions: vec![],
             max_snatches_per_day: None,
             automatic_promotion: true,
             automatic_demotion: true,
             promotion_allowed_while_warned: false,
             previous_user_class: Some("user".to_string()),
             required_account_age_in_days: 30,
-            required_ratio: 1.0,
-            required_torrent_uploads: 5,
-            required_torrent_uploads_in_unique_title_groups: 5,
+            required_ratio: 0.0,
+            required_torrent_uploads: 11,
+            required_torrent_uploads_in_unique_title_groups: 7,
             required_uploaded: 5_000_000_000,
-            required_torrent_snatched: 10,
-            required_downloaded: 0,
-            required_forum_posts: 10,
+            required_torrent_snatched: 13,
+            required_downloaded: 2_000_000_000,
+            required_forum_posts: 19,
             required_forum_posts_in_unique_threads: 5,
-            required_title_group_comments: 0,
+            required_title_group_comments: 3,
             required_seeding_size: 10_000_000_000,
             promotion_cost_bonus_points: 500,
         }
     }
 
-    #[test]
-    fn test_meets_requirements_success() {
-        let user = create_test_user();
-        let class = create_test_class();
-        assert!(meets_requirements(&user, &class));
+    fn user_exactly_at_the_thresholds() -> UserWithStats {
+        UserWithStats {
+            id: 1,
+            class_name: "user".to_string(),
+            class_locked: false,
+            warned: false,
+            bonus_points: 0,
+            created_at: Utc::now() - Duration::days(30),
+            uploaded: 5_000_000_000,
+            downloaded: 2_000_000_000,
+            snatched: 13,
+            forum_posts: 19,
+            seeding_size: 10_000_000_000,
+            torrent_uploads: 11,
+            torrent_uploads_in_unique_title_groups: 7,
+            title_group_comments: 3,
+            forum_posts_in_unique_threads: 5,
+        }
     }
 
     #[test]
-    fn test_meets_requirements_fails_on_account_age() {
-        let mut user = create_test_user();
-        user.created_at = Utc::now(); // Just created
-        let class = create_test_class();
-        assert!(!meets_requirements(&user, &class));
+    fn test_every_requirement_is_met_at_its_threshold_and_not_just_below() {
+        assert!(meets_requirements(
+            &user_exactly_at_the_thresholds(),
+            &class()
+        ));
+
+        type LowerStat = fn(&mut UserWithStats);
+        let just_below: [(&str, LowerStat); 10] = [
+            ("account age", |user| user.created_at += Duration::hours(1)),
+            ("uploaded", |user| user.uploaded -= 1),
+            ("downloaded", |user| user.downloaded -= 1),
+            ("snatched", |user| user.snatched -= 1),
+            ("forum posts", |user| user.forum_posts -= 1),
+            ("seeding size", |user| user.seeding_size -= 1),
+            ("torrent uploads", |user| user.torrent_uploads -= 1),
+            ("torrent uploads in unique title groups", |user| {
+                user.torrent_uploads_in_unique_title_groups -= 1;
+            }),
+            ("title group comments", |user| {
+                user.title_group_comments -= 1;
+            }),
+            ("forum posts in unique threads", |user| {
+                user.forum_posts_in_unique_threads -= 1;
+            }),
+        ];
+        for (requirement, lower_stat) in just_below {
+            let mut user = user_exactly_at_the_thresholds();
+            lower_stat(&mut user);
+            assert!(!meets_requirements(&user, &class()), "{requirement}");
+        }
     }
 
     #[test]
-    fn test_meets_requirements_fails_on_ratio() {
-        let mut user = create_test_user();
-        user.uploaded = 1_000_000_000; // 1 GB
-        user.downloaded = 10_000_000_000; // 10 GB (ratio = 0.1)
-        let class = create_test_class();
-        assert!(!meets_requirements(&user, &class));
-    }
-
-    #[test]
-    fn test_meets_requirements_fails_on_uploaded() {
-        let mut user = create_test_user();
-        user.uploaded = 1_000_000_000; // 1 GB (less than required 5 GB)
-        let class = create_test_class();
-        assert!(!meets_requirements(&user, &class));
+    fn test_required_ratio() {
+        for (uploaded, downloaded, required_ratio, expected) in [
+            (1_500, 1_000, 1.5, true),
+            (1_499, 1_000, 1.5, false),
+            (2_000, 1_000, 1.5, true),
+            (0, 1_000, 0.1, false),
+            // nothing was downloaded, the ratio is infinite
+            (1, 0, 1.5, true),
+            // no ratio is required
+            (0, 1_000, 0.0, true),
+        ] {
+            let user = UserWithStats {
+                uploaded,
+                downloaded,
+                ..user_exactly_at_the_thresholds()
+            };
+            let class = UserClass {
+                required_ratio,
+                required_uploaded: 0,
+                required_downloaded: 0,
+                ..class()
+            };
+            assert_eq!(
+                meets_requirements(&user, &class),
+                expected,
+                "{uploaded} / {downloaded}, {required_ratio} required"
+            );
+        }
     }
 }

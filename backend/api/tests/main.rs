@@ -73,6 +73,7 @@ mod test_similar_wiki_articles;
 mod test_site_highlight;
 mod test_staff_pm;
 mod test_subscriptions;
+mod test_title_group_bookmarks;
 mod test_title_group_comment;
 mod test_title_group_delete;
 mod test_title_group_edit;

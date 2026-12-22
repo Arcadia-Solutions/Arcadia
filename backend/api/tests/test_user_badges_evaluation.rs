@@ -251,3 +251,41 @@ async fn test_awards_title_group_ratings_badge(pool: PgPool) {
     // only title group 1 matches the name filter
     assert!(!user_has_badge(&raw_pool, QUALIFYING_USER_ID, TWO_LOVE_RATINGS_BADGE_ID).await);
 }
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+))]
+async fn test_awards_forum_threads_badge(pool: PgPool) {
+    // 2 threads whose name has at least 10 characters and contains "Vinyl" are required
+    sqlx::raw_sql(
+        r#"
+        INSERT INTO user_badge_categories (id, name, created_by_id) VALUES (970, 'threads', 1);
+        INSERT INTO user_badges (id, name, description, image_url, category_id, badge_type, criteria, created_by_id)
+        VALUES (970, 'vinyl_lover', '', 'https://example.com/vinyl.png', 970, 'forum_threads',
+            '{"type":"forum_threads","minimum_thread_name_character_count":10,"required_substring":"Vinyl","minimum_thread_amount":2}', 1);
+        UPDATE users SET banned = TRUE WHERE id = 104;
+        INSERT INTO forum_threads (forum_sub_category_id, name, created_by_id, posts_amount) VALUES
+            (100, 'my vinyls!', 100, 1), (101, 'VINYL collection', 100, 1),
+            (100, 'my vinyls!', 101, 1), (100, 'no matching substring', 101, 1),
+            (100, 'my vinyls!', 102, 1), (100, 'my vinyl!', 102, 1),
+            (100, 'my vinyls!', 104, 1), (100, 'my vinyls!', 104, 1);
+        "#,
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    evaluate_user_badges_inner(Arc::new(ConnectionPool::with_pg_pool(pool.clone())))
+        .await
+        .unwrap();
+
+    // 101 lacks a matching thread, a name of 102 is too short and 104 is banned
+    let awarded_user_ids: Vec<i32> =
+        sqlx::query_scalar("SELECT user_id FROM user_earned_badges WHERE badge_id = 970")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(awarded_user_ids, [100]);
+}

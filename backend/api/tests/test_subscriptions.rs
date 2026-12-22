@@ -301,3 +301,58 @@ async fn test_subscribe_and_unsubscribe_artist_title_groups(pool: PgPool) {
     assert!(response.results.is_empty());
     assert_eq!(response.total_items, 0);
 }
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_collage",
+    "with_test_torrent_request",
+))]
+async fn test_unsubscribing_only_removes_the_own_subscription_to_the_item(pool: PgPool) {
+    sqlx::raw_sql(
+        "INSERT INTO torrent_requests (id, title_group_id, created_by_id) VALUES (2, 1, 1);
+         INSERT INTO subscriptions_collages (user_id, collage_id)
+         VALUES (100, 1), (100, 2), (101, 1);
+         INSERT INTO subscriptions_title_group_comments (user_id, title_group_id)
+         VALUES (100, 1), (100, 2), (101, 1);
+         INSERT INTO subscriptions_torrent_request_comments (user_id, torrent_request_id)
+         VALUES (100, 1), (100, 2), (101, 1);",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (service, user) = create_test_app_and_login(
+        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
+        TestUser::Standard,
+    )
+    .await;
+
+    for (path, table, id_column) in [
+        ("collages", "subscriptions_collages", "collage_id"),
+        (
+            "title-group-comments",
+            "subscriptions_title_group_comments",
+            "title_group_id",
+        ),
+        (
+            "torrent-request-comments",
+            "subscriptions_torrent_request_comments",
+            "torrent_request_id",
+        ),
+    ] {
+        let request = test::TestRequest::delete()
+            .uri(&format!("/api/subscriptions/{path}?{id_column}=1"))
+            .insert_header(auth_header(&user.token))
+            .to_request();
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+
+        let subscriptions: Vec<(i32, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT user_id, {id_column}::BIGINT FROM {table} ORDER BY user_id"
+        )))
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(subscriptions, [(100, 2), (101, 1)], "{path}");
+    }
+}

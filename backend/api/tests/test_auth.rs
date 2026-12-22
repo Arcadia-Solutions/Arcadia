@@ -887,3 +887,68 @@ async fn test_delete_expired_refresh_tokens(pool: PgPool) {
     assert_eq!(pool.delete_expired_refresh_tokens().await.unwrap(), 0);
     assert!(pool.redeem_refresh_token("valid_jti").await.unwrap());
 }
+
+#[sqlx::test(fixtures("with_test_users", "with_test_two_factor_authentication"))]
+async fn test_every_failed_login_sends_a_message(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let service = create_test_app(Arc::clone(&pool)).await;
+    let user_id = pool.username_to_id("user_basic").await.unwrap();
+
+    let search_query = arcadia_storage::models::conversation::ConversationSearchQuery {
+        search_term: None,
+        search_titles_only: false,
+        page: 1,
+        page_size: 50,
+        user_id: None,
+        order_by_column:
+            arcadia_storage::models::conversation::ConversationSearchOrderByColumn::CreatedAt,
+        order_by_direction: arcadia_storage::models::common::OrderByDirection::Asc,
+        all_conversations: false,
+    };
+
+    for password in [
+        "wrong_password",
+        "wrong_password",
+        "test_password",
+        "test_password",
+    ] {
+        let req = TestRequest::post()
+            .uri("/api/auth/login")
+            .peer_addr("203.0.113.7:1234".parse().unwrap())
+            .set_json(serde_json::json!({
+                "username": "user_basic",
+                "password": password,
+                "remember_me": false,
+                "two_factor_authentication": { "code": "abcdef", "is_recovery_code": false },
+            }))
+            .to_request();
+        assert_eq!(
+            call_service(&service, req).await.status(),
+            StatusCode::BAD_REQUEST
+        );
+        // the messages are sent in the background
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    }
+
+    let conversations = pool
+        .search_conversations(user_id, &search_query, false)
+        .await
+        .unwrap()
+        .results;
+    assert_eq!(conversations.len(), 4);
+
+    for (conversation, expected) in conversations.iter().zip([
+        "with a wrong password",
+        "with a wrong password",
+        "with the correct password",
+        "with the correct password",
+    ]) {
+        let conversation = pool
+            .find_conversation(conversation.conversation_id, user_id, false)
+            .await
+            .unwrap();
+        let content = conversation["messages"][0]["content"].as_str().unwrap();
+        assert!(content.contains(expected), "{content}");
+        assert!(content.contains("203.0.113.7"), "{content}");
+    }
+}

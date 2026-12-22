@@ -6,6 +6,15 @@
 </br>
 
 <p align="center">
+  <a href="https://github.com/Arcadia-Solutions/Arcadia/actions/workflows/backend.yml">
+    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FArcadia-Solutions%2FArcadia%2Fbadges%2Fbackend.json" alt="Backend coverage">
+  </a>
+  <a href="https://github.com/Arcadia-Solutions/Arcadia/actions/workflows/backend.yml">
+    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FArcadia-Solutions%2FArcadia%2Fbadges%2Ftracker.json" alt="Tracker coverage">
+  </a>
+</p>
+
+<p align="center">
   <a href="https://discord.gg/amYWVk7pS3">
     <img src="https://img.shields.io/badge/Discord-Chat-5865F2?logo=discord&logoColor=white" alt="Join Our Discord">
   </a>

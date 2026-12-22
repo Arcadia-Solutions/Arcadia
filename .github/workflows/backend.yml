@@ -61,13 +61,62 @@ jobs:
 
       - name: Install Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: llvm-tools-preview
+
+      - name: Install cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --version 0.9.1 --locked
 
       - name: Setup configuration
         working-directory: ./
         run: cp config.ci.yml config.yml
 
       - name: Run tests
-        run: cargo test
+        run: cargo llvm-cov --workspace --no-report
+
+      # `shared` counts for the tracker: it mostly holds its peers, stats and database flushes
+      - name: Measure the coverage
+        run: |
+          cargo llvm-cov report --json --summary-only --output-path backend.json --ignore-filename-regex '/(tracker/arcadia_tracker|shared)/|/vendored/'
+          cargo llvm-cov report --json --summary-only --output-path tracker.json --ignore-filename-regex '/backend/'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: backend/*.json
+
+  # Pushes the coverage badges shown on the README to the `badges` branch
+  coverage-badges:
+    needs: test-and-build
+    if: github.repository == 'Arcadia-Solutions/Arcadia' && github.ref == 'refs/heads/main'
+    concurrency: coverage-badges
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # To push the badges branch
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: coverage
+          path: coverage
+
+      - name: Push the badges
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir badges
+          for name in backend tracker; do
+            jq --arg label "$name coverage" '.data[0].totals.lines.percent | {
+              schemaVersion: 1,
+              label: $label,
+              message: "\(. * 10 | floor / 10)%",
+              color: (if . >= 80 then "brightgreen" elif . >= 60 then "yellow" else "red" end)
+            }' "coverage/$name.json" > "badges/$name.json"
+          done
+          cd badges
+          git init --quiet --initial-branch badges
+          git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit --quiet --message "chore: update the coverage badges"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
 
   lint:
     runs-on: ubuntu-latest

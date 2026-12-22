@@ -39,6 +39,14 @@ cargo test -p arcadia-api --test test_auth
 cargo test -p arcadia-api --test test_torrent
 ```
 
+### Coverage
+With [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov) installed:
+```bash
+cargo llvm-cov --workspace
+```
+
+The backend workflow measures it while running the tests, and on `main` publishes the badges of the README, one for the backend and one for the tracker (including the `shared` crate), to the `badges` branch.
+
 ---
 
 ## 2. Frontend Testing (Vue 3 & TypeScript)

@@ -13,11 +13,14 @@ use crate::announce::error::AnnounceError;
 /// This function performs atomic queries that:
 /// 1. Gets the torrent's bonus_points_snatch_cost and uploader ID
 /// 2. Checks if the user already paid for this torrent:
-///    - an in-progress leech: a torrent_activities row with downloaded > 0, or a peers row with
+///    - an in-progress leech: a torrent_activities row with real_downloaded > 0, or a peers row with
 ///      seeder = false (catches users who disconnected between leech attempts so their in-memory
 ///      db peer is gone), and no completed_at on their torrent_activities row
 ///    - or, when charge_on_resnatch is disabled, a previously completed snatch: the snatch
 ///      cost is then paid at most once per torrent and per user
+///    - or a bonus_points_logs row of a previous charge, which unlike the ones above does not
+///      depend on the announces being flushed. When charge_on_resnatch is enabled, it only counts
+///      until the user is seen seeding: that snatch is then over
 ///
 ///    A grab-only torrent_activities row (the .torrent file was downloaded but the user
 ///    never announced) never counts as already paid.
@@ -39,6 +42,29 @@ pub async fn check_and_deduct_snatch_cost(
     let mut tx = pool.begin().await.map_err(|e| {
         log::error!(
             "check_and_deduct_snatch_cost failed: could not begin transaction: {}",
+            e
+        );
+        AnnounceError::InternalTrackerError
+    })?;
+
+    // Makes the concurrent announces of the user wait for each other. It has to be a separate
+    // statement, for the next one to see the charge committed by the announce it waited for.
+    // Nothing is charged for a free torrent, so nobody waits for it
+    sqlx::query!(
+        r#"
+        SELECT id FROM users
+        WHERE id = $1
+          AND EXISTS (SELECT 1 FROM torrents WHERE id = $2 AND bonus_points_snatch_cost > 0)
+        FOR NO KEY UPDATE
+        "#,
+        user_id as i32,
+        torrent_id as i32,
+    )
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(|e| {
+        log::error!(
+            "check_and_deduct_snatch_cost failed: could not lock the user: {}",
             e
         );
         AnnounceError::InternalTrackerError
@@ -72,7 +98,8 @@ pub async fn check_and_deduct_snatch_cost(
                 SELECT 1 FROM torrent_activities
                 WHERE torrent_id = $1 AND user_id = $2
                   AND (
-                    (downloaded > 0 AND completed_at IS NULL)
+                    -- downloaded does not increase during a freeleech
+                    (real_downloaded > 0 AND completed_at IS NULL)
                     OR (completed_at IS NOT NULL AND $3 = false)
                   )
               )
@@ -85,6 +112,19 @@ pub async fn check_and_deduct_snatch_cost(
                     SELECT 1 FROM torrent_activities
                     WHERE torrent_id = $1 AND user_id = $2 AND completed_at IS NOT NULL
                 )
+              )
+              OR EXISTS (
+                -- charged before, the announces that followed may not be flushed yet
+                SELECT 1 FROM bonus_points_logs l
+                WHERE l.user_id = $2 AND l.item_id = $1 AND l.action = 'snatch_cost_deduction'
+                  AND (
+                    $3 = false
+                    OR NOT EXISTS (
+                        SELECT 1 FROM torrent_activities ta
+                        WHERE ta.torrent_id = $1 AND ta.user_id = $2
+                          AND ta.last_seen_seeding_at >= l.created_at
+                    )
+                  )
               )
         ),
         deduction AS (

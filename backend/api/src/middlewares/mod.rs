@@ -21,14 +21,16 @@ pub fn http_method(method: &Method) -> Option<HttpMethod> {
     }
 }
 
-/// Ip address of the client: the last address of the reverse proxy header when one is
-/// configured, the connecting address otherwise. Forwarding headers are only trusted when the
-/// reverse proxy header is configured, otherwise anyone could pick the address used for them.
+/// Ip address of the client: the last address of the last reverse proxy header line when one is
+/// configured (the ones before can come from the client), the connecting address otherwise.
+/// Forwarding headers are only trusted when the reverse proxy header is configured, otherwise
+/// anyone could pick the address used for them.
 pub fn client_ip(request: &HttpRequest, reverse_proxy_header: Option<&str>) -> Option<IpAddr> {
     match reverse_proxy_header {
         Some(header_name) => request
             .headers()
-            .get(header_name)
+            .get_all(header_name)
+            .next_back()
             .and_then(|value| value.to_str().ok())
             .and_then(|value| value.rsplit(',').next())
             .and_then(|value| value.trim().parse().ok()),

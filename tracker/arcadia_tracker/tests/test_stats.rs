@@ -499,3 +499,117 @@ async fn test_failed_flush_is_written_once_by_the_next_one(pool: PgPool) {
     // the test database can't be dropped while it is in use
     tracker_pool.close().await;
 }
+
+/// 1 PiB, the highest counter that is accepted
+const MAX_COUNTER: u64 = 1 << 50;
+
+/// The updates of all the users are written by the same queries: a value that they can't store
+/// would lose the stats of everybody.
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_huge_counters_do_not_lose_the_stats_of_the_other_users(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE torrents SET upload_factor = 32767 WHERE id = 1",
+    )
+    .await;
+    let (tracker, service) = create_test_app(pool.clone()).await;
+    for passkey in [BP_USER, LOW_BP_USER] {
+        announce(&service, passkey, 1, (0, 0, 1000), "started").await;
+    }
+
+    for query in [
+        "port=1&uploaded=18446744073709551615&downloaded=0&left=0",
+        "port=1&uploaded=0&downloaded=9223372036854775808&left=0",
+    ] {
+        assert!(
+            announce_from(&service, LOCALHOST, BP_USER, &TORRENT_1, 1, query)
+                .await
+                .is_err(),
+            "{query}"
+        );
+    }
+    announce(
+        &service,
+        BP_USER,
+        1,
+        (MAX_COUNTER, MAX_COUNTER, i64::MAX as u64),
+        "",
+    )
+    .await;
+    announce(&service, BP_USER, 2, (0, 0, u64::MAX), "started").await;
+    announce(&service, LOW_BP_USER, 1, (100, 200, 800), "").await;
+    flush(&tracker).await;
+
+    let lefts: Vec<i64> = sqlx::query_scalar(r#"SELECT "left" FROM peers ORDER BY user_id"#)
+        .fetch_all(&pool)
+        .await
+        .expect("Failed to query peers");
+    assert_eq!(lefts, [i64::MAX, i64::MAX, 800]);
+
+    let max = MAX_COUNTER as i64;
+    // 32767 % of 1 PiB
+    let credited = 368_923_622_475_122_606;
+    let other = (32767, 100, 200, 200);
+    assert_eq!(user_stats(&pool, 10).await, (credited, max, max, max));
+    assert_eq!(activity_stats(&pool, 10).await, (credited, max, max, max));
+    assert_eq!(user_stats(&pool, 11).await, other);
+    assert_eq!(activity_stats(&pool, 11).await, other);
+}
+
+/// The totals stop at the highest value of the columns, no matter how many updates it takes to
+/// reach it.
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_totals_stop_at_the_highest_value_of_the_columns(pool: PgPool) {
+    let (tracker, service) = create_test_app(pool.clone()).await;
+    for (passkey, peer) in [(BP_USER, 1), (BP_USER, 2), (LOW_BP_USER, 1)] {
+        announce(&service, passkey, peer, (0, 0, 1000), "started").await;
+    }
+    flush(&tracker).await;
+
+    for round in 1..=2 {
+        for (passkey, peer) in [(BP_USER, 1), (BP_USER, 2), (LOW_BP_USER, 1)] {
+            let counter = round * 100;
+            announce(&service, passkey, peer, (counter, counter, 800), "").await;
+        }
+        // what the queue holds after merging lots of announces
+        for (index, update) in tracker.peer_updates.lock().records.iter_mut() {
+            if index.user_id == 10 {
+                update.uploaded_delta = u64::MAX;
+                update.downloaded_delta = u64::MAX;
+                update.real_uploaded_delta = u64::MAX;
+                update.real_downloaded_delta = u64::MAX;
+            }
+        }
+        for (index, update) in tracker.user_updates.lock().records.iter_mut() {
+            if index.user_id == 10 {
+                update.uploaded_delta = u64::MAX;
+                update.downloaded_delta = u64::MAX;
+                update.real_uploaded_delta = u64::MAX;
+                update.real_downloaded_delta = u64::MAX;
+            }
+        }
+        flush(&tracker).await;
+
+        const MAX: i64 = i64::MAX;
+        assert_eq!(user_stats(&pool, 10).await, (MAX, MAX, MAX - 1, MAX - 1));
+        assert_eq!(activity_stats(&pool, 10).await, (MAX, MAX, MAX, MAX));
+        let other = round as i64 * 100;
+        assert_eq!(user_stats(&pool, 11).await, (other, other, other, other));
+        assert_eq!(
+            activity_stats(&pool, 11).await,
+            (other, other, other, other)
+        );
+    }
+}

@@ -105,6 +105,11 @@ where
     }
 }
 
+/// Merged deltas may exceed what a bigint column can store
+fn to_bigint(value: u64) -> i64 {
+    i64::try_from(value).unwrap_or(i64::MAX)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

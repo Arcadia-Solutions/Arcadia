@@ -82,7 +82,8 @@ impl FromRequest for ClientIp {
 
         let ip_result = if let Some(header_name) = header_name_opt {
             req.headers()
-                .get(header_name)
+                .get_all(header_name)
+                .next_back()
                 .and_then(|h| h.to_str().ok())
                 .and_then(|s| {
                     s.split(',')
@@ -199,6 +200,12 @@ fn check_peer_limit(torrent: &Torrent, user_id: u32, max_peers: u8) -> Result<()
     Ok(())
 }
 
+/// `delta * factor / 100`, computed on 128 bits since the product may not fit in 64 bits
+fn apply_factor(factor: i16, delta: u64) -> u64 {
+    let credited = u128::from(factor.max(0).unsigned_abs()) * u128::from(delta) / 100;
+    u64::try_from(credited).unwrap_or(u64::MAX)
+}
+
 async fn handle(
     arc: Data<Tracker>,
     passkey: &str,
@@ -263,9 +270,10 @@ async fn handle(
 
     // New leeches are checked against the limits, then charged the bonus points snatch cost, BEFORE
     // acquiring the main lock: this avoids holding the lock across an async database call, and
-    // nobody is charged for an announce that a limit refuses
+    // nobody is charged for an announce that a limit refuses. A seeder that starts leeching is a new
+    // leech too, otherwise announcing left=0 first would be enough to skip the limits and the cost
     if ann.event != AnnounceEvent::Stopped && ann.left != 0 {
-        let (is_new_peer, has_reserved_snatch) = {
+        let (is_new_peer, is_new_leech, has_reserved_snatch) = {
             let torrent_guard = arc.torrents.lock();
             let torrent = torrent_guard
                 .get(&torrent_id)
@@ -275,15 +283,19 @@ async fn handle(
                 return Err(AnnounceError::TorrentIsDeleted);
             }
 
-            let is_new_peer = !torrent.peers.contains_key(&peer::Index {
+            let known_peer = torrent.peers.get(&peer::Index {
                 user_id,
                 peer_id: ann.peer_id,
             });
+            let is_new_peer = known_peer.is_none();
+            let is_new_leech = known_peer.is_none_or(|peer| peer.is_seeder);
             let mut has_reserved_snatch = false;
 
             if is_new_peer {
                 check_peer_limit(torrent, user_id, arc.max_peers_per_torrent_per_user)?;
+            }
 
+            if is_new_leech {
                 // Check the daily snatch limit, and take the slot right away so that concurrent
                 // announces on other torrents can't be charged for the same slot
                 let now_ts = now.timestamp();
@@ -309,17 +321,20 @@ async fn handle(
                 }
             }
 
-            (is_new_peer, has_reserved_snatch)
+            (is_new_peer, is_new_leech, has_reserved_snatch)
         };
 
-        if is_new_peer {
+        if is_new_leech {
             let (transfer_to, charge_on_resnatch, snatch_cost_factor, snatch_reward_factor) = {
                 let settings = arc.settings.read();
                 (
                     settings
                         .snatched_torrent_bonus_points_transferred_to
                         .clone(),
-                    settings.charge_bonus_points_on_resnatch,
+                    // A seeder downloading again files it lost or deleted is not a resnatch.
+                    // Announcing left=0 then left>0 from the same peer therefore never pays a
+                    // resnatch, only a first snatch that was not paid
+                    settings.charge_bonus_points_on_resnatch && is_new_peer,
                     settings.global_snatch_bonus_points_cost_factor,
                     settings.global_snatch_bonus_points_reward_factor,
                 )
@@ -352,6 +367,7 @@ async fn handle(
         seeder_delta,
         leecher_delta,
         times_completed_delta,
+        is_unknown_stopped_peer,
         // is_visible,
         // is_active_after_stop,
         // user,
@@ -375,6 +391,7 @@ async fn handle(
         let seeder_delta;
         let leecher_delta;
         let times_completed_delta;
+        let mut is_unknown_stopped_peer = false;
         // let is_visible;
         // let mut is_active_after_stop = false;
 
@@ -412,6 +429,7 @@ async fn handle(
                 // of sending `stopped` events. To prevent this, we need to
                 // send a warning (i.e. successful announce) instead, so that
                 // the client can successfully restart its session.
+                is_unknown_stopped_peer = true;
                 leecher_delta = 0;
                 seeder_delta = 0;
                 uploaded_delta = 0;
@@ -671,6 +689,7 @@ async fn handle(
             seeder_delta,
             leecher_delta,
             times_completed_delta,
+            is_unknown_stopped_peer,
             // is_visible,
             // is_active_after_stop,
             // user,
@@ -681,8 +700,14 @@ async fn handle(
         )
     };
 
-    let credited_uploaded_delta = upload_factor as u64 * uploaded_delta / 100;
-    let credited_downloaded_delta = download_factor as u64 * downloaded_delta / 100;
+    // Nothing is known about this peer, and storing it as a leecher would make its next leech
+    // look already paid
+    if is_unknown_stopped_peer {
+        return Ok(HttpResponse::Ok().body(response));
+    }
+
+    let credited_uploaded_delta = apply_factor(upload_factor, uploaded_delta);
+    let credited_downloaded_delta = apply_factor(download_factor, downloaded_delta);
 
     let completed_at = if ann.event == AnnounceEvent::Completed {
         Some(now)

@@ -97,6 +97,14 @@ fn decode_into_20_byte_array(value: &str) -> Result<[u8; 20], IncorrectLength> {
     }))
 }
 
+/// 1 PiB, more than a client transfers on a single torrent. The counters are stored as bigint, and a
+/// value that does not fit makes the flush fail for all the users.
+const MAX_BYTE_COUNT: u64 = 1 << 50;
+
+fn parse_byte_count(value: &str) -> Option<u64> {
+    value.parse().ok().filter(|&count| count <= MAX_BYTE_COUNT)
+}
+
 pub fn decode_from_query_str(query: &str, req: &HttpRequest) -> Result<Announce, AnnounceError> {
     let mut info_hash = Option::<[u8; 20]>::None;
     let mut peer_id = Option::<[u8; 20]>::None;
@@ -126,13 +134,16 @@ pub fn decode_from_query_str(query: &str, req: &HttpRequest) -> Result<Announce,
                 port = Some(u16::from_str(value).map_err(AnnounceError::InvalidPort)?);
             }
             "uploaded" => {
-                uploaded = Some(u64::from_str(value).map_err(AnnounceError::InvalidUploaded)?);
+                uploaded = Some(parse_byte_count(value).ok_or(AnnounceError::InvalidUploaded)?);
             }
             "downloaded" => {
-                downloaded = Some(u64::from_str(value).map_err(AnnounceError::InvalidDownloaded)?);
+                downloaded = Some(parse_byte_count(value).ok_or(AnnounceError::InvalidDownloaded)?);
             }
             "left" => {
-                left = Some(u64::from_str(value).map_err(AnnounceError::InvalidLeft)?);
+                // Not refused when huge: Transmission sends i64::MAX for a magnet whose metadata
+                // is still unknown
+                let count: u64 = value.parse().map_err(|_| AnnounceError::InvalidLeft)?;
+                left = Some(count.min(i64::MAX.unsigned_abs()));
             }
             "event" => {
                 event =

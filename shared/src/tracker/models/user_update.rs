@@ -2,7 +2,7 @@ use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
-use crate::tracker::models::{Flushable, Mergeable, Queue};
+use crate::tracker::models::{Flushable, Mergeable, Queue, to_bigint};
 
 // Fields must be in same order as database primary key
 #[derive(Debug, Clone, Serialize, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord)]
@@ -51,20 +51,22 @@ impl Flushable<UserUpdate> for Mutex<Queue<Index, UserUpdate>> {
 
         for (index, update) in &updates {
             user_ids.push(index.user_id as i32);
-            uploaded_deltas.push(update.uploaded_delta as i64);
-            downloaded_deltas.push(update.downloaded_delta as i64);
-            real_uploaded_deltas.push(update.real_uploaded_delta as i64);
-            real_downloaded_deltas.push(update.real_downloaded_delta as i64);
+            uploaded_deltas.push(to_bigint(update.uploaded_delta));
+            downloaded_deltas.push(to_bigint(update.downloaded_delta));
+            real_uploaded_deltas.push(to_bigint(update.real_uploaded_delta));
+            real_downloaded_deltas.push(to_bigint(update.real_downloaded_delta));
         }
 
+        // The totals are computed as numeric and capped to the highest bigint: an overflow is an error,
+        // which would lose the updates of all the users of the flush
         let result = sqlx::query!(
                     r#"
                         UPDATE users
                         SET
-                            uploaded = uploaded + updates.uploaded_delta,
-                            downloaded = downloaded + updates.downloaded_delta,
-                            real_uploaded = real_uploaded + updates.real_uploaded_delta,
-                            real_downloaded = real_downloaded + updates.real_downloaded_delta
+                            uploaded = LEAST(uploaded::numeric + updates.uploaded_delta, 9223372036854775807),
+                            downloaded = LEAST(downloaded::numeric + updates.downloaded_delta, 9223372036854775807),
+                            real_uploaded = LEAST(real_uploaded::numeric + updates.real_uploaded_delta, 9223372036854775807),
+                            real_downloaded = LEAST(real_downloaded::numeric + updates.real_downloaded_delta, 9223372036854775807)
                         FROM (
                             SELECT * FROM unnest($1::int[], $2::bigint[], $3::bigint[], $4::bigint[], $5::bigint[]) AS
                             t(user_id, uploaded_delta, downloaded_delta, real_uploaded_delta, real_downloaded_delta)

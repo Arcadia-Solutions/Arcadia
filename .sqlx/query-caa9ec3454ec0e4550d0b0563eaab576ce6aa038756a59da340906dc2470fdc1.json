@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                INSERT INTO torrent_activities (\n                    torrent_id,\n                    user_id,\n                    completed_at,\n                    first_seen_seeding_at,\n                    last_seen_seeding_at,\n                    total_seed_time,\n                    uploaded,\n                    real_uploaded,\n                    downloaded,\n                    real_downloaded\n                )\n                SELECT\n                    agg.torrent_id,\n                    agg.user_id,\n                    agg.completed_at,\n                    agg.first_seen_seeding_at,\n                    agg.last_seen_seeding_at,\n                    0,\n                    agg.uploaded_delta,\n                    agg.real_uploaded_delta,\n                    agg.downloaded_delta,\n                    agg.real_downloaded_delta\n                FROM (\n                    SELECT\n                        t.torrent_id,\n                        t.user_id,\n                        MIN(t.completed_at) AS completed_at,\n                        MIN(CASE WHEN t.seeder THEN t.updated_at END) AS first_seen_seeding_at,\n                        MAX(CASE WHEN t.seeder THEN t.updated_at END) AS last_seen_seeding_at,\n                        LEAST(SUM(t.uploaded_delta), 9223372036854775807) AS uploaded_delta,\n                        LEAST(SUM(t.real_uploaded_delta), 9223372036854775807) AS real_uploaded_delta,\n                        LEAST(SUM(t.downloaded_delta), 9223372036854775807) AS downloaded_delta,\n                        LEAST(SUM(t.real_downloaded_delta), 9223372036854775807) AS real_downloaded_delta\n                    FROM unnest(\n                        $1::int[],\n                        $2::int[],\n                        $3::timestamptz[],\n                        $4::bigint[],\n                        $5::bigint[],\n                        $6::bigint[],\n                        $7::bigint[],\n                        $8::boolean[],\n                        $9::timestamptz[]\n                    ) AS t(\n                        torrent_id,\n                        user_id,\n                        completed_at,\n                        uploaded_delta,\n                        downloaded_delta,\n                        real_uploaded_delta,\n                        real_downloaded_delta,\n                        seeder,\n                        updated_at\n                    )\n                    GROUP BY t.torrent_id, t.user_id\n                ) AS agg\n                ON CONFLICT (torrent_id, user_id) DO UPDATE SET\n                    completed_at = COALESCE(torrent_activities.completed_at, EXCLUDED.completed_at),\n                    first_seen_seeding_at = COALESCE(torrent_activities.first_seen_seeding_at, EXCLUDED.first_seen_seeding_at),\n                    last_seen_seeding_at = GREATEST(torrent_activities.last_seen_seeding_at, EXCLUDED.last_seen_seeding_at),\n                    total_seed_time = torrent_activities.total_seed_time,\n                    uploaded = LEAST(torrent_activities.uploaded::numeric + EXCLUDED.uploaded, 9223372036854775807),\n                    real_uploaded = LEAST(torrent_activities.real_uploaded::numeric + EXCLUDED.real_uploaded, 9223372036854775807),\n                    downloaded = LEAST(torrent_activities.downloaded::numeric + EXCLUDED.downloaded, 9223372036854775807),\n                    real_downloaded = LEAST(torrent_activities.real_downloaded::numeric + EXCLUDED.real_downloaded, 9223372036854775807)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array",
+        "Int4Array",
+        "TimestamptzArray",
+        "Int8Array",
+        "Int8Array",
+        "Int8Array",
+        "Int8Array",
+        "BoolArray",
+        "TimestamptzArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "caa9ec3454ec0e4550d0b0563eaab576ce6aa038756a59da340906dc2470fdc1"
+}

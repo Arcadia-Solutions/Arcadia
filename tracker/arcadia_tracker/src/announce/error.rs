@@ -28,11 +28,11 @@ pub enum AnnounceError {
     #[error("invalid port")]
     InvalidPort(#[source] std::num::ParseIntError),
     #[error("invalid uploaded")]
-    InvalidUploaded(#[source] std::num::ParseIntError),
+    InvalidUploaded,
     #[error("invalid downloaded")]
-    InvalidDownloaded(#[source] std::num::ParseIntError),
+    InvalidDownloaded,
     #[error("invalid left")]
-    InvalidLeft(#[source] std::num::ParseIntError),
+    InvalidLeft,
     #[error("invalid ip")]
     InvalidIpAddr(#[source] std::net::AddrParseError),
     #[error("invalid numwant")]

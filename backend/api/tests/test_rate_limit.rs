@@ -225,6 +225,15 @@ fn test_the_client_ip_comes_from_the_configured_header() {
         resolved_client_ip(Some("203.0.113.5, 10.10.4.88"), None),
         Some("10.10.4.88".parse().expect("a valid address"))
     );
+
+    // A reverse proxy can also add its own line after the one of the client
+    let request = TestRequest::default()
+        .append_header(("X-Forwarded-For", "203.0.113.5"))
+        .append_header(("X-Forwarded-For", "203.0.113.6, 10.10.4.88"));
+    assert_eq!(
+        rate_limit_client_ip(&request.to_srv_request(), Some("X-Forwarded-For")),
+        Some("10.10.4.88".parse().expect("a valid address"))
+    );
 }
 
 #[test]

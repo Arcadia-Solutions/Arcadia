@@ -3,7 +3,7 @@ use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use sqlx::{PgPool, types::ipnetwork::IpNetwork};
 
-use crate::tracker::models::{Flushable, Mergeable, Queue, peer_id::PeerId};
+use crate::tracker::models::{Flushable, Mergeable, Queue, peer_id::PeerId, to_bigint};
 
 // Fields must be in same order as database primary key
 #[derive(Debug, Clone, Serialize, Deserialize, Eq, Hash, PartialEq, PartialOrd, Ord)]
@@ -112,10 +112,10 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
             updated_ats.push(update.updated_at);
             // torrent_activities fields
             completed_ats.push(update.completed_at);
-            uploaded_deltas.push(update.uploaded_delta as i64);
-            downloaded_deltas.push(update.downloaded_delta as i64);
-            real_uploaded_deltas.push(update.real_uploaded_delta as i64);
-            real_downloaded_deltas.push(update.real_downloaded_delta as i64);
+            uploaded_deltas.push(to_bigint(update.uploaded_delta));
+            downloaded_deltas.push(to_bigint(update.downloaded_delta));
+            real_uploaded_deltas.push(to_bigint(update.real_uploaded_delta));
+            real_downloaded_deltas.push(to_bigint(update.real_downloaded_delta));
         }
 
         // in one transaction, so that requeuing a failed flush does not count its deltas twice
@@ -213,6 +213,8 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
         .await?
         .rows_affected();
 
+        // The totals are computed as numeric and capped to the highest bigint: an overflow is an error,
+        // which would lose the updates of all the users of the flush
         let torrent_activities_rows_affected = sqlx::query!(
             r#"
                 INSERT INTO torrent_activities (
@@ -245,10 +247,10 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
                         MIN(t.completed_at) AS completed_at,
                         MIN(CASE WHEN t.seeder THEN t.updated_at END) AS first_seen_seeding_at,
                         MAX(CASE WHEN t.seeder THEN t.updated_at END) AS last_seen_seeding_at,
-                        SUM(t.uploaded_delta) AS uploaded_delta,
-                        SUM(t.real_uploaded_delta) AS real_uploaded_delta,
-                        SUM(t.downloaded_delta) AS downloaded_delta,
-                        SUM(t.real_downloaded_delta) AS real_downloaded_delta
+                        LEAST(SUM(t.uploaded_delta), 9223372036854775807) AS uploaded_delta,
+                        LEAST(SUM(t.real_uploaded_delta), 9223372036854775807) AS real_uploaded_delta,
+                        LEAST(SUM(t.downloaded_delta), 9223372036854775807) AS downloaded_delta,
+                        LEAST(SUM(t.real_downloaded_delta), 9223372036854775807) AS real_downloaded_delta
                     FROM unnest(
                         $1::int[],
                         $2::int[],
@@ -277,10 +279,10 @@ impl Flushable<PeerUpdate> for Mutex<Queue<Index, PeerUpdate>> {
                     first_seen_seeding_at = COALESCE(torrent_activities.first_seen_seeding_at, EXCLUDED.first_seen_seeding_at),
                     last_seen_seeding_at = GREATEST(torrent_activities.last_seen_seeding_at, EXCLUDED.last_seen_seeding_at),
                     total_seed_time = torrent_activities.total_seed_time,
-                    uploaded = torrent_activities.uploaded + COALESCE(EXCLUDED.uploaded, 0),
-                    real_uploaded = torrent_activities.real_uploaded + COALESCE(EXCLUDED.real_uploaded, 0),
-                    downloaded = torrent_activities.downloaded + COALESCE(EXCLUDED.downloaded, 0),
-                    real_downloaded = torrent_activities.real_downloaded + COALESCE(EXCLUDED.real_downloaded, 0)
+                    uploaded = LEAST(torrent_activities.uploaded::numeric + EXCLUDED.uploaded, 9223372036854775807),
+                    real_uploaded = LEAST(torrent_activities.real_uploaded::numeric + EXCLUDED.real_uploaded, 9223372036854775807),
+                    downloaded = LEAST(torrent_activities.downloaded::numeric + EXCLUDED.downloaded, 9223372036854775807),
+                    real_downloaded = LEAST(torrent_activities.real_downloaded::numeric + EXCLUDED.real_downloaded, 9223372036854775807)
             "#,
             &torrent_ids,
             &user_ids,

@@ -14,7 +14,7 @@ use actix_web::{
     App, Error, FromRequest,
     body::MessageBody,
     dev::{Service, ServiceResponse},
-    http::StatusCode,
+    http::{StatusCode, header::HeaderValue},
     test,
 };
 use arcadia_shared::tracker::models::{
@@ -22,7 +22,7 @@ use arcadia_shared::tracker::models::{
     user::{APIDeleteUser, APIInsertUser, APIUpdateUserMaxSnatchesPerDay, UserDeletionReason},
 };
 use arcadia_tracker::{
-    announce::handlers::announce::handle_announce::ClientIp,
+    announce::handlers::announce::handle_announce::{ClientIp, UserAgent},
     config::Config,
     routes::init,
     scheduler::{flush, reap},
@@ -1681,7 +1681,7 @@ async fn test_insufficient_bonus_points_does_not_use_a_daily_snatch(pool: PgPool
         "UPDATE torrents SET bonus_points_snatch_cost = 20 WHERE id = 2",
     )
     .await;
-    // Every new leech of torrent 2 is a resnatch, hence charged
+    // Leeching torrent 2 is a resnatch, hence charged
     insert_completed_activity(&pool, 2, 11).await;
 
     let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
@@ -1704,7 +1704,13 @@ async fn test_insufficient_bonus_points_does_not_use_a_daily_snatch(pool: PgPool
     );
     assert_eq!(bonus_points_logs(&pool).await, [(11, -20, 2)]);
 
-    // A failed charge must not give back the snatch that an earlier announce used
+    // A failed charge must not give back the snatch that an earlier announce used. The previous
+    // resnatch is over, the next one has to be paid
+    execute(
+        &pool,
+        "UPDATE torrent_activities SET last_seen_seeding_at = NOW()",
+    )
+    .await;
     assert_eq!(
         announce(&service, LOW_BP_USER, &TORRENT_2, 2, 1000, "started").await,
         Err("Not enough bonus points to download this torrent (cost: 20 BP).".to_string())
@@ -1797,6 +1803,7 @@ async fn test_concurrent_announces_are_only_charged_when_accepted(pool: PgPool) 
 
     // 2 new leechers for a single peer left before the limit
     execute(&pool, "UPDATE users SET bonus_points = 1000 WHERE id = 10").await;
+    execute(&pool, "DELETE FROM bonus_points_logs").await;
     let service = create_test_app(pool.clone()).await;
     for peer in 1..=9 {
         assert_eq!(
@@ -1808,10 +1815,10 @@ async fn test_concurrent_announces_are_only_charged_when_accepted(pool: PgPool) 
         announce(&service, BP_USER, &PAID_TORRENT, 10, 1000, "started"),
         announce(&service, BP_USER, &PAID_TORRENT, 11, 1000, "started"),
     );
-    let accepted = [&first, &second].iter().filter(|r| r.is_ok()).count() as i64;
-    assert!(accepted >= 1, "{first:?} {second:?}");
+    assert!(first.is_ok() || second.is_ok(), "{first:?} {second:?}");
+    // The cost of a torrent is paid once, even when both are accepted
     assert!(
-        balances(&pool).await.contains(&(10, 1000 - 50 * accepted)),
+        balances(&pool).await.contains(&(10, 950)),
         "{first:?} {second:?}"
     );
 }
@@ -2126,6 +2133,31 @@ async fn test_client_ip_comes_from_the_reverse_proxy_header(pool: PgPool) {
     let behind_proxy = common::create_test_tracker(pool.clone(), config).await;
     let exposed = common::create_test_tracker(pool, common::test_config()).await;
 
+    for (lines, expected) in [
+        (["1.1.1.1", "203.0.113.7"], Ok("203.0.113.7")),
+        (
+            ["1.1.1.1, 2.2.2.2", "3.3.3.3, 203.0.113.7"],
+            Ok("203.0.113.7"),
+        ),
+        // no fallback to the line that the client can forge
+        (["1.1.1.1", "unknown"], Err("Internal tracker error.")),
+    ] {
+        let mut req = test::TestRequest::get()
+            .app_data(behind_proxy.clone())
+            .peer_addr(SocketAddr::new(LOCALHOST, 0));
+        for line in lines {
+            req = req.append_header((HEADER, line));
+        }
+        let client_ip = ClientIp::extract(&req.to_http_request()).await;
+        assert_eq!(
+            client_ip
+                .map(|ip| ip.0.to_string())
+                .map_err(|error| error.to_string()),
+            expected.map(str::to_owned).map_err(str::to_owned),
+            "{lines:?}"
+        );
+    }
+
     for (tracker, header, expected) in [
         (&behind_proxy, Some("203.0.113.7"), Some("203.0.113.7")),
         (&behind_proxy, Some("2001:db8::1"), Some("2001:db8::1")),
@@ -2281,6 +2313,9 @@ async fn test_malformed_query_parameters_are_refused(pool: PgPool) {
         ("left", Some("-1"), "invalid left"),
         // u64::MAX + 1
         ("left", Some("18446744073709551616"), "invalid left"),
+        // 1 PiB + 1
+        ("uploaded", Some("1125899906842625"), "invalid uploaded"),
+        ("downloaded", Some("1125899906842625"), "invalid downloaded"),
         ("event", Some("finished"), "invalid event"),
         ("compact", Some("0"), "only compact=1 supported"),
         ("compact", Some("yes"), "invalid compact"),
@@ -2296,6 +2331,10 @@ async fn test_malformed_query_parameters_are_refused(pool: PgPool) {
 
     for (name, value) in [
         ("port", Some("65535")),
+        ("uploaded", Some("1125899906842624")),
+        ("downloaded", Some("1125899906842624")),
+        ("left", Some("9223372036854775807")),
+        ("left", Some("18446744073709551615")),
         ("event", None),
         ("event", Some("")),
         ("event", Some("paused")),
@@ -2404,4 +2443,417 @@ async fn test_max_snatches_per_day_update_applies_to_the_next_announce(pool: PgP
             "limit {limit:?}"
         );
     }
+}
+
+/// Passkey of the user inserted by `with_test_user`
+const TEST_USER: &str = "d2037c66dd3e13044e0d2f9b891c3837";
+
+const INSUFFICIENT_BONUS_POINTS: &str =
+    "Not enough bonus points to download this torrent (cost: 50 BP).";
+
+/// (user id, active, seeder) of all the peers
+async fn stored_peers(pool: &PgPool) -> Vec<(i32, bool, bool)> {
+    sqlx::query_as("SELECT user_id, active, seeder FROM peers ORDER BY user_id, peer_id")
+        .fetch_all(pool)
+        .await
+        .expect("Failed to query peers")
+}
+
+#[sqlx::test]
+async fn test_user_agents_that_can_not_be_stored_are_refused(_pool: PgPool) {
+    for (user_agent, expected) in [
+        (vec![b'a'; 64], Ok(())),
+        (
+            vec![b'a'; 65],
+            Err("The user agent of this client is too long."),
+        ),
+        ("é".into(), Err("not decodable as utf-8")),
+        (vec![0xff], Err("not decodable as utf-8")),
+    ] {
+        let value = HeaderValue::from_bytes(&user_agent).expect("valid header");
+        let req = test::TestRequest::get()
+            .insert_header(("User-Agent", value))
+            .to_http_request();
+        assert_eq!(
+            UserAgent::extract(&req)
+                .await
+                .map(|_| ())
+                .map_err(|error| error.to_string()),
+            expected.map_err(str::to_owned),
+            "{user_agent:?}"
+        );
+    }
+    // the http library already refuses the NUL bytes, which postgres can't store
+    assert!(HeaderValue::from_bytes(b"client\0").is_err());
+}
+
+/// A client whose announce was refused still sends its stopped event.
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_stopped_unknown_peer_does_not_make_the_snatch_free(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    for _ in 0..2 {
+        assert_eq!(
+            announce(&service, LOW_BP_USER, &PAID_TORRENT, 1, 1000, "started").await,
+            Err(INSUFFICIENT_BONUS_POINTS.to_owned())
+        );
+        for left in [1000, 0] {
+            assert_eq!(
+                announce(&service, LOW_BP_USER, &PAID_TORRENT, 1, left, "stopped").await,
+                Ok(())
+            );
+        }
+        flush(&tracker).await;
+        assert_eq!(stored_peers(&pool).await, []);
+        let activities: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM torrent_activities")
+            .fetch_one(&pool)
+            .await
+            .expect("Failed to count activities");
+        assert_eq!(activities, 0);
+    }
+    assert_eq!(bonus_points_logs(&pool).await, []);
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_stop_of_a_known_peer_is_stored_after_a_restart(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    for (passkey, left) in [(BP_USER, 1000), (LOW_BP_USER, 0)] {
+        assert_eq!(
+            announce(&service, passkey, &TORRENT_1, 1, left, "started").await,
+            Ok(())
+        );
+    }
+    flush(&tracker).await;
+    assert_eq!(
+        stored_peers(&pool).await,
+        [(10, true, false), (11, true, true)]
+    );
+
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    // the retry is from a peer that is not in memory anymore
+    for _ in 0..2 {
+        for (passkey, left) in [(BP_USER, 1000), (LOW_BP_USER, 0)] {
+            assert_eq!(
+                announce(&service, passkey, &TORRENT_1, 1, left, "stopped").await,
+                Ok(())
+            );
+        }
+        flush(&tracker).await;
+        assert_eq!(
+            stored_peers(&pool).await,
+            [(10, false, false), (11, false, true)]
+        );
+    }
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_2",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_leeching_after_seeding_is_charged_and_limited_once(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE users SET max_snatches_per_day = 1 WHERE id IN (10, 11)",
+    )
+    .await;
+    let mut config = common::test_config();
+    config.tracker.max_peers_per_torrent_per_user = 1;
+    let tracker = common::create_test_tracker(pool.clone(), config).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+    // The peer is already one of the peers of the user, the limit of 1 does not refuse it
+    for (left, event) in [(0, "started"), (1000, ""), (900, ""), (0, ""), (1000, "")] {
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, 1, left, event).await,
+            Ok(()),
+            "{left}"
+        );
+    }
+    assert_eq!(bonus_points_logs(&pool).await, [(10, -50, 100)]);
+    assert!(balances(&pool).await.contains(&(10, 50)));
+
+    // The only daily snatch is used
+    for (left, expected) in [(0, Ok(())), (1000, snatch_limit_reached(1))] {
+        assert_eq!(
+            announce(&service, BP_USER, &TORRENT_2, 1, left, "").await,
+            expected
+        );
+    }
+
+    // A refused peer stays a seeder: retrying is refused too, and does not use the daily snatch
+    for (torrent, left, expected) in [
+        (&PAID_TORRENT, 0, Ok(())),
+        (
+            &PAID_TORRENT,
+            1000,
+            Err(INSUFFICIENT_BONUS_POINTS.to_owned()),
+        ),
+        (
+            &PAID_TORRENT,
+            1000,
+            Err(INSUFFICIENT_BONUS_POINTS.to_owned()),
+        ),
+        (&TORRENT_2, 0, Ok(())),
+        (&TORRENT_2, 1000, Ok(())),
+    ] {
+        assert_eq!(
+            announce(&service, LOW_BP_USER, torrent, 1, left, "").await,
+            expected
+        );
+    }
+    assert_eq!(bonus_points_logs(&pool).await, [(10, -50, 100)]);
+}
+
+/// Seeders downloading again, because they deleted files for example, already paid.
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_user_low_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_leeching_after_seeding_is_free_when_nothing_is_owed(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE torrents SET created_by_id = (SELECT id FROM users WHERE username = 'test_user')",
+    )
+    .await;
+    // completed before the snatch costs were logged
+    insert_completed_activity(&pool, 100, 11).await;
+
+    for setting in [
+        "UPDATE arcadia_settings SET charge_bonus_points_on_resnatch = FALSE",
+        "UPDATE arcadia_settings SET charge_bonus_points_on_resnatch = TRUE",
+    ] {
+        execute(&pool, setting).await;
+        execute(&pool, "DELETE FROM bonus_points_logs").await;
+        execute(&pool, "DELETE FROM torrent_activities WHERE user_id != 11").await;
+        execute(&pool, "DELETE FROM peers").await;
+        execute(&pool, "UPDATE users SET bonus_points = 100 WHERE id = 10").await;
+        let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+        let service =
+            test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+
+        for (passkey, left, event) in [
+            (BP_USER, 1000, "started"),
+            (BP_USER, 0, "completed"),
+            (BP_USER, 1000, ""),
+            (LOW_BP_USER, 0, "started"),
+            (LOW_BP_USER, 1000, ""),
+            (TEST_USER, 0, "started"),
+            (TEST_USER, 1000, ""),
+        ] {
+            assert_eq!(
+                announce(&service, passkey, &PAID_TORRENT, 1, left, event).await,
+                Ok(()),
+                "{setting} {passkey} {left}"
+            );
+            flush(&tracker).await;
+        }
+        // only the first leech of the user who had not completed the torrent yet
+        assert_eq!(
+            bonus_points_logs(&pool).await,
+            [(10, -50, 100)],
+            "{setting}"
+        );
+    }
+}
+
+/// Nothing is flushed, unless the test says so: only the payment itself tells that it was made.
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_snatch_cost_is_paid_once_before_the_flush(pool: PgPool) {
+    for (setting, charges_after_completing) in [
+        (
+            "UPDATE arcadia_settings SET charge_bonus_points_on_resnatch = FALSE",
+            1,
+        ),
+        (
+            "UPDATE arcadia_settings SET charge_bonus_points_on_resnatch = TRUE",
+            2,
+        ),
+    ] {
+        execute(&pool, setting).await;
+        execute(&pool, "DELETE FROM bonus_points_logs").await;
+        execute(&pool, "DELETE FROM torrent_activities").await;
+        execute(&pool, "DELETE FROM peers").await;
+        // enough for the first charge only
+        execute(&pool, "UPDATE users SET bonus_points = 49 WHERE id = 10").await;
+        let service = create_test_app(pool.clone()).await;
+
+        // a refused charge is not a payment
+        for _ in 0..2 {
+            assert_eq!(
+                announce(&service, BP_USER, &PAID_TORRENT, 1, 1000, "started").await,
+                Err(INSUFFICIENT_BONUS_POINTS.to_owned())
+            );
+        }
+
+        execute(&pool, "UPDATE users SET bonus_points = 1000 WHERE id = 10").await;
+        for (peer, event) in [
+            (1, "started"),
+            (2, "started"),
+            (1, "stopped"),
+            (1, "started"),
+        ] {
+            assert_eq!(
+                announce(&service, BP_USER, &PAID_TORRENT, peer, 1000, event).await,
+                Ok(())
+            );
+        }
+        // the tracker crashes before the flush
+        let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+        let service =
+            test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+        assert_eq!(
+            announce(&service, BP_USER, &PAID_TORRENT, 1, 1000, "started").await,
+            Ok(())
+        );
+        assert_eq!(
+            bonus_points_logs(&pool).await,
+            [(10, -50, 100)],
+            "{setting}"
+        );
+        assert!(balances(&pool).await.contains(&(10, 950)), "{setting}");
+
+        for event in ["completed", "stopped"] {
+            assert_eq!(
+                announce(&service, BP_USER, &PAID_TORRENT, 1, 0, event).await,
+                Ok(())
+            );
+        }
+        flush(&tracker).await;
+        for peer in [3, 4] {
+            assert_eq!(
+                announce(&service, BP_USER, &PAID_TORRENT, peer, 1000, "started").await,
+                Ok(())
+            );
+        }
+        assert_eq!(
+            bonus_points_logs(&pool).await,
+            vec![(10, -50, 100); charges_after_completing],
+            "{setting}"
+        );
+    }
+}
+
+/// The peers row is erased when the peer has been silent for too long, only the activity is left.
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_leech_started_during_a_freeleech_is_not_charged_later(pool: PgPool) {
+    execute(
+        &pool,
+        "UPDATE torrents SET download_factor = 0, bonus_points_snatch_cost = 0 WHERE id = 100",
+    )
+    .await;
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    for (downloaded, left) in [(0, 1000), (400, 600)] {
+        let query = format!("port=1&uploaded=0&downloaded={downloaded}&left={left}");
+        announce_from(&service, LOCALHOST, BP_USER, &PAID_TORRENT, 1, &query)
+            .await
+            .expect("accepted announce");
+    }
+    flush(&tracker).await;
+    let downloaded: (i64, i64) =
+        sqlx::query_as("SELECT downloaded, real_downloaded FROM torrent_activities")
+            .fetch_one(&pool)
+            .await
+            .expect("Failed to query activity");
+    assert_eq!(downloaded, (0, 400));
+
+    execute(&pool, "DELETE FROM peers").await;
+    execute(
+        &pool,
+        "UPDATE torrents SET download_factor = 100, bonus_points_snatch_cost = 50 WHERE id = 100",
+    )
+    .await;
+    let service = create_test_app(pool.clone()).await;
+    assert_eq!(
+        announce(&service, BP_USER, &PAID_TORRENT, 2, 600, "started").await,
+        Ok(())
+    );
+    assert_eq!(bonus_points_logs(&pool).await, []);
+    assert!(balances(&pool).await.contains(&(10, 100)));
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost"
+))]
+async fn test_only_the_paid_torrents_wait_for_the_user_row(pool: PgPool) {
+    let service = create_test_app(pool.clone()).await;
+    let mut lock = pool.begin().await.expect("Failed to begin");
+    sqlx::query("SELECT id FROM users WHERE id = 10 FOR UPDATE")
+        .execute(&mut *lock)
+        .await
+        .expect("Failed to lock");
+    let started = |peer| {
+        tokio::time::timeout(
+            std::time::Duration::from_secs(1),
+            announce(&service, BP_USER, &PAID_TORRENT, peer, 1000, "started"),
+        )
+    };
+
+    assert!(started(1).await.is_err());
+    execute(
+        &pool,
+        "UPDATE torrents SET bonus_points_snatch_cost = 0 WHERE id = 100",
+    )
+    .await;
+    assert_eq!(started(2).await.expect("no wait"), Ok(()));
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user",
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent_snatch_cost",
+    "with_bonus_transfer_to_uploader"
+))]
+async fn test_concurrent_peers_of_a_user_pay_the_snatch_cost_once(pool: PgPool) {
+    let service = create_test_app(pool.clone()).await;
+    let started = |peer| announce(&service, BP_USER, &PAID_TORRENT, peer, 1000, "started");
+    let results = tokio::join!(started(1), started(2), started(3), started(4));
+    assert_eq!(results, (Ok(()), Ok(()), Ok(()), Ok(())));
+    assert_eq!(
+        bonus_points_logs(&pool).await,
+        [(1, 50, 100), (10, -50, 100)]
+    );
+    assert!(balances(&pool).await.contains(&(10, 50)));
 }

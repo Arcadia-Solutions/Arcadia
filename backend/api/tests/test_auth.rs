@@ -82,7 +82,8 @@ async fn test_registration_ip_only_trusts_the_configured_proxy_header(pool: PgPo
         TestRequest::post()
             .peer_addr("10.10.4.88:6881".parse().unwrap())
             .insert_header(("Forwarded", "for=198.51.100.9"))
-            .insert_header(("X-Forwarded-For", "198.51.100.9, 10.10.4.90"))
+            .append_header(("X-Forwarded-For", "198.51.100.9"))
+            .append_header(("X-Forwarded-For", "198.51.100.9, 10.10.4.90"))
             .uri("/api/auth/register")
             .set_json(RegisterRequest {
                 username,

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                SELECT resolved\n                FROM staff_pms\n                WHERE id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "resolved",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "staff_pms",
+            "name": "resolved"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "636f1e0857e28a3cd00594b2abae4fce5013a1471ffee3812d5ca3ce0f44bb6e"
+}

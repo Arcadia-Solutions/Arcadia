@@ -34,23 +34,15 @@ pub async fn exec(
         return Err(Error::CannotMergeTitleGroupIntoItself);
     }
 
-    let has_permission = arc
-        .pool
-        .require_permission(user.sub, &UserPermission::MergeTitleGroup, req.path())
-        .await;
-
     let source_title_group = arc
         .pool
         .find_title_group(query.source_title_group_id)
         .await?;
 
-    if has_permission.is_err() {
-        let is_creator = source_title_group.created_by_id == user.sub;
-        if !is_creator {
-            return Err(Error::InsufficientPermissions(
-                "MergeTitleGroup".to_string(),
-            ));
-        }
+    if source_title_group.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::MergeTitleGroup, req.path())
+            .await?;
     }
 
     let target_title_group = arc

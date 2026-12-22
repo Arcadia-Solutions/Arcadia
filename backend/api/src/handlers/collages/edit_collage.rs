@@ -1,6 +1,6 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data, web::Json};
-use arcadia_common::error::{Error, Result};
+use actix_web::{HttpRequest, HttpResponse, web::Data, web::Json};
+use arcadia_common::error::Result;
 use arcadia_storage::models::collage::{Collage, EditedCollage};
 use arcadia_storage::models::user::UserPermission;
 use arcadia_storage::models::user_edit_change_log::NewUserEditChangeLog;
@@ -22,19 +22,19 @@ pub async fn exec(
     form: Json<EditedCollage>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     let collage = arc.pool.find_collage(form.id).await?;
 
-    let has_permission = arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditCollage)
-        .await?;
-
-    if !has_permission && collage.created_by_id != user.sub {
-        return Err(Error::from(UserPermission::EditCollage));
+    if collage.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditCollage, req.path())
+            .await?;
     }
 
-    if let Some(edits) = compute_diff(&collage, &form, &["id", "created_at", "created_by_id"]) {
+    let updated_collage = arc.pool.update_collage(&form).await?;
+
+    if let Some(edits) = compute_diff(&collage, &updated_collage, &[]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "collage".to_string(),
@@ -44,8 +44,6 @@ pub async fn exec(
             })
             .await?;
     }
-
-    let updated_collage = arc.pool.update_collage(&form).await?;
 
     Ok(HttpResponse::Ok().json(updated_collage))
 }

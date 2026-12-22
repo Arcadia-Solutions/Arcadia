@@ -330,6 +330,7 @@ pub async fn build_torrent_upload_request(
     form.add_text("description", "This is a test description");
     form.add_text("uploaded_as_anonymous", "true");
     form.add_text("mediainfo", "test mediainfo");
+    form.add_text("trumpable", " ");
     for log in logs {
         form.add_text("logs", log.to_string());
     }

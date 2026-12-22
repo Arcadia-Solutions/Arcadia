@@ -1,9 +1,9 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json, Path},
 };
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::models::{
     title_group_comment::{EditedTitleGroupComment, TitleGroupComment},
     user::UserPermission,
@@ -32,22 +32,25 @@ pub async fn exec(
     form: Json<EditedTitleGroupComment>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     let comment_id = path.into_inner();
 
     let comment = arc.pool.find_title_group_comment(comment_id).await?;
 
-    let is_staff = arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditTitleGroupComment)
-        .await?;
-    let is_owner = comment.created_by_id == user.sub;
-
-    if !is_staff && (!is_owner || comment.locked) {
-        return Err(Error::from(UserPermission::EditTitleGroupComment));
+    if comment.created_by_id != user.sub || comment.locked {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditTitleGroupComment, req.path())
+            .await?;
     }
 
-    if let Some(edits) = compute_diff(&comment, &form, &[]) {
+    let updated_comment = arc
+        .pool
+        .update_title_group_comment(&form, comment_id)
+        .await?;
+    arc.home_page_cache.latest_title_group_comments.invalidate();
+
+    if let Some(edits) = compute_diff(&comment, &updated_comment, &["updated_at"]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "title_group_comment".to_string(),
@@ -57,11 +60,5 @@ pub async fn exec(
             })
             .await?;
     }
-
-    let updated_comment = arc
-        .pool
-        .update_title_group_comment(&form, comment_id)
-        .await?;
-    arc.home_page_cache.latest_title_group_comments.invalidate();
     Ok(HttpResponse::Ok().json(updated_comment))
 }

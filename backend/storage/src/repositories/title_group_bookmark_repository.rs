@@ -59,7 +59,7 @@ impl ConnectionPool {
         bookmark_id: i64,
         current_user_id: i32,
     ) -> Result<TitleGroupBookmark> {
-        let updated_bookmark = sqlx::query_as!(
+        sqlx::query_as!(
             TitleGroupBookmark,
             r#"
             UPDATE title_group_bookmarks
@@ -73,11 +73,12 @@ impl ConnectionPool {
             current_user_id,
             edited_bookmark.description
         )
-        .fetch_one(&self.pool)
+        .fetch_optional(&self.pool)
         .await
-        .map_err(|e| Error::ErrorWhileUpdatingTitleGroupBookmark(e.to_string()))?;
-
-        Ok(updated_bookmark)
+        .map_err(|e| Error::ErrorWhileUpdatingTitleGroupBookmark(e.to_string()))?
+        .ok_or(Error::CouldNotFindTitleGroupBookmark(
+            sqlx::Error::RowNotFound,
+        ))
     }
 
     pub async fn delete_title_group_bookmark(

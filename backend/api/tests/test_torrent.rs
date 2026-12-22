@@ -136,10 +136,13 @@ async fn test_upload_torrent(pool: PgPool) {
     struct Torrent {
         edition_group_id: i64,
         created_by_id: i32,
+        trumpable: Option<String>,
     }
 
     let torrent: Torrent = upload_test_torrent(&service, &user.token, "TESTGRoUP").await;
 
+    // uploaded with a blank reason
+    assert_eq!(torrent.trumpable, None);
     assert_eq!(torrent.edition_group_id, 1);
     assert_eq!(torrent.created_by_id, 100);
 
@@ -1668,8 +1671,8 @@ async fn test_edit_torrent_without_changing_trumpable(pool: PgPool) {
     let (service, user) =
         common::create_test_app_and_login(pool.clone(), TestUser::EditTorrent).await;
 
-    // keep trumpable at its unchanged fixture value (empty string)
-    let mut payload = edit_torrent_payload(TORRENT_ID, TORRENT_RELEASE_NAME, "");
+    // a blank reason is the same as the fixture value (empty string): not trumpable
+    let mut payload = edit_torrent_payload(TORRENT_ID, TORRENT_RELEASE_NAME, " ");
     payload["release_group"] = serde_json::json!("a new release group");
 
     let req = test::TestRequest::put()
@@ -1690,6 +1693,7 @@ async fn test_edit_torrent_without_changing_trumpable(pool: PgPool) {
         torrent.release_group.as_deref(),
         Some("a new release group")
     );
+    assert_eq!(torrent.trumpable, None);
 }
 
 /// Marking a torrent as trumpable after its upload sends a message to its uploader,

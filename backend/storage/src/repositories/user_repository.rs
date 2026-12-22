@@ -725,6 +725,12 @@ impl ConnectionPool {
         let updated_class = sqlx::query_as!(
             UserClass,
             r#"
+                -- done in the same statement, as the classes promoted from this one reference its name
+                WITH renamed_previous_user_class AS (
+                    UPDATE user_classes
+                    SET previous_user_class = $2
+                    WHERE previous_user_class = $1 AND name <> $1 AND $1 <> $2
+                )
                 UPDATE user_classes
                 SET
                     name = $2,
@@ -892,10 +898,21 @@ impl ConnectionPool {
         .fetch_all(&self.pool)
         .await?;
 
-        for user_id in affected_user_ids {
+        self.notify_tracker_of_snatch_limit(&affected_user_ids, new_max_snatches_per_day)
+            .await;
+
+        Ok(())
+    }
+
+    async fn notify_tracker_of_snatch_limit(
+        &self,
+        user_ids: &[i32],
+        max_snatches_per_day: Option<i32>,
+    ) {
+        for &user_id in user_ids {
             let payload = APIUpdateUserMaxSnatchesPerDay {
                 id: user_id as u32,
-                max_snatches_per_day: new_max_snatches_per_day.map(|x| x as u32),
+                max_snatches_per_day: max_snatches_per_day.map(|x| x as u32),
             };
 
             self.notify_tracker(
@@ -906,27 +923,58 @@ impl ConnectionPool {
             )
             .await;
         }
-
-        Ok(())
     }
 
     pub async fn delete_user_class(&self, name: &str, target_class_name: &str) -> Result<()> {
-        // Verify target class exists
-        self.get_user_class_by_name(target_class_name).await?;
+        let deleted_class = self.get_user_class_by_name(name).await?;
+        let target_class = self.get_user_class_by_name(target_class_name).await?;
+        if name == target_class_name {
+            return Err(Error::UserClassCannotBeReplacedByItself);
+        }
+
+        // same rules as `change_user_class`: permissions only change on a 1-hop promotion or demotion
+        let mut added_permissions = Vec::new();
+        let mut removed_permissions = Vec::new();
+        if target_class.previous_user_class.as_deref() == Some(name) {
+            added_permissions = target_class.new_permissions;
+        } else if deleted_class.previous_user_class.as_deref() == Some(target_class_name) {
+            removed_permissions = deleted_class.new_permissions;
+        }
 
         let mut transaction = self.pool.begin().await?;
 
         // Migrate all users from the deleted class to the target class
-        sqlx::query!(
+        let moved_users = sqlx::query!(
             r#"
+                WITH moved_users AS (
+                    SELECT id, max_snatches_per_day FROM users WHERE class_name = $1 FOR UPDATE
+                )
                 UPDATE users
-                SET class_name = $2
-                WHERE class_name = $1
+                SET class_name = $2,
+                    max_snatches_per_day = $3,
+                    permissions = (
+                        SELECT COALESCE(array_agg(p), ARRAY[]::user_permissions_enum[])
+                        FROM (
+                            SELECT unnest(users.permissions) AS p
+                            EXCEPT
+                            SELECT unnest($4::user_permissions_enum[])
+                            UNION
+                            SELECT unnest($5::user_permissions_enum[])
+                        ) AS combined
+                    )
+                FROM moved_users
+                WHERE users.id = moved_users.id
+                RETURNING
+                    users.id,
+                    moved_users.max_snatches_per_day IS DISTINCT FROM $3 AS "limit_changed!"
             "#,
             name,
-            target_class_name
+            target_class_name,
+            target_class.max_snatches_per_day,
+            &removed_permissions as &[UserPermission],
+            &added_permissions as &[UserPermission],
         )
-        .execute(&mut *transaction)
+        .fetch_all(&mut *transaction)
         .await?;
 
         // The classes promoted from the deleted class are now promoted from its previous class,
@@ -970,13 +1018,32 @@ impl ConnectionPool {
         let result = sqlx::query!(r#"DELETE FROM user_classes WHERE name = $1"#, name)
             .execute(&mut *transaction)
             .await
-            .map_err(Error::CouldNotDeleteUserClass)?;
+            .map_err(|error| match &error {
+                sqlx::Error::Database(database_error)
+                    if database_error.constraint()
+                        == Some("arcadia_settings_user_class_name_on_signup_fkey") =>
+                {
+                    Error::UserClassGivenOnSignup
+                }
+                _ => Error::CouldNotDeleteUserClass(error),
+            })?;
 
         if result.rows_affected() == 0 {
             return Err(Error::UserClassNotFound(name.to_string()));
         }
 
         transaction.commit().await?;
+
+        let users_with_new_limit: Vec<i32> = moved_users
+            .iter()
+            .filter(|user| user.limit_changed)
+            .map(|user| user.id)
+            .collect();
+        self.notify_tracker_of_snatch_limit(
+            &users_with_new_limit,
+            target_class.max_snatches_per_day,
+        )
+        .await;
 
         Ok(())
     }
@@ -1098,18 +1165,8 @@ impl ConnectionPool {
 
         // Notify tracker about the new max_snatches_per_day
         if notify_tracker {
-            let payload = APIUpdateUserMaxSnatchesPerDay {
-                id: user_id as u32,
-                max_snatches_per_day: new_class.max_snatches_per_day.map(|x| x as u32),
-            };
-
-            self.notify_tracker(
-                Method::PUT,
-                &["users", &user_id.to_string(), "max-snatches-per-day"],
-                Some(&payload),
-                &format!("update user {user_id} snatch limit"),
-            )
-            .await;
+            self.notify_tracker_of_snatch_limit(&[user_id], new_class.max_snatches_per_day)
+                .await;
         }
 
         Ok(())

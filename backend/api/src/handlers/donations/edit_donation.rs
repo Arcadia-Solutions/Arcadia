@@ -1,9 +1,9 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json},
 };
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::utils::compute_diff;
 use arcadia_storage::{
     models::{
@@ -31,30 +31,28 @@ pub async fn exec(
     request: Json<EditedDonation>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     request.validate()?;
 
     let existing_donation = arc.pool.find_donation_by_id(request.id).await?;
 
-    let can_create = arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::CreateDonation)
-        .await?;
-    let is_creator = existing_donation.created_by_id == user.sub;
-    let has_edit_permission = arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditDonation)
-        .await?;
-
-    if !((can_create && is_creator) || has_edit_permission) {
-        return Err(Error::InsufficientPermissions(
-            "Cannot edit this donation".to_string(),
-        ));
+    let can_edit_as_creator = existing_donation.created_by_id == user.sub
+        && arc
+            .pool
+            .user_has_permission(user.sub, &UserPermission::CreateDonation)
+            .await?;
+    if !can_edit_as_creator {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditDonation, req.path())
+            .await?;
     }
 
     arc.pool.find_user_with_id(request.donated_by_id).await?;
 
-    if let Some(edits) = compute_diff(&existing_donation, &request, &["id"]) {
+    let updated_donation = arc.pool.update_donation(&request).await?;
+
+    if let Some(edits) = compute_diff(&existing_donation, &updated_donation, &[]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "donation".to_string(),
@@ -64,8 +62,6 @@ pub async fn exec(
             })
             .await?;
     }
-
-    let updated_donation = arc.pool.update_donation(&request).await?;
 
     Ok(HttpResponse::Ok().json(updated_donation))
 }

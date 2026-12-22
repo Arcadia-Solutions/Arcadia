@@ -323,11 +323,16 @@ async fn test_deleting_a_class_moves_everything_using_it(pool: PgPool) {
             .to_request()
     };
 
-    // refused: the class moving its users to itself, and the class given on signup
+    // refused: a class replacing itself, even an unused one, and the class given on signup
     let state_before = state().await;
-    for (name, target) in [("member", "member"), ("newbie", "member")] {
+    for (name, target, expected_status) in [
+        ("member", "member", StatusCode::BAD_REQUEST),
+        ("test_class", "test_class", StatusCode::BAD_REQUEST),
+        ("newbie", "member", StatusCode::BAD_REQUEST),
+        ("unknown", "unknown", StatusCode::NOT_FOUND),
+    ] {
         let response = test::call_service(&service, delete_class(name, target)).await;
-        assert!(!response.status().is_success(), "{name}");
+        assert_eq!(response.status(), expected_status, "{name}");
         assert_eq!(state().await, state_before, "{name}");
     }
 
@@ -348,6 +353,125 @@ async fn test_deleting_a_class_moves_everything_using_it(pool: PgPool) {
     ]
     .map(|(item, class)| (item.to_owned(), class.map(str::to_owned)));
     assert_eq!(state().await, expected);
+}
+
+/// The class, snatch limit and sorted permissions of the users of `with_hierarchy_user_classes`.
+async fn hierarchy_users(pool: &PgPool) -> Vec<(i32, String, Option<i32>, Vec<String>)> {
+    sqlx::query_as(
+        "SELECT id, class_name, max_snatches_per_day,
+                ARRAY(SELECT DISTINCT unnest(permissions)::TEXT ORDER BY 1)
+         FROM users WHERE id >= 1000 ORDER BY id",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}
+
+// basic_class <- advanced_class <- elite_class
+#[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
+async fn test_users_of_a_deleted_class_get_the_limit_and_permissions_of_the_target(pool: PgPool) {
+    sqlx::raw_sql(
+        "UPDATE user_classes SET max_snatches_per_day = 5 WHERE name = 'elite_class';
+         UPDATE user_classes SET max_snatches_per_day = 9 WHERE name = 'advanced_class';
+         UPDATE users SET max_snatches_per_day = 5 WHERE id = 1004;
+         UPDATE users SET max_snatches_per_day = 9 WHERE id = 1001;",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let connection_pool = ConnectionPool::with_pg_pool(pool.clone());
+    let user = |id: i32, class: &str, limit: Option<i32>, permissions: &[&str]| {
+        let permissions = permissions.iter().map(|p| p.to_string()).collect();
+        (id, class.to_owned(), limit, permissions)
+    };
+    let (download, upload) = ("download_torrent", "upload_torrent");
+
+    // demotion: the permissions of the deleted class are lost
+    connection_pool
+        .delete_user_class("elite_class", "advanced_class")
+        .await
+        .unwrap();
+    let advanced = |id| user(id, "advanced_class", Some(9), &[download, upload]);
+    assert_eq!(
+        hierarchy_users(&pool).await,
+        [
+            user(1000, "basic_class", None, &[download]),
+            advanced(1001),
+            user(1002, "basic_class", None, &[download]),
+            user(1003, "basic_class", None, &[download, upload]),
+            advanced(1004),
+        ]
+    );
+
+    // promotion: the permissions of the target class are given
+    connection_pool
+        .delete_user_class("basic_class", "advanced_class")
+        .await
+        .unwrap();
+    assert_eq!(
+        hierarchy_users(&pool).await,
+        [1000, 1001, 1002, 1003, 1004].map(advanced)
+    );
+
+    // unrelated classes: the permissions are kept
+    connection_pool
+        .delete_user_class("advanced_class", "newbie")
+        .await
+        .unwrap();
+    assert_eq!(
+        hierarchy_users(&pool).await,
+        [1000, 1001, 1002, 1003, 1004].map(|id| user(id, "newbie", None, &[download, upload]))
+    );
+}
+
+// newbie, given on signup <- member <- elite
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+    "with_test_forum_access_restrictions"
+))]
+async fn test_renaming_a_class_other_classes_are_promoted_from(pool: PgPool) {
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&connection_pool), TestUser::EditUserClass).await;
+
+    for (name, new_name, expected_classes) in [
+        (
+            "member",
+            "regular",
+            [("elite", "regular"), ("regular", "newbie")],
+        ),
+        (
+            "newbie",
+            "rookie",
+            [("elite", "regular"), ("regular", "rookie")],
+        ),
+    ] {
+        let class = connection_pool.get_user_class_by_name(name).await.unwrap();
+        let mut edited_class = serde_json::to_value(class).unwrap();
+        edited_class["name"] = new_name.into();
+        let request = test::TestRequest::put()
+            .insert_header(auth_header(&user.token))
+            .uri(&format!("/api/user-classes/{name}"))
+            .set_json(edited_class)
+            .to_request();
+        let updated: UserClass =
+            call_and_read_body_json_with_status(&service, request, StatusCode::OK).await;
+        assert_eq!(updated.name, new_name);
+
+        let classes: Vec<(String, String)> = sqlx::query_as(
+            "SELECT name, previous_user_class FROM user_classes
+             WHERE previous_user_class IS NOT NULL ORDER BY name",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        assert_eq!(
+            classes,
+            expected_classes.map(|(class, previous)| (class.to_owned(), previous.to_owned()))
+        );
+    }
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_user_classes"))]

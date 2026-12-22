@@ -1884,6 +1884,17 @@ impl ConnectionPool {
         forum_thread_id: i64,
         user_id: i32,
     ) -> Result<()> {
+        // the callers check that the thread exists, so the missing row is the item
+        let map_write_error = |error: sqlx::Error| match &error {
+            sqlx::Error::Database(database_error) if database_error.is_foreign_key_violation() => {
+                match item_type {
+                    SiteHighlightItemType::TitleGroup => Error::TitleGroupNotFound,
+                    SiteHighlightItemType::Series => Error::SeriesWithIdNotFound(item_id),
+                    SiteHighlightItemType::Artist => Error::CouldNotFindArtist(error),
+                }
+            }
+            _ => Error::CouldNotCreateRelatedThread(error),
+        };
         match item_type {
             SiteHighlightItemType::TitleGroup => {
                 sqlx::query!(
@@ -1898,7 +1909,7 @@ impl ConnectionPool {
                 )
                 .execute(&mut *tx)
                 .await
-                .map_err(Error::CouldNotCreateRelatedThread)?;
+                .map_err(map_write_error)?;
             }
             SiteHighlightItemType::Series => {
                 sqlx::query!(
@@ -1913,7 +1924,7 @@ impl ConnectionPool {
                 )
                 .execute(&mut *tx)
                 .await
-                .map_err(Error::CouldNotCreateRelatedThread)?;
+                .map_err(map_write_error)?;
             }
             SiteHighlightItemType::Artist => {
                 sqlx::query!(
@@ -1928,7 +1939,7 @@ impl ConnectionPool {
                 )
                 .execute(&mut *tx)
                 .await
-                .map_err(Error::CouldNotCreateRelatedThread)?;
+                .map_err(map_write_error)?;
             }
         }
         Ok(())

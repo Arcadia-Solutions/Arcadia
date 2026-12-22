@@ -1,11 +1,18 @@
 use crate::common;
 
-use actix_web::{http::StatusCode, test};
+use actix_web::{
+    http::{Method, StatusCode},
+    test,
+};
 use arcadia_storage::{
     connection_pool::ConnectionPool,
     models::{common::PaginatedResults, user_edit_change_log::UserEditChangeLogResult},
 };
-use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
+use common::{
+    TestUser, auth_header, authenticated_request, call_and_read_body_json,
+    call_and_read_body_json_with_status, create_test_app_and_login,
+};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -175,4 +182,126 @@ async fn test_user_with_permission_can_delete_all_user_edit_change_logs(pool: Pg
 
     assert_eq!(result.total_items, 0);
     assert!(result.results.is_empty());
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_title_group_comments",
+    "with_test_artist",
+    "with_test_series",
+    "with_test_collage",
+    "with_test_donations",
+    "with_test_forum_category",
+    "with_test_forum_sub_category",
+    "with_test_forum_thread",
+    "with_test_forum_post"
+))]
+async fn test_only_what_was_saved_is_logged(pool: PgPool) {
+    sqlx::raw_sql(
+        "UPDATE users SET permissions = '{edit_artist,edit_series,edit_title_group_comment,
+         edit_title_group,edit_collage,edit_donation,edit_forum_post}' WHERE id = 100;
+         UPDATE title_groups SET external_links = '{https://rated.example.com}' WHERE id = 1;
+         INSERT INTO public_ratings (external_link, provider, rating, votes, collected_at)
+         VALUES ('https://rated.example.com', 'test', 8, 10, NOW());
+         ALTER TABLE artists ADD CHECK (name <> 'refused');
+         ALTER TABLE series ADD CHECK (name <> 'refused');
+         ALTER TABLE title_group_comments ADD CHECK (content <> 'refused');
+         ALTER TABLE title_groups ADD CHECK (name <> 'refused');
+         ALTER TABLE collage ADD CHECK (name <> 'refused');
+         ALTER TABLE donations ADD CHECK (note <> 'refused');
+         ALTER TABLE forum_posts ADD CHECK (content <> 'refused');",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    let (service, user) =
+        create_test_app_and_login(Arc::clone(&connection_pool), TestUser::Standard).await;
+    let logs = async || -> Vec<(String, i64, i32, Value)> {
+        sqlx::query_as("SELECT item_type, item_id, edited_by_id, edits FROM user_edit_change_logs")
+            .fetch_all(&pool)
+            .await
+            .unwrap()
+    };
+
+    // refused by the constraints added above
+    let text = "refused";
+    for (uri, body) in [
+        (
+            "/api/artists",
+            json!({
+                "id": 1, "name": text, "aliases": [], "description": "", "pictures": [],
+                "external_links": []
+            }),
+        ),
+        (
+            "/api/series",
+            json!({
+                "id": 1, "name": text, "description": "", "covers": [], "banners": [], "tags": []
+            }),
+        ),
+        (
+            "/api/title-groups/comments/1",
+            json!({ "content": text, "locked": false }),
+        ),
+        (
+            "/api/title-groups",
+            json!({
+                "id": 1, "content_type": "music", "covers": [], "description": "",
+                "external_links": [], "name": text, "name_aliases": [],
+                "original_release_date_only_year_known": false, "screenshots": [], "trailers": []
+            }),
+        ),
+        (
+            "/api/collages",
+            json!({ "id": 1, "name": text, "description": "", "tags": [], "category": "Personal" }),
+        ),
+        (
+            "/api/donations",
+            json!({
+                "id": 1, "donated_by_id": 100, "donated_at": "2026-01-01T00:00:00Z",
+                "amount": 1.0, "note": text
+            }),
+        ),
+        (
+            "/api/forum/post",
+            json!({ "id": 100, "content": text, "sticky": false, "locked": false }),
+        ),
+    ] {
+        let request = authenticated_request(Method::PUT, uri, &user.token, Some(body));
+        let status = test::call_service(&service, request).await.status();
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{uri}");
+        assert_eq!(logs().await, [], "{uri}");
+    }
+
+    // the mention is saved, and logged, as a link
+    let edit =
+        json!({ "id": 100, "content": "hi @user_edit_art", "sticky": false, "locked": false });
+    let request = authenticated_request(Method::PUT, "/api/forum/post", &user.token, Some(edit));
+    let post: Value =
+        call_and_read_body_json_with_status(&service, request, StatusCode::CREATED).await;
+    assert_ne!(post["content"], "hi @user_edit_art");
+    let edits = json!({
+        "content": {
+            "old": "This is the first post in the test thread",
+            "new": post["content"]
+        }
+    });
+    let forum_post_log = ("forum_post".to_owned(), 100, 100, edits);
+    assert_eq!(logs().await, std::slice::from_ref(&forum_post_log));
+
+    // the collected rating of the removed link disappears, which is not an edit of the user
+    let title_group = connection_pool.find_title_group(1).await.unwrap();
+    assert_eq!(title_group.public_ratings.as_array().unwrap().len(), 1);
+    let mut edit = json!(title_group);
+    edit["external_links"] = json!([]);
+    let request = authenticated_request(Method::PUT, "/api/title-groups", &user.token, Some(edit));
+    let edited: Value = call_and_read_body_json(&service, request).await;
+    assert_eq!(edited["public_ratings"], json!([]));
+    let edits = json!({ "external_links": { "old": ["https://rated.example.com"], "new": [] } });
+    assert_eq!(
+        logs().await,
+        [forum_post_log, ("title_group".to_owned(), 1, 100, edits)]
+    );
 }

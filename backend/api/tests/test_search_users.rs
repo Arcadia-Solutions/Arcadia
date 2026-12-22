@@ -192,6 +192,41 @@ async fn test_search_users_with_permission_returns_results(pool: PgPool) {
     );
 }
 
+// The pagination is in the body, out of reach of the middleware checking the query strings
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_search_users_pagination_is_validated_and_capped(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUsers).await;
+    let search = |page: u32, page_size: u32| {
+        test::TestRequest::post()
+            .insert_header(auth_header(&user.token))
+            .uri("/api/search/users")
+            .set_json(SearchUsersQuery {
+                page,
+                page_size,
+                ..search_users_query()
+            })
+            .to_request()
+    };
+
+    for (page, page_size) in [(0, 20), (1, 0)] {
+        let response = test::call_service(&service, search(page, page_size)).await;
+        assert_eq!(
+            response.status(),
+            StatusCode::BAD_REQUEST,
+            "{page} {page_size}"
+        );
+    }
+
+    for (page_size, expected_page_size) in [(1, 1), (100, 100), (9999, 100)] {
+        let results: PaginatedResults<UserSearchResult> =
+            common::call_and_read_body_json(&service, search(1, page_size)).await;
+        assert_eq!(results.page_size, expected_page_size);
+        let expected_length = results.total_items.min(expected_page_size.into());
+        assert_eq!(results.results.len() as i64, expected_length);
+    }
+}
+
 #[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
 async fn test_search_users_registration_date_range_filter(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));

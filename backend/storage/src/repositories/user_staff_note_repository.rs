@@ -65,6 +65,7 @@ impl ConnectionPool {
         staff_note_id: i64,
         requesting_user_id: i32,
         has_permission: bool,
+        path: &str,
     ) -> Result<()> {
         let note = self.find_user_staff_note(staff_note_id).await?;
 
@@ -73,7 +74,13 @@ impl ConnectionPool {
         }
 
         if !note.can_be_edited_by(requesting_user_id, has_permission) {
-            return Err(Error::from(UserPermission::EditUserStaffNotes));
+            // also records the refused access
+            self.require_permission(
+                requesting_user_id,
+                &UserPermission::EditUserStaffNotes,
+                path,
+            )
+            .await?;
         }
 
         Ok(())

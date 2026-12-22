@@ -2,7 +2,10 @@ use arcadia_common::error::{Error, Result};
 use lazy_regex::regex;
 
 use super::Validate;
-use crate::models::user::{EditedUser, Register, UserChangedPassword, UserResetPassword};
+use crate::models::{
+    user::{EditedUser, Register, UserChangedPassword, UserResetPassword},
+    user_application::UserCreatedUserApplication,
+};
 
 pub fn validate_email(email: &str) -> Result<()> {
     if !regex!(r"^[^\s@]+@[^\s@]+\.[^\s@]+$").is_match(email) {
@@ -69,6 +72,15 @@ impl Validate for Register {
         validate_email(&self.email)?;
         validate_username(&self.username)?;
         validate_new_password(&self.password, &self.password_verify)
+    }
+}
+
+impl Validate for UserCreatedUserApplication {
+    fn validate(&self) -> Result<()> {
+        if self.body.trim().is_empty() {
+            return Err(Error::UserApplicationEmpty);
+        }
+        validate_email(&self.email)
     }
 }
 

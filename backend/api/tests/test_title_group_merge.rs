@@ -204,6 +204,42 @@ async fn test_cannot_merge_title_groups_with_different_content_types(pool: PgPoo
     assert!(pool.find_title_group(12).await.is_ok());
 }
 
+// Only the creator of the source title group can merge it without the permission
+#[sqlx::test(fixtures("with_test_users", "with_merge_title_groups"))]
+async fn test_only_a_refused_merge_is_recorded_as_an_unauthorized_access(pool: PgPool) {
+    sqlx::query("UPDATE title_groups SET created_by_id = 100 WHERE id = 11")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (service, user) = create_test_app_and_login(
+        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
+        TestUser::Standard,
+    )
+    .await;
+
+    for (source, target, expected_status, expected_recorded_accesses) in [
+        (10, 11, StatusCode::FORBIDDEN, 1),
+        (11, 10, StatusCode::OK, 1),
+    ] {
+        let request = test::TestRequest::post()
+            .uri(&format!(
+                "/api/title-groups/merge?source_title_group_id={source}&target_title_group_id={target}"
+            ))
+            .insert_header(auth_header(&user.token))
+            .to_request();
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), expected_status, "{source} into {target}");
+        let recorded_accesses: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM unauthorized_accesses
+             WHERE user_id = 100 AND missing_permission = 'merge_title_group'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(recorded_accesses, expected_recorded_accesses);
+    }
+}
+
 // User 100 only rated the source (20), so their rating moves to the target. User 146 rated both,
 // so only their most recently updated rating (90, on the source) is kept on the target. The
 // target's cached average and count, and user 146's amount of ratings, account for the dropped one.

@@ -1,6 +1,6 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
@@ -27,6 +27,7 @@ pub async fn exec(
     path: Path<(i32, i64)>,
     form: Json<EditedUserStaffNote>,
     current_user: Authdata,
+    req: HttpRequest,
     arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     let (user_id, staff_note_id) = path.into_inner();
@@ -44,6 +45,7 @@ pub async fn exec(
             staff_note_id,
             current_user.sub,
             has_permission,
+            req.path(),
         )
         .await?;
 

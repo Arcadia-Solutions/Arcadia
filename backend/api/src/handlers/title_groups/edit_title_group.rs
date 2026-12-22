@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json},
 };
 use arcadia_storage::utils::compute_diff;
@@ -34,6 +34,7 @@ pub async fn exec(
     form: Json<EditedTitleGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     form.validate()?;
 
@@ -41,13 +42,10 @@ pub async fn exec(
 
     let title_group = arc.pool.find_title_group(form.id).await?;
 
-    if !arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditTitleGroup)
-        .await?
-        && title_group.created_by_id != user.sub
-    {
-        return Err(Error::from(UserPermission::EditTitleGroup));
+    if title_group.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditTitleGroup, req.path())
+            .await?;
     }
 
     // a title group of a disabled content type stays editable as long as it keeps it
@@ -57,6 +55,11 @@ pub async fn exec(
         return Err(Error::ContentTypeNotEnabled);
     }
 
+    let updated_title_group = arc.pool.update_title_group(&form, title_group.id).await?;
+    // the name and covers of the title group are shown in each of these sections
+    arc.home_page_cache.invalidate_title_group_sections();
+
+    // the form is saved as is, the title group also holds values that others can change
     if let Some(edits) = compute_diff(&title_group, &form, &["id"]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
@@ -67,10 +70,6 @@ pub async fn exec(
             })
             .await?;
     }
-
-    let updated_title_group = arc.pool.update_title_group(&form, title_group.id).await?;
-    // the name and covers of the title group are shown in each of these sections
-    arc.home_page_cache.invalidate_title_group_sections();
 
     fetch_title_group_public_ratings(
         &arc,

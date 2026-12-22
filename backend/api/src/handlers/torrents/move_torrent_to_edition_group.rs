@@ -75,6 +75,10 @@ pub async fn exec(
     }
 
     arc.pool
+        .move_torrent_to_edition_group(form.torrent_id, form.target_edition_group_id)
+        .await?;
+
+    arc.pool
         .create_user_edit_change_log(&NewUserEditChangeLog {
             item_type: "torrent".to_string(),
             item_id: torrent.id as i64,
@@ -86,10 +90,6 @@ pub async fn exec(
                 }
             }),
         })
-        .await?;
-
-    arc.pool
-        .move_torrent_to_edition_group(form.torrent_id, form.target_edition_group_id)
         .await?;
 
     let updated_torrent = arc.pool.find_torrent(form.torrent_id).await?;

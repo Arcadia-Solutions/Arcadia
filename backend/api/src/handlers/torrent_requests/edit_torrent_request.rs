@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json},
 };
 use arcadia_storage::utils::compute_diff;
@@ -13,7 +13,7 @@ use arcadia_storage::{
 };
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 
 #[utoipa::path(
     put,
@@ -32,17 +32,15 @@ pub async fn exec(
     form: Json<EditedTorrentRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     form.validate()?;
     let torrent_request = arc.pool.find_torrent_request(form.id).await?;
 
-    if !arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditTorrentRequest)
-        .await?
-        && torrent_request.created_by_id != user.sub
-    {
-        return Err(Error::from(UserPermission::EditTorrentRequest));
+    if torrent_request.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditTorrentRequest, req.path())
+            .await?;
     }
 
     let updated_torrent_request = arc

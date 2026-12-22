@@ -19,6 +19,7 @@ use serde_json::json;
     request_body = DeleteUserClass,
     responses(
         (status = 200, description = "Successfully deleted user class and migrated users"),
+        (status = 400, description = "The class is given on signup, or is its own target"),
         (status = 403, description = "Insufficient privileges"),
         (status = 404, description = "User class not found or target class not found"),
     )

@@ -1,9 +1,9 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json},
 };
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::models::{
     collage::{CollageCategory, TitleGroupCollage, UserCreatedCollageEntry},
     user::UserPermission,
@@ -25,6 +25,7 @@ pub async fn exec(
     collage_entries: Json<Vec<UserCreatedCollageEntry>>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     let mut collage_ids = collage_entries
         .iter()
@@ -46,7 +47,9 @@ pub async fn exec(
                 CollageCategory::Personal | CollageCategory::StaffPicks
             ) && collage.created_by_id != user.sub
             {
-                return Err(Error::from(UserPermission::EditCollage));
+                arc.pool
+                    .require_permission(user.sub, &UserPermission::EditCollage, req.path())
+                    .await?;
             }
         }
     }

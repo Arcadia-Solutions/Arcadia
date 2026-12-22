@@ -206,7 +206,7 @@ impl ConnectionPool {
     }
 
     pub async fn delete_series(&self, series_id: i64) -> Result<()> {
-        sqlx::query!(
+        let result = sqlx::query!(
             r#"
             DELETE FROM series
             WHERE id = $1
@@ -216,6 +216,10 @@ impl ConnectionPool {
         .execute(&self.pool)
         .await
         .map_err(Error::CouldNotDeleteSeries)?;
+
+        if result.rows_affected() == 0 {
+            return Err(Error::SeriesWithIdNotFound(series_id));
+        }
 
         Ok(())
     }

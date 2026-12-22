@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT name\n            FROM title_group_tags\n            WHERE id <> $1\n                AND (\n                    name = $2\n                    OR (\n                        deleted_at IS NULL\n                        AND (name = ANY($3) OR $2 = ANY(synonyms) OR synonyms && $3::varchar[])\n                    )\n                )\n            LIMIT 1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "title_group_tags",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "881afea9c5c486080f9d6a42063d0fd459bfbd89cc99bbae817e9e68508c28f1"
+}

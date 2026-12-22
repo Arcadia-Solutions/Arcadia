@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Query},
 };
 use chrono::Utc;
@@ -32,6 +32,7 @@ pub async fn exec(
     query: Query<DeleteEditionGroupQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     let has_permission = arc
         .pool
@@ -42,7 +43,9 @@ pub async fn exec(
         let edition_group = arc.pool.find_edition_group(query.edition_group_id).await?;
 
         if edition_group.created_by_id != user.sub {
-            return Err(Error::from(UserPermission::DeleteEditionGroup));
+            arc.pool
+                .require_permission(user.sub, &UserPermission::DeleteEditionGroup, req.path())
+                .await?;
         }
 
         let hours_since_creation = (Utc::now() - edition_group.created_at).num_hours();

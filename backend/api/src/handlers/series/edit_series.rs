@@ -1,9 +1,9 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json},
 };
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::models::{
     series::{EditedSeries, Series},
     user::UserPermission,
@@ -27,19 +27,19 @@ pub async fn exec(
     form: Json<EditedSeries>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     let series = arc.pool.find_series(&form.id).await?;
 
-    if !arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditSeries)
-        .await?
-        && series.created_by_id != user.sub
-    {
-        return Err(Error::from(UserPermission::EditSeries));
+    if series.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditSeries, req.path())
+            .await?;
     }
 
-    if let Some(edits) = compute_diff(&series, &form, &["id"]) {
+    let updated_series = arc.pool.update_series(&form).await?;
+
+    if let Some(edits) = compute_diff(&series, &updated_series, &["updated_at"]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "series".to_string(),
@@ -49,8 +49,6 @@ pub async fn exec(
             })
             .await?;
     }
-
-    let updated_series = arc.pool.update_series(&form).await?;
 
     Ok(HttpResponse::Ok().json(updated_series))
 }

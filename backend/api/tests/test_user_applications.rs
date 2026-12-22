@@ -53,6 +53,30 @@ async fn test_applying_stores_a_pending_application(pool: PgPool) {
     let incomplete = json!({ "body": "no email", "referral": "a friend" });
     let response = test::call_service(&service, application_request(incomplete)).await;
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    for (body, email, expected_error) in [
+        (
+            "",
+            "applicant@testdomain.com",
+            "the application must not be empty",
+        ),
+        (
+            " \n\t",
+            "applicant@testdomain.com",
+            "the application must not be empty",
+        ),
+        ("hello", "", "invalid email address"),
+        ("hello", "not an email", "invalid email address"),
+    ] {
+        let invalid = json!({ "body": body, "email": email, "referral": "" });
+        let response = test::call_service(&service, application_request(invalid)).await;
+        assert_eq!(
+            response.status(),
+            StatusCode::BAD_REQUEST,
+            "{body:?} {email:?}"
+        );
+        let response: Value = test::read_body_json(response).await;
+        assert_eq!(response["error"], expected_error, "{body:?} {email:?}");
+    }
 
     // the applicant can not decide on their own application
     let application = json!({
@@ -121,12 +145,16 @@ async fn application_statuses(pool: &PgPool) -> Vec<String> {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_listing_applications(pool: PgPool) {
     insert_applications(&pool).await;
-    // the applicant 2 registered with their invitation, the applicant 5 did not use theirs yet
+    // the applicant 2 registered with one of their invitations, the applicant 5 did not use
+    // theirs yet
     sqlx::query(
         "INSERT INTO invitations (expires_at, invitation_key, message, sender_id, receiver_email, user_application_id, receiver_id)
          VALUES
+            (NOW(), 'lost', '', 100, 'two@testdomain.com', 2, NULL),
             (NOW(), 'used', '', 100, 'two@testdomain.com', 2, 101),
-            (NOW(), 'unused', '', 100, 'five@testdomain.com', 5, NULL)",
+            (NOW(), 'sent again', '', 100, 'two@testdomain.com', 2, NULL),
+            (NOW(), 'unused', '', 100, 'five@testdomain.com', 5, NULL),
+            (NOW(), 'also unused', '', 100, 'five@testdomain.com', 5, NULL)",
     )
     .execute(&pool)
     .await
@@ -164,8 +192,16 @@ async fn test_listing_applications(pool: PgPool) {
     assert_eq!(registered["email"], "two@testdomain.com");
     assert_eq!(registered["referral"], "referral 2");
 
-    let response = test::call_service(&service, list("?status=unknown")).await;
-    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    for query in [
+        "?status=unknown",
+        "?page=0",
+        "?page=-1",
+        "?page_size=-1",
+        "?page_size=0",
+    ] {
+        let response = test::call_service(&service, list(query)).await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{query}");
+    }
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -201,9 +237,9 @@ async fn test_updating_the_status_of_an_application(pool: PgPool) {
     let response = test::call_service(&service, update(3, "unknown")).await;
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
     let response = test::call_service(&service, update(99, "accepted")).await;
-    assert!(!response.status().is_success());
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
     let body: Value = test::read_body_json(response).await;
-    assert_eq!(body["error"], "could not update user application");
+    assert_eq!(body["error"], "user application not found");
     assert_eq!(
         application_statuses(&pool).await,
         ["pending", "accepted", "rejected", "pending", "accepted"]

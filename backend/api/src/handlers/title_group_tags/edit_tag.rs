@@ -35,7 +35,9 @@ pub async fn exec(
 
     let original_tag = arc.pool.find_title_group_tag(tag.id).await?;
 
-    if let Some(edits) = compute_diff(&original_tag, &tag, &["id"]) {
+    let updated_tag = arc.pool.update_title_group_tag(&tag).await?;
+
+    if let Some(edits) = compute_diff(&original_tag, &updated_tag, &[]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {
                 item_type: "title_group_tag".to_string(),
@@ -45,8 +47,6 @@ pub async fn exec(
             })
             .await?;
     }
-
-    let updated_tag = arc.pool.update_title_group_tag(&tag).await?;
 
     Ok(HttpResponse::Ok().json(updated_tag))
 }

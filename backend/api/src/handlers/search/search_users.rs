@@ -4,9 +4,12 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::{
-    common::PaginatedResults,
-    user::{SearchUsersQuery, UserPermission, UserSearchResult},
+use arcadia_storage::{
+    models::{
+        common::PaginatedResults,
+        user::{SearchUsersQuery, UserPermission, UserSearchResult},
+    },
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -28,7 +31,9 @@ pub async fn exec(
     arc: Data<Arcadia>,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
-    let query = body.into_inner();
+    body.validate()?;
+    let mut query = body.into_inner();
+    query.page_size = query.page_size.min(arc.api.max_page_size);
 
     arc.pool
         .require_permission(current_user.sub, &UserPermission::SearchUsers, req.path())

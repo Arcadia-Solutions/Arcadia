@@ -197,6 +197,32 @@ impl ConnectionPool {
     ) -> Result<TitleGroupTag> {
         let sanitized_name = Self::sanitize_tag_name(&edited_tag.name);
 
+        // the name of a deleted tag stays taken, its synonyms do not
+        let conflicting_tag_name = sqlx::query_scalar!(
+            r#"
+            SELECT name
+            FROM title_group_tags
+            WHERE id <> $1
+                AND (
+                    name = $2
+                    OR (
+                        deleted_at IS NULL
+                        AND (name = ANY($3) OR $2 = ANY(synonyms) OR synonyms && $3::varchar[])
+                    )
+                )
+            LIMIT 1
+            "#,
+            edited_tag.id,
+            sanitized_name,
+            &edited_tag.synonyms as _
+        )
+        .fetch_optional(&self.pool)
+        .await?;
+
+        if let Some(conflicting_tag_name) = conflicting_tag_name {
+            return Err(Error::TitleGroupTagConflict(conflicting_tag_name));
+        }
+
         let updated_tag = sqlx::query_as!(
             TitleGroupTag,
             r#"

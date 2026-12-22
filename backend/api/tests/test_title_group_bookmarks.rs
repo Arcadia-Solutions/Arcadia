@@ -1,7 +1,10 @@
 use crate::common::{
     TestUser, authenticated_request, call_and_read_body_json, create_test_app_and_login,
 };
-use actix_web::{http::Method, test};
+use actix_web::{
+    http::{Method, StatusCode},
+    test,
+};
 use arcadia_storage::connection_pool::ConnectionPool;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -45,7 +48,7 @@ async fn test_only_own_bookmarks_can_be_seen_edited_and_removed(pool: PgPool) {
         for request in [get(id), edit(id, Some("edited")), remove(id)] {
             let method = request.method().clone();
             let response = test::call_service(&service, request).await;
-            assert!(!response.status().is_success(), "{method} {id}");
+            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{method} {id}");
             let body: Value = test::read_body_json(response).await;
             assert_eq!(body["error"], "could not find bookmark", "{method} {id}");
         }

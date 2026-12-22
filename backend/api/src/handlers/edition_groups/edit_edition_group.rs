@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpResponse,
+    HttpRequest, HttpResponse,
     web::{Data, Json},
 };
 use arcadia_storage::models::{
@@ -10,7 +10,7 @@ use arcadia_storage::models::{
 use arcadia_storage::utils::compute_diff;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 
 #[utoipa::path(
     put,
@@ -28,18 +28,16 @@ pub async fn exec(
     form: Json<EditedEditionGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
+    req: HttpRequest,
 ) -> Result<HttpResponse> {
     arc.validate_image_urls(&form.covers)?;
 
     let edition_group = arc.pool.find_edition_group(form.id).await?;
 
-    if !arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditEditionGroup)
-        .await?
-        && edition_group.created_by_id != user.sub
-    {
-        return Err(Error::from(UserPermission::EditEditionGroup));
+    if edition_group.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditEditionGroup, req.path())
+            .await?;
     }
 
     let updated_edition_group = arc

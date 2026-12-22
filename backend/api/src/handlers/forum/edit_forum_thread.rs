@@ -3,7 +3,7 @@ use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Json},
 };
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::utils::compute_diff;
 use arcadia_storage::{
     models::{
@@ -36,13 +36,10 @@ pub async fn exec(
         .find_forum_thread(edited_forum_thread.id, user.sub)
         .await?;
 
-    if !arc
-        .pool
-        .user_has_permission(user.sub, &UserPermission::EditForumThread)
-        .await?
-        && original_thread.created_by_id != user.sub
-    {
-        return Err(Error::from(UserPermission::EditForumThread));
+    if original_thread.created_by_id != user.sub {
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditForumThread, req.path())
+            .await?;
     }
 
     // intentionally checked again: being the thread's author is enough to edit it,

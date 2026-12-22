@@ -1518,6 +1518,15 @@ async fn test_create_and_delete_related_threads(pool: PgPool) {
     let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
 
     for item_type in ["title_group", "series", "artist"] {
+        let request = authenticated_request(
+            Method::POST,
+            "/api/related-forum-threads",
+            &user.token,
+            Some(json!({ "item_type": item_type, "item_id": 999, "forum_thread_id": 100 })),
+        );
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND, "{item_type}");
+
         for (method, thread_id, expected_status, related_threads) in [
             (Method::POST, 100, StatusCode::OK, vec![100]),
             (Method::POST, 101, StatusCode::OK, vec![100, 101]),

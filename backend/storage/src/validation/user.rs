@@ -1,7 +1,7 @@
 use arcadia_common::error::{Error, Result};
 
 use super::Validate;
-use crate::models::user::{EditedUserClass, UserCreatedUserClass};
+use crate::models::user::{EditedUserClass, SearchUsersQuery, UserCreatedUserClass};
 
 /// 3-30 alphanumeric characters or underscores, as the name is used in urls
 fn validate_user_class_name(name: &str) -> Result<()> {
@@ -20,5 +20,14 @@ impl Validate for UserCreatedUserClass {
 impl Validate for EditedUserClass {
     fn validate(&self) -> Result<()> {
         validate_user_class_name(&self.name)
+    }
+}
+
+impl Validate for SearchUsersQuery {
+    fn validate(&self) -> Result<()> {
+        if self.page < 1 || self.page_size < 1 {
+            return Err(Error::InvalidPagination);
+        }
+        Ok(())
     }
 }

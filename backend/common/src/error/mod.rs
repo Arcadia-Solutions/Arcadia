@@ -48,6 +48,12 @@ pub enum Error {
     #[error("could not get user applications")]
     CouldNotGetUserApplications(#[source] sqlx::Error),
 
+    #[error("user application not found")]
+    UserApplicationNotFound,
+
+    #[error("the application must not be empty")]
+    UserApplicationEmpty,
+
     #[error("could not update user application")]
     CouldNotUpdateUserApplication(#[source] sqlx::Error),
 
@@ -137,6 +143,9 @@ pub enum Error {
 
     #[error("could not create torrent: '{0}'")]
     CouldNotCreateTorrent(#[source] sqlx::Error),
+
+    #[error("this torrent was already uploaded, it may have been deleted since")]
+    TorrentAlreadyExists,
 
     #[error("content released after {0} is not allowed")]
     ContentReleasedAfterCutoff(String),
@@ -727,6 +736,12 @@ pub enum Error {
     #[error("invalid user class name")]
     InvalidUserClassName,
 
+    #[error("a user class cannot be replaced by itself")]
+    UserClassCannotBeReplacedByItself,
+
+    #[error("the user class given on signup cannot be deleted")]
+    UserClassGivenOnSignup,
+
     #[error("could not create user class")]
     CouldNotCreateUserClass(#[source] sqlx::Error),
 
@@ -951,6 +966,9 @@ pub enum Error {
     #[error("could not get the snatched torrents")]
     CouldNotGetSnatchedTorrents(#[source] sqlx::Error),
 
+    #[error("page and page_size must be greater than 0")]
+    InvalidPagination,
+
     #[error("too many requests, retry in {retry_after_seconds} seconds")]
     RateLimitExceeded { retry_after_seconds: u64 },
 }
@@ -998,6 +1016,11 @@ impl actix_web::ResponseError for Error {
             | Error::CannotMergeTitleGroupsWithDifferentContentTypes
             | Error::ContentTypeNotEnabled
             | Error::InvalidUserClassName
+            | Error::UserClassCannotBeReplacedByItself
+            | Error::UserClassGivenOnSignup
+            | Error::InvalidEmailAddress
+            | Error::UserApplicationEmpty
+            | Error::InvalidPagination
             | Error::ImageHostNotApproved { .. }
             | Error::ImageHostNotConfigured
             | Error::InvalidTrailerUrl(_)
@@ -1016,7 +1039,6 @@ impl actix_web::ResponseError for Error {
             | Error::PromotionNotAvailable(_)
             | Error::InvalidTagExpression(_)
             | Error::TitleGroupTagDeleted(..)
-            | Error::TitleGroupTagConflict(_)
             | Error::TitleGroupTagCannotBeMergedIntoItself
             | Error::EditionGroupsNotInSameTitleGroup
             | Error::UserBadgeCategoryNameEmpty
@@ -1081,6 +1103,9 @@ impl actix_web::ResponseError for Error {
             | Error::TorrentRequestNotFound
             | Error::CouldNotFindArtist(_)
             | Error::TitleGroupTagNotFound
+            | Error::TitleGroupNotFound
+            | Error::CouldNotFindTitleGroupBookmark(_)
+            | Error::UserApplicationNotFound
             | Error::CouldNotFindTitleGroupComment(_)
             | Error::CouldNotFindTorrentRequestComment(_)
             | Error::CouldNotFindForumThread(_)
@@ -1120,6 +1145,8 @@ impl actix_web::ResponseError for Error {
             | Error::InsufficientBonusPointsForBounty
             | Error::InsufficientUploadForBounty
             | Error::UserClassAlreadyExists
+            | Error::TorrentAlreadyExists
+            | Error::TitleGroupTagConflict(_)
             | Error::UserAlreadyHasBadge
             | Error::DuplicateArtistAffiliation
             | Error::ForumThreadAlreadyHasPoll

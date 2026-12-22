@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT ua.id, ua.created_at, ua.body, ua.email, ua.referral,\n                   ua.applied_from_ip, ua.staff_note,\n                   ua.status as \"status: UserApplicationStatus\",\n                   u.id as \"user_id?\", u.username as \"username?\",\n                   u.warned as \"warned?\", u.banned as \"banned?\"\n            FROM user_applications ua\n            LEFT JOIN invitations i ON i.user_application_id = ua.id\n            LEFT JOIN users u ON u.id = i.receiver_id\n            WHERE $1::user_application_status_enum IS NULL\n               OR ua.status = $1::user_application_status_enum\n            ORDER BY ua.created_at DESC\n            OFFSET $2 LIMIT $3\n            ",
+  "query": "\n            SELECT ua.id, ua.created_at, ua.body, ua.email, ua.referral,\n                   ua.applied_from_ip, ua.staff_note,\n                   ua.status as \"status: UserApplicationStatus\",\n                   u.id as \"user_id?\", u.username as \"username?\",\n                   u.warned as \"warned?\", u.banned as \"banned?\"\n            FROM user_applications ua\n            -- an application can be invited several times, only one invitation gets used\n            LEFT JOIN LATERAL (\n                SELECT receiver_id\n                FROM invitations\n                WHERE user_application_id = ua.id AND receiver_id IS NOT NULL\n                ORDER BY id\n                LIMIT 1\n            ) i ON TRUE\n            LEFT JOIN users u ON u.id = i.receiver_id\n            WHERE $1::user_application_status_enum IS NULL\n               OR ua.status = $1::user_application_status_enum\n            ORDER BY ua.created_at DESC\n            OFFSET $2 LIMIT $3\n            ",
   "describe": {
     "columns": [
       {
@@ -180,5 +180,5 @@
       false
     ]
   },
-  "hash": "a65de17629643af44812137e85fda56f332c3b0117f8f30a2b43069e7a522a17"
+  "hash": "03ae8231a72df7528c642b365b4b215769c08afd3241582b745efefc7bae2bc8"
 }

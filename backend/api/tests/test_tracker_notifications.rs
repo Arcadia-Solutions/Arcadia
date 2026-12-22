@@ -250,11 +250,18 @@ async fn test_upload_inserts_the_torrent_in_the_tracker(pool: PgPool) {
         )]
     );
 
-    // the same file was already uploaded
-    let request = build_test_torrent_upload_request(&user.token, "TESTGROUP").await;
-    let response = call_service(&service, request).await;
-    assert!(!response.status().is_success());
-    assert_eq!(tracker.take_requests(), []);
+    // the same file was already uploaded, a deleted torrent still counts
+    for is_deleted in [false, true] {
+        sqlx::query("UPDATE torrents SET deleted_at = CASE WHEN $1 THEN NOW() END")
+            .bind(is_deleted)
+            .execute(&pool)
+            .await
+            .unwrap();
+        let request = build_test_torrent_upload_request(&user.token, "TESTGROUP").await;
+        let response = call_service(&service, request).await;
+        assert_eq!(response.status(), StatusCode::CONFLICT, "{is_deleted}");
+        assert_eq!(tracker.take_requests(), [], "{is_deleted}");
+    }
 }
 
 #[sqlx::test(fixtures(
@@ -303,6 +310,10 @@ async fn test_only_an_accepted_deletion_reaches_the_tracker(pool: PgPool) {
     "with_test_torrent"
 ))]
 async fn test_only_an_accepted_factors_edit_reaches_the_tracker(pool: PgPool) {
+    sqlx::query("UPDATE torrents SET deleted_at = NOW() WHERE id = 1")
+        .execute(&pool)
+        .await
+        .unwrap();
     let (pool, tracker) = pool_with_fake_tracker(pool);
     let (service, staff) =
         create_test_app_and_login(pool, TestUser::EditTorrentUpDownFactors).await;
@@ -313,6 +324,14 @@ async fn test_only_an_accepted_factors_edit_reaches_the_tracker(pool: PgPool) {
     let status = call_status(&service, Method::PUT, uri, &user.token, body.clone()).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(tracker.take_requests(), []);
+
+    // torrent 1 is deleted
+    for id in [1, 999] {
+        let body = Some(json!({ "torrent_id": id, "upload_factor": 300, "download_factor": 0 }));
+        let status = call_status(&service, Method::PUT, uri, &staff.token, body).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "torrent {id}");
+        assert_eq!(tracker.take_requests(), [], "torrent {id}");
+    }
 
     let status = call_status(&service, Method::PUT, uri, &staff.token, body).await;
     assert_eq!(status, StatusCode::OK);
@@ -489,6 +508,38 @@ async fn test_user_class_change_sends_the_snatch_limit_of_the_new_class(pool: Pg
         );
         let user = pool.find_user_with_id(1000).await.unwrap();
         assert_eq!(user.max_snatches_per_day, stored_limit, "{class_name}");
+    }
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
+async fn test_user_class_deletion_sends_the_changed_snatch_limits(pool: PgPool) {
+    sqlx::raw_sql(
+        "UPDATE user_classes SET max_snatches_per_day = 9 WHERE name = 'advanced_class';
+         UPDATE users SET max_snatches_per_day = 4 WHERE id = 1002;
+         UPDATE users SET max_snatches_per_day = 9 WHERE id = 1003;",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let (pool, tracker) = pool_with_fake_tracker(pool);
+    let (service, staff) = create_test_app_and_login(pool, TestUser::DeleteUserClass).await;
+    let uri = "/api/user-classes/basic_class";
+
+    // 1003 already has the limit of the target class
+    for (target, expected_status, expected_payloads) in [
+        ("basic_class", StatusCode::BAD_REQUEST, vec![]),
+        (
+            "advanced_class",
+            StatusCode::OK,
+            vec![snatch_limit(1000, Some(9)), snatch_limit(1002, Some(9))],
+        ),
+    ] {
+        let body = Some(json!({ "target_class_name": target }));
+        let status = call_status(&service, Method::DELETE, uri, &staff.token, body).await;
+        assert_eq!(status, expected_status, "{target}");
+        let mut payloads = take_payloads::<APIUpdateUserMaxSnatchesPerDay>(&tracker);
+        payloads.sort_by_key(|(_, payload)| payload.id);
+        assert_eq!(payloads, expected_payloads, "{target}");
     }
 }
 

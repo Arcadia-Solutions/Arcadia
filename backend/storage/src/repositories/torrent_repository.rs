@@ -237,7 +237,7 @@ impl ConnectionPool {
             file_list,
             mediainfo,
             // TODO: check if the torrent is trumpable: via a service ? if this value is not already specified by the uploader
-            torrent_form.trumpable.as_deref(),
+            trimmed_non_empty(torrent_form.trumpable.as_deref()),
             false,
             size,
             media.duration,
@@ -266,7 +266,12 @@ impl ConnectionPool {
         )
             .fetch_one(&mut *tx)
             .await
-            .map_err(Error::CouldNotCreateTorrent)?;
+            .map_err(|error| match &error {
+                sqlx::Error::Database(database_error) if database_error.is_unique_violation() => {
+                    Error::TorrentAlreadyExists
+                }
+                _ => Error::CouldNotCreateTorrent(error),
+            })?;
 
         let title_group_info = sqlx::query_as!(
             TitleGroupInfoLite,
@@ -1663,14 +1668,14 @@ impl ConnectionPool {
         upload_factor: i16,
         download_factor: i16,
     ) -> Result<()> {
-        sqlx::query!(
+        let result = sqlx::query!(
             r#"
             UPDATE torrents
             SET
                 upload_factor = $2,
                 download_factor = $3
             WHERE
-                id = $1
+                id = $1 AND deleted_at IS NULL
             "#,
             torrent_id,
             upload_factor,
@@ -1678,6 +1683,10 @@ impl ConnectionPool {
         )
         .execute(&self.pool)
         .await?;
+
+        if result.rows_affected() == 0 {
+            return Err(Error::TorrentNotFound);
+        }
 
         Ok(())
     }

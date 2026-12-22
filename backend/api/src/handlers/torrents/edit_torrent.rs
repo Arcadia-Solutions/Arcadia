@@ -26,7 +26,7 @@ use arcadia_storage::models::{
     )
 )]
 pub async fn exec(
-    form: Json<EditedTorrent>,
+    mut form: Json<EditedTorrent>,
     arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
@@ -38,7 +38,9 @@ pub async fn exec(
         .user_has_permission(user.sub, &UserPermission::EditTorrent)
         .await?;
     if !can_edit_any_torrent && torrent.created_by_id != user.sub {
-        return Err(Error::from(UserPermission::EditTorrent));
+        arc.pool
+            .require_permission(user.sub, &UserPermission::EditTorrent, req.path())
+            .await?;
     }
 
     // the uploader is held to the same snatch cost policy as at upload time
@@ -55,9 +57,19 @@ pub async fn exec(
         ));
     }
 
+    // a blank reason is the same as none
+    let non_blank = |reason: &Option<String>| {
+        reason
+            .as_deref()
+            .map(str::trim)
+            .filter(|reason| !reason.is_empty())
+            .map(str::to_owned)
+    };
+    form.trumpable = non_blank(&form.trumpable);
+
     // the trumpable field can be set by the uploader at creation time,
     // editing it afterwards requires a dedicated permission.
-    let trumpable_changed = torrent.trumpable != form.trumpable;
+    let trumpable_changed = non_blank(&torrent.trumpable) != form.trumpable;
     if trumpable_changed {
         arc.pool
             .require_permission(user.sub, &UserPermission::EditTorrentTrumpable, req.path())

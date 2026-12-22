@@ -401,8 +401,8 @@ async fn test_edit_tag_renames_it_and_logs_the_changes(pool: PgPool) {
         .await
         .unwrap();
     let (service, user) = create_test_app_and_login(connection_pool, TestUser::Standard).await;
-    let edit_tag = |id: i32, name: &str| {
-        let edited_tag = json!({ "id": id, "name": name, "synonyms": ["kung.fu"] });
+    let edit_tag_with_synonym = |id: i32, name: &str, synonym: &str| {
+        let edited_tag = json!({ "id": id, "name": name, "synonyms": [synonym] });
         authenticated_request(
             Method::PUT,
             "/api/title-group-tags",
@@ -410,6 +410,7 @@ async fn test_edit_tag_renames_it_and_logs_the_changes(pool: PgPool) {
             Some(edited_tag),
         )
     };
+    let edit_tag = |id: i32, name: &str| edit_tag_with_synonym(id, name, "kung.fu");
 
     for (name, stored_name) in [
         ("martial.arts", "martial.arts"),
@@ -426,6 +427,26 @@ async fn test_edit_tag_renames_it_and_logs_the_changes(pool: PgPool) {
     for unknown_id in [11, 999] {
         let response = test::call_service(&service, edit_tag(unknown_id, "unknown")).await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    for (name, synonym, conflicting_tag) in [
+        ("Science Fiction", "kung.fu", "science.fiction"),
+        ("scifi", "kung.fu", "science.fiction"),
+        ("action", "science.fiction", "science.fiction"),
+        ("action", "sci.fi", "science.fiction"),
+        // the name of a deleted tag stays taken
+        ("blu-ray", "kung.fu", "blu.ray"),
+    ] {
+        let request = edit_tag_with_synonym(1, name, synonym);
+        let response = test::call_service(&service, request).await;
+        assert_eq!(response.status(), StatusCode::CONFLICT, "{name} {synonym}");
+        let body: Value = test::read_body_json(response).await;
+        assert_eq!(
+            body["error"],
+            format!(
+                "the name or one of the synonyms of this tag is already used by the tag '{conflicting_tag}'"
+            )
+        );
     }
 
     let tags: Vec<(i32, String, Vec<String>)> =
@@ -457,6 +478,11 @@ async fn test_edit_tag_renames_it_and_logs_the_changes(pool: PgPool) {
         "synonyms": { "old": [], "new": ["kung.fu"] }
     });
     assert_eq!(logs[0], ("title_group_tag".to_owned(), 1, 100, edits));
+    // the name is logged as it was saved, not as it was typed
+    assert_eq!(
+        logs[1].3,
+        json!({ "name": { "old": "martial.arts", "new": "martial.arts.film" } })
+    );
 }
 
 #[sqlx::test(fixtures(

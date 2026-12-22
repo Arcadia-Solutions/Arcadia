@@ -29,7 +29,7 @@ impl ConnectionPool {
         .map_err(Error::CouldNotCreateConversation)?;
 
         conversation.first_message.staff_pm_id = created_conversation.id;
-        self.create_staff_pm_message(&conversation.first_message, current_user_id, true)
+        self.create_staff_pm_message(&conversation.first_message, current_user_id)
             .await?;
 
         Ok(created_conversation)
@@ -39,14 +39,12 @@ impl ConnectionPool {
         &self,
         message: &UserCreatedStaffPmMessage,
         current_user_id: i32,
-        can_reply_staff_pm: bool,
     ) -> Result<StaffPmMessage> {
         let mut tx = self.pool.begin().await?;
 
-        // Check if the user created the staff PM and if it's resolved
-        let staff_pm = sqlx::query!(
+        let is_resolved = sqlx::query_scalar!(
             r#"
-                SELECT created_by_id, resolved
+                SELECT resolved
                 FROM staff_pms
                 WHERE id = $1
             "#,
@@ -57,13 +55,8 @@ impl ConnectionPool {
         .map_err(Error::CouldNotFindConversation)?;
 
         // If the staff PM is resolved, deny replies
-        if staff_pm.resolved {
+        if is_resolved {
             return Err(Error::StaffPmResolved);
-        }
-
-        // If the user didn't create the staff PM and doesn't have permission to reply, deny access
-        if staff_pm.created_by_id != current_user_id && !can_reply_staff_pm {
-            return Err(Error::from(UserPermission::ReplyStaffPm));
         }
 
         let created_message = sqlx::query_as!(
@@ -98,7 +91,7 @@ impl ConnectionPool {
         &self,
         staff_pm_id: i64,
         current_user_id: i32,
-        can_resolve_staff_pm: bool,
+        path: &str,
     ) -> Result<StaffPm> {
         let staff_pm_creator_id = sqlx::query_scalar!(
             r#"
@@ -112,8 +105,9 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindConversation)?;
 
-        if staff_pm_creator_id != current_user_id && !can_resolve_staff_pm {
-            return Err(Error::from(UserPermission::ResolveStaffPm));
+        if staff_pm_creator_id != current_user_id {
+            self.require_permission(current_user_id, &UserPermission::ResolveStaffPm, path)
+                .await?;
         }
 
         let updated = sqlx::query_as!(
@@ -137,7 +131,7 @@ impl ConnectionPool {
         &self,
         staff_pm_id: i64,
         current_user_id: i32,
-        can_unresolve_staff_pm: bool,
+        path: &str,
     ) -> Result<StaffPm> {
         let staff_pm_creator_id = sqlx::query_scalar!(
             r#"
@@ -151,8 +145,9 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotFindConversation)?;
 
-        if staff_pm_creator_id != current_user_id && !can_unresolve_staff_pm {
-            return Err(Error::from(UserPermission::UnresolveStaffPm));
+        if staff_pm_creator_id != current_user_id {
+            self.require_permission(current_user_id, &UserPermission::UnresolveStaffPm, path)
+                .await?;
         }
 
         let updated = sqlx::query_as!(

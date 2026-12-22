@@ -200,11 +200,16 @@ async fn test_create_then_delete_series(pool: PgPool) {
         .execute(&pool)
         .await
         .unwrap();
-    let request = authenticated_request(Method::DELETE, "/api/series?id=2", &user.token, None);
-    assert_eq!(
-        call_service(&service, request).await.status(),
-        StatusCode::OK
-    );
+    for (id, expected_status) in [
+        (999, StatusCode::NOT_FOUND),
+        (2, StatusCode::OK),
+        (2, StatusCode::NOT_FOUND),
+    ] {
+        let uri = format!("/api/series?id={id}");
+        let request = authenticated_request(Method::DELETE, &uri, &user.token, None);
+        let status = call_service(&service, request).await.status();
+        assert_eq!(status, expected_status, "{id}");
+    }
 
     // its title groups are kept, out of any series
     let remaining_series: Vec<i64> = sqlx::query_scalar("SELECT id FROM series")

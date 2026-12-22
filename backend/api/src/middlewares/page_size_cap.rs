@@ -1,5 +1,5 @@
 use actix_web::{
-    body::MessageBody,
+    body::{BoxBody, MessageBody},
     dev::{ServiceRequest, ServiceResponse},
     http::uri::Uri,
     middleware::Next,
@@ -8,15 +8,25 @@ use actix_web::{
 use url::form_urlencoded;
 
 use crate::Arcadia;
+use arcadia_common::error::Error;
 
+const PAGE_PARAMETER: &str = "page";
 const PAGE_SIZE_PARAMETER: &str = "page_size";
 
 /// Caps the `page_size` query parameter of every request to `api.max_page_size`, so that a client
-/// cannot ask a paginated endpoint for an arbitrarily big page.
+/// cannot ask a paginated endpoint for an arbitrarily big page. Refuses a `page` or a `page_size`
+/// lower than 1, which would lead to a negative offset or limit, or to a division by zero.
 pub async fn cap_page_size_middleware(
     mut req: ServiceRequest,
-    next: Next<impl MessageBody>,
-) -> Result<ServiceResponse<impl MessageBody>, actix_web::Error> {
+    next: Next<impl MessageBody + 'static>,
+) -> Result<ServiceResponse<BoxBody>, actix_web::Error> {
+    if has_invalid_pagination(req.query_string()) {
+        // `from_fn` middlewares do not get their `Err` turned into a response by the framework
+        return Ok(req
+            .error_response(Error::InvalidPagination)
+            .map_into_boxed_body());
+    }
+
     let max_page_size = req
         .app_data::<Data<Arcadia>>()
         .map(|arcadia| arcadia.api.max_page_size);
@@ -35,7 +45,14 @@ pub async fn cap_page_size_middleware(
             Uri::from_parts(uri_parts).map_err(actix_web::error::ErrorInternalServerError)?;
     }
 
-    next.call(req).await
+    Ok(next.call(req).await?.map_into_boxed_body())
+}
+
+fn has_invalid_pagination(query_string: &str) -> bool {
+    form_urlencoded::parse(query_string.as_bytes()).any(|(name, value)| {
+        (name == PAGE_PARAMETER || name == PAGE_SIZE_PARAMETER)
+            && value.parse::<i64>().is_ok_and(|value| value < 1)
+    })
 }
 
 /// Returns the query string with its `page_size` parameters capped, or `None` when nothing had to
@@ -82,6 +99,31 @@ mod tests {
 
     fn cap(query_string: &str) -> Option<String> {
         cap_query_string(query_string, MAX_PAGE_SIZE)
+    }
+
+    #[test]
+    fn a_page_or_page_size_lower_than_1_is_invalid() {
+        for query_string in [
+            "page=0",
+            "page=-1",
+            "page_size=0",
+            "page_size=-1",
+            "page_size=10&page=0",
+            "page=%30",
+            "p%61ge=0",
+        ] {
+            assert!(has_invalid_pagination(query_string), "{query_string}");
+        }
+        for query_string in [
+            "",
+            "page",
+            "page=",
+            "page=1&page_size=1",
+            "page=abc",
+            "pages=0",
+        ] {
+            assert!(!has_invalid_pagination(query_string), "{query_string}");
+        }
     }
 
     #[test]

@@ -68,7 +68,14 @@ impl ConnectionPool {
                    u.id as "user_id?", u.username as "username?",
                    u.warned as "warned?", u.banned as "banned?"
             FROM user_applications ua
-            LEFT JOIN invitations i ON i.user_application_id = ua.id
+            -- an application can be invited several times, only one invitation gets used
+            LEFT JOIN LATERAL (
+                SELECT receiver_id
+                FROM invitations
+                WHERE user_application_id = ua.id AND receiver_id IS NOT NULL
+                ORDER BY id
+                LIMIT 1
+            ) i ON TRUE
             LEFT JOIN users u ON u.id = i.receiver_id
             WHERE $1::user_application_status_enum IS NULL
                OR ua.status = $1::user_application_status_enum
@@ -125,7 +132,7 @@ impl ConnectionPool {
         application_id: i64,
         status: UserApplicationStatus,
     ) -> Result<UserApplication> {
-        let application = sqlx::query_as!(
+        sqlx::query_as!(
             UserApplication,
             r#"
                 UPDATE user_applications
@@ -138,10 +145,9 @@ impl ConnectionPool {
             application_id,
             status as UserApplicationStatus
         )
-        .fetch_one(&self.pool)
+        .fetch_optional(&self.pool)
         .await
-        .map_err(Error::CouldNotUpdateUserApplication)?;
-
-        Ok(application)
+        .map_err(Error::CouldNotUpdateUserApplication)?
+        .ok_or(Error::UserApplicationNotFound)
     }
 }

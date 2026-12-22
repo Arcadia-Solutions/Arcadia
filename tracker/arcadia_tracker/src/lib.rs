@@ -127,6 +127,26 @@ impl Tracker {
         *self.announce_error_updates.lock() = Queue::default();
         Ok(())
     }
+
+    /// Replaces the info hashes with the ones of the database after they were recomputed, keeping
+    /// the peers and the updates not flushed yet.
+    pub async fn reload_info_hashes(&self) -> sqlx::Result<()> {
+        use arcadia_shared::tracker::models::infohash_2_id;
+
+        let mut reloaded = infohash_2_id::Map::from_database(&self.pool).await?;
+        let reloaded_ids: std::collections::HashSet<u32> = reloaded.values().copied().collect();
+
+        let mut infohash2id = self.infohash2id.write();
+        // Torrents uploaded since the query are missing from its result
+        reloaded.extend(
+            infohash2id
+                .iter()
+                .filter(|(_, id)| !reloaded_ids.contains(*id))
+                .map(|(info_hash, id)| (*info_hash, *id)),
+        );
+        *infohash2id = reloaded;
+        Ok(())
+    }
 }
 
 #[expect(

@@ -2411,6 +2411,56 @@ async fn test_torrent_inserted_by_the_backend_can_be_announced(pool: PgPool) {
     "with_test_user_bonus_points",
     "with_test_title_group",
     "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_info_hashes_reload_only_replaces_the_info_hashes(pool: PgPool) {
+    let tracker = common::create_test_tracker(pool.clone(), common::test_config()).await;
+    let service = test::init_service(App::new().app_data(tracker.clone()).configure(init)).await;
+    announce(&service, BP_USER, &TORRENT_1, 1, 1000, "started")
+        .await
+        .expect("accepted announce");
+    let pending_updates = tracker.torrent_updates.lock().records.len();
+    assert_eq!(pending_updates, 1);
+
+    // inserted by the backend, but missing from the result of the reload's query
+    tracker.infohash2id.write().insert(InfoHash(TORRENT_2), 2);
+    let new_info_hash = [0xAB; 20];
+    sqlx::query("UPDATE torrents SET info_hash = $1 WHERE id = 1")
+        .bind(new_info_hash.as_slice())
+        .execute(&pool)
+        .await
+        .expect("Failed to update the info hash");
+    let req = test::TestRequest::post()
+        .uri("/api/reload/info-hashes")
+        .insert_header(("x-api-key", API_KEY))
+        .to_request();
+    assert_eq!(
+        test::call_service(&service, req).await.status(),
+        StatusCode::OK
+    );
+
+    assert_eq!(
+        tracker.infohash2id.read().get(&InfoHash(TORRENT_2)),
+        Some(&2)
+    );
+    assert_eq!(tracker.torrents.lock()[&1].peers.len(), 1);
+    assert_eq!(
+        tracker.torrent_updates.lock().records.len(),
+        pending_updates
+    );
+    assert_eq!(
+        announce(&service, BP_USER, &TORRENT_1, 1, 1000, "").await,
+        Err("InfoHash not found.".to_string())
+    );
+    announce(&service, BP_USER, &new_info_hash, 1, 1000, "")
+        .await
+        .expect("accepted announce");
+}
+
+#[sqlx::test(fixtures(
+    "with_test_user_bonus_points",
+    "with_test_title_group",
+    "with_test_edition_group",
     "with_test_torrent",
     "with_test_torrent_2",
     "with_test_torrent_3"

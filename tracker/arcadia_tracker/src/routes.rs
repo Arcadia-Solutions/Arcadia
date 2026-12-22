@@ -5,7 +5,7 @@ use crate::{
         config as AnnouncesConfig, legacy_config as LegacyAnnouncesConfig,
     },
     handlers::{
-        reload,
+        reload, reload_info_hashes,
         settings::update_settings,
         torrents::{delete_torrent, update_torrent_factors, upsert_torrent},
         users::{delete_user, update_user_max_snatches_per_day, upsert_user},
@@ -32,7 +32,8 @@ pub fn init(cfg: &mut web::ServiceConfig) {
                     .route(put().to(update_user_max_snatches_per_day::exec)),
             )
             .service(resource("/settings").route(put().to(update_settings::exec)))
-            .service(resource("/reload").route(post().to(reload::exec))),
+            .service(resource("/reload").route(post().to(reload::exec)))
+            .service(resource("/reload/info-hashes").route(post().to(reload_info_hashes::exec))),
     );
     // Primary announce route: /announce/{passkey}
     cfg.service(scope("/announce").configure(AnnouncesConfig));

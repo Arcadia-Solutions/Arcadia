@@ -2,6 +2,7 @@ use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::UserPermission;
+use reqwest::Method;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -31,6 +32,17 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Resul
         .pool
         .rehash_torrents_with_source_tag(arc.tracker.torrent_source_tag.as_deref())
         .await?;
+
+    if updated_torrents_amount > 0 {
+        arc.pool
+            .notify_tracker(
+                Method::POST,
+                &["reload", "info-hashes"],
+                None::<&()>,
+                "reload the info hashes",
+            )
+            .await;
+    }
 
     Ok(HttpResponse::Ok().json(RehashTorrentsResponse {
         updated_torrents_amount,

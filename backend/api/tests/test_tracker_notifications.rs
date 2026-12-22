@@ -1,7 +1,8 @@
 use crate::common::{
     FakeTracker, TestUser, TrackerRequest, authenticated_request,
-    build_test_torrent_upload_request, create_test_app, create_test_app_and_login, login_as,
-    pool_with_fake_tracker, pool_with_tracker_url, read_body_json_data, spawn_http_server,
+    build_test_torrent_upload_request, create_test_app, create_test_app_and_login,
+    create_test_app_with_config, login_as, pool_with_fake_tracker, pool_with_tracker_url,
+    read_body_json_data, spawn_http_server,
 };
 use actix_http::Request;
 use actix_web::{
@@ -19,7 +20,9 @@ use arcadia_shared::tracker::models::{
     torrent::{APIInsertTorrent, APIUpdateTorrentFactors, InfoHash},
     user::{APIInsertUser, APIUpdateUserMaxSnatchesPerDay},
 };
-use arcadia_storage::services::token_invalidation_service::TokenInvalidations;
+use arcadia_storage::{
+    models::user::UserPermission, services::token_invalidation_service::TokenInvalidations,
+};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -701,6 +704,37 @@ async fn test_demo_reset_reloads_the_tracker(pool: PgPool) {
         tracker.take_requests(),
         [tracker_request("POST", "/api/reload", Value::Null)]
     );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
+async fn test_rehash_reloads_the_info_hashes_of_the_tracker_when_some_changed(pool: PgPool) {
+    let (pool, tracker) = pool_with_fake_tracker(pool);
+    let permissions = [
+        UserPermission::UseMaintenanceTools,
+        UserPermission::UploadTorrent,
+    ];
+    pool.update_user_permissions(100, &permissions)
+        .await
+        .unwrap();
+    let mut config = Config::load();
+    config.tracker.torrent_source_tag = Some("Before".to_owned());
+    let service = create_test_app_with_config(pool.clone(), config.clone()).await;
+    let user = login_as(&service, TestUser::Standard).await;
+    let request = build_test_torrent_upload_request(&user.token, "GROUP").await;
+    let response = call_service(&service, request).await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    tracker.take_requests();
+
+    let reload = tracker_request("POST", "/api/reload/info-hashes", Value::Null);
+    for (source_tag, expected_requests) in [("Before", vec![]), ("After", vec![reload])] {
+        config.tracker.torrent_source_tag = Some(source_tag.to_owned());
+        let service = create_test_app_with_config(pool.clone(), config.clone()).await;
+        let user = login_as(&service, TestUser::Standard).await;
+        let uri = "/api/maintenance-tools/rehash-torrents";
+        let status = call_status(&service, Method::POST, uri, &user.token, None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(tracker.take_requests(), expected_requests);
+    }
 }
 
 #[sqlx::test(fixtures(

@@ -1,11 +1,61 @@
 use arcadia_common::error::{Error, Result};
+use chrono::NaiveDate;
 use url::Url;
 
 use super::Validate;
 use crate::models::{
-    title_group::{EditedTitleGroup, UserCreatedTitleGroup},
+    title_group::{ContentType, EditedTitleGroup, TitleGroupCategory, UserCreatedTitleGroup},
     title_group_rating::{EditedTitleGroupRating, UserCreatedTitleGroupRating},
 };
+
+const MINIMUM_DESCRIPTION_LENGTH: usize = 10;
+
+/// Applies to the title groups and to their edition groups, same as isReleaseDateRequired in the
+/// frontend
+pub fn require_release_date(
+    content_type: &ContentType,
+    release_date: Option<NaiveDate>,
+) -> Result<()> {
+    let is_optional = matches!(
+        content_type,
+        ContentType::Video | ContentType::Book | ContentType::Collection
+    );
+    if release_date.is_none() && !is_optional {
+        return Err(Error::RequiredFieldMissing("release date"));
+    }
+    Ok(())
+}
+
+/// Only the content types with selectableCategories in the frontend require one
+fn require_category(
+    content_type: &ContentType,
+    category: Option<&TitleGroupCategory>,
+) -> Result<()> {
+    let has_categories = matches!(
+        content_type,
+        ContentType::Book
+            | ContentType::Music
+            | ContentType::Movie
+            | ContentType::Software
+            | ContentType::Collection
+    );
+    if category.is_none() && has_categories {
+        return Err(Error::RequiredFieldMissing("category"));
+    }
+    Ok(())
+}
+
+fn validate_name_and_description(name: &str, description: &str) -> Result<()> {
+    if name.is_empty() {
+        return Err(Error::RequiredFieldMissing("name"));
+    }
+    if description.chars().count() < MINIMUM_DESCRIPTION_LENGTH {
+        return Err(Error::TitleGroupDescriptionTooShort(
+            MINIMUM_DESCRIPTION_LENGTH,
+        ));
+    }
+    Ok(())
+}
 
 pub fn validate_rating(rating: i16) -> Result<()> {
     if (0..=100).contains(&rating) {
@@ -27,12 +77,18 @@ fn validate_trailer_urls(trailer_urls: &[String]) -> Result<()> {
 
 impl Validate for UserCreatedTitleGroup {
     fn validate(&self) -> Result<()> {
+        validate_name_and_description(&self.name, &self.description)?;
+        require_category(&self.content_type, self.category.as_ref())?;
+        require_release_date(&self.content_type, self.original_release_date)?;
         validate_trailer_urls(&self.trailers)
     }
 }
 
 impl Validate for EditedTitleGroup {
     fn validate(&self) -> Result<()> {
+        validate_name_and_description(&self.name, &self.description)?;
+        require_category(&self.content_type, self.category.as_ref())?;
+        require_release_date(&self.content_type, self.original_release_date)?;
         validate_trailer_urls(&self.trailers)
     }
 }

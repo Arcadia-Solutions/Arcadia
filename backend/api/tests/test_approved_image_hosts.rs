@@ -5,7 +5,9 @@ use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::artist::UserCreatedArtist;
-use arcadia_storage::models::title_group::{UserCreatedTitleGroup, create_default_title_group};
+use arcadia_storage::models::title_group::{
+    TitleGroupCategory, UserCreatedTitleGroup, create_default_title_group,
+};
 use arcadia_storage::models::user::EditedUser;
 use common::auth_header;
 use common::create_test_app_and_login;
@@ -134,6 +136,9 @@ async fn test_title_group_rejects_non_http_trailer(pool: PgPool) {
     let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
 
     let req_body = UserCreatedTitleGroup {
+        name: "a book".into(),
+        description: "a description".into(),
+        category: Some(TitleGroupCategory::Book),
         trailers: vec!["javascript:alert(document.domain)".into()],
         ..create_default_title_group()
     };

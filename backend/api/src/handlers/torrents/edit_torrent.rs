@@ -6,10 +6,13 @@ use arcadia_storage::utils::compute_diff;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::models::{
-    torrent::{EditedTorrent, Torrent, TrumpableNotification},
-    user::UserPermission,
-    user_edit_change_log::NewUserEditChangeLog,
+use arcadia_storage::{
+    models::{
+        torrent::{EditedTorrent, Torrent, TrumpableNotification},
+        user::UserPermission,
+        user_edit_change_log::NewUserEditChangeLog,
+    },
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -31,6 +34,8 @@ pub async fn exec(
     req: HttpRequest,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     let torrent = arc.pool.find_torrent(form.id).await?;
 
     let can_edit_any_torrent = arc

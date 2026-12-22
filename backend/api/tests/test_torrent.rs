@@ -1,5 +1,8 @@
 use crate::common;
-use crate::common::{authenticated_request, create_test_app_and_login};
+use crate::common::{
+    assert_validation, authenticated_request, build_torrent_upload_request_with_fields,
+    create_test_app_and_login,
+};
 use actix_web::http::Method;
 use serde_json::{Value, json};
 
@@ -19,7 +22,7 @@ use arcadia_storage::{
         conversation::{ConversationHierarchy, ConversationSearchResult},
         edition_group::BookFormat,
         peer::PublicPeer,
-        title_group::TitleGroupHierarchyLite,
+        title_group::{EditedTitleGroup, TitleGroupHierarchyLite},
         torrent::{TorrentSearch, TorrentSearchOrderByColumn},
         torrent_activity::{TorrentActivityAndTitleGroup, TorrentActivityAndUser},
         user::PublicProfile,
@@ -1594,6 +1597,7 @@ fn edit_torrent_payload(torrent_id: i32, release_name: &str, trumpable: &str) ->
         "release_group": "",
         "uploaded_as_anonymous": false,
         "container": "FLAC",
+        "audio_codec": "flac",
         "languages": [],
         "features": [],
         "subtitle_languages": [],
@@ -1975,12 +1979,12 @@ async fn test_cannot_create_title_group_edition_group_or_torrent_when_uploads_di
             "covers": [],
             "external_links": [],
             "trailers": [],
-            "category": null,
+            "category": "Album",
             "content_type": "music",
             "tags": ["rock"],
             "tagline": null,
             "platform": null,
-            "original_release_date": null,
+            "original_release_date": "1969-09-26",
             "original_release_date_only_year_known": false,
             "affiliated_artists": [],
             "series_id": null,
@@ -2000,7 +2004,7 @@ async fn test_cannot_create_title_group_edition_group_or_torrent_when_uploads_di
             "distributor": null,
             "covers": [],
             "external_links": [],
-            "source": null,
+            "source": "CD",
             "record_label": null,
             "catalogue_number": null,
             "location": null,
@@ -2353,4 +2357,152 @@ async fn test_upload_torrent_scores_rip_log(pool: PgPool) {
     assert_eq!(torrent["log_score"], 100);
     // the checksum of the test log is made up
     assert_eq!(torrent["log_checksum"], "invalid");
+}
+
+/// Turns the music title group of the `with_test_title_group` fixture into another content type
+async fn change_content_type(pool: &ConnectionPool, content_type: &str) {
+    let title_group = json!(pool.find_title_group(1).await.unwrap());
+    let mut title_group: EditedTitleGroup = serde_json::from_value(title_group).unwrap();
+    title_group.content_type = serde_json::from_value(json!(content_type)).unwrap();
+    title_group.category = None;
+    pool.update_title_group(&title_group, 1).await.unwrap();
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_edited_torrent_form_is_properly_validated(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::EditTorrent).await;
+
+    for (content_type, changes, expected_error) in [
+        ("movie", json!({}), None),
+        (
+            "movie",
+            json!({ "container": "" }),
+            Some("the container is required"),
+        ),
+        (
+            "movie",
+            json!({ "mediainfo": " " }),
+            Some("the mediainfo is required"),
+        ),
+        (
+            "movie",
+            json!({ "video_codec": null }),
+            Some("the video codec is required"),
+        ),
+        (
+            "movie",
+            json!({ "video_resolution": null }),
+            Some("the video resolution is required"),
+        ),
+        (
+            "movie",
+            json!({ "video_resolution": "Other", "video_resolution_other_x": 640 }),
+            Some("the video resolution height is required"),
+        ),
+        (
+            "movie",
+            json!({
+                "video_resolution": "Other", "video_resolution_other_x": 640,
+                "video_resolution_other_y": 272
+            }),
+            None,
+        ),
+        (
+            "movie",
+            json!({ "audio_codec": null }),
+            Some("the audio codec is required"),
+        ),
+        (
+            "movie",
+            json!({ "languages": [] }),
+            Some("the language is required"),
+        ),
+        // extras only require their languages
+        (
+            "movie",
+            json!({
+                "extras": ["trailer"], "mediainfo": null, "video_codec": null,
+                "video_resolution": null, "audio_codec": null
+            }),
+            None,
+        ),
+        (
+            "movie",
+            json!({ "extras": ["trailer"], "languages": [] }),
+            Some("the language is required"),
+        ),
+        (
+            "music",
+            json!({ "mediainfo": null, "video_codec": null, "languages": [] }),
+            None,
+        ),
+        (
+            "music",
+            json!({ "audio_codec": null }),
+            Some("the audio codec is required"),
+        ),
+        ("software", json!({ "audio_codec": null }), None),
+        (
+            "software",
+            json!({ "languages": [] }),
+            Some("the language is required"),
+        ),
+    ] {
+        change_content_type(&pool, content_type).await;
+        let mut payload = edit_torrent_payload(TORRENT_ID, TORRENT_RELEASE_NAME, "");
+        payload["mediainfo"] = json!("mediainfo");
+        payload["video_codec"] = json!("h264");
+        payload["video_resolution"] = json!("1080p");
+        payload["languages"] = json!(["English"]);
+        for (field, value) in changes.as_object().unwrap() {
+            payload[field] = value.clone();
+        }
+        let request =
+            authenticated_request(Method::PUT, "/api/torrents", &user.token, Some(payload));
+        assert_validation(&service, request, StatusCode::OK, expected_error).await;
+    }
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
+async fn test_uploaded_torrent_form_is_properly_validated(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
+    change_content_type(&pool, "movie").await;
+
+    for (replaced_fields, expected_error) in [
+        (
+            vec![("container", Some(""))],
+            Some("the container is required"),
+        ),
+        (vec![("mediainfo", None)], Some("the mediainfo is required")),
+        (
+            vec![
+                ("extras", Some("trailer")),
+                ("mediainfo", None),
+                ("video_codec", None),
+                ("video_resolution", None),
+                ("audio_codec", None),
+            ],
+            None,
+        ),
+    ] {
+        let torrent_data = bytes::Bytes::from_static(include_bytes!(
+            "data/debian-12.10.0-i386-netinst.iso.torrent"
+        ));
+        let request = build_torrent_upload_request_with_fields(
+            &user.token,
+            "TESTGROUP",
+            torrent_data,
+            &[],
+            &replaced_fields,
+        )
+        .await;
+        assert_validation(&service, request, StatusCode::CREATED, expected_error).await;
+    }
 }

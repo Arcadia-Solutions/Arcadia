@@ -5,10 +5,12 @@
 pub mod advent_calendar;
 pub mod arcadia_settings;
 pub mod auth;
+pub mod edition_group;
 pub mod forum;
 pub mod shop;
 pub mod site_highlight;
 pub mod title_group;
+pub mod torrent;
 pub mod torrent_request;
 pub mod user;
 pub mod user_badge;

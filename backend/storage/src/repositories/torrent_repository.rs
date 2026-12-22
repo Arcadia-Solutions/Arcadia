@@ -202,9 +202,11 @@ impl ConnectionPool {
             duration: torrent_form.duration.as_deref().copied(),
             version: trimmed_non_empty(torrent_form.version.as_deref()),
         };
-        Self::find_media_kind_of_edition_group(&mut *tx, torrent_form.edition_group_id.0)
-            .await?
-            .clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
+        let media_kind =
+            Self::find_media_kind_of_edition_group(&mut *tx, torrent_form.edition_group_id.0)
+                .await?;
+        media_kind.clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
+        media_kind.require_torrent_attributes(&media, mediainfo.as_deref(), !extras.is_empty())?;
 
         let uploaded_torrent_id = sqlx::query_scalar!(
             r#"
@@ -404,9 +406,14 @@ impl ConnectionPool {
         .fetch_optional(&mut *transaction)
         .await?
         .ok_or(Error::TorrentNotFound)?;
-        Self::find_media_kind_of_edition_group(&mut *transaction, edition_group_id)
-            .await?
-            .clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
+        let media_kind =
+            Self::find_media_kind_of_edition_group(&mut *transaction, edition_group_id).await?;
+        media_kind.clear_torrent_attributes(&mut media, &mut features, &mut mediainfo);
+        media_kind.require_torrent_attributes(
+            &media,
+            mediainfo.as_deref(),
+            !edited_torrent.extras.is_empty(),
+        )?;
 
         let uploader_id = sqlx::query_scalar!(
             r#"

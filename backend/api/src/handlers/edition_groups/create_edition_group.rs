@@ -4,9 +4,12 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::models::{
-    edition_group::{EditionGroup, UserCreatedEditionGroup},
-    user::UserPermission,
+use arcadia_storage::{
+    models::{
+        edition_group::{EditionGroup, UserCreatedEditionGroup},
+        user::UserPermission,
+    },
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -27,6 +30,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::UploadTorrent, req.path())
         .await?;

@@ -5,9 +5,12 @@ use reqwest::Method;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
-use arcadia_storage::models::{
-    torrent::{Torrent, UploadedTorrent},
-    user::UserPermission,
+use arcadia_storage::{
+    models::{
+        torrent::{Torrent, UploadedTorrent},
+        user::UserPermission,
+    },
+    validation::Validate,
 };
 
 #[utoipa::path(
@@ -29,6 +32,8 @@ pub async fn exec(
     req: HttpRequest,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.pool
         .require_permission(user.sub, &UserPermission::UploadTorrent, req.path())
         .await?;

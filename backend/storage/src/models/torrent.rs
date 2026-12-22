@@ -8,6 +8,7 @@ use crate::models::{
     edition_group::{BookFormat, Source},
     title_group::{ContentType, TitleGroupCategory},
 };
+use arcadia_common::error::{Error, Result};
 use sqlx::{prelude::FromRow, types::Json};
 use strum::{Display, EnumString};
 use utoipa::{IntoParams, ToSchema};
@@ -433,6 +434,41 @@ impl MediaKind {
         if matches!(self, Self::Ebook | Self::Software) {
             *mediainfo = None;
         }
+    }
+
+    /// Requires the same attributes as the torrent form of the frontend, extras only require
+    /// their languages
+    pub fn require_torrent_attributes(
+        self,
+        media: &TorrentMediaAttributes,
+        mediainfo: Option<&str>,
+        is_extras: bool,
+    ) -> Result<()> {
+        let is_video = self == Self::Video;
+        let has_audio = matches!(self, Self::Video | Self::Music | Self::SpokenAudio);
+        let is_other_resolution = matches!(media.video_resolution, Some(VideoResolution::Other));
+        let is_unset = |size: Option<i32>| matches!(size, None | Some(0));
+
+        let missing_field = if self != Self::Music && media.languages.is_empty() {
+            "language"
+        } else if is_extras {
+            return Ok(());
+        } else if is_video && mediainfo.is_none_or(|mediainfo| mediainfo.trim().is_empty()) {
+            "mediainfo"
+        } else if is_video && media.video_codec.is_none() {
+            "video codec"
+        } else if is_video && media.video_resolution.is_none() {
+            "video resolution"
+        } else if is_other_resolution && is_unset(media.video_resolution_other_x) {
+            "video resolution width"
+        } else if is_other_resolution && is_unset(media.video_resolution_other_y) {
+            "video resolution height"
+        } else if has_audio && media.audio_codec.is_none() {
+            "audio codec"
+        } else {
+            return Ok(());
+        };
+        Err(Error::RequiredFieldMissing(missing_field))
     }
 }
 

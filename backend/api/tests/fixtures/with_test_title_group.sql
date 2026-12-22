@@ -71,3 +71,4 @@ B - P.S. I Love You',
     NULL,
     '{}'
   );
+SELECT setval('title_groups_id_seq', 2);

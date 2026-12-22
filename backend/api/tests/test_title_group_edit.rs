@@ -1,5 +1,5 @@
 use crate::common::{
-    TestUser, authenticated_request, create_test_app, create_test_app_and_login,
+    TestUser, assert_validation, authenticated_request, create_test_app, create_test_app_and_login,
     create_test_app_with_config, login_as,
 };
 use actix_web::http::{Method, StatusCode};
@@ -9,7 +9,8 @@ use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::{
     edition_group::{BookFormat, EditionGroupDetails},
     title_group::{
-        ContentType, EditedTitleGroup, UserCreatedTitleGroup, create_default_title_group,
+        ContentType, EditedTitleGroup, TitleGroupCategory, UserCreatedTitleGroup,
+        create_default_title_group,
     },
     torrent::TorrentMedia,
 };
@@ -23,17 +24,17 @@ fn edited_title_group(name: &str) -> Option<Value> {
         "master_group_id": null,
         "name": name,
         "name_aliases": [],
-        "description": "description",
+        "description": "a description",
         "platform": null,
         "original_language": null,
-        "original_release_date": null,
+        "original_release_date": "1962-10-05",
         "original_release_date_only_year_known": false,
         "tagline": null,
         "country_from": null,
         "covers": [],
         "external_links": [],
         "trailers": [],
-        "category": null,
+        "category": "Single",
         "content_type": "music",
         "screenshots": [],
     }))
@@ -100,6 +101,7 @@ async fn test_changing_the_content_type_clears_the_attributes_of_the_previous_me
     let mut edited_title_group: EditedTitleGroup =
         serde_json::from_value(edited_title_group("Target Title Group").unwrap()).unwrap();
     edited_title_group.id = 11;
+    edited_title_group.category = None;
 
     edited_title_group.content_type = ContentType::Software;
     pool.update_title_group(&edited_title_group, 11)
@@ -150,6 +152,9 @@ async fn test_only_the_enabled_content_types_can_be_given_to_a_title_group(pool:
     let editor = login_as(&service, TestUser::EditTitleGroup).await;
 
     let movie = UserCreatedTitleGroup {
+        name: "a movie".into(),
+        description: "a description".into(),
+        category: Some(TitleGroupCategory::FeatureFilm),
         content_type: ContentType::Movie,
         covers: vec![],
         external_links: vec![],
@@ -192,4 +197,51 @@ async fn test_only_the_enabled_content_types_can_be_given_to_a_title_group(pool:
         test::call_service(&service, request).await.status(),
         StatusCode::BAD_REQUEST
     );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
+async fn test_title_group_form_is_properly_validated(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let service = create_test_app(pool).await;
+    let uploader = login_as(&service, TestUser::Standard).await;
+    let editor = login_as(&service, TestUser::EditTitleGroup).await;
+
+    for (method, token, success) in [
+        (Method::POST, &uploader.token, StatusCode::CREATED),
+        (Method::PUT, &editor.token, StatusCode::OK),
+    ] {
+        for (changes, expected_error) in [
+            (json!({ "name": "" }), Some("the name is required")),
+            (
+                json!({ "description": "too short" }),
+                Some("the description must have at least 10 characters"),
+            ),
+            (
+                json!({ "category": null }),
+                Some("the category is required"),
+            ),
+            (
+                json!({ "original_release_date": null }),
+                Some("the release date is required"),
+            ),
+            // books have categories but their release date is optional, podcasts are the opposite
+            (
+                json!({
+                    "content_type": "book", "category": "Book", "original_release_date": null
+                }),
+                None,
+            ),
+            (json!({ "content_type": "podcast", "category": null }), None),
+        ] {
+            let mut body = edited_title_group("name").unwrap();
+            body["tags"] = json!([]);
+            body["affiliated_artists"] = json!([]);
+            for (field, value) in changes.as_object().unwrap() {
+                body[field] = value.clone();
+            }
+            let request =
+                authenticated_request(method.clone(), "/api/title-groups", token, Some(body));
+            assert_validation(&service, request, success, expected_error).await;
+        }
+    }
 }

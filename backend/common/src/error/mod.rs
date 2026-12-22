@@ -787,6 +787,12 @@ pub enum Error {
     #[error("image host not configured")]
     ImageHostNotConfigured,
 
+    #[error("the {0} is required")]
+    RequiredFieldMissing(&'static str),
+
+    #[error("the description must have at least {0} characters")]
+    TitleGroupDescriptionTooShort(usize),
+
     #[error("invalid trailer url: {0}, only http(s) links are allowed")]
     InvalidTrailerUrl(String),
 
@@ -1024,6 +1030,8 @@ impl actix_web::ResponseError for Error {
             | Error::ImageHostNotApproved { .. }
             | Error::ImageHostNotConfigured
             | Error::InvalidTrailerUrl(_)
+            | Error::RequiredFieldMissing(_)
+            | Error::TitleGroupDescriptionTooShort(_)
             | Error::NonPublicImageUrl(_)
             | Error::ContentReleasedAfterCutoff(_)
             | Error::VoteBountyRequired

@@ -323,33 +323,54 @@ pub async fn build_torrent_upload_request(
     torrent_data: bytes::Bytes,
     logs: &[&str],
 ) -> Request {
+    build_torrent_upload_request_with_fields(token, release_group, torrent_data, logs, &[]).await
+}
+
+/// `replaced_fields` replaces the value of the given fields, `None` omits the field
+pub async fn build_torrent_upload_request_with_fields(
+    token: &str,
+    release_group: &str,
+    torrent_data: bytes::Bytes,
+    logs: &[&str],
+    replaced_fields: &[(&str, Option<&str>)],
+) -> Request {
     use actix_multipart_rfc7578::client::multipart;
 
     let mut form = multipart::Form::default();
 
-    form.add_text("release_name", "test release name");
-    form.add_text("release_group", release_group);
-    form.add_text("description", "This is a test description");
-    form.add_text("uploaded_as_anonymous", "true");
-    form.add_text("mediainfo", "test mediainfo");
-    form.add_text("trumpable", " ");
+    for (name, default_value) in [
+        ("release_name", "test release name"),
+        ("release_group", release_group),
+        ("description", "This is a test description"),
+        ("uploaded_as_anonymous", "true"),
+        ("mediainfo", "test mediainfo"),
+        ("trumpable", " "),
+        ("languages", "English"),
+        ("container", "MKV"),
+        ("edition_group_id", "1"),
+        ("duration", "3600"),
+        ("audio_codec", "flac"),
+        ("audio_bitrate", "1200"),
+        ("audio_channels", "5.1"),
+        ("audio_bitrate_sampling", "256"),
+        ("video_codec", "h264"),
+        ("features", "DV,HDR"),
+        ("subtitle_languages", "English,French"),
+        ("video_resolution", "1080p"),
+        ("extras", ""),
+        ("bonus_points_snatch_cost", "0"),
+    ] {
+        let value = replaced_fields
+            .iter()
+            .find(|(replaced_name, _)| *replaced_name == name)
+            .map_or(Some(default_value), |(_, value)| *value);
+        if let Some(value) = value {
+            form.add_text(name, value);
+        }
+    }
     for log in logs {
         form.add_text("logs", log.to_string());
     }
-    form.add_text("languages", "English");
-    form.add_text("container", "MKV");
-    form.add_text("edition_group_id", "1");
-    form.add_text("duration", "3600");
-    form.add_text("audio_codec", "flac");
-    form.add_text("audio_bitrate", "1200");
-    form.add_text("audio_channels", "5.1");
-    form.add_text("audio_bitrate_sampling", "256");
-    form.add_text("video_codec", "h264");
-    form.add_text("features", "DV,HDR");
-    form.add_text("subtitle_languages", "English,French");
-    form.add_text("video_resolution", "1080p");
-    form.add_text("extras", "");
-    form.add_text("bonus_points_snatch_cost", "0");
 
     form.add_reader_file(
         "torrent_file",
@@ -576,4 +597,25 @@ pub async fn arcadia_with_plugin(
             .await
             .expect("failed to create the app state"),
     )
+}
+
+/// Checks that the request is refused with the expected error, or succeeds when there is none
+pub async fn assert_validation<S>(
+    service: &S,
+    request: Request,
+    success: StatusCode,
+    expected_error: Option<&str>,
+) where
+    S: Service<Request, Response = ServiceResponse, Error = Error>,
+{
+    let response = test::call_service(service, request).await;
+    let status = response.status();
+    let body: serde_json::Value = test::read_body_json(response).await;
+    match expected_error {
+        Some(error) => {
+            assert_eq!(body, serde_json::json!({ "error": error }));
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{error}");
+        }
+        None => assert_eq!(status, success, "{body}"),
+    }
 }

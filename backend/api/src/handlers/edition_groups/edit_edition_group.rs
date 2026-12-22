@@ -2,12 +2,15 @@ use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Json},
 };
-use arcadia_storage::models::{
-    edition_group::{EditedEditionGroup, EditionGroup},
-    user::UserPermission,
-    user_edit_change_log::NewUserEditChangeLog,
-};
 use arcadia_storage::utils::compute_diff;
+use arcadia_storage::{
+    models::{
+        edition_group::{EditedEditionGroup, EditionGroup},
+        user::UserPermission,
+        user_edit_change_log::NewUserEditChangeLog,
+    },
+    validation::Validate,
+};
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
@@ -30,6 +33,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    form.validate()?;
+
     arc.validate_image_urls(&form.covers)?;
 
     let edition_group = arc.pool.find_edition_group(form.id).await?;

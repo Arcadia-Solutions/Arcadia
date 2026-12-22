@@ -248,7 +248,8 @@ async fn test_only_what_was_saved_is_logged(pool: PgPool) {
         (
             "/api/title-groups",
             json!({
-                "id": 1, "content_type": "music", "covers": [], "description": "",
+                "id": 1, "content_type": "music", "covers": [], "description": "a description",
+                "category": "Single", "original_release_date": "1962-10-05",
                 "external_links": [], "name": text, "name_aliases": [],
                 "original_release_date_only_year_known": false, "screenshots": [], "trailers": []
             }),

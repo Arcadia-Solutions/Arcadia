@@ -48,3 +48,4 @@ Matrix numbers: Side A: 7XCE 17144-1N, Side B: 7XCE 17145-1N.',
     '{}',
     'Web'
   );
+SELECT setval('edition_groups_id_seq', 2);

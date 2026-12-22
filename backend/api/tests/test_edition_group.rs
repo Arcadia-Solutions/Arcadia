@@ -1,16 +1,16 @@
 use crate::common;
 
 use crate::common::TestUser;
-use actix_web::http::StatusCode;
+use actix_web::http::{Method, StatusCode};
 use actix_web::test;
 use arcadia_common::error::Error;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::edition_group::{
-    BookFormat, EditedEditionGroup, EditionGroup, EditionGroupAttributes,
+    BookFormat, EditedEditionGroup, EditionGroup, EditionGroupAttributes, Source,
 };
 use arcadia_storage::models::title_group::ContentType;
 use common::auth_header;
-use common::create_test_app_and_login;
+use common::{authenticated_request, create_test_app_and_login};
 use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -66,7 +66,7 @@ async fn test_user_without_permission_cannot_edit_edition_group(pool: PgPool) {
         distributor: Some("Test Distributor".into()),
         covers: vec![],
         external_links: vec![],
-        source: None,
+        source: Some(Source::Vinyl),
         attributes: EditionGroupAttributes::default(),
     };
 
@@ -366,4 +366,32 @@ fn test_book_edition_attributes_require_a_format_and_a_valid_isbn() {
             .as_deref(),
         Some("9780142437230")
     );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group", "with_test_edition_group"))]
+async fn test_edition_group_form_is_properly_validated(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditEditionGroup).await;
+    let uploader = common::login_as(&service, TestUser::Standard).await;
+
+    for (method, token, success) in [
+        (Method::POST, &uploader.token, StatusCode::CREATED),
+        (Method::PUT, &user.token, StatusCode::OK),
+    ] {
+        for (missing_field, expected_error) in [
+            ("source", Some("the source is required")),
+            ("release_date", Some("the release date is required")),
+            ("description", None),
+        ] {
+            let mut body = json!({
+                "id": 1, "title_group_id": 1, "name": null, "release_date": "1962-10-05",
+                "release_date_only_year_known": false, "description": "description",
+                "distributor": null, "covers": [], "external_links": [], "source": "Vinyl"
+            });
+            body[missing_field] = json!(null);
+            let request =
+                authenticated_request(method.clone(), "/api/edition-groups", token, Some(body));
+            common::assert_validation(&service, request, success, expected_error).await;
+        }
+    }
 }

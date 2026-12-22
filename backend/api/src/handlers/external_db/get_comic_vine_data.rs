@@ -15,11 +15,13 @@ use chrono::NaiveDate;
 use lazy_regex::regex;
 use reqwest::Client;
 use serde::Deserialize;
+use serde_json::Value;
 
 #[derive(Debug, Deserialize)]
-struct ComicVineResponse<T> {
-    pub results: T,
-    // pub error: String,
+struct ComicVineResponse {
+    /// An empty list when there is an error.
+    pub results: Value,
+    pub error: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -80,14 +82,16 @@ async fn fetch_comic_vine_data<T: for<'de> Deserialize<'de>>(
         .header(reqwest::header::USER_AGENT, user_agent)
         .send()
         .await?
-        .json::<ComicVineResponse<T>>()
+        .json::<ComicVineResponse>()
         .await?;
 
-    // if response.error == "OK" {
-    Ok(response.results)
-    // } else {
-    //     Err(())
-    // }
+    if response.error == "Object Not Found" {
+        return Err(Error::ExternalResourceNotFound("comic vine"));
+    }
+    if response.error != "OK" {
+        log::warn!("Comic Vine answered with an error: {}", response.error);
+    }
+    Ok(serde_json::from_value(response.results)?)
 }
 
 async fn get_comic_vine_issue_data(

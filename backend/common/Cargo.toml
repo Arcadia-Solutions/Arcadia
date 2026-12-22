@@ -11,7 +11,6 @@ actix-web.workspace = true
 jsonwebtoken = { workspace = true, features = ["rust_crypto"] }
 log.workspace = true
 reqwest.workspace = true
-musicbrainz_rs.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
 sqlx.workspace = true
 thiserror = { workspace = true, default-features = true }

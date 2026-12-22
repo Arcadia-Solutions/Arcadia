@@ -14,34 +14,73 @@ use arcadia_storage::models::{
     },
     title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
 };
+use chrono::NaiveDate;
 use lazy_regex::regex;
 use musicbrainz_rs::{
-    Fetch, FetchCoverart,
+    Fetch, FetchCoverart, FetchQuery,
     api_bindium::{
         ApiClient,
-        ureq::{Agent, Proxy, config::Config},
+        ureq::{Agent, Proxy, config::Config, http::StatusCode},
     },
     client::MusicBrainzClient,
     entity::{
         CoverartResponse,
+        date_string::DateString,
         release::Release,
         release_group::{ReleaseGroup, ReleaseGroupPrimaryType},
     },
 };
+use serde::de::DeserializeOwned;
+
+fn musicbrainz_error(error: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> Error {
+    Error::ErrorGettingMusicbrainzData(error.into())
+}
+
+/// Checks the status, which `execute_with_client_async` ignores: every field of a release group is
+/// optional, so the body of an error would be read as an empty release group.
+async fn fetch_musicbrainz_entity<T: Clone + DeserializeOwned + Sync>(
+    query: &FetchQuery<T>,
+    client: &MusicBrainzClient,
+) -> Result<T> {
+    let response = query
+        .as_api_request(client)
+        .map_err(musicbrainz_error)?
+        .send_async(&client.api_client)
+        .await
+        .map_err(musicbrainz_error)?;
+    match response.inner.data.status() {
+        StatusCode::NOT_FOUND => Err(Error::ExternalResourceNotFound("musicbrainz")),
+        status if !status.is_success() => {
+            Err(musicbrainz_error(format!("musicbrainz answered {status}")))
+        }
+        _ => response.parse().map_err(musicbrainz_error),
+    }
+}
+
+/// The date with its missing month and day set to the first ones, and whether only its year can be
+/// relied on. MusicBrainz gives an empty date when it is unknown.
+fn parse_date(date: Option<&DateString>) -> (Option<NaiveDate>, bool) {
+    let Some(date) = date.filter(|date| date.year().is_some()) else {
+        return (None, false);
+    };
+    let naive_date = date.into_naive_date(1, 1, 1).ok();
+    let is_incomplete = date.month().is_none() || date.day().is_none();
+    (naive_date, naive_date.is_some() && is_incomplete)
+}
 
 async fn get_musicbrainz_release_group_data(
     id: &str,
     client: &MusicBrainzClient,
 ) -> Result<UserCreatedTitleGroup> {
     // TODO: handle artists
-    let musicbrainz_title_group = ReleaseGroup::fetch()
-        .id(id)
-        .with_tags()
-        .with_aliases()
+    let musicbrainz_title_group = fetch_musicbrainz_entity(
+        ReleaseGroup::fetch().id(id).with_tags().with_aliases(),
         // .with_artists()
-        .execute_with_client_async(client)
-        .await
-        .map_err(|e| Error::ErrorGettingMusicbrainzData(Box::new(e)))?;
+        client,
+    )
+    .await?;
+    let (original_release_date, original_release_date_only_year_known) =
+        parse_date(musicbrainz_title_group.first_release_date.as_ref());
     let cover = ReleaseGroup::fetch_coverart()
         .id(id)
         .execute_with_client_async(client)
@@ -71,9 +110,8 @@ async fn get_musicbrainz_release_group_data(
             .iter()
             .map(|tag| tag.name.clone().replace(" ", "."))
             .collect(),
-        original_release_date: musicbrainz_title_group
-            .first_release_date
-            .and_then(|date_string| date_string.into_naive_date(1, 1, 1).ok()),
+        original_release_date,
+        original_release_date_only_year_known,
         category: Some(
             musicbrainz_title_group
                 .primary_type
@@ -91,13 +129,13 @@ async fn get_musicbrainz_release_data(
     id: &str,
     client: &MusicBrainzClient,
 ) -> Result<(UserCreatedEditionGroup, Option<String>)> {
-    let musicbrainz_edition_group = Release::fetch()
-        .id(id)
-        .with_release_groups()
-        .with_labels()
-        .execute_with_client_async(client)
-        .await
-        .map_err(|e| Error::ErrorGettingMusicbrainzData(Box::new(e)))?;
+    let musicbrainz_edition_group = fetch_musicbrainz_entity(
+        Release::fetch().id(id).with_release_groups().with_labels(),
+        client,
+    )
+    .await?;
+    let (release_date, release_date_only_year_known) =
+        parse_date(musicbrainz_edition_group.date.as_ref());
     let label_info = musicbrainz_edition_group
         .label_info
         .as_ref()
@@ -112,9 +150,8 @@ async fn get_musicbrainz_release_data(
                     .map(|label| label.name.clone()),
                 ..EditionGroupAttributes::default()
             },
-            release_date: musicbrainz_edition_group
-                .date
-                .and_then(|date_string| date_string.into_naive_date(1, 1, 1).ok()),
+            release_date,
+            release_date_only_year_known,
             external_links: vec![format!("https://musicbrainz.org/release/{}", id)],
             ..create_default_edition_group()
         },
@@ -205,4 +242,23 @@ pub async fn exec(url: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<Http
         external_db_data,
     )
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_parse_date() {
+        for (date, expected) in [
+            ("2001-05-17", (NaiveDate::from_ymd_opt(2001, 5, 17), false)),
+            ("2001-05", (NaiveDate::from_ymd_opt(2001, 5, 1), true)),
+            ("2001", (NaiveDate::from_ymd_opt(2001, 1, 1), true)),
+            ("2001-13", (None, false)),
+            ("", (None, false)),
+        ] {
+            assert_eq!(parse_date(Some(&date.into())), expected, "{date}");
+        }
+        assert_eq!(parse_date(None), (None, false));
+    }
 }

@@ -663,7 +663,7 @@ pub enum Error {
     CouldNotUpdateArcadiaSettings(#[source] sqlx::Error),
 
     #[error("error getting musicbrainz data")]
-    ErrorGettingMusicbrainzData(#[source] Box<musicbrainz_rs::ApiEndpointError>),
+    ErrorGettingMusicbrainzData(#[source] Box<dyn std::error::Error + Send + Sync>),
 
     #[error("invalid email address")]
     InvalidEmailAddress,
@@ -679,6 +679,9 @@ pub enum Error {
 
     #[error("invalid isbn")]
     InvalidIsbn,
+
+    #[error("no {0} data found for this url")]
+    ExternalResourceNotFound(&'static str),
 
     #[error("no book found for this isbn")]
     IsbnNotFound,
@@ -1036,6 +1039,9 @@ impl actix_web::ResponseError for Error {
             | Error::TitleGroupRatingRangeInverted
             | Error::IpNotPublic
             | Error::InvalidIsbn
+            | Error::InvalidTMDBUrl
+            | Error::InvalidMusicbrainzUrl
+            | Error::InvalidComicVineUrl
             | Error::BookFormatRequired
             | Error::NoPublicRatingProvider(_) => StatusCode::BAD_REQUEST,
 
@@ -1097,6 +1103,7 @@ impl actix_web::ResponseError for Error {
             | Error::RelatedForumThreadNotFound
             | Error::ExternalSourceNotFound(_)
             | Error::IsbnNotFound
+            | Error::ExternalResourceNotFound(_)
             | Error::EmojiNotFound
             | Error::TitleGroupRatingNotFound
             | Error::EmojiOrForumPostNotFound => StatusCode::NOT_FOUND,

@@ -82,15 +82,26 @@ fn scraped_artists_from_credits(cast: &[Cast], crew: &[Crew]) -> Vec<ScrapedAffi
     scraped_artists
 }
 
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "used as a function pointer by map_err"
+)]
+fn tmdb_error(error: tmdb_api::error::Error) -> Error {
+    match error {
+        tmdb_api::error::Error::Server { code: 404, .. } => Error::ExternalResourceNotFound("tmdb"),
+        _ => Error::TMDBDataFetchingError,
+    }
+}
+
 async fn get_tmdb_movie_data(client: &Client<ReqwestClient>, id: u64) -> Result<ExternalDBData> {
     let tmdb_movie = client
         .get_movie_details(id, &Default::default())
         .await
-        .map_err(|_| Error::TMDBDataFetchingError)?;
+        .map_err(tmdb_error)?;
     let mut title_group = UserCreatedTitleGroup {
         name: tmdb_movie.inner.original_title.clone(),
         name_aliases: (tmdb_movie.inner.title != tmdb_movie.inner.original_title)
-            .then_some(vec![tmdb_movie.inner.original_title])
+            .then_some(vec![tmdb_movie.inner.title])
             .unwrap_or_default(),
         tags: tmdb_movie
             .genres
@@ -153,7 +164,7 @@ pub async fn exec(url: &str, arc: &Data<Arcadia>, user: Authdata) -> Result<Http
     let credits = client
         .get_movie_credits(id, &Default::default())
         .await
-        .map_err(|_| Error::TMDBDataFetchingError)?;
+        .map_err(tmdb_error)?;
 
     external_db_data.affiliated_artists = create_affiliated_artists(
         &arc.pool,

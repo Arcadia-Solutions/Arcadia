@@ -176,17 +176,28 @@ pub enum VideoCodec {
     Wmv1,
 }
 
+// the variants TMDB has a code for are parsed from it by `from_str`: the ISO 639-1 one, or `cn` for
+// Cantonese
 #[derive(Debug, Deserialize, Serialize, sqlx::Type, ToSchema, EnumString, Clone)]
 #[sqlx(type_name = "language_enum")]
 pub enum Language {
+    #[strum(serialize = "sq")]
     Albanian,
+    #[strum(serialize = "ar")]
     Arabic,
+    #[strum(serialize = "be")]
     Belarusian,
+    #[strum(serialize = "bn")]
     Bengali,
+    #[strum(serialize = "bs")]
     Bosnian,
+    #[strum(serialize = "bg")]
     Bulgarian,
+    #[strum(serialize = "cn")]
     Cantonese,
+    #[strum(serialize = "ca")]
     Catalan,
+    #[strum(serialize = "zh")]
     Chinese,
     #[sqlx(rename = "Chinese Simplified")]
     #[serde(rename = "Chinese Simplified")]
@@ -196,52 +207,94 @@ pub enum Language {
     #[serde(rename = "Chinese Traditional")]
     #[strum(serialize = "Chinese Traditional")]
     ChineseTraditional,
+    #[strum(serialize = "hr")]
     Croatian,
+    #[strum(serialize = "cs")]
     Czech,
+    #[strum(serialize = "da")]
     Danish,
+    #[strum(serialize = "nl")]
     Dutch,
     #[strum(serialize = "en")]
     English,
+    #[strum(serialize = "et")]
     Estonian,
+    #[strum(serialize = "fi")]
     Finnish,
     #[strum(serialize = "fr")]
     French,
+    #[strum(serialize = "de")]
     German,
+    #[strum(serialize = "el")]
     Greek,
+    #[strum(serialize = "he")]
     Hebrew,
+    #[strum(serialize = "hi")]
     Hindi,
+    #[strum(serialize = "hu")]
     Hungarian,
+    #[strum(serialize = "is")]
     Icelandic,
+    #[strum(serialize = "id")]
     Indonesian,
+    #[strum(serialize = "it")]
     Italian,
+    #[strum(serialize = "ja")]
     Japanese,
+    #[strum(serialize = "kn")]
     Kannada,
+    #[strum(serialize = "ko")]
     Korean,
+    #[strum(serialize = "lv")]
     Latvian,
+    #[strum(serialize = "lt")]
     Lithuanian,
+    #[strum(serialize = "mk")]
     Macedonian,
+    #[strum(serialize = "ms")]
     Malay,
+    #[strum(serialize = "ml")]
     Malayalam,
     Mandarin,
+    #[strum(serialize = "ne")]
     Nepali,
+    #[strum(serialize = "no", serialize = "nb", serialize = "nn")]
     Norwegian,
+    #[strum(serialize = "fa")]
     Persian,
+    #[strum(serialize = "pl")]
     Polish,
+    #[strum(serialize = "pt")]
     Portuguese,
+    #[strum(serialize = "ro")]
     Romanian,
+    #[strum(serialize = "ru")]
     Russian,
+    #[strum(serialize = "sr")]
     Serbian,
+    #[strum(serialize = "sk")]
     Slovak,
+    #[strum(serialize = "sl")]
     Slovenian,
+    #[strum(serialize = "es")]
     Spanish,
+    #[strum(serialize = "sv")]
     Swedish,
+    #[strum(serialize = "ta")]
     Tamil,
+    #[strum(serialize = "tl")]
     Tagalog,
+    #[strum(serialize = "te")]
     Telugu,
+    #[strum(serialize = "th")]
     Thai,
+    #[strum(serialize = "tr")]
     Turkish,
+    #[strum(serialize = "uk")]
     Ukrainian,
+    #[strum(serialize = "vi")]
     Vietnamese,
+    #[strum(serialize = "wo")]
     Wolof,
     Other,
 }
@@ -936,4 +989,26 @@ pub struct TorrentToDelete {
     pub deletion_reason: TorrentDeletionReason,
     pub extra_information: Option<String>,
     pub replacement_torrent_id: Option<i32>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::str::FromStr;
+
+    #[test]
+    fn test_language_from_a_tmdb_code() {
+        for (code, expected) in [
+            ("en", "English"),
+            ("ja", "Japanese"),
+            ("zh", "Chinese"),
+            ("cn", "Cantonese"),
+            ("no", "Norwegian"),
+            ("nb", "Norwegian"),
+        ] {
+            let language = Language::from_str(code).unwrap();
+            assert_eq!(serde_json::to_value(language).unwrap(), expected);
+        }
+        assert!(Language::from_str("xx").is_err());
+    }
 }

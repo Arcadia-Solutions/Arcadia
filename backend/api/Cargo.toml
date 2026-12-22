@@ -38,7 +38,7 @@ tokio = { workspace = true, default-features = true, features = ["full"] }
 lettre.workspace = true
 log.workspace = true
 lazy-regex.workspace = true
-musicbrainz_rs = { workspace = true, features = ["async"] }
+musicbrainz_rs = { workspace = true, features = ["async", "rustls"] }
 tmdb-api.workspace = true
 arcadia-common.workspace = true
 arcadia-storage.workspace = true

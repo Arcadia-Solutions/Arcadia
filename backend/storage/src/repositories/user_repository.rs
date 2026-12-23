@@ -6,10 +6,10 @@ use crate::{
         common::PaginatedResults,
         ip_check::{IpCheck, UserRegistrationIp},
         user::{
-            EditedUser, EditedUserClass, HideableUserList, MatchingUser, PublicUser,
-            SearchUsersQuery, UserClass, UserCreatedUserClass, UserCreatedUserWarning, UserLite,
-            UserParanoiaSettings, UserPermission, UserPermissionMatchMode, UserSearchFilter,
-            UserSearchResult, UserSettings, UserSettingsResponse, UserWarning, UserWithStats,
+            EditedUser, EditedUserClass, HideableUserList, PublicUser, SearchUsersQuery, UserClass,
+            UserCreatedUserClass, UserCreatedUserWarning, UserLite, UserParanoiaSettings,
+            UserPermission, UserPermissionMatchMode, UserSearchFilter, UserSearchResult,
+            UserSettings, UserSettingsResponse, UserWarning, UserWithStats,
         },
     },
 };
@@ -1362,20 +1362,16 @@ impl ConnectionPool {
         })
     }
 
-    /// Returns every user (id and username) matching the filter, ignoring pagination. Used by the
+    /// Returns the ids of every user matching the filter, ignoring pagination. Used by the
     /// actions applied to all the matching users at once, so the system user (ID 1) is left out.
-    pub async fn find_users_matching_filter(
-        &self,
-        filter: &UserSearchFilter,
-    ) -> Result<Vec<MatchingUser>> {
+    pub async fn find_users_matching_filter(&self, filter: &UserSearchFilter) -> Result<Vec<i32>> {
         let searched_permissions = filter.permissions.as_deref().unwrap_or_default();
         let match_all_permissions =
             matches!(filter.permissions_match, Some(UserPermissionMatchMode::All));
 
-        let users = sqlx::query_as!(
-            MatchingUser,
+        let user_ids = sqlx::query_scalar!(
             r#"
-            SELECT id, username
+            SELECT id
             FROM users
             WHERE ($1::TEXT IS NULL OR LOWER(username) LIKE LOWER('%' || $1 || '%'))
               AND ($2::TIMESTAMPTZ IS NULL OR created_at >= $2)
@@ -1397,7 +1393,7 @@ impl ConnectionPool {
         .await
         .map_err(Error::CouldNotSearchForUsers)?;
 
-        Ok(users)
+        Ok(user_ids)
     }
 
     pub async fn get_user_stats(&self, user_id: i32) -> Result<UserWithStats> {

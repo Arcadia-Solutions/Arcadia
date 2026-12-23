@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH created_conversations AS (\n                INSERT INTO conversations (subject, sender_id, receiver_id)\n                SELECT $1, $2, receiver_id\n                FROM UNNEST($3::INT[]) AS receiver_id\n                WHERE receiver_id <> $2\n                RETURNING id, receiver_id\n            )\n            INSERT INTO conversation_messages (conversation_id, created_by_id, content)\n            SELECT created_conversations.id, $2, REPLACE($4, '{username}', users.username)\n            FROM created_conversations\n            JOIN users ON users.id = created_conversations.receiver_id\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4",
+        "Int4Array",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aac96b06dbf9082f95b2dfcbf80a39e1ec3939d3dfbe8b8f4699dd9bf86f3286"
+}

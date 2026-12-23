@@ -40,7 +40,6 @@ impl ConnectionPool {
             .find_users_matching_filter(&mass_gift.filter)
             .await?
             .into_iter()
-            .map(|receiver| receiver.id)
             .filter(|receiver_id| *receiver_id != current_user_id)
             .collect();
 

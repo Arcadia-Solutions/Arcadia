@@ -44,37 +44,41 @@ impl ConnectionPool {
 
     /// Sends a private message (a conversation with a single message) to every user
     /// matching the filter, skipping the sender. The `{username}` placeholder in the
-    /// message is replaced per recipient with a link to their profile, the same way the
-    /// automated signup message works. Returns the amount of messages sent.
+    /// message is replaced with the username of each recipient. Either all of the messages
+    /// are sent or none of them. Returns the amount of messages sent.
     pub async fn create_mass_conversation(
         &self,
         payload: &MassMessageRequest,
         current_user_id: i32,
     ) -> Result<MassMessageResult> {
-        let recipients = self.find_users_matching_filter(&payload.filter).await?;
+        let recipient_ids = self.find_users_matching_filter(&payload.filter).await?;
 
-        let mut messages_sent = 0;
-        for recipient in recipients {
-            if recipient.id == current_user_id {
-                continue;
-            }
+        let result = sqlx::query!(
+            r#"
+            WITH created_conversations AS (
+                INSERT INTO conversations (subject, sender_id, receiver_id)
+                SELECT $1, $2, receiver_id
+                FROM UNNEST($3::INT[]) AS receiver_id
+                WHERE receiver_id <> $2
+                RETURNING id, receiver_id
+            )
+            INSERT INTO conversation_messages (conversation_id, created_by_id, content)
+            SELECT created_conversations.id, $2, REPLACE($4, '{username}', users.username)
+            FROM created_conversations
+            JOIN users ON users.id = created_conversations.receiver_id
+            "#,
+            payload.subject,
+            current_user_id,
+            &recipient_ids,
+            payload.message
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(Error::CouldNotCreateConversation)?;
 
-            let content = payload.message.replace("{username}", &recipient.username);
-
-            let mut conversation = UserCreatedConversation {
-                subject: payload.subject.clone(),
-                receiver_id: recipient.id,
-                first_message: UserCreatedConversationMessage {
-                    conversation_id: 0,
-                    content,
-                },
-            };
-            self.create_conversation(&mut conversation, current_user_id)
-                .await?;
-            messages_sent += 1;
-        }
-
-        Ok(MassMessageResult { messages_sent })
+        Ok(MassMessageResult {
+            messages_sent: result.rows_affected() as i64,
+        })
     }
 
     pub async fn create_conversation_message(

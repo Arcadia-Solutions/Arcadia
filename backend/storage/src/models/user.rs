@@ -779,13 +779,6 @@ pub struct UserSearchFilter {
     pub hide_banned: bool,
 }
 
-/// A user matching a [`UserSearchFilter`], targeted by an action applied to all of them.
-#[derive(Debug)]
-pub struct MatchingUser {
-    pub id: i32,
-    pub username: String,
-}
-
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 pub struct SearchUsersQuery {
     #[serde(flatten)]

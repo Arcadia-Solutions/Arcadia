@@ -67,7 +67,8 @@ async fn test_mass_conversation_replaces_username_placeholder(pool: PgPool) {
         .uri("/api/conversations/mass")
         .insert_header(auth_header(&sender.token))
         .set_json(json!({
-            "username": "alice_smith",
+            // alice_smith and alice_wonder
+            "username": "alice",
             "hide_banned": false,
             "subject": "Hello",
             "message": "Hi {username}, welcome!",

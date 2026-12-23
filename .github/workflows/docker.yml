@@ -90,6 +90,7 @@ jobs:
             ${{ github.ref == 'refs/heads/main' && 'backup_cron.cache-to=type=gha,scope=backup_cron,mode=max' || '' }}
             *.args.TARGET_CPU=x86-64-v2
             *.args.PRODUCTION_BUILD=${{ github.event_name != 'pull_request' }}
+            *.args.CARGO_PROFILE_RELEASE_LTO=thin
             *.args.EXPORT_COOKED_DEPS=${{ github.ref == 'refs/heads/main' }}
 
       # starts the tracker, the backend it waits for and their database, and checks they answer,

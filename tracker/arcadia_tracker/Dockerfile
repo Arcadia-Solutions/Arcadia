@@ -34,6 +34,10 @@ ENV RUSTFLAGS="-C target-cpu=${TARGET_CPU}"
 # Set to "false" to build without optimizations, for faster builds.
 ARG PRODUCTION_BUILD=true
 
+# Overrides `lto` of the release profile when set. The CI uses "thin", which links much faster,
+# production images keep the value of Cargo.toml.
+ARG CARGO_PROFILE_RELEASE_LTO
+
 # Set to "true" to also store the compiled dependencies in a layer. Layer caches, like the one of
 # the CI, do not include the cache mounts, so the build below fills an empty target from it.
 ARG EXPORT_COOKED_DEPS=false

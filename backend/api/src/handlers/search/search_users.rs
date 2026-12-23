@@ -39,21 +39,9 @@ pub async fn exec(
         .require_permission(current_user.sub, &UserPermission::SearchUsers, req.path())
         .await?;
 
-    // Filtering on permissions reveals which permissions a user has, so it is only allowed for
-    // staff members that may also set and view them.
-    if query
-        .permissions
-        .as_ref()
-        .is_some_and(|permissions| !permissions.is_empty())
-    {
-        arc.pool
-            .require_permission(
-                current_user.sub,
-                &UserPermission::SetAndViewUserPermissions,
-                req.path(),
-            )
-            .await?;
-    }
+    arc.pool
+        .require_user_search_filter_permission(current_user.sub, &query.filter, req.path())
+        .await?;
 
     let mut results = arc.pool.search_users(&query).await?;
 

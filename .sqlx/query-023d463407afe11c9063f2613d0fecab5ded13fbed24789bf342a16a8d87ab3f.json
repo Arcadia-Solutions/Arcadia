@@ -1,13 +1,29 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT COUNT(*) as \"count!\"\n            FROM users\n            WHERE ($1::TEXT IS NULL OR LOWER(username) LIKE LOWER('%' || $1 || '%'))\n              AND ($2::TIMESTAMPTZ IS NULL OR created_at >= $2)\n              AND ($3::TIMESTAMPTZ IS NULL OR created_at <= $3)\n              AND (COALESCE(cardinality($4::user_permissions_enum[]), 0) = 0\n                   OR ($5 AND permissions @> $4)\n                   OR (NOT $5 AND permissions && $4))\n            ",
+  "query": "\n            SELECT id, username\n            FROM users\n            WHERE ($1::TEXT IS NULL OR LOWER(username) LIKE LOWER('%' || $1 || '%'))\n              AND ($2::TIMESTAMPTZ IS NULL OR created_at >= $2)\n              AND ($3::TIMESTAMPTZ IS NULL OR created_at <= $3)\n              AND (COALESCE(cardinality($4::user_permissions_enum[]), 0) = 0\n                   OR ($5 AND permissions @> $4)\n                   OR (NOT $5 AND permissions && $4))\n              AND NOT ($6 AND banned)\n              AND id <> 1\n            ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "count!",
-        "type_info": "Int8",
-        "origin": "Expression"
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "username",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "username"
+          }
+        }
       }
     ],
     "parameters": {
@@ -144,12 +160,14 @@
             }
           }
         },
+        "Bool",
         "Bool"
       ]
     },
     "nullable": [
-      null
+      false,
+      false
     ]
   },
-  "hash": "911518d84800145e517fd4b5d671a0342b5cb00741634f55aaddd885a68c75e0"
+  "hash": "023d463407afe11c9063f2613d0fecab5ded13fbed24789bf342a16a8d87ab3f"
 }

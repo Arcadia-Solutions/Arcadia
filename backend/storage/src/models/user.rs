@@ -765,8 +765,10 @@ impl UserSearchResult {
     }
 }
 
+/// The criteria selecting users, shared by the user search and the actions applied to every user
+/// matching it.
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
-pub struct SearchUsersQuery {
+pub struct UserSearchFilter {
     pub username: Option<String>,
     #[schema(value_type = Option<String>, format = DateTime)]
     pub registered_after: Option<DateTime<Utc>>,
@@ -774,6 +776,20 @@ pub struct SearchUsersQuery {
     pub registered_before: Option<DateTime<Utc>>,
     pub permissions: Option<Vec<UserPermission>>,
     pub permissions_match: Option<UserPermissionMatchMode>,
+    pub hide_banned: bool,
+}
+
+/// A user matching a [`UserSearchFilter`], targeted by an action applied to all of them.
+#[derive(Debug)]
+pub struct MatchingUser {
+    pub id: i32,
+    pub username: String,
+}
+
+#[derive(Debug, Deserialize, Serialize, ToSchema)]
+pub struct SearchUsersQuery {
+    #[serde(flatten)]
+    pub filter: UserSearchFilter,
     pub order_by: UserSearchOrderBy,
     pub order_by_direction: OrderByDirection,
     pub page: u32,

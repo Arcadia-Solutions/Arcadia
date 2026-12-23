@@ -815,6 +815,10 @@ export interface CreateMassConversation200Response {
     'data': MassMessageResult;
     'side_effects': Array<SideEffect>;
 }
+export interface CreateMassGift201Response {
+    'data': MassGiftResult;
+    'side_effects': Array<SideEffect>;
+}
 export interface CreateMasterGroup200Response {
     'data': MasterGroup;
     'side_effects': Array<SideEffect>;
@@ -2585,16 +2589,36 @@ export interface MarkTorrentDeletionsAsReadForm {
     'torrent_ids': Array<number>;
 }
 /**
+ * A gift to send to every user matching the search filter. The amounts are what each of them receives.
+ */
+export interface MassGiftRequest {
+    'hide_banned': boolean;
+    'permissions'?: Array<UserPermission>;
+    'permissions_match'?: UserPermissionMatchMode;
+    'registered_after'?: string;
+    'registered_before'?: string;
+    'username'?: string;
+    'bonus_points': number;
+    'freeleech_tokens': number;
+    'message': string;
+}
+
+
+export interface MassGiftResult {
+    'gifts_sent': number;
+}
+/**
  * A private message to send to every user matching the search filter.
  */
 export interface MassMessageRequest {
+    'hide_banned': boolean;
+    'permissions'?: Array<UserPermission>;
+    'permissions_match'?: UserPermissionMatchMode;
+    'registered_after'?: string;
+    'registered_before'?: string;
+    'username'?: string;
     'message': string;
-    'permissions'?: Array<UserPermission> | null;
-    'permissions_match'?: UserPermissionMatchMode | null;
-    'registered_after'?: string | null;
-    'registered_before'?: string | null;
     'subject': string;
-    'username'?: string | null;
 }
 
 
@@ -4140,15 +4164,16 @@ export interface SearchUsersLite200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface SearchUsersQuery {
+    'hide_banned': boolean;
+    'permissions'?: Array<UserPermission>;
+    'permissions_match'?: UserPermissionMatchMode;
+    'registered_after'?: string;
+    'registered_before'?: string;
+    'username'?: string;
     'order_by': UserSearchOrderBy;
     'order_by_direction': OrderByDirection;
     'page': number;
     'page_size': number;
-    'permissions'?: Array<UserPermission> | null;
-    'permissions_match'?: UserPermissionMatchMode | null;
-    'registered_after'?: string | null;
-    'registered_before'?: string | null;
-    'username'?: string | null;
 }
 
 
@@ -6408,6 +6433,19 @@ export interface UserResetPassword {
     'new_password_verify': string;
     'token': string;
 }
+/**
+ * The criteria selecting users, shared by the user search and the actions applied to every user matching it.
+ */
+export interface UserSearchFilter {
+    'hide_banned': boolean;
+    'permissions'?: Array<UserPermission> | null;
+    'permissions_match'?: UserPermissionMatchMode | null;
+    'registered_after'?: string | null;
+    'registered_before'?: string | null;
+    'username'?: string | null;
+}
+
+
 
 export const UserSearchOrderBy = {
     Username: 'username',
@@ -7836,6 +7874,19 @@ export const createGift = async (userCreatedGift: UserCreatedGift, options?: Raw
         url: '/api/gifts',
         method: 'POST',
         data: userCreatedGift,
+        ...options
+    });
+    return response.data.data;
+};
+
+
+
+
+export const createMassGift = async (massGiftRequest: MassGiftRequest, options?: RawAxiosRequestConfig): Promise<CreateMassGift201Response['data']> => {
+    const response = await globalAxios.request<CreateMassGift201Response>({
+        url: '/api/gifts/mass',
+        method: 'POST',
+        data: massGiftRequest,
         ...options
     });
     return response.data.data;

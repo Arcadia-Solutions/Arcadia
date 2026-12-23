@@ -58,7 +58,7 @@
     </div>
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user.gift.send_gift', [comment.created_by.username])" v-model:visible="sendGiftDialogVisible">
-    <SendGiftDialog :receiverId="comment.created_by.id" @sent="sendGiftDialogVisible = false" v-if="sendGiftDialogVisible" />
+    <SendGiftDialog :receiver="comment.created_by.id" @sent="sendGiftDialogVisible = false" v-if="sendGiftDialogVisible" />
   </Dialog>
 </template>
 

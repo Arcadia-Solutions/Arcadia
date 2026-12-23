@@ -50,7 +50,7 @@ use arcadia_storage::models::torrent_report::DeleteTorrentReportQuery;
 use arcadia_storage::models::torrent_request_comment::UserTorrentRequestCommentSearchQuery;
 use arcadia_storage::models::user::{
     APIKey, APIKeyScope, CreatedAPIKey, SearchUsersQuery, UserCreatedAPIKey,
-    UserPermissionMatchMode, UserSearchOrderBy,
+    UserPermissionMatchMode, UserSearchFilter, UserSearchOrderBy,
 };
 use arcadia_storage::models::wiki::{SimilarWikiArticlesLink, WikiSearchOrderByColumn};
 use arcadia_storage::models::{collage::SearchCollagesQuery, forum::GetForumThreadPostsQuery};
@@ -90,6 +90,7 @@ use arcadia_storage::models::conversation::{
 use arcadia_storage::models::forum_stats::{
     ForumStatsDataPoint, ForumStatsGroupBy, ForumStatsMetric, ForumStatsResponse,
 };
+use arcadia_storage::models::gift::{MassGiftRequest, MassGiftResult};
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
 use arcadia_storage::models::title_group_stats::{
     TitleGroupAttributeCountDataPoint, TitleGroupStatsResponse,
@@ -279,6 +280,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::torrent_requests::delete_torrent_request::exec,
         crate::handlers::torrent_requests::unfill_torrent_request::exec,
         crate::handlers::gifts::create_gift::exec,
+        crate::handlers::gifts::create_mass_gift::exec,
         crate::handlers::donations::search_donations::exec,
         crate::handlers::donations::create_donation::exec,
         crate::handlers::donations::edit_donation::exec,
@@ -447,6 +449,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         DeletedDonation,
         DonationOrderBy,
         SearchUsersQuery,
+        UserSearchFilter,
         UserSearchOrderBy,
         UserPermissionMatchMode,
         SearchSentInvitationsQuery,
@@ -508,6 +511,8 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         ConversationSearchOrderByColumn,
         MassMessageRequest,
         MassMessageResult,
+        MassGiftRequest,
+        MassGiftResult,
         arcadia_storage::models::user_badge::UserBadge,
         arcadia_storage::models::user_badge::UserBadgeCategory,
         arcadia_storage::models::user_badge::UserBadgeType,

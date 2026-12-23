@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    INSERT INTO bonus_points_logs (user_id, action, amount, details, item_id)\n                    SELECT log.user_id, log.action, log.amount, log.details, gifts.id\n                    FROM gifts\n                    JOIN users sender ON sender.id = gifts.sender_id\n                    JOIN users receiver ON receiver.id = gifts.receiver_id\n                    CROSS JOIN LATERAL (\n                        VALUES\n                            (sender.id, $2::bonus_points_log_action_enum, -gifts.bonus_points, 'to ' || receiver.username),\n                            (receiver.id, $3::bonus_points_log_action_enum, gifts.bonus_points, 'from ' || sender.username)\n                    ) AS log (user_id, action, amount, details)\n                    WHERE gifts.id = ANY($1)\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        {
+          "Custom": {
+            "name": "bonus_points_log_action_enum",
+            "kind": {
+              "Enum": [
+                "snatch_cost_deduction",
+                "snatch_cost_received_as_uploader",
+                "snatch_cost_received_as_seeder",
+                "torrent_upload_reward",
+                "torrent_request_vote_spent",
+                "torrent_request_fill_reward",
+                "torrent_request_vote_refund",
+                "torrent_request_unfill_clawback",
+                "gift_sent",
+                "gift_received",
+                "seedtime_reward",
+                "side_effect_reward",
+                "shop_purchase_upload",
+                "shop_purchase_freeleech_tokens",
+                "shop_purchase_promotion",
+                "advent_calendar_door_reward"
+              ]
+            }
+          }
+        },
+        {
+          "Custom": {
+            "name": "bonus_points_log_action_enum",
+            "kind": {
+              "Enum": [
+                "snatch_cost_deduction",
+                "snatch_cost_received_as_uploader",
+                "snatch_cost_received_as_seeder",
+                "torrent_upload_reward",
+                "torrent_request_vote_spent",
+                "torrent_request_fill_reward",
+                "torrent_request_vote_refund",
+                "torrent_request_unfill_clawback",
+                "gift_sent",
+                "gift_received",
+                "seedtime_reward",
+                "side_effect_reward",
+                "shop_purchase_upload",
+                "shop_purchase_freeleech_tokens",
+                "shop_purchase_promotion",
+                "advent_calendar_door_reward"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b92a10fd032f99e8aa58d46bc797d6f8be4304cb03d19f6f1928eca46c32ce0f"
+}

@@ -4,13 +4,12 @@ use crate::{
         arcadia_settings::DisplayableUserStats,
         bonus_points_log::BonusPointsLogAction,
         common::PaginatedResults,
-        conversation::MassMessageRecipient,
         ip_check::{IpCheck, UserRegistrationIp},
         user::{
-            EditedUser, EditedUserClass, HideableUserList, PublicUser, SearchUsersQuery, UserClass,
-            UserCreatedUserClass, UserCreatedUserWarning, UserLite, UserParanoiaSettings,
-            UserPermission, UserPermissionMatchMode, UserSearchResult, UserSettings,
-            UserSettingsResponse, UserWarning, UserWithStats,
+            EditedUser, EditedUserClass, HideableUserList, MatchingUser, PublicUser,
+            SearchUsersQuery, UserClass, UserCreatedUserClass, UserCreatedUserWarning, UserLite,
+            UserParanoiaSettings, UserPermission, UserPermissionMatchMode, UserSearchFilter,
+            UserSearchResult, UserSettings, UserSettingsResponse, UserWarning, UserWithStats,
         },
     },
 };
@@ -18,7 +17,6 @@ use arcadia_common::error::{Error, Result};
 use arcadia_shared::tracker::models::user::{
     APIInsertUser, APIUpdateUserMaxSnatchesPerDay, Passkey,
 };
-use chrono::{DateTime, Utc};
 use reqwest::Method;
 use sqlx::types::ipnetwork::IpNetwork;
 
@@ -1245,9 +1243,10 @@ impl ConnectionPool {
             query.order_by_direction,
             crate::models::common::OrderByDirection::Asc
         );
-        let searched_permissions = query.permissions.as_deref().unwrap_or_default();
+        let filter = &query.filter;
+        let searched_permissions = filter.permissions.as_deref().unwrap_or_default();
         let match_all_permissions =
-            matches!(query.permissions_match, Some(UserPermissionMatchMode::All));
+            matches!(filter.permissions_match, Some(UserPermissionMatchMode::All));
 
         let results = sqlx::query_as!(
             UserSearchResult,
@@ -1283,6 +1282,7 @@ impl ConnectionPool {
               AND (COALESCE(cardinality($8::user_permissions_enum[]), 0) = 0
                    OR ($9 AND permissions @> $8)
                    OR (NOT $9 AND permissions && $8))
+              AND NOT ($10 AND banned)
             ORDER BY
                 CASE WHEN $2 = 'username' AND $3 THEN username END ASC,
                 CASE WHEN $2 = 'username' AND NOT $3 THEN username END DESC,
@@ -1316,15 +1316,16 @@ impl ConnectionPool {
                 CASE WHEN $2 = 'class' AND NOT $3 THEN class_name END DESC
             LIMIT $4 OFFSET $5
             "#,
-            query.username,
+            filter.username,
             order_by,
             is_asc,
             limit,
             offset,
-            query.registered_after,
-            query.registered_before,
+            filter.registered_after,
+            filter.registered_before,
             searched_permissions as &[UserPermission],
-            match_all_permissions
+            match_all_permissions,
+            filter.hide_banned
         )
         .fetch_all(&self.pool)
         .await
@@ -1340,12 +1341,14 @@ impl ConnectionPool {
               AND (COALESCE(cardinality($4::user_permissions_enum[]), 0) = 0
                    OR ($5 AND permissions @> $4)
                    OR (NOT $5 AND permissions && $4))
+              AND NOT ($6 AND banned)
             "#,
-            query.username,
-            query.registered_after,
-            query.registered_before,
+            filter.username,
+            filter.registered_after,
+            filter.registered_before,
             searched_permissions as &[UserPermission],
-            match_all_permissions
+            match_all_permissions,
+            filter.hide_banned
         )
         .fetch_one(&self.pool)
         .await
@@ -1359,18 +1362,18 @@ impl ConnectionPool {
         })
     }
 
-    /// Returns every user (id and username) matching the given username/registration-date/
-    /// permission filter, ignoring pagination. Used to contact all matching users at once.
+    /// Returns every user (id and username) matching the filter, ignoring pagination. Used by the
+    /// actions applied to all the matching users at once, so the system user (ID 1) is left out.
     pub async fn find_users_matching_filter(
         &self,
-        username: &Option<String>,
-        registered_after: &Option<DateTime<Utc>>,
-        registered_before: &Option<DateTime<Utc>>,
-        searched_permissions: &[UserPermission],
-        match_all_permissions: bool,
-    ) -> Result<Vec<MassMessageRecipient>> {
-        let recipients = sqlx::query_as!(
-            MassMessageRecipient,
+        filter: &UserSearchFilter,
+    ) -> Result<Vec<MatchingUser>> {
+        let searched_permissions = filter.permissions.as_deref().unwrap_or_default();
+        let match_all_permissions =
+            matches!(filter.permissions_match, Some(UserPermissionMatchMode::All));
+
+        let users = sqlx::query_as!(
+            MatchingUser,
             r#"
             SELECT id, username
             FROM users
@@ -1380,18 +1383,21 @@ impl ConnectionPool {
               AND (COALESCE(cardinality($4::user_permissions_enum[]), 0) = 0
                    OR ($5 AND permissions @> $4)
                    OR (NOT $5 AND permissions && $4))
+              AND NOT ($6 AND banned)
+              AND id <> 1
             "#,
-            username.as_deref(),
-            *registered_after,
-            *registered_before,
+            filter.username,
+            filter.registered_after,
+            filter.registered_before,
             searched_permissions as &[UserPermission],
-            match_all_permissions
+            match_all_permissions,
+            filter.hide_banned
         )
         .fetch_all(&self.pool)
         .await
         .map_err(Error::CouldNotSearchForUsers)?;
 
-        Ok(recipients)
+        Ok(users)
     }
 
     pub async fn get_user_stats(&self, user_id: i32) -> Result<UserWithStats> {

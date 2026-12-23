@@ -428,6 +428,9 @@ pub enum Error {
     #[error("gift amounts can not be negative")]
     GiftAmountNegative,
 
+    #[error("a gift must contain bonus points or freeleech tokens")]
+    GiftAmountRequired,
+
     #[error("could not create gift")]
     CouldNotCreateGift(#[source] sqlx::Error),
 
@@ -1037,6 +1040,7 @@ impl actix_web::ResponseError for Error {
             | Error::VoteBountyRequired
             | Error::VoteBountyNegative
             | Error::GiftAmountNegative
+            | Error::GiftAmountRequired
             | Error::InvalidPassword(_)
             | Error::PasswordsDoNotMatch
             | Error::DonationAmountMustBePositive

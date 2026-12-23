@@ -5,7 +5,7 @@ use strum::Display;
 use utoipa::{IntoParams, ToSchema};
 
 use crate::models::common::OrderByDirection;
-use crate::models::user::{UserPermission, UserPermissionMatchMode};
+use crate::models::user::UserSearchFilter;
 
 use super::user::UserLiteAvatar;
 
@@ -34,22 +34,10 @@ pub struct UserCreatedConversation {
 /// A private message to send to every user matching the search filter.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct MassMessageRequest {
-    pub username: Option<String>,
-    #[schema(value_type = Option<String>, format = DateTime)]
-    pub registered_after: Option<DateTime<Utc>>,
-    #[schema(value_type = Option<String>, format = DateTime)]
-    pub registered_before: Option<DateTime<Utc>>,
-    pub permissions: Option<Vec<UserPermission>>,
-    pub permissions_match: Option<UserPermissionMatchMode>,
+    #[serde(flatten)]
+    pub filter: UserSearchFilter,
     pub subject: String,
     pub message: String,
-}
-
-/// A user targeted by a mass message, used to render the `{username}` placeholder.
-#[derive(Debug, FromRow)]
-pub struct MassMessageRecipient {
-    pub id: i32,
-    pub username: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

@@ -7,7 +7,6 @@ use crate::{
             MassMessageRequest, MassMessageResult, UserCreatedConversation,
             UserCreatedConversationMessage,
         },
-        user::UserPermissionMatchMode,
     },
 };
 use arcadia_common::error::{Error, Result};
@@ -52,18 +51,7 @@ impl ConnectionPool {
         payload: &MassMessageRequest,
         current_user_id: i32,
     ) -> Result<MassMessageResult> {
-        let recipients = self
-            .find_users_matching_filter(
-                &payload.username,
-                &payload.registered_after,
-                &payload.registered_before,
-                payload.permissions.as_deref().unwrap_or_default(),
-                matches!(
-                    payload.permissions_match,
-                    Some(UserPermissionMatchMode::All)
-                ),
-            )
-            .await?;
+        let recipients = self.find_users_matching_filter(&payload.filter).await?;
 
         let mut messages_sent = 0;
         for recipient in recipients {
@@ -371,35 +359,27 @@ impl ConnectionPool {
         content: &str,
         locked: bool,
     ) -> Result<()> {
-        for &recipient_id in recipient_ids {
-            let conversation = sqlx::query_scalar!(
-                r#"
+        sqlx::query!(
+            r#"
+            WITH created_conversations AS (
                 INSERT INTO conversations (subject, sender_id, receiver_id, locked)
-                VALUES ($1, $2, $3, $4)
+                SELECT $1, $2, receiver_id, $4
+                FROM UNNEST($3::INT[]) AS receiver_id
                 RETURNING id
-                "#,
-                subject,
-                sender_id,
-                recipient_id,
-                locked
             )
-            .fetch_one(&mut *tx)
-            .await
-            .map_err(Error::CouldNotCreateConversation)?;
-
-            sqlx::query!(
-                r#"
-                INSERT INTO conversation_messages (conversation_id, created_by_id, content)
-                VALUES ($1, $2, $3)
-                "#,
-                conversation,
-                sender_id,
-                content
-            )
-            .execute(&mut *tx)
-            .await
-            .map_err(Error::CouldNotCreateConversation)?;
-        }
+            INSERT INTO conversation_messages (conversation_id, created_by_id, content)
+            SELECT id, $2, $5
+            FROM created_conversations
+            "#,
+            subject,
+            sender_id,
+            recipient_ids,
+            locked,
+            content
+        )
+        .execute(&mut *tx)
+        .await
+        .map_err(Error::CouldNotCreateConversation)?;
 
         Ok(())
     }

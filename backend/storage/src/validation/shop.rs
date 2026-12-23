@@ -4,7 +4,7 @@ use super::Validate;
 use crate::{
     models::{
         donation::{EditedDonation, UserCreatedDonation},
-        gift::UserCreatedGift,
+        gift::{MassGiftRequest, UserCreatedGift},
         shop::{BuyFreeleechTokensRequest, BuyUploadRequest},
     },
     services::shop_service::BYTES_PER_GB,
@@ -28,12 +28,25 @@ impl Validate for BuyUploadRequest {
     }
 }
 
+fn validate_gift_amounts(bonus_points: i64, freeleech_tokens: i32) -> Result<()> {
+    if bonus_points < 0 || freeleech_tokens < 0 {
+        return Err(Error::GiftAmountNegative);
+    }
+    if bonus_points == 0 && freeleech_tokens == 0 {
+        return Err(Error::GiftAmountRequired);
+    }
+    Ok(())
+}
+
 impl Validate for UserCreatedGift {
     fn validate(&self) -> Result<()> {
-        if self.bonus_points < 0 || self.freeleech_tokens < 0 {
-            return Err(Error::GiftAmountNegative);
-        }
-        Ok(())
+        validate_gift_amounts(self.bonus_points, self.freeleech_tokens)
+    }
+}
+
+impl Validate for MassGiftRequest {
+    fn validate(&self) -> Result<()> {
+        validate_gift_amounts(self.bonus_points, self.freeleech_tokens)
     }
 }
 

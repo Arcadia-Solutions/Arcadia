@@ -298,7 +298,9 @@
     "permissions_match": "Permissions match",
     "permissions_match_any": "Any of the selected permissions",
     "permissions_match_all": "All of the selected permissions",
+    "hide_banned": "Hide banned users",
     "mass_pm": "Message all matching users",
+    "mass_action_search_first": "Search first, to see which users will receive it",
     "mass_pm_success": "Message sent to {0} users",
     "last_seen": "Last seen",
     "upload": "Upload",
@@ -379,7 +381,11 @@
       "freeleech_tokens": "Freeleech tokens",
       "message": "Message",
       "send": "Send gift",
-      "sent_success": "Gift sent successfully"
+      "sent_success": "Gift sent successfully",
+      "send_mass_gift": "Mass send gift to all users",
+      "mass_gift_hint": "Every user matching the search fields receives these amounts, and you pay for each of them.",
+      "mass_gift_total": "Total for up to {0} users: {1}. You never receive your own gift.",
+      "mass_sent_success": "Gift sent to {0} users"
     }
   },
   "conversation": {
@@ -1218,7 +1224,7 @@
     "edit_torrent_trumpable": "Edit whether a torrent is trumpable",
     "link_similar_title_group": "Link similar title groups",
     "unlink_similar_title_group": "Unlink similar title groups",
-    "send_mass_pm": "Send a private message to all the users matching a search",
+    "send_mass_pm": "Send a private message or a gift to all the users matching a search",
     "see_paranoia_hidden_user_info": "See the user information hidden by the paranoia settings",
     "see_foreign_bonus_points_logs": "See the bonus points logs of other users",
     "react_to_content": "React to content",

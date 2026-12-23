@@ -93,6 +93,7 @@ const sendConversation = async ({ valid }: FormSubmitEvent) => {
       registered_before: routeValue(route.query.registered_before) || undefined,
       permissions: permissions.length > 0 ? permissions : undefined,
       permissions_match: isUserPermissionMatchMode(permissionsMatch) ? permissionsMatch : undefined,
+      hide_banned: route.query.hide_banned === 'true',
       subject: newConversation.value.subject,
       message: newConversation.value.first_message.content,
     })

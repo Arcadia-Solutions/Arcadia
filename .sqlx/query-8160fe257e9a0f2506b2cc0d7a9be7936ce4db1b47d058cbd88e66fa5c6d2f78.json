@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH created_conversations AS (\n                INSERT INTO conversations (subject, sender_id, receiver_id, locked)\n                SELECT $1, $2, receiver_id, $4\n                FROM UNNEST($3::INT[]) AS receiver_id\n                RETURNING id\n            )\n            INSERT INTO conversation_messages (conversation_id, created_by_id, content)\n            SELECT id, $2, $5\n            FROM created_conversations\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Varchar",
+        "Int4",
+        "Int4Array",
+        "Bool",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8160fe257e9a0f2506b2cc0d7a9be7936ce4db1b47d058cbd88e66fa5c6d2f78"
+}

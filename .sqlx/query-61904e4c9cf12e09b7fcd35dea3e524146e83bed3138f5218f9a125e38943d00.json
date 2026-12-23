@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                INSERT INTO gifts (message, sender_id, receiver_id, bonus_points, freeleech_tokens)\n                VALUES ($1, $2, $3, $4, $5)\n                RETURNING id, sent_at, message, sender_id, receiver_id, bonus_points, freeleech_tokens\n            ",
+  "query": "\n                INSERT INTO gifts (message, sender_id, receiver_id, bonus_points, freeleech_tokens)\n                SELECT $1, $2, receiver_id, $4, $5\n                FROM UNNEST($3::INT[]) AS receiver_id\n                RETURNING id, sent_at, message, sender_id, receiver_id, bonus_points, freeleech_tokens\n            ",
   "describe": {
     "columns": [
       {
@@ -85,7 +85,7 @@
       "Left": [
         "Text",
         "Int4",
-        "Int4",
+        "Int4Array",
         "Int8",
         "Int4"
       ]
@@ -100,5 +100,5 @@
       false
     ]
   },
-  "hash": "ef072fb936f4fa899f5f46381bfbb05d16b05106396592b1968dc354d36b4c4b"
+  "hash": "61904e4c9cf12e09b7fcd35dea3e524146e83bed3138f5218f9a125e38943d00"
 }

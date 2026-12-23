@@ -188,7 +188,7 @@
     <SetCustomTitleDialog @saved="customTitleChanged" :userId="user!.id" :currentCustomTitle="user!.custom_title" v-if="setCustomTitleDialogVisible && user" />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user.gift.send_gift', [user?.username])" v-model:visible="sendGiftDialogVisible">
-    <SendGiftDialog :receiverId="user!.id" @sent="sendGiftDialogVisible = false" v-if="sendGiftDialogVisible && user" />
+    <SendGiftDialog :receiver="user!.id" @sent="sendGiftDialogVisible = false" v-if="sendGiftDialogVisible && user" />
   </Dialog>
   <Dialog closeOnEscape modal :header="t('user.disable_two_factor_authentication')" v-model:visible="disableTwoFactorAuthenticationDialogVisible">
     <DeleteDialog

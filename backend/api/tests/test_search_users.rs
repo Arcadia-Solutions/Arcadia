@@ -6,21 +6,28 @@ use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::common::{OrderByDirection, PaginatedResults};
 use arcadia_storage::models::user::{
-    SearchUsersQuery, UserLite, UserPermission, UserPermissionMatchMode, UserSearchOrderBy,
-    UserSearchResult,
+    SearchUsersQuery, UserLite, UserPermission, UserPermissionMatchMode, UserSearchFilter,
+    UserSearchOrderBy, UserSearchResult,
 };
 use common::auth_header;
 use common::create_test_app_and_login;
 use sqlx::PgPool;
 use std::sync::Arc;
 
-fn search_users_query() -> SearchUsersQuery {
-    SearchUsersQuery {
+fn user_search_filter() -> UserSearchFilter {
+    UserSearchFilter {
         username: None,
         registered_after: None,
         registered_before: None,
         permissions: None,
         permissions_match: None,
+        hide_banned: false,
+    }
+}
+
+fn search_users_query() -> SearchUsersQuery {
+    SearchUsersQuery {
+        filter: user_search_filter(),
         order_by: UserSearchOrderBy::Username,
         order_by_direction: OrderByDirection::Asc,
         page: 1,
@@ -156,7 +163,10 @@ async fn test_search_users_without_permission_is_forbidden(pool: PgPool) {
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("alice".to_string()),
+            filter: UserSearchFilter {
+                username: Some("alice".to_string()),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -173,7 +183,10 @@ async fn test_search_users_with_permission_returns_results(pool: PgPool) {
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("alice".to_string()),
+            filter: UserSearchFilter {
+                username: Some("alice".to_string()),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -236,8 +249,11 @@ async fn test_search_users_registration_date_range_filter(pool: PgPool) {
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("alice".to_string()),
-            registered_before: Some("2999-01-01T00:00:00Z".parse().unwrap()),
+            filter: UserSearchFilter {
+                username: Some("alice".to_string()),
+                registered_before: Some("2999-01-01T00:00:00Z".parse().unwrap()),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -249,8 +265,11 @@ async fn test_search_users_registration_date_range_filter(pool: PgPool) {
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("alice".to_string()),
-            registered_after: Some("2999-01-01T00:00:00Z".parse().unwrap()),
+            filter: UserSearchFilter {
+                username: Some("alice".to_string()),
+                registered_after: Some("2999-01-01T00:00:00Z".parse().unwrap()),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -258,6 +277,31 @@ async fn test_search_users_registration_date_range_filter(pool: PgPool) {
         common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
     assert_eq!(response.total_items, 0);
     assert_eq!(response.results.len(), 0);
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_users_for_search"))]
+async fn test_search_users_hides_banned_users(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool, TestUser::SearchUsers).await;
+
+    // grace_hopper is banned
+    for (hide_banned, expected_users) in [(false, 1), (true, 0)] {
+        let req = search_users_request(
+            &user.token,
+            SearchUsersQuery {
+                filter: UserSearchFilter {
+                    username: Some("grace_hopper".to_string()),
+                    hide_banned,
+                    ..user_search_filter()
+                },
+                ..search_users_query()
+            },
+        );
+        let response: PaginatedResults<UserSearchResult> =
+            common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
+        assert_eq!(response.total_items, expected_users);
+        assert_eq!(response.results.len() as i64, expected_users);
+    }
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_users_with_permissions"))]
@@ -269,12 +313,15 @@ async fn test_search_users_filters_by_any_permission(pool: PgPool) {
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("perm_".to_string()),
-            permissions: Some(vec![
-                UserPermission::UploadTorrent,
-                UserPermission::DownloadTorrent,
-            ]),
-            permissions_match: Some(UserPermissionMatchMode::Any),
+            filter: UserSearchFilter {
+                username: Some("perm_".to_string()),
+                permissions: Some(vec![
+                    UserPermission::UploadTorrent,
+                    UserPermission::DownloadTorrent,
+                ]),
+                permissions_match: Some(UserPermissionMatchMode::Any),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -300,12 +347,15 @@ async fn test_search_users_filters_by_all_permissions(pool: PgPool) {
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("perm_".to_string()),
-            permissions: Some(vec![
-                UserPermission::UploadTorrent,
-                UserPermission::DownloadTorrent,
-            ]),
-            permissions_match: Some(UserPermissionMatchMode::All),
+            filter: UserSearchFilter {
+                username: Some("perm_".to_string()),
+                permissions: Some(vec![
+                    UserPermission::UploadTorrent,
+                    UserPermission::DownloadTorrent,
+                ]),
+                permissions_match: Some(UserPermissionMatchMode::All),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -324,7 +374,10 @@ async fn test_search_users_permission_filter_requires_set_and_view_permission(po
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            permissions: Some(vec![UserPermission::UploadTorrent]),
+            filter: UserSearchFilter {
+                permissions: Some(vec![UserPermission::UploadTorrent]),
+                ..user_search_filter()
+            },
             ..search_users_query()
         },
     );
@@ -358,7 +411,10 @@ async fn test_search_users_order_by_class_follows_class_hierarchy(pool: PgPool) 
     let req = search_users_request(
         &user.token,
         SearchUsersQuery {
-            username: Some("_user".to_string()),
+            filter: UserSearchFilter {
+                username: Some("_user".to_string()),
+                ..user_search_filter()
+            },
             order_by: UserSearchOrderBy::Class,
             order_by_direction: OrderByDirection::Desc,
             ..search_users_query()

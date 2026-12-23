@@ -16,7 +16,7 @@ use arcadia_storage::{
         torrent_request_comment::TorrentRequestCommentWithLocation,
         user::{
             HideableUserList, PublicProfile, SearchUsersQuery, UpdateUploadedTorrentsAnonymity,
-            UserSearchOrderBy, UserSearchResult, UserSettingsResponse,
+            UserSearchFilter, UserSearchOrderBy, UserSearchResult, UserSettingsResponse,
         },
     },
 };
@@ -394,11 +394,14 @@ async fn test_paranoia_settings_hide_statistics_in_the_user_search(pool: PgPool)
         .uri("/api/search/users")
         .insert_header(auth_header(&searching_user.token))
         .set_json(SearchUsersQuery {
-            username: Some("user_basic".to_string()),
-            registered_after: None,
-            registered_before: None,
-            permissions: None,
-            permissions_match: None,
+            filter: UserSearchFilter {
+                username: Some("user_basic".to_string()),
+                registered_after: None,
+                registered_before: None,
+                permissions: None,
+                permissions_match: None,
+                hide_banned: false,
+            },
             order_by: UserSearchOrderBy::Username,
             order_by_direction: OrderByDirection::Asc,
             page: 1,

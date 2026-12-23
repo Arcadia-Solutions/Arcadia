@@ -7,7 +7,7 @@ use crate::{
         unauthorized_access::{SearchUnauthorizedAccessQuery, UnauthorizedAccess},
         user::{
             APIKey, APIKeyScope, CreatedAPIKey, Login, Register, User, UserCreatedAPIKey,
-            UserLiteAvatar, UserPermission,
+            UserLiteAvatar, UserPermission, UserSearchFilter,
         },
     },
 };
@@ -356,6 +356,26 @@ impl ConnectionPool {
             .await;
 
             return Err(Error::from(permission.clone()));
+        }
+
+        Ok(())
+    }
+
+    /// Filtering on permissions reveals which permissions a user has, so it is only allowed for
+    /// staff members that may also set and view them.
+    pub async fn require_user_search_filter_permission(
+        &self,
+        user_id: i32,
+        filter: &UserSearchFilter,
+        path: &str,
+    ) -> Result<()> {
+        if filter
+            .permissions
+            .as_ref()
+            .is_some_and(|permissions| !permissions.is_empty())
+        {
+            self.require_permission(user_id, &UserPermission::SetAndViewUserPermissions, path)
+                .await?;
         }
 
         Ok(())

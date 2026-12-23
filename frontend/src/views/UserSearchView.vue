@@ -46,11 +46,34 @@
         </FloatLabel>
       </template>
     </div>
+    <div class="flex align-items-center gap-2 mt-3">
+      <Checkbox v-model="searchForm.hide_banned" binary size="small" inputId="hide-banned" />
+      <label for="hide-banned">{{ t('user.hide_banned') }}</label>
+    </div>
     <div class="actions">
       <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
-      <RouterLink v-if="userStore.permissions.includes('send_mass_pm')" :to="massPmLink">
-        <Button :label="t('user.mass_pm')" size="small" severity="secondary" icon="pi pi-send" />
-      </RouterLink>
+      <div
+        v-if="userStore.permissions.includes('send_mass_pm')"
+        v-tooltip.top="{ disabled: isSearchUpToDate, value: t('user.mass_action_search_first') }"
+        class="flex flex-wrap justify-content-center gap-2"
+      >
+        <Button
+          :label="t('user.mass_pm')"
+          size="small"
+          severity="secondary"
+          icon="pi pi-send"
+          :disabled="massActionsDisabled"
+          @click="router.push(massPmLink)"
+        />
+        <Button
+          :label="t('user.gift.send_mass_gift')"
+          size="small"
+          severity="secondary"
+          icon="pi pi-gift"
+          :disabled="massActionsDisabled"
+          @click="massGiftDialogVisible = true"
+        />
+      </div>
     </div>
   </ContentContainer>
   <PaginatedResults
@@ -195,6 +218,9 @@
       </Column>
     </DataTable>
   </PaginatedResults>
+  <Dialog closeOnEscape modal :header="t('user.gift.send_mass_gift')" v-model:visible="massGiftDialogVisible">
+    <SendGiftDialog v-if="massGiftDialogVisible" :receiver="{ filter: searchFilter, amount: totalResults }" @sent="massGiftDialogVisible = false" />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
@@ -204,10 +230,11 @@ import TimeAgo from '@/components/TimeAgo.vue'
 import { onMounted, ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
-import { Button, FloatLabel, InputText, DataTable, Column, DatePicker, MultiSelect, Select } from 'primevue'
+import { Button, Checkbox, FloatLabel, InputText, DataTable, Column, DatePicker, Dialog, MultiSelect, Select } from 'primevue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
+import SendGiftDialog from '@/components/user/SendGiftDialog.vue'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import {
   searchUsers,
@@ -248,6 +275,7 @@ interface SearchForm {
   registered_before: Date | null
   permissions: UserPermission[]
   permissions_match: UserPermissionMatchMode
+  hide_banned: boolean
   order_by: UserSearchOrderBy
   order_by_direction: OrderByDirection
   page: number
@@ -262,6 +290,7 @@ const searchForm = ref<SearchForm>({
   registered_before: null,
   permissions: [],
   permissions_match: UserPermissionMatchMode.Any,
+  hide_banned: false,
   order_by: UserSearchOrderBy.CreatedAt,
   order_by_direction: OrderByDirection.Asc,
   page: 1,
@@ -271,18 +300,34 @@ const searchForm = ref<SearchForm>({
 const searchResults = ref<UserSearchResult[]>([])
 const totalResults = ref(0)
 const loading = ref(false)
+const massGiftDialogVisible = ref(false)
 const totalPages = computed(() => Math.ceil(totalResults.value / searchForm.value.page_size))
+
+const searchFilter = computed(() => ({
+  username: searchForm.value.username || undefined,
+  registered_after: searchForm.value.registered_after?.toISOString() ?? undefined,
+  registered_before: searchForm.value.registered_before?.toISOString() ?? undefined,
+  permissions: searchForm.value.permissions.length > 0 ? searchForm.value.permissions : undefined,
+  permissions_match: searchForm.value.permissions.length > 0 ? searchForm.value.permissions_match : undefined,
+  hide_banned: searchForm.value.hide_banned,
+}))
+
+// The total of the results only applies to the filter they were searched with, not to the fields edited since.
+const searchedFilter = ref('')
+const isSearchUpToDate = computed(() => searchedFilter.value === JSON.stringify(searchFilter.value))
+const massActionsDisabled = computed(() => !isSearchUpToDate.value || totalResults.value === 0)
+
+const searchFilterRouteQuery = computed(() => ({
+  ...searchFilter.value,
+  hide_banned: searchFilter.value.hide_banned ? 'true' : undefined,
+}))
 
 // Reuses the "new conversation" page in mass mode, passing the current filter along.
 const massPmLink = computed<RouteLocationRaw>(() => ({
   path: '/conversation/new',
   query: {
     mass: 'true',
-    username: searchForm.value.username || undefined,
-    registered_after: searchForm.value.registered_after?.toISOString() ?? undefined,
-    registered_before: searchForm.value.registered_before?.toISOString() ?? undefined,
-    permissions: searchForm.value.permissions.length > 0 ? searchForm.value.permissions : undefined,
-    permissions_match: searchForm.value.permissions.length > 0 ? searchForm.value.permissions_match : undefined,
+    ...searchFilterRouteQuery.value,
   },
 }))
 
@@ -323,11 +368,7 @@ const onPageChange = (pagination: { page: number }) => {
 const updateUrl = () => {
   router.push({
     query: {
-      username: searchForm.value.username || undefined,
-      registered_after: searchForm.value.registered_after?.toISOString() ?? undefined,
-      registered_before: searchForm.value.registered_before?.toISOString() ?? undefined,
-      permissions: searchForm.value.permissions.length > 0 ? searchForm.value.permissions : undefined,
-      permissions_match: searchForm.value.permissions.length > 0 ? searchForm.value.permissions_match : undefined,
+      ...searchFilterRouteQuery.value,
       order_by: searchForm.value.order_by,
       order_by_direction: searchForm.value.order_by_direction,
       page: searchForm.value.page.toString(),
@@ -349,18 +390,15 @@ const fetchSearchResults = () => {
   // Permissions may only be searched on by staff, so a hand-crafted URL cannot grant access to them.
   searchForm.value.permissions = canFilterByPermissions.value ? readPermissionsFromRoute() : []
   searchForm.value.permissions_match = isUserPermissionMatchMode(permissionsMatch) ? permissionsMatch : UserPermissionMatchMode.Any
+  searchForm.value.hide_banned = route.query.hide_banned === 'true'
   searchForm.value.order_by = isUserSearchOrderBy(orderBy) ? orderBy : UserSearchOrderBy.CreatedAt
   searchForm.value.order_by_direction = isOrderByDirection(orderByDirection) ? orderByDirection : OrderByDirection.Desc
 
-  const searchedPermissions = searchForm.value.permissions.length > 0 ? searchForm.value.permissions : undefined
+  const requestedFilter = JSON.stringify(searchFilter.value)
 
   loading.value = true
   searchUsers({
-    username: searchForm.value.username || undefined,
-    registered_after: searchForm.value.registered_after?.toISOString() ?? undefined,
-    registered_before: searchForm.value.registered_before?.toISOString() ?? undefined,
-    permissions: searchedPermissions,
-    permissions_match: searchForm.value.permissions_match,
+    ...searchFilter.value,
     order_by: searchForm.value.order_by,
     order_by_direction: searchForm.value.order_by_direction,
     page: searchForm.value.page,
@@ -369,6 +407,7 @@ const fetchSearchResults = () => {
     .then((response) => {
       searchResults.value = response.results
       totalResults.value = response.total_items
+      searchedFilter.value = requestedFilter
     })
     .finally(() => {
       loading.value = false

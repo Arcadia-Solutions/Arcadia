@@ -1,8 +1,14 @@
 FROM lukemathwalker/cargo-chef:latest-rust-1.100 AS base
 
-FROM base AS planner
-
 WORKDIR /app
+
+# The tag of the image follows the patch releases of rust. Installing the pinned toolchain before
+# anything is compiled makes the dependencies and the binary use the same compiler, a different
+# one would compile every dependency again.
+COPY rust-toolchain ./
+RUN rustup toolchain install --profile minimal
+
+FROM base AS planner
 
 COPY ./backend ./backend
 COPY ./shared ./shared
@@ -17,8 +23,6 @@ RUN cargo chef prepare --recipe-path recipe.json
 
 FROM base AS builder
 
-WORKDIR /app
-
 # Only needed to satisfy the `[patch.crates-io]` entry in the workspace manifest.
 COPY --from=planner /app/backend/api/vendored /app/backend/api/vendored/
 COPY --from=planner /app/recipe.json recipe.json
@@ -30,22 +34,28 @@ ENV RUSTFLAGS="-C target-cpu=${TARGET_CPU}"
 # Set to "false" to build without optimizations, for faster builds.
 ARG PRODUCTION_BUILD=true
 
+# Set to "true" to also store the compiled dependencies in a layer. Layer caches, like the one of
+# the CI, do not include the cache mounts, so the build below fills an empty target from it.
+ARG EXPORT_COOKED_DEPS=false
+
 # Caches the target directory for intermediate build artifacts.
 # `cargo chef cook` downloads, builds, and caches all of the dependencies for future builds.
 # Both cook and build are scoped to `arcadia_tracker`: without `--bin` cargo selects every
 # default workspace member, so this image was also building arcadia-api and the rest of the
 # backend crates.
 RUN --mount=type=cache,id=arcadia-tracker-target,target=/app/target,sharing=locked \
-    --mount=type=cache,id=arcadia-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=arcadia-tracker-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
     if [ "$PRODUCTION_BUILD" = "true" ]; then \
     cargo chef cook --bin arcadia_tracker --release --recipe-path recipe.json; \
     else \
     cargo chef cook --bin arcadia_tracker --recipe-path recipe.json; \
-    fi
+    fi && \
+    mkdir /app/cooked && \
+    if [ "$EXPORT_COOKED_DEPS" = "true" ]; then cp -a /app/target/. /app/cooked/; fi
 
 # Only the Rust sources. A blanket `COPY . .` also pulled in frontend/, docs/ and media/, so
 # editing anything there invalidated the layer below and re-linked the binary for nothing.
-COPY Cargo.toml Cargo.lock rust-toolchain ./
+COPY Cargo.toml Cargo.lock ./
 COPY ./.sqlx ./.sqlx
 COPY ./backend ./backend
 COPY ./shared ./shared
@@ -54,7 +64,8 @@ COPY ./tracker/arcadia_tracker ./tracker/arcadia_tracker
 # The finished binary is placed in /usr/local/bin because it can't be conditionally copied from the runtime stage, so
 # both prod and dev can be copied from the same place.
 RUN --mount=type=cache,id=arcadia-tracker-target,target=/app/target,sharing=locked \
-    --mount=type=cache,id=arcadia-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,id=arcadia-tracker-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+    if [ -z "$(ls -A /app/target)" ]; then cp -a /app/cooked/. /app/target/; fi && \
     if [ "$PRODUCTION_BUILD" = "true" ]; then \
     SQLX_OFFLINE=true cargo build --bin arcadia_tracker --release && mv /app/target/release/arcadia_tracker /usr/local/bin; \
     else \

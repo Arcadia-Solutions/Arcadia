@@ -90,6 +90,7 @@ jobs:
             ${{ github.ref == 'refs/heads/main' && 'backup_cron.cache-to=type=gha,scope=backup_cron,mode=max' || '' }}
             *.args.TARGET_CPU=x86-64-v2
             *.args.PRODUCTION_BUILD=${{ github.event_name != 'pull_request' }}
+            *.args.EXPORT_COOKED_DEPS=${{ github.ref == 'refs/heads/main' }}
 
       # starts the tracker, the backend it waits for and their database, and checks they answer,
       # which catches a runtime image that cannot run the binary (e.g. "GLIBC_2.38 not found")

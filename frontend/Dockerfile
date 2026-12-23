@@ -40,7 +40,8 @@ FROM kiwi-${WITH_KIWI} AS kiwi-assets
 # ── 2d. Elysia Web UI, served under /elysia (the `elysia` build context, empty without the submodule)
 FROM node:${NODE_VERSION}-slim AS build-elysia
 WORKDIR /elysia
-COPY --from=elysia . .
+# The wildcard lets the copy match nothing when the submodule is not checked out.
+COPY --from=elysia frontend* ./
 RUN --mount=type=cache,target=/root/.npm \
     if [ -f package.json ]; then npm ci --no-audit && npm run build -- --base=/elysia/; else mkdir dist; fi
 

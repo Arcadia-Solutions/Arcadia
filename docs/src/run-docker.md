@@ -23,7 +23,15 @@ Also don't forget to use `sudo` if you aren't in the `docker` group!
     cp example.env .env
     ```
 
-    Docker Compose automatically injects inter-container networking and credentials via environment variables from `.env`, so no manual changes to `config.yml` are required for a local test run.
+    Then set `api.jwt_secret` and `tracker.api_key` in `config.yml`, each to its own value generated with:
+
+    ```bash
+    openssl rand -hex 32
+    ```
+
+    They are empty in the example, and the backend and the tracker refuse to start without them.
+
+    Docker Compose automatically injects inter-container networking and database credentials via environment variables from `.env`, so nothing else has to be changed in `config.yml` for a local test run.
 
 2. **Start Services**
 
@@ -47,6 +55,8 @@ Also don't forget to use `sudo` if you aren't in the `docker` group!
     ```bash
     docker compose exec -T db psql -U arcadia -d arcadia < backend/storage/migrations/fixtures/fixtures.sql
     ```
+
+    On Windows, run it from Git Bash: Windows PowerShell does not support `<`.
     
     Credentials of the user with all permissions:
     - **Username**: `picolo`

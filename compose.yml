@@ -96,9 +96,10 @@ services:
       # the repository root, so that the build can read config.yml
       context: ./
       dockerfile: frontend/Dockerfile
-      # Elysia's web UI, served under /elysia. Empty when the `elysia` submodule is not checked out.
+      # Elysia's web UI, served under /elysia. The submodule's root rather than elysia/frontend, which
+      # does not exist when the submodule is not checked out: docker refuses a missing context.
       additional_contexts:
-        elysia: ./elysia/frontend
+        elysia: ./elysia
       secrets:
         - arcadia_config
     ports:

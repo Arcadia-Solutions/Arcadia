@@ -32,7 +32,12 @@
     @changePage="onChangePage"
   >
     <div class="card">
+      <div v-if="!loading && selectedConversations.length > 0" class="flex flex-wrap gap-2 mb-2">
+        <Button :label="t('conversation.delete_selected')" icon="pi pi-trash" severity="danger" size="small" @click="deleteDialogVisible = true" />
+      </div>
       <DataTable
+        v-model:selection="selectedConversations"
+        dataKey="conversation_id"
         :value="loading ? [] : searchResults"
         size="small"
         :rowClass="(conversation) => (isConversationRead(conversation) ? '' : 'bg-unread')"
@@ -45,6 +50,7 @@
         <template #empty>
           <SkeletonList v-if="loading" :count="searchForm.page_size" height="1.5rem" class="gap-2" />
         </template>
+        <Column selectionMode="multiple" headerStyle="width: 3rem" />
         <Column :header="t('conversation.subject')" sortable :sortField="ConversationSearchOrderByColumn.Subject">
           <template #body="slotProps">
             <RouterLink
@@ -111,9 +117,18 @@
       </DataTable>
     </div>
   </PaginatedResults>
+  <Dialog modal :header="t('conversation.delete_conversation', selectedConversations.length)" v-model:visible="deleteDialogVisible">
+    <DeleteDialog
+      :message="t('conversation.confirm_delete', selectedConversations.length)"
+      :action="() => deleteConversations({ conversation_ids: selectedConversations.map((conversation) => conversation.conversation_id) })"
+      :successMessage="t('conversation.deleted_success', selectedConversations.length)"
+      @deleted="onConversationsDeleted"
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -121,20 +136,31 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useNotificationsStore } from '@/stores/notifications'
-import { ConversationSearchOrderByColumn, OrderByDirection, type PaginatedResultsConversationSearchResultResultsInner } from '@/services/api-schema'
+import {
+  ConversationSearchOrderByColumn,
+  OrderByDirection,
+  deleteConversations,
+  type PaginatedResultsConversationSearchResultResultsInner,
+} from '@/services/api-schema'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import UserSearchBar from '@/components/user/UserSearchBar.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import PaginatedResults from '@/components/PaginatedResults.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
-import { Button, Checkbox, InputText } from 'primevue'
+import DeleteDialog from '@/components/DeleteDialog.vue'
+import { Button, Checkbox, Dialog, InputText } from 'primevue'
 import { useConversationSearch } from '@/composables/useConversationSearch'
 
 const { t } = useI18n()
 const notificationsStore = useNotificationsStore()
 
-const { searchForm, filterUsername, searchResults, totalResults, loading, totalPages, updateUrl, onChangePage, onSort, onUserSelected } =
+const { searchForm, filterUsername, searchResults, totalResults, loading, totalPages, updateUrl, onChangePage, onSort, onUserSelected, fetchConversations } =
   useConversationSearch()
+
+const selectedConversations = ref<PaginatedResultsConversationSearchResultResultsInner[]>([])
+const deleteDialogVisible = ref(false)
+
+watch(searchResults, () => (selectedConversations.value = []))
 
 const isConversationRead = (c: PaginatedResultsConversationSearchResultResultsInner) => {
   const userId = useUserStore().id
@@ -144,6 +170,18 @@ const isConversationRead = (c: PaginatedResultsConversationSearchResultResultsIn
       ? c.receiver_last_seen_at != null && new Date(c.receiver_last_seen_at).getTime() > new Date(c.last_message_created_at).getTime()
       : new Date(c.sender_last_seen_at).getTime() > new Date(c.last_message_created_at).getTime())
   )
+}
+
+const onConversationsDeleted = () => {
+  const unreadAmount = selectedConversations.value.filter((conversation) => !isConversationRead(conversation)).length
+  notificationsStore.conversations = Math.max(0, notificationsStore.conversations - unreadAmount)
+  deleteDialogVisible.value = false
+  const lastPageEmptied = selectedConversations.value.length === searchResults.value.length && searchForm.value.page === totalPages.value
+  if (lastPageEmptied && searchForm.value.page > 1) {
+    onChangePage({ page: searchForm.value.page - 1, pageSize: searchForm.value.page_size })
+  } else {
+    fetchConversations()
+  }
 }
 </script>
 

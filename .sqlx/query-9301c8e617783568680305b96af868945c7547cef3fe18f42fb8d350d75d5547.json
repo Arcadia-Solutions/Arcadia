@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    SELECT\n                        locked,\n                        (sender_deleted_at IS NOT NULL OR receiver_deleted_at IS NOT NULL) AS \"deleted_by_other_user!\"\n                    FROM conversations\n                    WHERE id = $1\n                        AND (\n                            (sender_id = $2 AND sender_deleted_at IS NULL)\n                            OR (receiver_id = $2 AND receiver_deleted_at IS NULL)\n                        )\n                    ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "locked",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "conversations",
+            "name": "locked"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "deleted_by_other_user!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "9301c8e617783568680305b96af868945c7547cef3fe18f42fb8d350d75d5547"
+}

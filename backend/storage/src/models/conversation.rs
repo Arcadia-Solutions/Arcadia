@@ -62,6 +62,11 @@ pub struct UserCreatedConversationMessage {
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct DeleteConversationsForm {
+    pub conversation_ids: Vec<i64>,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct ConversationMessageHierarchy {
     pub id: i64,
     #[schema(value_type = String, format = DateTime)]
@@ -83,6 +88,10 @@ pub struct ConversationHierarchy {
     #[schema(value_type = String, format = DateTime)]
     pub receiver_last_seen_at: Option<DateTime<Utc>>,
     pub locked: bool,
+    #[schema(value_type = Option<String>, format = DateTime)]
+    pub sender_deleted_at: Option<DateTime<Utc>>,
+    #[schema(value_type = Option<String>, format = DateTime)]
+    pub receiver_deleted_at: Option<DateTime<Utc>>,
     pub messages: Vec<ConversationMessageHierarchy>,
 }
 

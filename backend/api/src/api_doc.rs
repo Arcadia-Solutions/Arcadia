@@ -322,6 +322,7 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::conversations::create_conversation::exec,
         crate::handlers::conversations::create_mass_conversation::exec,
         crate::handlers::conversations::get_conversation::exec,
+        crate::handlers::conversations::delete_conversations::exec,
         crate::handlers::conversations::create_conversation_message::exec,
         crate::handlers::staff_pms::create_staff_pm::exec,
         crate::handlers::staff_pms::create_staff_pm_message::exec,

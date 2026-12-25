@@ -92,7 +92,11 @@ impl ConnectionPool {
                 INSERT INTO conversation_messages (conversation_id, created_by_id, content)
                 SELECT $1, $2, $3
                 FROM conversations
-                WHERE id = $1 AND NOT locked AND $2 IN (sender_id, receiver_id)
+                WHERE id = $1
+                    AND NOT locked
+                    AND $2 IN (sender_id, receiver_id)
+                    AND sender_deleted_at IS NULL
+                    AND receiver_deleted_at IS NULL
                 RETURNING id, conversation_id, created_at, created_by_id, content
             "#,
             message.conversation_id,
@@ -106,10 +110,20 @@ impl ConnectionPool {
         match result {
             Some(message) => Ok(message),
             None => {
-                // differentiate between not found and locked, a conversation the user is not
-                // part of is reported as not found
-                let is_locked = sqlx::query_scalar!(
-                    r#"SELECT locked FROM conversations WHERE id = $1 AND $2 IN (sender_id, receiver_id)"#,
+                // differentiate between not found, deleted by the other user and locked. a
+                // conversation the user deleted or is not part of is reported as not found
+                let conversation = sqlx::query!(
+                    r#"
+                    SELECT
+                        locked,
+                        (sender_deleted_at IS NOT NULL OR receiver_deleted_at IS NOT NULL) AS "deleted_by_other_user!"
+                    FROM conversations
+                    WHERE id = $1
+                        AND (
+                            (sender_id = $2 AND sender_deleted_at IS NULL)
+                            OR (receiver_id = $2 AND receiver_deleted_at IS NULL)
+                        )
+                    "#,
                     message.conversation_id,
                     current_user_id,
                 )
@@ -117,9 +131,12 @@ impl ConnectionPool {
                 .await
                 .map_err(Error::CouldNotFindConversation)?;
 
-                match is_locked {
-                    Some(true) => Err(Error::ConversationLocked),
-                    Some(false) => Err(Error::CouldNotCreateConversationMessage(
+                match conversation {
+                    Some(conversation) if conversation.deleted_by_other_user => {
+                        Err(Error::ConversationDeletedByOtherUser)
+                    }
+                    Some(conversation) if conversation.locked => Err(Error::ConversationLocked),
+                    Some(_) => Err(Error::CouldNotCreateConversationMessage(
                         sqlx::Error::RowNotFound,
                     )),
                     None => Err(Error::CouldNotFindConversation(sqlx::Error::RowNotFound)),
@@ -179,7 +196,7 @@ impl ConnectionPool {
             JOIN users AS lm_user ON lm.created_by_id = lm_user.id
             JOIN users AS co ON (CASE WHEN c.sender_id = $1 THEN c.receiver_id ELSE c.sender_id END) = co.id
             WHERE
-                ($6 OR c.sender_id = $1 OR c.receiver_id = $1)
+                ($6 OR (c.sender_id = $1 AND c.sender_deleted_at IS NULL) OR (c.receiver_id = $1 AND c.receiver_deleted_at IS NULL))
                 AND ($7::INT IS NULL OR c.sender_id = $7 OR c.receiver_id = $7)
                 AND (
                     $4::TEXT IS NULL
@@ -222,7 +239,7 @@ impl ConnectionPool {
             FROM conversations AS c
             JOIN users AS co ON (CASE WHEN c.sender_id = $1 THEN c.receiver_id ELSE c.sender_id END) = co.id
             WHERE
-                ($4 OR c.sender_id = $1 OR c.receiver_id = $1)
+                ($4 OR (c.sender_id = $1 AND c.sender_deleted_at IS NULL) OR (c.receiver_id = $1 AND c.receiver_deleted_at IS NULL))
                 AND ($5::INT IS NULL OR c.sender_id = $5 OR c.receiver_id = $5)
                 AND (
                     $2::TEXT IS NULL
@@ -272,6 +289,8 @@ impl ConnectionPool {
                     'sender_last_seen_at', c.sender_last_seen_at,
                     'receiver_last_seen_at', c.receiver_last_seen_at,
                     'locked', c.locked,
+                    'sender_deleted_at', c.sender_deleted_at,
+                    'receiver_deleted_at', c.receiver_deleted_at,
                     'sender', json_build_object(
                         'id', s.id,
                         'username', s.username,
@@ -316,7 +335,9 @@ impl ConnectionPool {
             INNER JOIN
                 users u_msg ON m.created_by_id = u_msg.id
             WHERE
-                c.id = $1 AND ($3 OR c.sender_id = $2 OR c.receiver_id = $2) -- prevent users from reading a conversation they're not part of
+                c.id = $1
+                -- prevent users from reading a conversation they're not part of, or that they deleted
+                AND ($3 OR (c.sender_id = $2 AND c.sender_deleted_at IS NULL) OR (c.receiver_id = $2 AND c.receiver_deleted_at IS NULL))
             GROUP BY
                 c.id, c.created_at, c.subject, c.locked,
                 s.id, s.username, s.class_name, s.custom_title, s.banned, s.avatar, s.warned,
@@ -352,6 +373,35 @@ impl ConnectionPool {
         .await?;
 
         Ok(conversation_with_messages.conversation_details)
+    }
+
+    /// Hides the conversations from the user. The other participants still see them, but
+    /// can't send messages in them anymore. Conversations that the user is not part of or
+    /// already deleted are ignored.
+    pub async fn delete_conversations(
+        &self,
+        conversation_ids: &[i64],
+        current_user_id: i32,
+    ) -> Result<()> {
+        sqlx::query!(
+            r#"
+            UPDATE conversations
+            SET
+                sender_deleted_at = CASE WHEN sender_id = $2 THEN NOW() ELSE sender_deleted_at END,
+                receiver_deleted_at = CASE WHEN receiver_id = $2 THEN NOW() ELSE receiver_deleted_at END
+            WHERE id = ANY($1)
+                AND (
+                    (sender_id = $2 AND sender_deleted_at IS NULL)
+                    OR (receiver_id = $2 AND receiver_deleted_at IS NULL)
+                )
+            "#,
+            conversation_ids,
+            current_user_id,
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
     }
 
     /// Sends a message from a sender to multiple recipients, creating a new conversation for each.

@@ -6,9 +6,12 @@ use actix_web::dev::{Service, ServiceResponse};
 use actix_web::http::StatusCode;
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
+use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::conversation::{
-    ConversationHierarchy, UserCreatedConversationMessage,
+    ConversationHierarchy, ConversationSearchResult, DeleteConversationsForm,
+    UserCreatedConversationMessage,
 };
+use arcadia_storage::models::notification::NotificationCounts;
 use chrono::{DateTime, TimeZone, Utc};
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login, login_as};
 use sqlx::PgPool;
@@ -175,4 +178,154 @@ async fn test_conversation_member_reading_conversation_and_read_all_permission_s
         after.receiver_last_seen_at.is_none(),
         "receiver_last_seen_at should remain untouched"
     );
+}
+
+async fn delete_conversations<S>(service: &S, token: &str, conversation_ids: &[i64]) -> StatusCode
+where
+    S: Service<Request, Response = ServiceResponse, Error = Error>,
+{
+    let req = test::TestRequest::delete()
+        .uri("/api/conversations")
+        .insert_header(auth_header(token))
+        .set_json(DeleteConversationsForm {
+            conversation_ids: conversation_ids.to_vec(),
+        })
+        .to_request();
+    test::call_service(service, req).await.status()
+}
+
+async fn get_conversation_status<S>(service: &S, token: &str, conversation_id: i64) -> StatusCode
+where
+    S: Service<Request, Response = ServiceResponse, Error = Error>,
+{
+    let req = test::TestRequest::get()
+        .uri(&format!("/api/conversations?id={conversation_id}"))
+        .insert_header(auth_header(token))
+        .to_request();
+    test::call_service(service, req).await.status()
+}
+
+async fn send_message<S>(service: &S, token: &str, conversation_id: i64) -> ServiceResponse
+where
+    S: Service<Request, Response = ServiceResponse, Error = Error>,
+{
+    let req = test::TestRequest::post()
+        .uri("/api/conversations/messages")
+        .insert_header(auth_header(token))
+        .set_json(UserCreatedConversationMessage {
+            conversation_id,
+            content: "Anyone here?".into(),
+        })
+        .to_request();
+    test::call_service(service, req).await
+}
+
+async fn list_conversation_ids<S>(service: &S, token: &str, all_conversations: bool) -> Vec<i64>
+where
+    S: Service<Request, Response = ServiceResponse, Error = Error>,
+{
+    let req = test::TestRequest::get()
+        .uri(&format!("/api/search/conversations?page=1&page_size=50&search_titles_only=true&order_by_column=created_at&order_by_direction=asc&all_conversations={all_conversations}"))
+        .insert_header(auth_header(token))
+        .to_request();
+    let conversations: PaginatedResults<ConversationSearchResult> =
+        call_and_read_body_json(service, req).await;
+    assert_eq!(
+        conversations.total_items,
+        conversations.results.len() as i64
+    );
+    let mut ids: Vec<i64> = conversations
+        .results
+        .iter()
+        .map(|conversation| conversation.conversation_id)
+        .collect();
+    ids.sort();
+    ids
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
+async fn test_deleting_conversations_hides_them_from_the_deleting_user_only(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, sender) = create_test_app_and_login(pool, TestUser::Standard).await;
+    let receiver = login_as(&service, TestUser::EditArtist).await;
+
+    // locked conversations can be deleted
+    let status = delete_conversations(&service, &sender.token, &[100, 101]).await;
+    assert_eq!(status, StatusCode::OK);
+
+    assert_eq!(
+        get_conversation_status(&service, &sender.token, 101).await,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        list_conversation_ids(&service, &sender.token, false).await,
+        vec![102]
+    );
+    assert_eq!(
+        send_message(&service, &sender.token, 101).await.status(),
+        StatusCode::NOT_FOUND
+    );
+
+    let conversation = read_conversation(&service, &receiver.token, 101).await;
+    assert!(conversation.sender_deleted_at.is_some());
+    assert!(conversation.receiver_deleted_at.is_none());
+    assert_eq!(
+        list_conversation_ids(&service, &receiver.token, false).await,
+        vec![100, 101]
+    );
+
+    let resp = send_message(&service, &receiver.token, 101).await;
+    assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+    let body: serde_json::Value = test::read_body_json(resp).await;
+    assert!(
+        body.to_string()
+            .contains("conversation deleted by the other user")
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
+async fn test_conversation_deleted_by_both_users_stays_visible_to_staff(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, sender) = create_test_app_and_login(pool, TestUser::Standard).await;
+    let receiver = login_as(&service, TestUser::EditArtist).await;
+    let staff = login_as(&service, TestUser::ReadAllConversationsThirdParty).await;
+
+    for token in [&sender.token, &receiver.token] {
+        assert_eq!(
+            delete_conversations(&service, token, &[101]).await,
+            StatusCode::OK
+        );
+        assert_eq!(
+            get_conversation_status(&service, token, 101).await,
+            StatusCode::NOT_FOUND
+        );
+    }
+
+    let conversation = read_conversation(&service, &staff.token, 101).await;
+    assert!(conversation.sender_deleted_at.is_some());
+    assert!(conversation.receiver_deleted_at.is_some());
+    assert_eq!(
+        list_conversation_ids(&service, &staff.token, true).await,
+        vec![100, 101, 102]
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
+async fn test_staff_can_still_read_a_conversation_they_deleted(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, staff) =
+        create_test_app_and_login(pool, TestUser::ReadAllConversationsMember).await;
+
+    assert_eq!(
+        delete_conversations(&service, &staff.token, &[102]).await,
+        StatusCode::OK
+    );
+
+    assert!(
+        list_conversation_ids(&service, &staff.token, false)
+            .await
+            .is_empty()
+    );
+    let conversation = read_conversation(&service, &staff.token, 102).await;
+    assert!(conversation.sender_deleted_at.is_some());
 }

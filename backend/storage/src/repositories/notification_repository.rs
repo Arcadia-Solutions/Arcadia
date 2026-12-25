@@ -1290,7 +1290,7 @@ impl ConnectionPool {
                  ) AS lm ON TRUE
                  -- narrows the conversations to the user's before the latest message lookup,
                  -- which the planner otherwise runs on every conversation
-                 WHERE (c.sender_id = $1 OR c.receiver_id = $1)
+                 WHERE ((c.sender_id = $1 AND c.sender_deleted_at IS NULL) OR (c.receiver_id = $1 AND c.receiver_deleted_at IS NULL))
                    AND lm.created_by_id != $1
                    AND (
                        (c.sender_id = $1 AND c.sender_last_seen_at < lm.created_at)

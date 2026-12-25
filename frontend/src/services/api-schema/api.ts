@@ -695,8 +695,10 @@ export interface ConversationHierarchy {
     'locked': boolean;
     'messages': Array<ConversationMessageHierarchy>;
     'receiver': UserLiteAvatar;
+    'receiver_deleted_at'?: string | null;
     'receiver_last_seen_at': string;
     'sender': UserLiteAvatar;
+    'sender_deleted_at'?: string | null;
     'sender_last_seen_at': string;
     'subject': string;
 }
@@ -923,6 +925,9 @@ export interface DeleteCollageEntriesQuery {
 }
 export interface DeleteCollageQuery {
     'collage_id': number;
+}
+export interface DeleteConversationsForm {
+    'conversation_ids': Array<number>;
 }
 export interface DeleteEditionGroupQuery {
     'edition_group_id': number;
@@ -7168,6 +7173,19 @@ export const createMassConversation = async (massMessageRequest: MassMessageRequ
         ...options
     });
     return response.data.data;
+};
+
+
+
+
+export const deleteConversations = async (deleteConversationsForm: DeleteConversationsForm, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/conversations',
+        method: 'DELETE',
+        data: deleteConversationsForm,
+        ...options
+    });
+    return response.data;
 };
 
 

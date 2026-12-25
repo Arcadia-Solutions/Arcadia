@@ -635,6 +635,9 @@ pub enum Error {
     #[error("conversation is locked")]
     ConversationLocked,
 
+    #[error("conversation deleted by the other user")]
+    ConversationDeletedByOtherUser,
+
     #[error("could not create collage")]
     CouldNotCreateCollage(#[source] sqlx::Error),
 
@@ -1095,6 +1098,7 @@ impl actix_web::ResponseError for Error {
             | Error::ForumSubCategoryNewThreadsRestricted
             | Error::ForumItemWouldBeHiddenFromEditor
             | Error::ConversationLocked
+            | Error::ConversationDeletedByOtherUser
             | Error::StaffPmResolved
             | Error::UserClassLocked
             | Error::ShopItemNotAvailable
@@ -1120,6 +1124,7 @@ impl actix_web::ResponseError for Error {
             | Error::UserApplicationNotFound
             | Error::CouldNotFindTitleGroupComment(_)
             | Error::CouldNotFindTorrentRequestComment(_)
+            | Error::CouldNotFindConversation(sqlx::Error::RowNotFound)
             | Error::CouldNotFindForumThread(_)
             | Error::CouldNotFindForumSubCategory(_)
             | Error::CouldNotFindForumPost(_)

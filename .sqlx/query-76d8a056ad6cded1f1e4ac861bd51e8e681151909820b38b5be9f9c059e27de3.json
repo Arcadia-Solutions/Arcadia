@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE conversations\n            SET\n                sender_deleted_at = CASE WHEN sender_id = $2 THEN NOW() ELSE sender_deleted_at END,\n                receiver_deleted_at = CASE WHEN receiver_id = $2 THEN NOW() ELSE receiver_deleted_at END\n            WHERE id = ANY($1)\n                AND (\n                    (sender_id = $2 AND sender_deleted_at IS NULL)\n                    OR (receiver_id = $2 AND receiver_deleted_at IS NULL)\n                )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76d8a056ad6cded1f1e4ac861bd51e8e681151909820b38b5be9f9c059e27de3"
+}

@@ -11,7 +11,7 @@
         <div class="info-placeholder">&nbsp;</div>
       </div>
     </div>
-    <div class="last-uploads" :class="{ 'with-uploader': showUploader }" v-else-if="titleGroups">
+    <div class="last-uploads" :class="{ 'with-uploader': showUploader }" v-else-if="titleGroups.length > 0">
       <TitleGroupPreviewCoverOnly
         v-for="titleGroup in titleGroups"
         :key="titleGroup.id"
@@ -22,7 +22,7 @@
         class="title-group"
       />
     </div>
-    <div v-else>
+    <div v-else-if="props.type">
       {{ t(`user.no_${props.type}_explanation`) }}
     </div>
   </ContentContainer>

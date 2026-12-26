@@ -21,6 +21,7 @@
         <Checkbox inputId="remember-me" v-model="form.remember_me" binary />
         <label for="remember-me"> {{ t('auth.remember_me') }} </label>
       </div>
+      <RouterLink v-if="passwordResetEnabled" class="form-item" to="/reset-password">{{ t('auth.forgot_password') }}</RouterLink>
     </template>
     <Button class="form-item w-full" type="submit" severity="secondary" :label="t('user.login')" :loading />
   </Form>
@@ -35,7 +36,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
 import { isAxiosError } from 'axios'
-import { login, type Login, type TwoFactorAuthenticationCode } from '@/services/api-schema'
+import { getPasswordResetAvailability, login, type Login, type TwoFactorAuthenticationCode } from '@/services/api-schema'
 import { storeTokens } from '@/services/api/tokenRefresh'
 
 const form = ref<Login>({
@@ -53,7 +54,12 @@ const twoFactorAuthentication = ref<TwoFactorAuthenticationCode>({
 const router = useRouter()
 const route = useRoute()
 const loading = ref(false)
+const passwordResetEnabled = ref(false)
 const { t } = useI18n()
+
+getPasswordResetAvailability().then(({ enabled }) => {
+  passwordResetEnabled.value = enabled
+})
 
 const handleLogin = () => {
   loading.value = true

@@ -153,7 +153,7 @@ The BitTorrent tracker will start listening on port `8081`.
 
 ## Bootstrapping the Administrator
 
-The database schema comes with an `admin` user having all permissions, its password is `arcadia`. Log in with it at `http://localhost:5173/login` and change its password right away from the user settings.
+The database schema comes with an `admin` user having all permissions, its password is `arcadia`. Log in with it at `http://localhost:5173/login` and right away change its password from the user settings and its email, where password reset links are sent, by editing its profile.
 
 ## Upgrading
 

@@ -57,7 +57,7 @@ Also don't forget to use `sudo` if you aren't in the `docker` group!
     - **Username**: `admin`
     - **Password**: `arcadia`
 
-    Log in with it and change its password right away from the user settings, then create your user classes from the site administration.
+    Log in with it and right away change its password from the user settings and its email, where password reset links are sent, by editing its profile. Then create your user classes from the site administration.
 
 4. **Access the Application**
     - Frontend Web UI: `http://localhost:5173`

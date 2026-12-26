@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE users\n                SET avatar = $2, description = $3, email = CASE WHEN $5 THEN $4 ELSE email END\n                WHERE id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Varchar",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "34ac98f277de20f27b10bf5a0ccb8c66530358da879b5bae74883cc8ed2f028d"
+}

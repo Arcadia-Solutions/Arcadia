@@ -2,13 +2,18 @@ use crate::common;
 
 use actix_web::{
     http::StatusCode,
-    test::{TestRequest, call_service},
+    test::{TestRequest, call_service, read_body},
 };
+use arcadia_api::config::{Config, SmtpConfig};
+use arcadia_common::error::Error;
 use arcadia_storage::{
     connection_pool::ConnectionPool,
     models::user::{EditedUser, GeneratedPasswordResetToken, Login, LoginResponse},
 };
-use common::{TestUser, auth_header, create_test_app_and_login, login_as, read_body_json_data};
+use common::{
+    TestUser, auth_header, call_and_read_body_json, create_test_app_and_login,
+    create_test_app_with_config, login_as, read_body_json_data,
+};
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -30,6 +35,49 @@ fn me_request(token: &str) -> actix_http::Request {
     TestRequest::get()
         .insert_header(auth_header(token))
         .uri("/api/users/me")
+        .to_request()
+}
+
+/// Nothing listens on the port of the smtp server, so sending an email fails right away.
+fn config_with_emails_enabled() -> Config {
+    let mut config = Config::load();
+    config.smtp = SmtpConfig {
+        host: Some("127.0.0.1".into()),
+        port: Some(1),
+        username: Some("username".into()),
+        password: Some("password".into()),
+        from_email: Some("noreply@testdomain.com".into()),
+        from_name: Some("Arcadia".into()),
+    };
+    config
+}
+
+async fn grant_edit_user_permission(pool: &PgPool) {
+    sqlx::query(
+        "UPDATE users SET permissions = array_append(permissions, 'edit_user') WHERE id = 153",
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+fn edit_user_request(uri: &str, token: &str, email: &str) -> actix_http::Request {
+    TestRequest::put()
+        .uri(uri)
+        .insert_header(auth_header(token))
+        .set_json(EditedUser {
+            avatar: None,
+            email: email.into(),
+            description: "edited".into(),
+            current_password: Some("test_password".into()),
+        })
+        .to_request()
+}
+
+fn password_reset_request(email: &str) -> actix_http::Request {
+    TestRequest::post()
+        .uri("/api/auth/request-password-reset")
+        .set_json(serde_json::json!({ "email": email }))
         .to_request()
 }
 
@@ -296,4 +344,250 @@ async fn test_changing_email_requires_current_password(pool: PgPool) {
             .to_request();
         assert_eq!(call_service(&service, req).await.status(), expected_status);
     }
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_banned_user"))]
+async fn test_password_reset_request_does_not_reveal_the_accounts(pool: PgPool) {
+    let service = create_test_app_with_config(
+        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
+        config_with_emails_enabled(),
+    )
+    .await;
+
+    let mut token_hashes = Vec::new();
+    for _ in 0..2 {
+        for email in [
+            "test_user@testdomain.com",
+            "test_email@testdomain.com", // banned
+            "unknown@testdomain.com",
+        ] {
+            let resp = call_service(&service, password_reset_request(email)).await;
+            assert_eq!(resp.status(), StatusCode::OK, "{email}");
+            assert!(read_body(resp).await.is_empty(), "{email}");
+        }
+        // the tokens are created in the background
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+
+        let tokens: Vec<(i32, Vec<u8>)> =
+            sqlx::query_as("SELECT user_id, value_hash FROM password_reset_tokens")
+                .fetch_all(&pool)
+                .await
+                .unwrap();
+        let [(100, token_hash)] = tokens.as_slice() else {
+            panic!("only the active user should have a token: {tokens:?}");
+        };
+        token_hashes.push(token_hash.clone());
+    }
+    // the email could not be sent, but the token still prevents another one from being created
+    assert_eq!(token_hashes[0], token_hashes[1]);
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_password_reset_request_requires_emails(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let mut demo_config = config_with_emails_enabled();
+    demo_config.api.demo_mode = true;
+    let mut config_without_smtp = Config::load();
+    config_without_smtp.smtp = SmtpConfig::default();
+
+    for (config, enabled, status) in [
+        (config_with_emails_enabled(), true, StatusCode::OK),
+        (demo_config, false, StatusCode::FORBIDDEN),
+        (
+            config_without_smtp,
+            false,
+            StatusCode::INTERNAL_SERVER_ERROR,
+        ),
+    ] {
+        let service = create_test_app_with_config(Arc::clone(&pool), config).await;
+
+        let req = TestRequest::get()
+            .uri("/api/auth/request-password-reset")
+            .to_request();
+        let availability: serde_json::Value = call_and_read_body_json(&service, req).await;
+        assert_eq!(availability["enabled"], enabled);
+
+        let resp = call_service(&service, password_reset_request("unknown@testdomain.com")).await;
+        assert_eq!(resp.status(), status);
+    }
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_concurrent_password_reset_requests_create_a_single_token(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let request = || pool.create_requested_password_reset_token("test_user@testdomain.com");
+
+    let (first, second) = futures::join!(request(), request());
+
+    assert!(first.unwrap().is_some() != second.unwrap().is_some());
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_password_reset_request_only_replaces_an_expired_token(pool: PgPool) {
+    let connection_pool = ConnectionPool::with_pg_pool(pool.clone());
+    let request =
+        || connection_pool.create_requested_password_reset_token("test_user@testdomain.com");
+    let (staff_token, _) = connection_pool
+        .create_password_reset_token(100)
+        .await
+        .unwrap();
+
+    assert!(request().await.unwrap().is_none());
+    assert_eq!(
+        connection_pool
+            .find_password_reset_token_user(&staff_token)
+            .await
+            .unwrap(),
+        100
+    );
+
+    sqlx::query("UPDATE password_reset_tokens SET expires_at = NOW()")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let token = request().await.unwrap().unwrap();
+    assert_eq!(
+        connection_pool
+            .find_password_reset_token_user(&token)
+            .await
+            .unwrap(),
+        100
+    );
+}
+
+#[sqlx::test]
+async fn test_password_reset_request_ignores_the_built_in_accounts(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+
+    for email in ["none@domain.com", "admin@domain.com"] {
+        let token = pool
+            .create_requested_password_reset_token(email)
+            .await
+            .unwrap();
+        assert!(token.is_none(), "{email}");
+    }
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_changing_the_email_revokes_the_reset_token(pool: PgPool) {
+    grant_edit_user_permission(&pool).await;
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(Arc::clone(&pool), TestUser::Standard).await;
+    let staff = login_as(&service, TestUser::GenerateResetPasswordToken).await;
+
+    for (uri, token, current_email, new_email) in [
+        (
+            "/api/users",
+            &user.token,
+            "test_user@testdomain.com",
+            "changed_by_user@testdomain.com",
+        ),
+        (
+            "/api/users/100/profile",
+            &staff.token,
+            "changed_by_user@testdomain.com",
+            "changed_by_staff@testdomain.com",
+        ),
+    ] {
+        let (reset_token, _) = pool.create_password_reset_token(100).await.unwrap();
+
+        for (email, token_kept) in [(current_email, true), (new_email, false)] {
+            let resp = call_service(&service, edit_user_request(uri, token, email)).await;
+            assert_eq!(resp.status(), StatusCode::OK);
+            assert_eq!(
+                pool.find_password_reset_token_user(&reset_token)
+                    .await
+                    .is_ok(),
+                token_kept,
+                "{uri} {email}"
+            );
+        }
+    }
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_editing_a_profile_keeps_an_email_changed_in_the_meantime(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let mut form = EditedUser {
+        avatar: None,
+        email: "new_email@testdomain.com".into(),
+        description: "edited".into(),
+        current_password: None,
+    };
+    pool.update_user(100, &form, true).await.unwrap();
+
+    // a form that was checked before the email was changed
+    form.email = "test_user@testdomain.com".into();
+    pool.update_user(100, &form, false).await.unwrap();
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.email, "new_email@testdomain.com");
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_staff_changing_an_email_requires_the_reset_permission(pool: PgPool) {
+    sqlx::query("UPDATE users SET permissions = '{edit_user}' WHERE id = 153")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, staff) =
+        create_test_app_and_login(pool, TestUser::GenerateResetPasswordToken).await;
+
+    for (email, status) in [
+        ("test_user@testdomain.com", StatusCode::OK),
+        ("new_email@testdomain.com", StatusCode::FORBIDDEN),
+    ] {
+        let req = edit_user_request("/api/users/100/profile", &staff.token, email);
+        assert_eq!(call_service(&service, req).await.status(), status);
+    }
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_reset_password_with_a_token_replaced_in_the_meantime(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let (replaced_token, _) = pool.create_password_reset_token(100).await.unwrap();
+    let (token, _) = pool.create_password_reset_token(100).await.unwrap();
+
+    assert!(matches!(
+        pool.reset_user_password(100, &replaced_token, "new_hash")
+            .await,
+        Err(Error::InvalidOrExpiredPasswordResetToken)
+    ));
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_ne!(user.password_hash, "new_hash");
+    assert_eq!(
+        pool.find_password_reset_token_user(&token).await.unwrap(),
+        100
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_same_password_reset_link_used_twice_at_the_same_time(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let (token, _) = pool.create_password_reset_token(100).await.unwrap();
+
+    // both requests find the token before any of them consumes it
+    for _ in 0..2 {
+        assert_eq!(
+            pool.find_password_reset_token_user(&token).await.unwrap(),
+            100
+        );
+    }
+    let (first, second) = futures::join!(
+        pool.reset_user_password(100, &token, "first_hash"),
+        pool.reset_user_password(100, &token, "second_hash"),
+    );
+
+    assert_ne!(first.is_ok(), second.is_ok());
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(
+        user.password_hash,
+        if first.is_ok() {
+            "first_hash"
+        } else {
+            "second_hash"
+        }
+    );
 }

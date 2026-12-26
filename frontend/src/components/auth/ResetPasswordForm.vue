@@ -1,24 +1,21 @@
 <template>
   <Form :initialValues="form" :resolver @submit="submit" validateOnSubmit :validateOnValueUpdate="false" validateOnBlur class="form" v-slot="$form">
-    <Message v-if="!token" severity="error" size="small">{{ t('auth.reset_password_token_missing') }}</Message>
-    <template v-else>
-      <Password class="form-item" name="new_password" v-model="form.new_password" :placeholder="t('user.new_password')" toggleMask />
-      <Message v-if="$form.new_password?.invalid" severity="error" size="small" variant="simple">
-        {{ $form.new_password.error?.message }}
-      </Message>
-      <Password
-        class="form-item"
-        name="new_password_verify"
-        v-model="form.new_password_verify"
-        :placeholder="t('user.new_password_verify')"
-        :feedback="false"
-        toggleMask
-      />
-      <Message v-if="$form.new_password_verify?.invalid" severity="error" size="small" variant="simple">
-        {{ $form.new_password_verify.error?.message }}
-      </Message>
-      <Button class="form-item w-full" type="submit" severity="secondary" size="small" :label="t('auth.reset_password')" :loading />
-    </template>
+    <Password class="form-item" name="new_password" v-model="form.new_password" :placeholder="t('user.new_password')" toggleMask />
+    <Message v-if="$form.new_password?.invalid" severity="error" size="small" variant="simple">
+      {{ $form.new_password.error?.message }}
+    </Message>
+    <Password
+      class="form-item"
+      name="new_password_verify"
+      v-model="form.new_password_verify"
+      :placeholder="t('user.new_password_verify')"
+      :feedback="false"
+      toggleMask
+    />
+    <Message v-if="$form.new_password_verify?.invalid" severity="error" size="small" variant="simple">
+      {{ $form.new_password_verify.error?.message }}
+    </Message>
+    <Button class="form-item w-full" type="submit" severity="secondary" size="small" :label="t('auth.reset_password')" :loading />
   </Form>
 </template>
 <script setup lang="ts">

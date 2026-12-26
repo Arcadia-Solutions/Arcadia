@@ -114,6 +114,26 @@ impl EmailService {
         self.send_email(recipient_email, &subject, &body).await
     }
 
+    pub async fn send_password_reset_email(&self, user_email: &str, token: &str) -> Result<()> {
+        let subject = format!("Reset your {} password", self.tracker_name);
+        let body = format!(
+            "Hello,\n\n\
+            A password reset was requested for your {} account. \
+            To choose a new password, please click the link below:\n\
+            {}/reset-password?token={}\n\n\
+            This link can only be used once and expires in 1 hour. \
+            If you did not request it, you can ignore this email.\n\n\
+            Best regards,\n\
+            The {} Team",
+            self.tracker_name,
+            self.frontend_url.trim_end_matches('/'),
+            token,
+            self.tracker_name
+        );
+
+        self.send_email(user_email, &subject, &body).await
+    }
+
     async fn send_email(&self, to_email: &str, subject: &str, body: &str) -> Result<()> {
         let from_mailbox = Mailbox::new(
             Some(self.from_name.clone()),

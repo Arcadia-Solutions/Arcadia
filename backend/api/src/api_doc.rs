@@ -132,6 +132,8 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::users::disable_two_factor_authentication::exec,
         crate::handlers::users::disable_user_two_factor_authentication::exec,
         crate::handlers::users::create_password_reset_token::exec,
+        crate::handlers::auth::get_password_reset_availability::exec,
+        crate::handlers::auth::request_password_reset::exec,
         crate::handlers::auth::reset_password::exec,
         crate::handlers::users::edit_user_permissions::exec,
         crate::handlers::users::get_user_permissions::exec,

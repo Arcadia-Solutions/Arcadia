@@ -3,7 +3,9 @@ use lazy_regex::regex;
 
 use super::Validate;
 use crate::models::{
-    user::{EditedUser, Register, UserChangedPassword, UserResetPassword},
+    user::{
+        EditedUser, Register, UserChangedPassword, UserRequestedPasswordReset, UserResetPassword,
+    },
     user_application::UserCreatedUserApplication,
 };
 
@@ -87,6 +89,12 @@ impl Validate for UserCreatedUserApplication {
 impl Validate for UserChangedPassword {
     fn validate(&self) -> Result<()> {
         validate_new_password(&self.new_password, &self.new_password_verify)
+    }
+}
+
+impl Validate for UserRequestedPasswordReset {
+    fn validate(&self) -> Result<()> {
+        validate_email(&self.email)
     }
 }
 

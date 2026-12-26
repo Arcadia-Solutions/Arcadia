@@ -11,6 +11,7 @@ const PATHS_WITHOUT_AUTHENTICATION: &[&str] = &[
     "/api/auth/refresh-token",
     "/api/auth/apply",
     "/api/auth/irc",
+    "/api/auth/request-password-reset",
     "/api/auth/reset-password",
 ];
 
@@ -146,6 +147,9 @@ const PATH_PREFIXES_FORBIDDEN_FOR_EVERY_SCOPE: &[&str] = &[
 /// `PUT /api/users/{id}/permissions` lets the owner of the key grant themselves any
 /// permission, including the one needed by the password reset token endpoint above.
 ///
+/// `PUT /api/users/{id}/profile` changes the email of the account, where password reset links are
+/// sent.
+///
 /// `PUT /api/users/passkey` invalidates the passkey of every torrent the user is seeding.
 ///
 /// `DELETE /api/users/{id}/two-factor-authentication` removes the second factor protecting
@@ -154,6 +158,7 @@ const ENDPOINTS_FORBIDDEN_FOR_EVERY_SCOPE: &[(Method, &str)] = &[
     (Method::PUT, "/api/users"),
     (Method::POST, "/api/users/{id}/password-reset-token"),
     (Method::PUT, "/api/users/{id}/permissions"),
+    (Method::PUT, "/api/users/{id}/profile"),
     (Method::PUT, "/api/users/passkey"),
     (Method::DELETE, "/api/users/{id}/two-factor-authentication"),
 ];
@@ -359,6 +364,11 @@ mod tests {
         assert!(!is_endpoint_allowed_for_scopes(
             &Method::PUT,
             "/api/users/3/permissions",
+            EVERY_SCOPE
+        ));
+        assert!(!is_endpoint_allowed_for_scopes(
+            &Method::PUT,
+            "/api/users/3/profile",
             EVERY_SCOPE
         ));
         assert!(

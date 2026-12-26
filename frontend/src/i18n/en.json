@@ -125,6 +125,10 @@
     "this_is_a_recovery_code": "This is a recovery code",
     "reset_password": "Reset password",
     "reset_password_token_missing": "This password reset link is invalid, it does not contain any token",
+    "forgot_password": "Forgot your password?",
+    "send_reset_link": "Send reset link",
+    "password_reset_requested": "If the email address matches an active account, you will receive a password reset link valid for 1 hour.",
+    "password_reset_not_received": "Check your spam folder. If nothing arrives, try again in an hour or contact the staff.",
     "password_reset_success": "Your password has been changed, you can now log in"
   },
   "artist": {

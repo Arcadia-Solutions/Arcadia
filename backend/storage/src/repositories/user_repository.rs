@@ -121,20 +121,42 @@ impl ConnectionPool {
         Ok(())
     }
 
-    pub async fn update_user(&self, user_id: i32, edited_user: &EditedUser) -> Result<()> {
-        let _ = sqlx::query!(
+    /// The email is only written when `email_changed`, so that the form of another change can not
+    /// restore an email that was changed in the meantime.
+    pub async fn update_user(
+        &self,
+        user_id: i32,
+        edited_user: &EditedUser,
+        email_changed: bool,
+    ) -> Result<()> {
+        let mut tx = self.pool.begin().await?;
+
+        sqlx::query!(
             r#"
                 UPDATE users
-                SET avatar = $2, description = $3, email = $4
+                SET avatar = $2, description = $3, email = CASE WHEN $5 THEN $4 ELSE email END
                 WHERE id = $1
             "#,
             user_id,
             edited_user.avatar,
             edited_user.description,
-            edited_user.email
+            edited_user.email,
+            email_changed
         )
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
+
+        // a password reset link may have been sent to the previous email
+        if email_changed {
+            sqlx::query!(
+                "DELETE FROM password_reset_tokens WHERE user_id = $1",
+                user_id
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
 
         Ok(())
     }

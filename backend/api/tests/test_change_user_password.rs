@@ -562,3 +562,32 @@ async fn test_reset_password_with_a_token_replaced_in_the_meantime(pool: PgPool)
         100
     );
 }
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_same_password_reset_link_used_twice_at_the_same_time(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let (token, _) = pool.create_password_reset_token(100).await.unwrap();
+
+    // both requests find the token before any of them consumes it
+    for _ in 0..2 {
+        assert_eq!(
+            pool.find_password_reset_token_user(&token).await.unwrap(),
+            100
+        );
+    }
+    let (first, second) = futures::join!(
+        pool.reset_user_password(100, &token, "first_hash"),
+        pool.reset_user_password(100, &token, "second_hash"),
+    );
+
+    assert_ne!(first.is_ok(), second.is_ok());
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(
+        user.password_hash,
+        if first.is_ok() {
+            "first_hash"
+        } else {
+            "second_hash"
+        }
+    );
+}

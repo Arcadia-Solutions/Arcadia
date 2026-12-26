@@ -5563,6 +5563,10 @@ export const UnauthorizedAccessSortByColumn = {
 export type UnauthorizedAccessSortByColumn = typeof UnauthorizedAccessSortByColumn[keyof typeof UnauthorizedAccessSortByColumn];
 
 
+export interface UpdateConversationsReadStatusForm {
+    'conversation_ids': Array<number>;
+    'read': boolean;
+}
 export interface UpdateUploadedTorrentsAnonymity {
     /**
      * `true` marks every torrent uploaded by the user as anonymous, `false` marks them all as not anonymous.
@@ -7199,6 +7203,19 @@ export const getConversation = async (id: number, options?: RawAxiosRequestConfi
         ...options
     });
     return response.data.data;
+};
+
+
+
+
+export const updateConversationsReadStatus = async (updateConversationsReadStatusForm: UpdateConversationsReadStatusForm, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/conversations/read-status',
+        method: 'PUT',
+        data: updateConversationsReadStatusForm,
+        ...options
+    });
+    return response.data;
 };
 
 

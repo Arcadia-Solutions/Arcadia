@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE conversations c\n            SET\n                sender_last_seen_at = CASE WHEN c.sender_id = $2 THEN new_values.last_seen_at ELSE c.sender_last_seen_at END,\n                receiver_last_seen_at = CASE WHEN c.receiver_id = $2 THEN new_values.last_seen_at ELSE c.receiver_last_seen_at END\n            FROM (\n                SELECT\n                    conversation_id,\n                    CASE WHEN $3 THEN NOW() ELSE MAX(created_at) - INTERVAL '1 microsecond' END AS last_seen_at\n                FROM conversation_messages\n                WHERE conversation_id = ANY($1)\n                GROUP BY conversation_id\n            ) AS new_values\n            WHERE c.id = new_values.conversation_id\n                AND (\n                    (c.sender_id = $2 AND c.sender_deleted_at IS NULL)\n                    OR (c.receiver_id = $2 AND c.receiver_deleted_at IS NULL)\n                )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9cf74388c0254ace82e6757fb636fdc31bbb174449e6ac3fc5840d204adfb127"
+}

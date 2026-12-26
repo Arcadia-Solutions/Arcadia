@@ -34,6 +34,26 @@
     <div class="card">
       <div v-if="!loading && selectedConversations.length > 0" class="flex flex-wrap gap-2 mb-2">
         <Button :label="t('conversation.delete_selected')" icon="pi pi-trash" severity="danger" size="small" @click="deleteDialogVisible = true" />
+        <!-- disabled buttons don't receive mouse events, so their tooltips are on a wrapper -->
+        <span v-tooltip.top="selectedUnreadConversations.length === 0 ? t('conversation.mark_as_read_disabled') : t('conversation.mark_as_read_hint')">
+          <Button
+            :label="t('notification.mark_as_read')"
+            icon="pi pi-envelope"
+            size="small"
+            :disabled="updatingReadStatus || selectedUnreadConversations.length === 0"
+            @click="updateReadStatus(selectedUnreadConversations, true)"
+          />
+        </span>
+        <span v-tooltip.top="selectedReadConversations.length === 0 ? t('conversation.mark_as_unread_disabled') : t('conversation.mark_as_unread_hint')">
+          <Button
+            :label="t('conversation.mark_as_unread')"
+            icon="pi pi-envelope"
+            severity="secondary"
+            size="small"
+            :disabled="updatingReadStatus || selectedReadConversations.length === 0"
+            @click="updateReadStatus(selectedReadConversations, false)"
+          />
+        </span>
       </div>
       <DataTable
         v-model:selection="selectedConversations"
@@ -128,7 +148,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import TimeAgo from '@/components/TimeAgo.vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -140,6 +160,7 @@ import {
   ConversationSearchOrderByColumn,
   OrderByDirection,
   deleteConversations,
+  updateConversationsReadStatus,
   type PaginatedResultsConversationSearchResultResultsInner,
 } from '@/services/api-schema'
 import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
@@ -153,17 +174,19 @@ import { useConversationSearch } from '@/composables/useConversationSearch'
 
 const { t } = useI18n()
 const notificationsStore = useNotificationsStore()
+const userStore = useUserStore()
 
 const { searchForm, filterUsername, searchResults, totalResults, loading, totalPages, updateUrl, onChangePage, onSort, onUserSelected, fetchConversations } =
   useConversationSearch()
 
 const selectedConversations = ref<PaginatedResultsConversationSearchResultResultsInner[]>([])
 const deleteDialogVisible = ref(false)
+const updatingReadStatus = ref(false)
 
 watch(searchResults, () => (selectedConversations.value = []))
 
 const isConversationRead = (c: PaginatedResultsConversationSearchResultResultsInner) => {
-  const userId = useUserStore().id
+  const userId = userStore.id
   return (
     c.last_message_created_by_id === userId ||
     (userId === c.receiver_id
@@ -172,8 +195,24 @@ const isConversationRead = (c: PaginatedResultsConversationSearchResultResultsIn
   )
 }
 
+const selectedUnreadConversations = computed(() => selectedConversations.value.filter((conversation) => !isConversationRead(conversation)))
+// conversations where the current user sent the last message always count as read
+const selectedReadConversations = computed(() =>
+  selectedConversations.value.filter((conversation) => isConversationRead(conversation) && conversation.last_message_created_by_id !== userStore.id),
+)
+
+const updateReadStatus = (conversations: PaginatedResultsConversationSearchResultResultsInner[], read: boolean) => {
+  updatingReadStatus.value = true
+  updateConversationsReadStatus({ conversation_ids: conversations.map((conversation) => conversation.conversation_id), read })
+    .then(() => {
+      notificationsStore.conversations = Math.max(0, notificationsStore.conversations + (read ? -conversations.length : conversations.length))
+      fetchConversations()
+    })
+    .finally(() => (updatingReadStatus.value = false))
+}
+
 const onConversationsDeleted = () => {
-  const unreadAmount = selectedConversations.value.filter((conversation) => !isConversationRead(conversation)).length
+  const unreadAmount = selectedUnreadConversations.value.length
   notificationsStore.conversations = Math.max(0, notificationsStore.conversations - unreadAmount)
   deleteDialogVisible.value = false
   const lastPageEmptied = selectedConversations.value.length === searchResults.value.length && searchForm.value.page === totalPages.value

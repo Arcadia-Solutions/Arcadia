@@ -404,6 +404,44 @@ impl ConnectionPool {
         Ok(())
     }
 
+    /// Moves the user's last seen date to now, or to right before the last message to make the
+    /// conversations unread. Conversations that the user is not part of or deleted are ignored.
+    pub async fn update_conversations_read_status(
+        &self,
+        conversation_ids: &[i64],
+        read: bool,
+        current_user_id: i32,
+    ) -> Result<()> {
+        sqlx::query!(
+            r#"
+            UPDATE conversations c
+            SET
+                sender_last_seen_at = CASE WHEN c.sender_id = $2 THEN new_values.last_seen_at ELSE c.sender_last_seen_at END,
+                receiver_last_seen_at = CASE WHEN c.receiver_id = $2 THEN new_values.last_seen_at ELSE c.receiver_last_seen_at END
+            FROM (
+                SELECT
+                    conversation_id,
+                    CASE WHEN $3 THEN NOW() ELSE MAX(created_at) - INTERVAL '1 microsecond' END AS last_seen_at
+                FROM conversation_messages
+                WHERE conversation_id = ANY($1)
+                GROUP BY conversation_id
+            ) AS new_values
+            WHERE c.id = new_values.conversation_id
+                AND (
+                    (c.sender_id = $2 AND c.sender_deleted_at IS NULL)
+                    OR (c.receiver_id = $2 AND c.receiver_deleted_at IS NULL)
+                )
+            "#,
+            conversation_ids,
+            current_user_id,
+            read,
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
     /// Sends a message from a sender to multiple recipients, creating a new conversation for each.
     pub async fn send_batch_messages_tx(
         tx: &mut PgConnection,

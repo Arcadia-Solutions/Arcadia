@@ -67,6 +67,12 @@ pub struct DeleteConversationsForm {
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct UpdateConversationsReadStatusForm {
+    pub conversation_ids: Vec<i64>,
+    pub read: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct ConversationMessageHierarchy {
     pub id: i64,
     #[schema(value_type = String, format = DateTime)]

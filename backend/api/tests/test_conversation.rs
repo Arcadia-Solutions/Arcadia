@@ -9,7 +9,7 @@ use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::conversation::{
     ConversationHierarchy, ConversationSearchResult, DeleteConversationsForm,
-    UserCreatedConversationMessage,
+    UpdateConversationsReadStatusForm, UserCreatedConversationMessage,
 };
 use arcadia_storage::models::notification::NotificationCounts;
 use chrono::{DateTime, TimeZone, Utc};
@@ -328,4 +328,37 @@ async fn test_staff_can_still_read_a_conversation_they_deleted(pool: PgPool) {
     );
     let conversation = read_conversation(&service, &staff.token, 102).await;
     assert!(conversation.sender_deleted_at.is_some());
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_conversation"))]
+async fn test_conversations_can_be_marked_as_read_and_unread(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, receiver) = create_test_app_and_login(pool, TestUser::EditArtist).await;
+    let sender = login_as(&service, TestUser::Standard).await;
+
+    for (read, expected_unread) in [(true, 0), (false, 2)] {
+        let req = test::TestRequest::put()
+            .uri("/api/conversations/read-status")
+            .insert_header(auth_header(&receiver.token))
+            .set_json(UpdateConversationsReadStatusForm {
+                conversation_ids: vec![100, 101],
+                read,
+            })
+            .to_request();
+        assert_eq!(
+            test::call_service(&service, req).await.status(),
+            StatusCode::OK
+        );
+
+        let req = test::TestRequest::get()
+            .uri("/api/notifications/counts")
+            .insert_header(auth_header(&receiver.token))
+            .to_request();
+        let counts: NotificationCounts = call_and_read_body_json(&service, req).await;
+        assert_eq!(counts.conversations, expected_unread);
+    }
+
+    // the read status of the other user is left untouched
+    let conversation = read_conversation(&service, &sender.token, 101).await;
+    assert_eq!(conversation.sender_last_seen_at, fixture_anchor());
 }

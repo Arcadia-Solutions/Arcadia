@@ -99,7 +99,15 @@ import FloatLabel from 'primevue/floatlabel'
 import { useI18n } from 'vue-i18n'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { getTorrentStats, StatsInterval, TorrentStatsGroupBy, type TorrentStatsDataPoint, type TorrentStatsResponse } from '@/services/api-schema'
-import { baseChartOptions, CHART_COLORS, groupedAttributePieChartOptions, textColor, titleGroupsPerReleaseYearChartOptions, Chart } from '@/services/charts'
+import {
+  baseChartOptions,
+  CHART_COLORS,
+  groupedAttributePieChartOptions,
+  textColor,
+  titleGroupsPerReleaseYearChartOptions,
+  zoomableChartOptions,
+  Chart,
+} from '@/services/charts'
 import { bytesToReadable, formatDateToLocalString, formatDateTimeLabel, formatNumber } from '@/services/helpers'
 import { singleContentType } from '@/config'
 
@@ -186,7 +194,7 @@ const overallChartOptions = computed<Highcharts.Options>(() => {
   const deletionsByPeriod = new Map(deletions.map((d) => [d.period, d]))
   return {
     ...baseChartOptions,
-    chart: { ...baseChartOptions.chart, type: 'line' },
+    chart: zoomableChartOptions('line'),
     legend: { enabled: true, itemStyle: { color: textColor() } },
     xAxis: {
       categories: data.map((d) => formatDateTimeLabel(d.period, interval.value)),
@@ -289,7 +297,7 @@ const groupedData = computed(() => {
     ) => {
       const lineOptions: Highcharts.Options = {
         ...baseChartOptions,
-        chart: { ...baseChartOptions.chart, type: 'line' },
+        chart: zoomableChartOptions('line'),
         xAxis: {
           categories: periods.map((p) => formatDateTimeLabel(p, interval.value)),
           labels: { style: { color: textColor() } },

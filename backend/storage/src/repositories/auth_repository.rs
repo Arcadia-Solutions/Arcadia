@@ -678,9 +678,8 @@ impl ConnectionPool {
         Ok((result.rows_affected() == 1).then_some(token))
     }
 
-    /// Revokes the password reset token of the user, if they have one. Called whenever their
-    /// password changes, so that a link that has been used, or that has been superseded by a
-    /// password change, can not be used anymore.
+    /// Revokes the password reset token of the user, if they have one. Called when they change their
+    /// password, so that a link that has been superseded by it can not be used anymore.
     pub async fn revoke_password_reset_token(&self, user_id: i32) -> Result<()> {
         sqlx::query!(
             r#"
@@ -705,6 +704,46 @@ impl ConnectionPool {
         .fetch_optional(&self.pool)
         .await?
         .ok_or(Error::InvalidOrExpiredPasswordResetToken)
+    }
+
+    /// Changes the password of the user and consumes the token they got from
+    /// [`Self::find_password_reset_token_user`], unless it was revoked or replaced since.
+    pub async fn reset_user_password(
+        &self,
+        user_id: i32,
+        token: &str,
+        password_hash: &str,
+    ) -> Result<()> {
+        let mut tx = self.pool.begin().await?;
+
+        // locks the user before the token, like a change of their email does
+        sqlx::query!(
+            r#"
+            UPDATE users SET password_hash = $2 WHERE id = $1
+            "#,
+            user_id,
+            password_hash
+        )
+        .execute(&mut *tx)
+        .await?;
+
+        let result = sqlx::query!(
+            r#"
+            DELETE FROM password_reset_tokens
+            WHERE value_hash = $1 AND user_id = $2 AND expires_at > NOW()
+            "#,
+            &hash_secret(token)[..],
+            user_id
+        )
+        .execute(&mut *tx)
+        .await?;
+        if result.rows_affected() == 0 {
+            return Err(Error::InvalidOrExpiredPasswordResetToken);
+        }
+
+        tx.commit().await?;
+
+        Ok(())
     }
 
     pub async fn set_irc_password(&self, user_id: i32, password: &str) -> Result<()> {

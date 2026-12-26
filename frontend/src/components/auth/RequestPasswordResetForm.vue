@@ -1,5 +1,5 @@
 <template>
-  <Message v-if="!enabled" severity="error" size="small">{{ t('auth.reset_password_token_missing') }}</Message>
+  <Message v-if="!enabled" severity="error" size="small">{{ t('auth.password_reset_unavailable') }}</Message>
   <div v-else-if="requested" class="requested">
     <p>{{ t('auth.password_reset_requested') }}</p>
     <p>{{ t('auth.password_reset_not_received') }}</p>

@@ -5,6 +5,7 @@ use actix_web::{
     test::{TestRequest, call_service, read_body},
 };
 use arcadia_api::config::{Config, SmtpConfig};
+use arcadia_common::error::Error;
 use arcadia_storage::{
     connection_pool::ConnectionPool,
     models::user::{EditedUser, GeneratedPasswordResetToken, Login, LoginResponse},
@@ -540,4 +541,24 @@ async fn test_staff_changing_an_email_requires_the_reset_permission(pool: PgPool
         let req = edit_user_request("/api/users/100/profile", &staff.token, email);
         assert_eq!(call_service(&service, req).await.status(), status);
     }
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_reset_password_with_a_token_replaced_in_the_meantime(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let (replaced_token, _) = pool.create_password_reset_token(100).await.unwrap();
+    let (token, _) = pool.create_password_reset_token(100).await.unwrap();
+
+    assert!(matches!(
+        pool.reset_user_password(100, &replaced_token, "new_hash")
+            .await,
+        Err(Error::InvalidOrExpiredPasswordResetToken)
+    ));
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_ne!(user.password_hash, "new_hash");
+    assert_eq!(
+        pool.find_password_reset_token_user(&token).await.unwrap(),
+        100
+    );
 }

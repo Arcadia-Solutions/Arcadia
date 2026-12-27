@@ -1604,8 +1604,37 @@ impl ConnectionPool {
         )
         .await?;
 
+        // the user is locked by the debit, so a concurrent purchase waits, and is then refused here
+        let new_class = sqlx::query!(
+            r#"
+            UPDATE users
+            SET class_name = user_classes.name,
+                max_snatches_per_day = user_classes.max_snatches_per_day,
+                permissions = ARRAY(
+                    SELECT unnest(users.permissions)
+                    UNION
+                    SELECT unnest(user_classes.new_permissions)
+                )
+            FROM user_classes
+            WHERE users.id = $1
+              AND user_classes.name = $2
+              AND user_classes.previous_user_class = users.class_name
+            RETURNING user_classes.max_snatches_per_day
+            "#,
+            user_id,
+            new_class_name
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| {
+            Error::PromotionNotAvailable("This promotion is no longer available".to_string())
+        })?;
+
         tx.commit().await?;
 
-        self.change_user_class(user_id, new_class_name, true).await
+        self.notify_tracker_of_snatch_limit(&[user_id], new_class.max_snatches_per_day)
+            .await;
+
+        Ok(())
     }
 }

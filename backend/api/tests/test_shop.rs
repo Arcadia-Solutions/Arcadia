@@ -190,6 +190,21 @@ async fn test_buy_promotion_success(pool: PgPool) {
     );
 }
 
+#[sqlx::test(fixtures("with_test_users", "with_test_shop_balance", "with_buyable_promotion"))]
+async fn test_concurrent_promotion_purchases_are_charged_once(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+
+    let (first, second) = futures::join!(
+        pool.purchase_promotion(100, "member", 5000),
+        pool.purchase_promotion(100, "member", 5000)
+    );
+    assert!(first.is_ok() != second.is_ok());
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.bonus_points, 5000);
+    assert_eq!(user.class_name, "member");
+}
+
 #[sqlx::test(fixtures("with_test_users", "with_test_shop_balance"))]
 async fn test_buy_promotion_without_next_class(pool: PgPool) {
     assert_promotion_refused(pool, StatusCode::BAD_REQUEST).await;

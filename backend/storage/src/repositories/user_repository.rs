@@ -1604,7 +1604,8 @@ impl ConnectionPool {
         )
         .await?;
 
-        // the user is locked by the debit, so a concurrent purchase waits, and is then refused here
+        // the user is locked by the debit, so a concurrent purchase waits, and is then refused here,
+        // like a purchase made while the class was being locked or the user warned
         let new_class = sqlx::query!(
             r#"
             UPDATE users
@@ -1619,6 +1620,8 @@ impl ConnectionPool {
             WHERE users.id = $1
               AND user_classes.name = $2
               AND user_classes.previous_user_class = users.class_name
+              AND NOT users.class_locked
+              AND (NOT users.warned OR user_classes.promotion_allowed_while_warned)
             RETURNING user_classes.max_snatches_per_day
             "#,
             user_id,

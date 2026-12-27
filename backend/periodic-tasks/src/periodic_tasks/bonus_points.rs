@@ -3,12 +3,40 @@ use sqlx::PgPool;
 use std::borrow::Borrow;
 use std::sync::Arc;
 
+const MAX_ATTEMPTS: u32 = 3;
+
+/// Tried again after a deadlock, which rolls everything back: nobody would be rewarded for this
+/// interval otherwise.
 pub async fn update_seedtime_and_bonus_points(
     pool: Arc<ConnectionPool>,
     increment_seconds: u64,
     formula_sql: String,
 ) -> Result<u64, sqlx::Error> {
-    let mut transaction = <ConnectionPool as Borrow<PgPool>>::borrow(&pool)
+    let mut attempt = 1;
+    loop {
+        match try_update_seedtime_and_bonus_points(&pool, increment_seconds, &formula_sql).await {
+            Err(error) if attempt < MAX_ATTEMPTS && is_deadlock(&error) => {
+                log::warn!("Retrying the seedtime and bonus points update: {error}");
+                attempt += 1;
+            }
+            result => return result,
+        }
+    }
+}
+
+fn is_deadlock(error: &sqlx::Error) -> bool {
+    error
+        .as_database_error()
+        .and_then(|error| error.code())
+        .is_some_and(|code| code == "40P01")
+}
+
+async fn try_update_seedtime_and_bonus_points(
+    pool: &ConnectionPool,
+    increment_seconds: u64,
+    formula_sql: &str,
+) -> Result<u64, sqlx::Error> {
+    let mut transaction = <ConnectionPool as Borrow<PgPool>>::borrow(pool)
         .begin()
         .await?;
 

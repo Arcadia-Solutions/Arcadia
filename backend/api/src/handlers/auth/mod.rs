@@ -1,5 +1,4 @@
 pub mod create_user_application;
-pub mod get_password_reset_availability;
 pub mod irc_auth;
 pub mod login;
 pub mod logout;
@@ -11,7 +10,7 @@ pub mod reset_password;
 
 use actix_web::{
     HttpRequest,
-    web::{ServiceConfig, get, post, resource},
+    web::{ServiceConfig, post, resource},
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::sqlx::types::ipnetwork::IpNetwork;
@@ -25,9 +24,7 @@ pub fn config(cfg: &mut ServiceConfig) {
     cfg.service(resource("/oauth-authorize").route(post().to(self::oauth_authorize::exec)));
     cfg.service(resource("/irc").route(post().to(self::irc_auth::exec)));
     cfg.service(
-        resource("/request-password-reset")
-            .route(get().to(self::get_password_reset_availability::exec))
-            .route(post().to(self::request_password_reset::exec)),
+        resource("/request-password-reset").route(post().to(self::request_password_reset::exec)),
     );
     cfg.service(resource("/reset-password").route(post().to(self::reset_password::exec)));
 }

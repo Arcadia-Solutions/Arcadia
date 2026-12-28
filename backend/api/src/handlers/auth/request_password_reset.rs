@@ -27,21 +27,30 @@ pub async fn exec(
 
     // in the background, so the response time does not reveal whether the email belongs to a user
     tokio::spawn(async move {
-        let result = match arc
+        let token = match arc
             .pool
             .create_requested_password_reset_token(&form.email)
             .await
         {
-            Ok(Some(token)) => {
-                email_service
-                    .send_password_reset_email(&form.email, &token)
-                    .await
+            Ok(Some(token)) => token,
+            Ok(None) => return,
+            Err(error) => {
+                log::error!("Failed to create a requested password reset token: {error}");
+                return;
             }
-            Ok(None) => Ok(()),
-            Err(error) => Err(error),
         };
-        if let Err(error) = result {
+        if let Err(error) = email_service
+            .send_password_reset_email(&form.email, &token)
+            .await
+        {
             log::error!("Failed to send a requested password reset link: {error}");
+            if let Err(error) = arc
+                .pool
+                .revoke_undelivered_password_reset_token(&token)
+                .await
+            {
+                log::error!("Failed to revoke an undelivered password reset token: {error}");
+            }
         }
     });
 

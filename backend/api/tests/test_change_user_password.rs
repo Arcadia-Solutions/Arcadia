@@ -11,11 +11,12 @@ use arcadia_storage::{
     models::user::{EditedUser, GeneratedPasswordResetToken, Login, LoginResponse},
 };
 use common::{
-    TestUser, auth_header, call_and_read_body_json, create_test_app_and_login,
-    create_test_app_with_config, login_as, read_body_json_data,
+    TestUser, auth_header, create_test_app_and_login, create_test_app_with_config, login_as,
+    read_body_json_data,
 };
 use sqlx::PgPool;
 use std::sync::Arc;
+use tokio::time::{Duration, timeout};
 
 const NEW_PASSWORD: &str = "BrandNewPassword123";
 
@@ -38,7 +39,6 @@ fn me_request(token: &str) -> actix_http::Request {
         .to_request()
 }
 
-/// Nothing listens on the port of the smtp server, so sending an email fails right away.
 fn config_with_emails_enabled() -> Config {
     let mut config = Config::load();
     config.smtp = SmtpConfig {
@@ -349,37 +349,62 @@ async fn test_changing_email_requires_current_password(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users", "with_test_banned_user"))]
 async fn test_password_reset_request_does_not_reveal_the_accounts(pool: PgPool) {
     let service = create_test_app_with_config(
-        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
+        Arc::new(ConnectionPool::with_pg_pool(pool)),
         config_with_emails_enabled(),
     )
     .await;
 
-    let mut token_hashes = Vec::new();
-    for _ in 0..2 {
-        for email in [
-            "test_user@testdomain.com",
-            "test_email@testdomain.com", // banned
-            "unknown@testdomain.com",
-        ] {
-            let resp = call_service(&service, password_reset_request(email)).await;
-            assert_eq!(resp.status(), StatusCode::OK, "{email}");
-            assert!(read_body(resp).await.is_empty(), "{email}");
-        }
-        // the tokens are created in the background
-        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
-
-        let tokens: Vec<(i32, Vec<u8>)> =
-            sqlx::query_as("SELECT user_id, value_hash FROM password_reset_tokens")
-                .fetch_all(&pool)
-                .await
-                .unwrap();
-        let [(100, token_hash)] = tokens.as_slice() else {
-            panic!("only the active user should have a token: {tokens:?}");
-        };
-        token_hashes.push(token_hash.clone());
+    for email in [
+        "test_user@testdomain.com",
+        "test_email@testdomain.com", // banned
+        "unknown@testdomain.com",
+        "TEST_user@testdomain.com", // different case
+    ] {
+        let resp = call_service(&service, password_reset_request(email)).await;
+        assert_eq!(resp.status(), StatusCode::OK, "{email}");
+        assert!(read_body(resp).await.is_empty(), "{email}");
     }
-    // the email could not be sent, but the token still prevents another one from being created
-    assert_eq!(token_hashes[0], token_hashes[1]);
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_failed_password_reset_email_allows_retry(pool: PgPool) {
+    let smtp = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut config = config_with_emails_enabled();
+    config.smtp.port = Some(smtp.local_addr().unwrap().port());
+    let connection_pool = Arc::new(ConnectionPool::with_pg_pool(pool.clone()));
+    let service = create_test_app_with_config(Arc::clone(&connection_pool), config).await;
+    let email = "test_user@testdomain.com";
+    let resp = call_service(&service, password_reset_request(email)).await;
+    assert_eq!(resp.status(), StatusCode::OK);
+
+    // The background job has inserted the token once it connects. Hold the connection
+    // open until we have seen the token, then fail the SMTP handshake.
+    let (socket, _) = timeout(Duration::from_secs(5), smtp.accept())
+        .await
+        .unwrap()
+        .unwrap();
+    let has_token = || {
+        sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS(SELECT 1 FROM password_reset_tokens WHERE user_id = 100)",
+        )
+        .fetch_one(&pool)
+    };
+    assert!(has_token().await.unwrap());
+    drop(socket);
+    timeout(Duration::from_secs(5), async {
+        while has_token().await.unwrap() {
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("the undelivered token should have been revoked");
+    assert!(
+        connection_pool
+            .create_requested_password_reset_token(email)
+            .await
+            .unwrap()
+            .is_some()
+    );
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -390,22 +415,12 @@ async fn test_password_reset_request_requires_emails(pool: PgPool) {
     let mut config_without_smtp = Config::load();
     config_without_smtp.smtp = SmtpConfig::default();
 
-    for (config, enabled, status) in [
-        (config_with_emails_enabled(), true, StatusCode::OK),
-        (demo_config, false, StatusCode::FORBIDDEN),
-        (
-            config_without_smtp,
-            false,
-            StatusCode::INTERNAL_SERVER_ERROR,
-        ),
+    for (config, status) in [
+        (config_with_emails_enabled(), StatusCode::OK),
+        (demo_config, StatusCode::FORBIDDEN),
+        (config_without_smtp, StatusCode::INTERNAL_SERVER_ERROR),
     ] {
         let service = create_test_app_with_config(Arc::clone(&pool), config).await;
-
-        let req = TestRequest::get()
-            .uri("/api/auth/request-password-reset")
-            .to_request();
-        let availability: serde_json::Value = call_and_read_body_json(&service, req).await;
-        assert_eq!(availability["enabled"], enabled);
 
         let resp = call_service(&service, password_reset_request("unknown@testdomain.com")).await;
         assert_eq!(resp.status(), status);
@@ -455,11 +470,38 @@ async fn test_password_reset_request_only_replaces_an_expired_token(pool: PgPool
     );
 }
 
-#[sqlx::test]
-async fn test_password_reset_request_ignores_the_built_in_accounts(pool: PgPool) {
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_failed_password_reset_email_keeps_a_newer_staff_token(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let token = pool
+        .create_requested_password_reset_token("test_user@testdomain.com")
+        .await
+        .unwrap()
+        .unwrap();
+    let (staff_token, _) = pool.create_password_reset_token(100).await.unwrap();
+
+    pool.revoke_undelivered_password_reset_token(&token)
+        .await
+        .unwrap();
+    assert_eq!(
+        pool.find_password_reset_token_user(&staff_token)
+            .await
+            .unwrap(),
+        100
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_banned_user"))]
+async fn test_password_reset_request_ignores_ineligible_addresses(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
 
-    for email in ["none@domain.com", "admin@domain.com"] {
+    for email in [
+        "none@domain.com",
+        "admin@domain.com",
+        "test_email@testdomain.com", // banned
+        "unknown@testdomain.com",
+        "TEST_user@testdomain.com", // different case
+    ] {
         let token = pool
             .create_requested_password_reset_token(email)
             .await

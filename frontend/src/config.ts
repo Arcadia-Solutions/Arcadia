@@ -11,6 +11,8 @@ export interface ArcadiaFrontendConfig {
   site_name: string
   /** When true, unauthenticated users are served public/home/index.html at /. */
   enable_custom_front_page: boolean
+  /** Whether the login page offers password resets by email, resolved at build time. */
+  password_reset_enabled: boolean
   /** Label displayed on the big input of /apply. */
   apply_input_message: string
   /** Message shown once the user sent their application. */

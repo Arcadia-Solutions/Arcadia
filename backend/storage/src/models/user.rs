@@ -332,11 +332,6 @@ pub struct GeneratedPasswordResetToken {
     pub expires_at: DateTime<Utc>,
 }
 
-#[derive(Debug, Serialize, ToSchema)]
-pub struct PasswordResetAvailability {
-    pub enabled: bool,
-}
-
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct UserRequestedPasswordReset {
     pub email: String,

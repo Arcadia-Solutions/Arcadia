@@ -2191,10 +2191,6 @@ export interface GetNotifications200Response {
     'data': Notifications;
     'side_effects': Array<SideEffect>;
 }
-export interface GetPasswordResetAvailability200Response {
-    'data': PasswordResetAvailability;
-    'side_effects': Array<SideEffect>;
-}
 export interface GetPublicArcadiaSettings200Response {
     'data': PublicArcadiaSettings;
     'side_effects': Array<SideEffect>;
@@ -3510,9 +3506,6 @@ export interface PaginatedResultsWikiSearchResultResultsInner {
     'id': number;
     'title': string;
     'updated_at': string;
-}
-export interface PasswordResetAvailability {
-    'enabled': boolean;
 }
 
 export const PeerStatus = {
@@ -6937,17 +6930,6 @@ export const getArtist = async (id: number, options?: RawAxiosRequestConfig): Pr
 
 
 
-
-
-
-export const getPasswordResetAvailability = async (options?: RawAxiosRequestConfig): Promise<GetPasswordResetAvailability200Response['data']> => {
-    const response = await globalAxios.request<GetPasswordResetAvailability200Response>({
-        url: '/api/auth/request-password-reset',
-        method: 'GET',
-        ...options
-    });
-    return response.data.data;
-};
 
 
 export const iRCAuthCallback = async (ircAuthRequest: IrcAuthRequest, options?: RawAxiosRequestConfig): Promise<IRCAuthCallback200Response['data']> => {

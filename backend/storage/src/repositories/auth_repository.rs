@@ -50,6 +50,7 @@ static DUMMY_PASSWORD_HASH: LazyLock<String> = LazyLock::new(|| {
 });
 
 pub static PASSWORD_RESET_TOKEN_DURATION: LazyLock<Duration> = LazyLock::new(|| Duration::days(1));
+pub const REQUESTED_PASSWORD_RESET_TOKEN_HOURS: i32 = 1;
 
 const PASSWORD_RESET_TOKEN_LENGTH: usize = 50;
 
@@ -661,7 +662,7 @@ impl ConnectionPool {
         let result = sqlx::query!(
             r#"
             INSERT INTO password_reset_tokens (value_hash, user_id, expires_at)
-            SELECT $1, id, NOW() + INTERVAL '1 hour'
+            SELECT $1, id, NOW() + make_interval(hours => $3)
             FROM users
             WHERE email = $2 AND NOT banned AND id <> 1 AND email <> 'admin@domain.com'
             FOR KEY SHARE
@@ -670,12 +671,25 @@ impl ConnectionPool {
             WHERE password_reset_tokens.expires_at <= NOW()
             "#,
             &hash_secret(&token)[..],
-            email
+            email,
+            REQUESTED_PASSWORD_RESET_TOKEN_HOURS
         )
         .execute(&self.pool)
         .await?;
 
         Ok((result.rows_affected() == 1).then_some(token))
+    }
+
+    /// A staff member may have replaced this token while the email was being sent.
+    pub async fn revoke_undelivered_password_reset_token(&self, token: &str) -> Result<()> {
+        sqlx::query!(
+            "DELETE FROM password_reset_tokens WHERE value_hash = $1",
+            &hash_secret(token)[..]
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
     }
 
     /// Revokes the password reset token of the user, if they have one. Called when they change their

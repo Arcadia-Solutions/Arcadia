@@ -26,6 +26,17 @@ if (!Array.isArray(contentTypes) || contentTypes.length === 0 || new Set(content
   throw new Error(`'content_types' in ${configurationPath} must be a non-empty list without duplicates`)
 }
 
+// Mirror Config::emails_enabled. A separate frontend build may not see the API's environment.
+const resetOverride = configuration.frontend.password_reset_enabled
+if (resetOverride !== undefined && typeof resetOverride !== 'boolean') {
+  throw new Error(`'frontend.password_reset_enabled' in ${configurationPath} must be a boolean`)
+}
+const demoMode = process.env.ARCADIA_API__DEMO_MODE?.trim().toLowerCase() ?? String(configuration.api?.demo_mode ?? false)
+const smtpConfigured = ['host', 'port', 'username', 'password', 'from_email', 'from_name'].every(
+  (key) => (process.env[`ARCADIA_SMTP__${key.toUpperCase()}`] ?? configuration.smtp?.[key]) != null,
+)
+const passwordResetEnabled = demoMode !== 'true' && (resetOverride ?? smtpConfigured)
+
 const referrerAllowedDomains: string[] = configuration.frontend.referrer_allowed_domains ?? []
 // The websites whose ratings are displayed: TMDB, collected by arcadia itself when its API key is set, and the ones
 // the scraper plugins accept links from. Only the websites whose ratings are collected have a `rating_scale`.
@@ -222,7 +233,7 @@ export default defineConfig({
     },
   },
   define: {
-    __ARCADIA_CONFIG__: JSON.stringify(configuration.frontend),
+    __ARCADIA_CONFIG__: JSON.stringify({ ...configuration.frontend, password_reset_enabled: passwordResetEnabled }),
     __PUBLIC_RATING_WEBSITES__: JSON.stringify(publicRatingWebsites),
     __CONTENT_TYPES__: JSON.stringify(contentTypes),
   },

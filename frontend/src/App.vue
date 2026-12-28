@@ -1,6 +1,10 @@
 <template>
   <PageProgressBar />
-  <div id="app-container" v-if="isAppReady">
+  <div v-if="appLoadingFailed" class="app-loading-failed">
+    <p>{{ t('general.site_loading_failed') }}</p>
+    <Button :label="t('general.retry')" icon="pi pi-refresh" size="small" @click="getAppReady(true)" />
+  </div>
+  <div id="app-container" v-else-if="isAppReady">
     <Toast position="top-right" group="tr" :pt="toastPt" @mouse-enter="stopToastTimer" @mouse-leave="startToastTimer" />
     <div class="navbars-container" v-if="isRouteProtected(route.path) && !route.meta.hideNavigation">
       <TopBar />
@@ -24,9 +28,10 @@ import MenuBar from './components/MenuBar.vue'
 import TopBar from './components/TopBar.vue'
 import SearchBars from './components/SearchBars.vue'
 import NotificationToasts from './components/NotificationToasts.vue'
-import { ConfirmDialog, Toast, type ToastPassThroughOptions } from 'primevue'
+import { Button, ConfirmDialog, Toast, type ToastPassThroughOptions } from 'primevue'
 import { useUserStore } from './stores/user'
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, type RouteLocationNormalizedLoadedGeneric } from 'vue-router'
 import FooterBar from './components/FooterBar.vue'
 import PageProgressBar from './components/PageProgressBar.vue'
@@ -39,7 +44,10 @@ import { startToastTimer, stopToastTimer } from './main'
 // enable dark mode by default
 document.documentElement.classList.add('dark-theme')
 
+const { t } = useI18n()
+
 const isAppReady = ref(false)
+const appLoadingFailed = ref(false)
 
 // Feeds each timed toast's duration to its progress bar. `instance` is the
 // ToastMessage.
@@ -116,6 +124,7 @@ const loadUnauthenticatedAssets = () => {
 router.afterEach((to) => {
   if (!isRouteProtected(to.path)) {
     loadUnauthenticatedAssets()
+    appLoadingFailed.value = false
     isAppReady.value = true
   }
 })
@@ -158,18 +167,16 @@ const getAppReady = async (forceGetUser: boolean = false) => {
           }
 
           return setLoggedInCookie(true).then(() => {
+            appLoadingFailed.value = false
             isAppReady.value = true
             startNotificationPolling()
           })
         })
-        .catch(() =>
-          // token is invalid, redirect to login
-          setLoggedInCookie(false).then(() => {
-            localStorage.removeItem('arcadia_token')
-            localStorage.removeItem('arcadia_user')
-            router.push(loginLocation())
-          }),
-        )
+        .catch(() => {
+          // the api client signs the user out itself when the token is invalid: the token is kept
+          // here, as the server can also be unreachable or failing
+          appLoadingFailed.value = true
+        })
     } else {
       // no token is present
       // the web server serves the custom front page at / once the cookie is gone. If it was already gone
@@ -221,6 +228,10 @@ router.isReady().then(() => {
   to {
     transform: scaleX(0);
   }
+}
+.app-loading-failed {
+  padding: 2rem;
+  text-align: center;
 }
 .navbars-container {
   width: 100%;

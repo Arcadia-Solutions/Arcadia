@@ -2223,8 +2223,12 @@ export interface GetTitleGroupCommentsSubscriptions200Response {
     'data': PaginatedResultsTitleGroupSubscription;
     'side_effects': Array<SideEffect>;
 }
-export interface GetTopTorrent200Response {
-    'data': PaginatedResultsTorrentHierarchyLite;
+export interface GetTopArtists200Response {
+    'data': Array<TopArtist>;
+    'side_effects': Array<SideEffect>;
+}
+export interface GetTopTitleGroups200Response {
+    'data': Array<TopTitleGroup>;
     'side_effects': Array<SideEffect>;
 }
 export interface GetTorrentActivities200Response {
@@ -3341,46 +3345,6 @@ export interface PaginatedResultsTorrentActivityAndUserResultsInner {
     'uploaded': number;
     'user': UserLite;
 }
-export interface PaginatedResultsTorrentHierarchyLite {
-    'page': number;
-    'page_size': number;
-    'results': Array<PaginatedResultsTorrentHierarchyLiteResultsInner>;
-    'total_items': number;
-}
-export interface PaginatedResultsTorrentHierarchyLiteResultsInner {
-    'bonus_points_snatch_cost': number;
-    'container': string;
-    'created_at': string;
-    'created_by'?: UserLite | null;
-    'download_factor': number;
-    'edition_group_id': number;
-    'extra_text'?: string | null;
-    'extras': Array<Extras>;
-    'features': Array<Features>;
-    'grabbed': number;
-    'id': number;
-    'leechers': number;
-    'log_checksum'?: LogChecksum | null;
-    'log_score'?: number | null;
-    'media': TorrentMedia;
-    'peer_status'?: PeerStatus | null;
-    'release_group'?: string | null;
-    'release_name'?: string | null;
-    'reports': Array<TorrentReport>;
-    'seeders': number;
-    'size': number;
-    'staff_checked': boolean;
-    'times_completed': number;
-    'trumpable'?: string | null;
-    'upload_factor': number;
-    'upload_method': string;
-    /**
-     * `created_by` is only filled for the uploader themselves and for the users allowed to see the information hidden by the paranoia settings, this tells them the upload is anonymous.
-     */
-    'uploaded_as_anonymous': boolean;
-}
-
-
 export interface PaginatedResultsTorrentRequestCommentWithLocation {
     'page': number;
     'page_size': number;
@@ -4452,6 +4416,15 @@ export const SubscriptionOrderByColumn = {
 export type SubscriptionOrderByColumn = typeof SubscriptionOrderByColumn[keyof typeof SubscriptionOrderByColumn];
 
 
+
+export const TagMatchMode = {
+    All: 'all',
+    Any: 'any'
+} as const;
+
+export type TagMatchMode = typeof TagMatchMode[keyof typeof TagMatchMode];
+
+
 export interface TitleGroup {
     'category'?: TitleGroupCategory | null;
     'content_type': ContentType;
@@ -4817,6 +4790,40 @@ export interface TitleGroupsPerReleaseYearDataPoint {
      * null when the title group has no release date
      */
     'year'?: number | null;
+}
+export interface TopArtist {
+    'id': number;
+    'name': string;
+    'picture'?: string | null;
+    /**
+     * in the period of the top
+     */
+    'snatches': number;
+}
+/**
+ * The periods end now, `last_day` is the last 24 hours
+ */
+
+export const TopPeriod = {
+    LastDay: 'last_day',
+    LastWeek: 'last_week',
+    LastMonth: 'last_month',
+    LastYear: 'last_year',
+    AllTime: 'all_time'
+} as const;
+
+export type TopPeriod = typeof TopPeriod[keyof typeof TopPeriod];
+
+
+export interface TopTitleGroup {
+    /**
+     * in the period of the top
+     */
+    'snatches': number;
+    /**
+     * without its edition groups
+     */
+    'title_group': TitleGroupHierarchyLite;
 }
 export interface Torrent {
     'bonus_points_snatch_cost': number;
@@ -6925,6 +6932,45 @@ export const getArtist = async (id: number, options?: RawAxiosRequestConfig): Pr
     return response.data.data;
 };
 
+
+
+export interface GetTopArtistsRequest {
+    'period': TopPeriod;
+    'tag_match_mode': TagMatchMode;
+    'tags'?: Array<string> | null;
+}
+
+
+
+export const getTopArtists = async (request: GetTopArtistsRequest, options?: RawAxiosRequestConfig): Promise<GetTopArtists200Response['data']> => {
+    const response = await globalAxios.request<GetTopArtists200Response>({
+        url: `/api/artists/top`,
+        method: 'GET',
+        params: { 'period': request['period'], 'tags': request['tags'], 'tag_match_mode': request['tag_match_mode'] },
+        ...options
+    });
+    return response.data.data;
+};
+
+
+export interface GetTopArtistsOfCustomPeriodRequest {
+    'from': string;
+    'to': string;
+    'tag_match_mode': TagMatchMode;
+    'tags'?: Array<string> | null;
+}
+
+
+
+export const getTopArtistsOfCustomPeriod = async (request: GetTopArtistsOfCustomPeriodRequest, options?: RawAxiosRequestConfig): Promise<GetTopArtists200Response['data']> => {
+    const response = await globalAxios.request<GetTopArtists200Response>({
+        url: `/api/artists/top/custom-period`,
+        method: 'GET',
+        params: { 'from': request['from'], 'to': request['to'], 'tags': request['tags'], 'tag_match_mode': request['tag_match_mode'] },
+        ...options
+    });
+    return response.data.data;
+};
 
 
 
@@ -9743,18 +9789,39 @@ export const editTorrentFactors = async (editTorrentUpDownFactors: EditTorrentUp
 
 
 
-export interface GetTopTorrentRequest {
-    'period': string;
-    'amount': number;
+export interface GetTopTitleGroupsRequest {
+    'period': TopPeriod;
+    'tag_match_mode': TagMatchMode;
+    'tags'?: Array<string> | null;
 }
 
 
 
-export const getTopTorrent = async (request: GetTopTorrentRequest, options?: RawAxiosRequestConfig): Promise<GetTopTorrent200Response['data']> => {
-    const response = await globalAxios.request<GetTopTorrent200Response>({
+export const getTopTitleGroups = async (request: GetTopTitleGroupsRequest, options?: RawAxiosRequestConfig): Promise<GetTopTitleGroups200Response['data']> => {
+    const response = await globalAxios.request<GetTopTitleGroups200Response>({
         url: `/api/torrents/top`,
         method: 'GET',
-        params: { 'period': request['period'], 'amount': request['amount'] },
+        params: { 'period': request['period'], 'tags': request['tags'], 'tag_match_mode': request['tag_match_mode'] },
+        ...options
+    });
+    return response.data.data;
+};
+
+
+export interface GetTopTitleGroupsOfCustomPeriodRequest {
+    'from': string;
+    'to': string;
+    'tag_match_mode': TagMatchMode;
+    'tags'?: Array<string> | null;
+}
+
+
+
+export const getTopTitleGroupsOfCustomPeriod = async (request: GetTopTitleGroupsOfCustomPeriodRequest, options?: RawAxiosRequestConfig): Promise<GetTopTitleGroups200Response['data']> => {
+    const response = await globalAxios.request<GetTopTitleGroups200Response>({
+        url: `/api/torrents/top/custom-period`,
+        method: 'GET',
+        params: { 'from': request['from'], 'to': request['to'], 'tags': request['tags'], 'tag_match_mode': request['tag_match_mode'] },
         ...options
     });
     return response.data.data;

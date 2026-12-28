@@ -6,7 +6,8 @@ pub mod download_dottorrent_file;
 pub mod download_torrents_archive;
 pub mod edit_torrent;
 pub mod edit_torrent_up_down_factors;
-pub mod get_top_torrents;
+pub mod get_top_title_groups;
+pub mod get_top_title_groups_of_custom_period;
 pub mod get_torrent_activities;
 pub mod get_torrent_peers;
 pub mod get_torrent_title_group;
@@ -27,7 +28,11 @@ pub fn config(cfg: &mut ServiceConfig) {
     );
     cfg.service(resource("/{id}/reseed-request").route(post().to(self::request_reseed::exec)));
     cfg.service(resource("/upload-info").route(get().to(self::get_upload_information::exec)));
-    cfg.service(resource("/top").route(get().to(self::get_top_torrents::exec)));
+    cfg.service(resource("/top").route(get().to(self::get_top_title_groups::exec)));
+    cfg.service(
+        resource("/top/custom-period")
+            .route(get().to(self::get_top_title_groups_of_custom_period::exec)),
+    );
     cfg.service(resource("/peers").route(get().to(self::get_torrent_peers::exec)));
     cfg.service(resource("/activities").route(get().to(self::get_torrent_activities::exec)));
     cfg.service(resource("/title-group-id").route(get().to(self::get_torrent_title_group::exec)));

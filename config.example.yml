@@ -64,6 +64,10 @@ api:
   max_page_size: 100
   # Biggest torrent accepted on upload, in bytes (1 TiB here).
   max_torrent_size_bytes: 1099511627776
+  # Seconds the top titles and artists of the last day/week/month/year and of all time are cached. The first
+  # visit after that computes them again. The ones filtered by tags or of a custom period are
+  # never cached.
+  top_cache_seconds: 3600
   # Demo mode: the database is reset to the fixtures on startup and every day at midnight UTC, emails are not
   # sent, some destructive actions can not be done and the tracker exits right after starting.
   # The fixtures are only embedded in the API when this is enabled at build time: the API must
@@ -469,5 +473,13 @@ backup:
 #       requests: 20
 #       per_seconds: 300
 #     - path_prefix: /api/search
+#       requests: 60
+#       per_seconds: 60
+#     # the tops filtered by tags or of a custom period are computed at each request. The page
+#     # sends one request per period, so 5 each time the tags are changed
+#     - path_prefix: /api/torrents/top
+#       requests: 60
+#       per_seconds: 60
+#     - path_prefix: /api/artists/top
 #       requests: 60
 #       per_seconds: 60

@@ -1,4 +1,4 @@
-use crate::Arcadia;
+use crate::{Arcadia, services::cache_service::CachedSection};
 use arcadia_common::error::Result;
 use arcadia_storage::models::{
     common::OrderByDirection,
@@ -11,61 +11,11 @@ use arcadia_storage::models::{
         TitleGroupRatingWithTitleGroup,
     },
 };
-use parking_lot::Mutex;
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use std::{sync::Arc, time::Duration};
 
 // the stats count the rows of most tables, they don't need to be exact
 const HOME_CACHE_DURATION: Duration = Duration::from_secs(300);
 const HOME_LIST_SIZE: u32 = 5;
-
-struct CachedSectionState<T> {
-    /// replaced by an invalidation, so that a rebuild that read the database before it does not
-    /// bring back outdated data
-    generation: u64,
-    value: Option<(Arc<T>, Instant)>,
-}
-
-pub struct CachedSection<T>(Mutex<CachedSectionState<T>>);
-
-impl<T> Default for CachedSection<T> {
-    fn default() -> Self {
-        Self(Mutex::new(CachedSectionState {
-            generation: 0,
-            value: None,
-        }))
-    }
-}
-
-impl<T> CachedSection<T> {
-    async fn find_or_rebuild(&self, query: impl Future<Output = Result<T>>) -> Result<Arc<T>> {
-        let generation = {
-            let state = self.0.lock();
-            if let Some((value, cached_at)) = &state.value
-                && cached_at.elapsed() < HOME_CACHE_DURATION
-            {
-                return Ok(Arc::clone(value));
-            }
-            state.generation
-        };
-
-        let value = Arc::new(query.await?);
-        let mut state = self.0.lock();
-        if state.generation == generation {
-            state.value = Some((Arc::clone(&value), Instant::now()));
-        }
-        Ok(value)
-    }
-
-    /// Called after a change to something listed in the section, the next visit rebuilds it
-    pub fn invalidate(&self) {
-        let mut state = self.0.lock();
-        state.generation += 1;
-        state.value = None;
-    }
-}
 
 /// The parts of the home page that are the same for every user, cached separately so that a
 /// change only rebuilds the part listing it
@@ -117,23 +67,30 @@ pub async fn find_home_cache(arc: &Arcadia) -> Result<HomeCache> {
         latest_title_group_ratings,
         site_highlights,
     ) = tokio::try_join!(
-        cache.stats.find_or_rebuild(arc.pool.find_home_stats()),
         cache
-            .latest_uploads
-            .find_or_rebuild(arc.pool.find_latest_uploads(HOME_LIST_SIZE.into())),
+            .stats
+            .find_or_rebuild(HOME_CACHE_DURATION, arc.pool.find_home_stats()),
+        cache.latest_uploads.find_or_rebuild(
+            HOME_CACHE_DURATION,
+            arc.pool.find_latest_uploads(HOME_LIST_SIZE.into())
+        ),
+        cache.latest_title_group_comments.find_or_rebuild(
+            HOME_CACHE_DURATION,
+            arc.pool.find_latest_title_group_comments(HOME_LIST_SIZE)
+        ),
         cache
-            .latest_title_group_comments
-            .find_or_rebuild(arc.pool.find_latest_title_group_comments(HOME_LIST_SIZE)),
-        cache.latest_title_group_ratings.find_or_rebuild(async {
-            Ok(arc
-                .pool
-                .search_title_group_ratings_site_wide(&latest_ratings_form)
-                .await?
-                .results)
-        }),
-        cache
-            .site_highlights
-            .find_or_rebuild(arc.pool.find_enabled_site_highlights_for_home()),
+            .latest_title_group_ratings
+            .find_or_rebuild(HOME_CACHE_DURATION, async {
+                Ok(arc
+                    .pool
+                    .search_title_group_ratings_site_wide(&latest_ratings_form)
+                    .await?
+                    .results)
+            }),
+        cache.site_highlights.find_or_rebuild(
+            HOME_CACHE_DURATION,
+            arc.pool.find_enabled_site_highlights_for_home()
+        ),
     )?;
     Ok(HomeCache {
         stats,

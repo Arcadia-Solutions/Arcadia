@@ -16,6 +16,7 @@ use crate::{
         image_host_service::{ImageHost, configured_image_host},
         image_service::validate_image_url,
         oauth::{AuthorizationCode, ExpiringTokens},
+        top_service::TopCache,
     },
 };
 
@@ -41,6 +42,8 @@ pub struct Arcadia {
     pub pool: Arc<ConnectionPool>,
     pub auth: Auth,
     pub home_page_cache: HomePageCache,
+    pub top_title_groups_cache: TopCache<i32>,
+    pub top_artists_cache: TopCache<i64>,
     pub oauth_authorization_codes: ExpiringTokens<AuthorizationCode>,
     /// user id the access token was issued to
     pub oauth_access_tokens: ExpiringTokens<i32>,
@@ -123,6 +126,8 @@ impl Arcadia {
         Ok(Self {
             auth: Auth::new(Arc::clone(&pool), token_invalidations),
             home_page_cache: HomePageCache::default(),
+            top_title_groups_cache: TopCache::default(),
+            top_artists_cache: TopCache::default(),
             oauth_authorization_codes: ExpiringTokens::default(),
             oauth_access_tokens: ExpiringTokens::default(),
             pool,

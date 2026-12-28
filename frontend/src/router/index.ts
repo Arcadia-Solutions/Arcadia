@@ -92,6 +92,16 @@ const router = createRouter({
       component: () => import('../views/TorrentSearchView.vue'),
     },
     {
+      path: '/top',
+      name: 'Top',
+      component: () => import('../views/top/TopView.vue'),
+    },
+    {
+      path: '/top/history',
+      name: 'Top history',
+      component: () => import('../views/top/TopHistoryView.vue'),
+    },
+    {
       path: '/torrent/:id',
       name: 'Torrent',
       component: () => import('../views/TorrentIdRedirectToTitleGroupView.vue'),

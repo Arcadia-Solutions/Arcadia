@@ -110,3 +110,23 @@ async fn test_deleting_title_group_decrements_artist_counters(pool: PgPool) {
     assert_eq!(artist_after.edition_groups_amount, 0);
     assert_eq!(artist_after.torrents_amount, 0);
 }
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_torrent_request",
+    "with_test_torrent_request_vote"
+))]
+async fn test_cannot_delete_title_group_with_unfilled_torrent_requests(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::DeleteTitleGroup).await;
+
+    let req = test::TestRequest::delete()
+        .uri("/api/title-groups?title_group_id=1")
+        .insert_header(auth_header(&user.token))
+        .to_request();
+
+    let resp = test::call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    assert!(pool.find_title_group(1).await.is_ok());
+}

@@ -1440,8 +1440,19 @@ impl ConnectionPool {
         Ok(())
     }
 
-    /// user counters are not decremented
+    /// Refused while the title group has undeleted torrents, or unfilled torrent requests, as their
+    /// bounties would be lost
     pub async fn delete_title_group(&self, title_group_id: i32) -> Result<()> {
+        let mut tx = self.pool.begin().await?;
+
+        // Blocks new torrent requests until the title group is deleted
+        sqlx::query!(
+            "SELECT id FROM title_groups WHERE id = $1 FOR UPDATE",
+            title_group_id
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+
         // Check if there are any undeleted torrents linked to this title group
         let has_undeleted_torrents: bool = sqlx::query_scalar!(
             r#"
@@ -1454,14 +1465,29 @@ impl ConnectionPool {
             "#,
             title_group_id
         )
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
 
         if has_undeleted_torrents {
             return Err(Error::TitleGroupHasUndeletedTorrents);
         }
 
-        let mut tx = self.pool.begin().await?;
+        let has_unfilled_torrent_requests = sqlx::query_scalar!(
+            r#"
+            SELECT EXISTS(
+                SELECT 1 FROM torrent_requests
+                WHERE title_group_id = $1 AND filled_at IS NULL
+            ) AS "exists!"
+            "#,
+            title_group_id
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+
+        if has_unfilled_torrent_requests {
+            return Err(Error::TitleGroupHasUnfilledTorrentRequests);
+        }
+
         Self::delete_title_groups(&mut tx, &[title_group_id]).await?;
         tx.commit().await?;
 

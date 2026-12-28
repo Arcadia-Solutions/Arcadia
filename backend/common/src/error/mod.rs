@@ -353,6 +353,9 @@ pub enum Error {
     #[error("title group has undeleted torrents and cannot be deleted")]
     TitleGroupHasUndeletedTorrents,
 
+    #[error("title group has unfilled torrent requests and cannot be deleted")]
+    TitleGroupHasUnfilledTorrentRequests,
+
     #[error("cannot merge a title group into itself")]
     CannotMergeTitleGroupIntoItself,
 
@@ -1023,6 +1026,7 @@ impl actix_web::ResponseError for Error {
             | Error::ForumSubCategoryHasThreads
             | Error::CollageHasEntries
             | Error::TitleGroupHasUndeletedTorrents
+            | Error::TitleGroupHasUnfilledTorrentRequests
             | Error::EditionGroupHasUndeletedTorrents
             | Error::CannotMergeTitleGroupIntoItself
             | Error::CannotMergeTitleGroupsWithDifferentContentTypes

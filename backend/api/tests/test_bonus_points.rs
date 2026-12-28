@@ -210,6 +210,56 @@ async fn test_bonus_points_only_rewarded_for_staff_checked_torrents(pool: PgPool
     assert_eq!(user_100_bonus.0, 1);
 }
 
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent",
+    "with_test_bonus_points"
+))]
+async fn test_bonus_points_are_rewarded_once_after_a_deadlock(pool: PgPool) {
+    // the last statement of the first update fails, sequences not being rolled back
+    sqlx::raw_sql(
+        "CREATE SEQUENCE attempts;
+         CREATE FUNCTION fail_first_attempt() RETURNS trigger LANGUAGE plpgsql AS $$
+         BEGIN
+             IF nextval('attempts') = 1 THEN
+                 RAISE EXCEPTION USING ERRCODE = 'deadlock_detected';
+             END IF;
+             RETURN NULL;
+         END $$;
+         CREATE TRIGGER fail_first_attempt AFTER INSERT ON bonus_points_logs
+         EXECUTE FUNCTION fail_first_attempt();",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let formula_sql = formula_to_sql("10", "t.seeders").unwrap();
+    update_seedtime_and_bonus_points(
+        Arc::new(ConnectionPool::with_pg_pool(pool.clone())),
+        60,
+        formula_sql,
+    )
+    .await
+    .unwrap();
+
+    // each of them seeds 2 torrents
+    let bonus_points: Vec<i64> =
+        sqlx::query_scalar("SELECT bonus_points FROM users WHERE id IN (100, 101)")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(bonus_points, [20, 20]);
+    let seed_times: Vec<i64> = sqlx::query_scalar(
+        "SELECT total_seed_time FROM torrent_activities ORDER BY user_id, torrent_id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(seed_times, [260, 360, 460, 560]);
+}
+
 #[sqlx::test(fixtures("with_test_users", "with_bonus_points_per_endpoint"))]
 async fn test_side_effects_award_bonus_points_of_the_matching_endpoint(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));

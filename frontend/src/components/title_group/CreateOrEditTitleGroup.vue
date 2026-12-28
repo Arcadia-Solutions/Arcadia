@@ -543,8 +543,8 @@ const sendTitleGroup = ({ valid }: FormSubmitEvent) => {
     // create artists that need to be created
     editAffiliatedArtistsRef.value
       .createInexistingArtists()
-      .then(() => {
-        titleGroupForm.value.affiliated_artists = editAffiliatedArtistsRef.value.affiliated_artists
+      .then((affiliatedArtists: UserCreatedAffiliatedArtist[]) => {
+        titleGroupForm.value.affiliated_artists = affiliatedArtists
         const formattedTitleGroupForm = JSON.parse(JSON.stringify(titleGroupForm.value))
         return createTitleGroup(formattedTitleGroupForm).then((data) => {
           emit('done', data)

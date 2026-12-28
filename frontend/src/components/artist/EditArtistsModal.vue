@@ -52,8 +52,8 @@ const sendEdits = () => {
   let toRecreate: (UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy)[] = []
   editAffiliatedArtistsRef.value
     .createInexistingArtists()
-    .then(() => {
-      toRecreate = editAffiliatedArtistsRef.value.affiliated_artists.filter((aa: UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy) => !isUnchanged(aa))
+    .then((affiliations: (UserCreatedAffiliatedArtist | AffiliatedArtistHierarchy)[]) => {
+      toRecreate = affiliations.filter((aa) => !isUnchanged(aa))
       deletedIds = [...editAffiliatedArtistsRef.value.removedExistingAffiliatedArtistsIds, ...toRecreate.flatMap((aa) => ('id' in aa ? [aa.id] : []))]
       if (deletedIds.length > 0) return deleteArtistAffiliation({ affiliation_ids: deletedIds })
     })

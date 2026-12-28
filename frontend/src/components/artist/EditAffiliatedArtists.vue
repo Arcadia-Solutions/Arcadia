@@ -72,39 +72,22 @@ const removeAffiliatedArtist = (index: number) => {
   }
   affiliated_artists.value.splice(index, 1)
 }
+// creates the artists that don't exist yet, and resolves with the affiliations to save: the rows left empty are skipped
 const createInexistingArtists = () => {
-  const artistsToCreate: UserCreatedArtist[] = []
-  affiliated_artists.value.forEach((artist: UserCreatedAffiliatedArtist, index: number) => {
-    if (artist.artist_id === 0 && affiliated_artists_names.value[index] !== '') {
-      artistsToCreate.push({
-        name: affiliated_artists_names.value[index],
-        pictures: [],
-        description: '',
-        aliases: [],
-        external_links: [],
-      })
-    }
-  })
+  const rowsToCreate = affiliated_artists.value
+    .map((affiliation, index) => ({ affiliation, name: affiliated_artists_names.value[index].trim() }))
+    .filter(({ affiliation, name }) => affiliation.artist_id === 0 && name !== '')
+  const artistsToCreate: UserCreatedArtist[] = rowsToCreate.map(({ name }) => ({ name, pictures: [], description: '', aliases: [], external_links: [] }))
   const created =
     artistsToCreate.length !== 0
       ? createArtists(artistsToCreate).then((createdArtists) => {
-          // add the artist IDs returned after creation
-          affiliated_artists.value.forEach((artist: UserCreatedAffiliatedArtist) => {
-            if (artist.artist_id === 0) {
-              artist.artist_id = createdArtists[0].id
-              createdArtists.shift()
-            }
-          })
+          // the artists are returned in the order they were sent
+          rowsToCreate.forEach(({ affiliation }, index) => (affiliation.artist_id = createdArtists[index].id))
         })
       : Promise.resolve()
-  return created.then(() => {
-    // removing the artists that are empty inputs and keeping the ones that need to be added as affiliated
-    affiliated_artists.value = affiliated_artists.value.filter((aa: UserCreatedAffiliatedArtist) => aa.artist_id !== 0)
-  })
+  return created.then(() => affiliated_artists.value.filter((affiliation) => affiliation.artist_id !== 0))
 }
 defineExpose({
-  affiliated_artists,
-  affiliated_artists_names,
   createInexistingArtists,
   removedExistingAffiliatedArtistsIds,
 })

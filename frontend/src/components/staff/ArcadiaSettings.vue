@@ -124,6 +124,7 @@
         <label for="uploads_disabled">{{ t('arcadia_settings.uploads_disabled') }}</label>
       </div>
       <BBCodeEditor
+        ref="uploadsDisabledMessageEditor"
         v-if="settings.uploads_disabled"
         :label="t('arcadia_settings.uploads_disabled_message')"
         :initialValue="settings.uploads_disabled_message ?? ''"
@@ -267,6 +268,7 @@
         </FloatLabel>
 
         <BBCodeEditor
+          ref="uploadPageTopTextEditor"
           :label="t('arcadia_settings.upload_page_top_text')"
           :initialValue="settings.upload_page_top_text ?? ''"
           :rows="4"
@@ -275,6 +277,7 @@
         />
 
         <BBCodeEditor
+          ref="torrentTrumpableMessageEditor"
           :label="t('arcadia_settings.automated_message_on_torrent_marked_trumpable')"
           :initialValue="settings.automated_message_on_torrent_marked_trumpable ?? ''"
           :rows="4"
@@ -401,6 +404,7 @@
         </FloatLabel>
 
         <BBCodeEditor
+          ref="signupMessageEditor"
           v-tooltip.top="t('arcadia_settings.automated_message_on_signup_placeholders_hint')"
           :label="t('arcadia_settings.automated_message_on_signup')"
           :initialValue="settings.automated_message_on_signup ?? ''"
@@ -488,6 +492,7 @@
           <label>{{ t('arcadia_settings.hit_and_run_warning_duration_days') }}</label>
         </FloatLabel>
         <BBCodeEditor
+          ref="hitAndRunWarningMessageEditor"
           :label="t('arcadia_settings.hit_and_run_warning_message')"
           :initialValue="settings.hit_and_run_warning_message ?? ''"
           :rows="4"
@@ -609,6 +614,12 @@ const snatchBonusTransferOptions = [
 ]
 
 const saving = ref(false)
+const uploadsDisabledMessageEditor = ref<InstanceType<typeof BBCodeEditor>>()
+const uploadPageTopTextEditor = ref<InstanceType<typeof BBCodeEditor>>()
+const torrentTrumpableMessageEditor = ref<InstanceType<typeof BBCodeEditor>>()
+const signupMessageEditor = ref<InstanceType<typeof BBCodeEditor>>()
+const hitAndRunWarningMessageEditor = ref<InstanceType<typeof BBCodeEditor>>()
+const bbcodeEditors = [uploadsDisabledMessageEditor, uploadPageTopTextEditor, torrentTrumpableMessageEditor, signupMessageEditor, hitAndRunWarningMessageEditor]
 
 const bpDecimalPlaces = computed(() => settings.value?.bonus_points_decimal_places ?? 0)
 
@@ -710,6 +721,7 @@ const saveSettings = async ({ valid }: FormSubmitEvent) => {
 
     updateArcadiaSettings(settings.value)
       .then(() => {
+        bbcodeEditors.forEach((editor) => editor.value?.markSaved())
         showToast('Success', t('arcadia_settings.settings_updated'), 'success', 4000)
       })
       .finally(() => {

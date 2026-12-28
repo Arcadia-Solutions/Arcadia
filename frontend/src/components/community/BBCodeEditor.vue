@@ -152,7 +152,7 @@
     <slot name="belowInput"></slot>
     <div ref="actionsRef" class="actions">
       <Button v-tooltip.top="t('general.preview')" :icon="`pi pi-eye${preview ? '-slash' : ''}`" @click="preview = !preview" />
-      <span class="custom-buttons" @click.capture="onCustomButtonsClick"><slot name="buttons"></slot></span>
+      <span class="custom-buttons"><slot name="buttons"></slot></span>
     </div>
   </div>
 </template>
@@ -379,19 +379,17 @@ const actionsRef = ref<HTMLElement | null>(null)
 // Only new content (no initial value) is autosaved, edits of existing content would share the same key
 // ponytail: keyed by the path at mount, a draft follows the editor if the route component is reused for another path
 const draftKey = props.initialValue === undefined ? `bbcode-draft:${useRoute().path}:${props.name ?? props.label}` : null
-// content as last loaded or submitted, the editor is dirty when it differs
+// content as last loaded or saved, the editor is dirty when it differs
 let savedContent = ''
-let form: HTMLFormElement | null = null
 const isDirty = () => content.value.trim() !== savedContent.trim()
+// To be called by the parent once the content is saved, if the editor stays mounted or the route is left.
+// Not needed by the parents using emptyInput
 const markSaved = () => {
   savedContent = content.value
   if (draftKey) localStorage.removeItem(draftKey)
 }
 const { confirmDiscard } = useUnsavedChangesGuard(isDirty)
-// the slot's buttons submit the content, so it is considered saved once one is clicked
-const onCustomButtonsClick = (event: MouseEvent) => {
-  if (event.target instanceof Element && event.target.closest('button')) markSaved()
-}
+defineExpose({ markSaved })
 
 watch(content, (value) => {
   if (!draftKey || value === savedContent) return
@@ -419,15 +417,11 @@ onMounted(() => {
   content.value = draft ?? savedContent
   if (draft) emit('valueChange', draft)
   window.addEventListener('keydown', onEscape, true)
-  // editors inside a form are submitted with it
-  form = getTextareaEl()?.form ?? null
-  form?.addEventListener('submit', markSaved)
 })
 
 onUnmounted(() => {
   searchMentionedUsers.cancel()
   window.removeEventListener('keydown', onEscape, true)
-  form?.removeEventListener('submit', markSaved)
 })
 
 watch(

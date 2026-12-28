@@ -9,7 +9,7 @@
       {{ $form.subject.error.message }}
     </Message>
     <div class="bbcode-editor">
-      <BBCodeEditor :label="t('staff_pm.message')" :emptyInput="false" @valueChange="(val) => (newStaffPM.first_message.content = val)">
+      <BBCodeEditor ref="bbcodeEditor" :label="t('staff_pm.message')" :emptyInput="false" @valueChange="(val) => (newStaffPM.first_message.content = val)">
         <template #message>
           <Message v-if="$form.content?.invalid" severity="error" size="small" variant="simple">
             {{ $form.content.error.message }}
@@ -40,6 +40,7 @@ const newStaffPM = ref<UserCreatedStaffPm>({
   subject: '',
 })
 const sendingStaffPM = ref(false)
+const bbcodeEditor = ref<InstanceType<typeof BBCodeEditor>>()
 
 const resolver = ({ values }: FormResolverOptions) => {
   const errors = { subject: {}, content: {} }
@@ -61,6 +62,7 @@ const sendStaffPm = async ({ valid }: FormSubmitEvent) => {
     sendingStaffPM.value = true
     createStaffPM(newStaffPM.value)
       .then((createdStaffPm) => {
+        bbcodeEditor.value?.markSaved()
         router.push(`/staff-pm/${createdStaffPm.id}`)
       })
       .finally(() => {

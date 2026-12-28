@@ -87,6 +87,7 @@
       <div>
         <FloatLabel>
           <BBCodeEditor
+            ref="bbcodeEditor"
             :initialValue="titleGroupForm.description"
             name="description"
             :label="t('general.description')"
@@ -325,6 +326,7 @@ const titleGroupForm = ref<UserCreatedTitleGroupForm>({
 const customFormErrors = ref<Record<string, string>>({})
 const formRef = ref<VNodeRef | null>(null)
 const editAffiliatedArtistsRef = ref<VNodeRef | null>(null)
+const bbcodeEditor = ref<InstanceType<typeof BBCodeEditor>>()
 
 const original_release_date = computed({
   get() {
@@ -530,6 +532,7 @@ const sendTitleGroup = ({ valid }: FormSubmitEvent) => {
     titleGroupForm.value.id = props.initialTitleGroup.id
     editTitleGroup({ ...titleGroupForm.value, content_type: contentType })
       .then((data) => {
+        bbcodeEditor.value?.markSaved()
         showToast('', t('title_group.title_group_edited_success'), 'success', 3000, true, 'tr')
         emit('done', data)
       })
@@ -547,6 +550,7 @@ const sendTitleGroup = ({ valid }: FormSubmitEvent) => {
         titleGroupForm.value.affiliated_artists = affiliatedArtists
         const formattedTitleGroupForm = JSON.parse(JSON.stringify(titleGroupForm.value))
         return createTitleGroup(formattedTitleGroupForm).then((data) => {
+          bbcodeEditor.value?.markSaved()
           emit('done', data)
         })
       })

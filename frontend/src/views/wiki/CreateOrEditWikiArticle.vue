@@ -4,7 +4,7 @@
       <InputText v-model="wikiArticle.title" name="title" :format="false" />
       <label for="title">{{ t('general.title') }}</label>
     </FloatLabel>
-    <BBCodeEditor :rows="30" :initial-value="wikiArticle.body" :label="t('wiki.article_body')" @value-change="wikiArticle.body = $event">
+    <BBCodeEditor ref="bbcodeEditor" :rows="30" :initial-value="wikiArticle.body" :label="t('wiki.article_body')" @value-change="wikiArticle.body = $event">
       <template #buttons>
         <Button v-if="isEditMode" :label="t('general.confirm')" :loading @click="editArticle" />
         <Button v-else :label="t('wiki.create_article')" :loading @click="createArticle" />
@@ -29,6 +29,7 @@ const router = useRouter()
 const isEditMode = computed(() => useRoute().path.endsWith('/edit'))
 
 const loading = ref(false)
+const bbcodeEditor = ref<InstanceType<typeof BBCodeEditor>>()
 const isPageReady = ref(false)
 const wikiArticle = ref<EditedWikiArticle>({ id: 0, body: '', title: '' })
 
@@ -36,6 +37,7 @@ const editArticle = () => {
   loading.value = true
   editWikiArticle(wikiArticle.value)
     .then((data) => {
+      bbcodeEditor.value?.markSaved()
       router.push(`/wiki/article/${data.id}`)
     })
     .catch(() => (loading.value = false))
@@ -45,6 +47,7 @@ const createArticle = () => {
   loading.value = true
   createWikiArticle(wikiArticle.value)
     .then((data) => {
+      bbcodeEditor.value?.markSaved()
       router.push(`/wiki/article/${data.id}`)
     })
     .catch(() => (loading.value = false))

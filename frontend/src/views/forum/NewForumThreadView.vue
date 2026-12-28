@@ -13,7 +13,7 @@
       {{ pollError }}
     </Message>
     <div class="bbcode-editor">
-      <BBCodeEditor :label="t('forum.new_post')" :emptyInput="false" @valueChange="(val) => (newThread.first_post.content = val)">
+      <BBCodeEditor ref="bbcodeEditor" :label="t('forum.new_post')" :emptyInput="false" @valueChange="(val) => (newThread.first_post.content = val)">
         <template #message>
           <Message v-if="$form.content?.invalid" severity="error" size="small" variant="simple">
             {{ $form.content.error.message }}
@@ -49,6 +49,7 @@ const newThread = ref<UserCreatedForumThread>({
   forum_sub_category_id: 0,
 })
 const sendingThread = ref(false)
+const bbcodeEditor = ref<InstanceType<typeof BBCodeEditor>>()
 const poll = ref<{ question: string; options: string[] } | null>(null)
 const pollError = ref('')
 
@@ -81,6 +82,7 @@ const sendThread = async ({ valid }: FormSubmitEvent) => {
     newThread.value.forum_sub_category_id = parseInt(routeValue(route.query.subCategoryId))
     createForumThread(newThread.value)
       .then((createdThread) => {
+        bbcodeEditor.value?.markSaved()
         if (poll.value) {
           createForumPoll({
             forum_thread_id: createdThread.id,

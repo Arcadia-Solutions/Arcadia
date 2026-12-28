@@ -12,7 +12,12 @@
       {{ $form.subject.error.message }}
     </Message>
     <div class="bbcode-editor">
-      <BBCodeEditor :label="t('conversation.message')" :emptyInput="false" @valueChange="(val) => (newConversation.first_message.content = val)">
+      <BBCodeEditor
+        ref="bbcodeEditor"
+        :label="t('conversation.message')"
+        :emptyInput="false"
+        @valueChange="(val) => (newConversation.first_message.content = val)"
+      >
         <template #message>
           <Message v-if="$form.content?.invalid" severity="error" size="small" variant="simple">
             {{ $form.content.error.message }}
@@ -61,6 +66,7 @@ const newConversation = ref<UserCreatedConversation>({
   receiver_id: 0,
 })
 const sendingConversation = ref(false)
+const bbcodeEditor = ref<InstanceType<typeof BBCodeEditor>>()
 
 const resolver = ({ values }: FormResolverOptions) => {
   const errors = { subject: {}, content: {} }
@@ -98,6 +104,7 @@ const sendConversation = async ({ valid }: FormSubmitEvent) => {
       message: newConversation.value.first_message.content,
     })
       .then((result) => {
+        bbcodeEditor.value?.markSaved()
         showToast(t('conversation.mass_message'), t('user.mass_pm_success', [result.messages_sent]), 'success')
         router.push('/users')
       })
@@ -110,6 +117,7 @@ const sendConversation = async ({ valid }: FormSubmitEvent) => {
   newConversation.value.receiver_id = parseInt(routeValue(route.query.receiverId))
   createConversation(newConversation.value)
     .then((createdConversation) => {
+      bbcodeEditor.value?.markSaved()
       router.push(`/conversation/${createdConversation.id}`)
     })
     .finally(() => {

@@ -54,7 +54,7 @@ const emit = defineEmits<{
 
 const sendEdits = () => {
   loading.value = true
-  editCollage(editedCollage.value).then((newCollage) => {
+  editCollage({ ...editedCollage.value, cover: editedCollage.value.cover?.trim() || null }).then((newCollage) => {
     loading.value = false
     emit('done', newCollage)
   })

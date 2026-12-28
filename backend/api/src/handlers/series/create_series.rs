@@ -23,6 +23,8 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    arc.validate_image_urls(form.covers.iter().chain(&form.banners))?;
+
     let series = arc.pool.create_series(&form, user.sub).await?;
 
     Ok(HttpResponse::Created().json(series))

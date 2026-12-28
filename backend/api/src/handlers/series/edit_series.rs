@@ -29,6 +29,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    arc.validate_image_urls(form.covers.iter().chain(&form.banners))?;
+
     let series = arc.pool.find_series(&form.id).await?;
 
     if series.created_by_id != user.sub {

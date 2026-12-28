@@ -23,6 +23,8 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<HttpResponse> {
+    arc.validate_image_urls(&collage.cover)?;
+
     let collage = arc.pool.create_collage(&collage, user.sub).await?;
 
     Ok(HttpResponse::Created().json(collage))

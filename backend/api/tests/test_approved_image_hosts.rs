@@ -1,7 +1,7 @@
 use crate::common;
 
 use crate::common::TestUser;
-use actix_web::http::StatusCode;
+use actix_web::http::{Method, StatusCode};
 use actix_web::test;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::artist::UserCreatedArtist;
@@ -11,6 +11,7 @@ use arcadia_storage::models::title_group::{
 use arcadia_storage::models::user::EditedUser;
 use common::auth_header;
 use common::create_test_app_and_login;
+use serde_json::json;
 use sqlx::PgPool;
 use std::sync::Arc;
 
@@ -151,4 +152,73 @@ async fn test_title_group_rejects_non_http_trailer(pool: PgPool) {
 
     let resp = test::call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_approved_image_hosts", "with_test_series"))]
+async fn test_series_and_collages_reject_unapproved_hosts(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool, TestUser::EditSeries).await;
+
+    let approved = "https://i.imgur.com/image.jpg";
+    let unapproved = "https://evil.example.com/image.jpg";
+    let series = |cover: &str, banner: &str| {
+        json!({
+            "id": 1, "name": "A series", "description": "A test series", "tags": [],
+            "covers": [cover], "banners": [banner]
+        })
+    };
+    let collage = |cover: &str| {
+        json!({
+            "id": 1, "name": "A new collage", "description": "A test collage", "tags": [],
+            "category": "Personal", "cover": cover
+        })
+    };
+
+    for (method, uri, body, expected_status) in [
+        (
+            Method::POST,
+            "/api/series",
+            series(unapproved, approved),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            Method::PUT,
+            "/api/series",
+            series(approved, unapproved),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            Method::PUT,
+            "/api/series",
+            series(approved, approved),
+            StatusCode::OK,
+        ),
+        (
+            Method::POST,
+            "/api/collages",
+            collage(unapproved),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            Method::PUT,
+            "/api/collages",
+            collage(unapproved),
+            StatusCode::BAD_REQUEST,
+        ),
+        (
+            Method::POST,
+            "/api/collages",
+            collage(approved),
+            StatusCode::CREATED,
+        ),
+    ] {
+        let req = test::TestRequest::default()
+            .method(method.clone())
+            .uri(uri)
+            .insert_header(auth_header(&user.token))
+            .set_json(&body)
+            .to_request();
+        let resp = test::call_service(&service, req).await;
+        assert_eq!(resp.status(), expected_status, "{method} {uri} {body}");
+    }
 }

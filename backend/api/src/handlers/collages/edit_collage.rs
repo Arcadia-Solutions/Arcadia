@@ -24,6 +24,8 @@ pub async fn exec(
     user: Authdata,
     req: HttpRequest,
 ) -> Result<HttpResponse> {
+    arc.validate_image_urls(&form.cover)?;
+
     let collage = arc.pool.find_collage(form.id).await?;
 
     if collage.created_by_id != user.sub {

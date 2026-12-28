@@ -51,7 +51,7 @@ const loading = ref(false)
 const sendCollage = async () => {
   // TODO: form validation
   loading.value = true
-  createCollage(form.value)
+  createCollage({ ...form.value, cover: form.value.cover?.trim() || null })
     .then((createdCollage) => {
       router.push(`/collage/${createdCollage.id}`)
     })

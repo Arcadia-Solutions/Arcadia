@@ -138,7 +138,7 @@ impl ConnectionPool {
                 created_by_id,
                 created_at
             FROM torrents
-            WHERE id = $1
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             torrent_id
         )

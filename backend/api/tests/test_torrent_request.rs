@@ -79,6 +79,32 @@ async fn test_fill_torrent_request_success(pool: PgPool) {
     "with_test_title_group",
     "with_test_edition_group",
     "with_test_torrent",
+    "with_deleted_torrents",
+    "with_test_torrent_request",
+    "with_test_torrent_request_vote"
+))]
+async fn test_fill_torrent_request_with_a_deleted_torrent(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = common::create_test_app_and_login(pool, TestUser::Standard).await;
+
+    let req = test::TestRequest::post()
+        .insert_header(auth_header(&user.token))
+        .uri("/api/torrent-requests/fill")
+        .set_json(serde_json::json!({
+            "torrent_request_id": 1,
+            "torrent_id": 1
+        }))
+        .to_request();
+
+    let resp = test::call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent",
     "with_test_torrent_request",
     "with_test_torrent_request_vote"
 ))]

@@ -37,14 +37,15 @@ pub async fn exec(
         arc.pool
             .require_permission(user.sub, &UserPermission::BanUser, req.path())
             .await?;
-        arc.auth
-            .token_invalidations
-            .invalidate(&[form.user_id])
-            .await?;
     }
     let user_warning = arc.pool.create_user_warning(user.sub, &form).await?;
     if form.ban {
         delete_users_from_tracker(&arc.pool, &[form.user_id], UserDeletionReason::Banned).await;
+        // after the ban is saved, or a login in between would get a valid token
+        arc.auth
+            .token_invalidations
+            .invalidate(&[form.user_id])
+            .await?;
     }
 
     Ok(HttpResponse::Created().json(user_warning))

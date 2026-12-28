@@ -32,9 +32,18 @@ if (resetOverride !== undefined && typeof resetOverride !== 'boolean') {
   throw new Error(`'frontend.password_reset_enabled' in ${configurationPath} must be a boolean`)
 }
 const demoMode = process.env.ARCADIA_API__DEMO_MODE?.trim().toLowerCase() ?? String(configuration.api?.demo_mode ?? false)
-const smtpConfigured = ['host', 'port', 'username', 'password', 'from_email', 'from_name'].every(
-  (key) => (process.env[`ARCADIA_SMTP__${key.toUpperCase()}`] ?? configuration.smtp?.[key]) != null,
-)
+const smtpConfigured = ['host', 'port', 'username', 'password', 'from_email', 'from_name'].every((key) => {
+  const value = configuration.smtp?.[key]
+  const override = process.env[`ARCADIA_SMTP__${key.toUpperCase()}`]
+  if (override === undefined) return value != null
+  // As in shared/src/config.rs, overrides of strings and invalid YAML stay literal strings.
+  if (typeof value === 'string') return true
+  try {
+    return parse(override, { logLevel: 'error' }) != null
+  } catch {
+    return true
+  }
+})
 const passwordResetEnabled = demoMode !== 'true' && (resetOverride ?? smtpConfigured)
 
 const referrerAllowedDomains: string[] = configuration.frontend.referrer_allowed_domains ?? []

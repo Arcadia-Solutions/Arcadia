@@ -192,17 +192,68 @@ async fn test_buy_promotion_success(pool: PgPool) {
 
 #[sqlx::test(fixtures("with_test_users", "with_test_shop_balance", "with_buyable_promotion"))]
 async fn test_concurrent_promotion_purchases_are_charged_once(pool: PgPool) {
+    let db = pool.clone();
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
 
     let (first, second) = futures::join!(
         pool.purchase_promotion(100, "member", 5000),
         pool.purchase_promotion(100, "member", 5000)
     );
-    assert!(first.is_ok() != second.is_ok());
+    let charges: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM bonus_points_logs
+         WHERE user_id = 100 AND action = 'shop_purchase_promotion'",
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(charges, 1);
+    use arcadia_common::error::Error::PromotionNotAvailable;
+    assert!(matches!(
+        (first, second),
+        (Ok(()), Err(PromotionNotAvailable(_))) | (Err(PromotionNotAvailable(_)), Ok(()))
+    ));
 
     let user = pool.find_user_with_id(100).await.unwrap();
     assert_eq!(user.bonus_points, 5000);
     assert_eq!(user.class_name, "member");
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
+async fn test_promotion_during_a_permission_edit_rolls_back_and_can_be_retried(db: PgPool) {
+    use arcadia_common::error::Error::PromotionNotAvailable;
+    use arcadia_storage::models::user::UserPermission;
+
+    let pool = ConnectionPool::with_pg_pool(db.clone());
+    sqlx::query("UPDATE users SET bonus_points = 100 WHERE id = 1000")
+        .execute(&db)
+        .await
+        .unwrap();
+    let mut edit = db.begin().await.unwrap();
+    sqlx::query("UPDATE user_classes SET new_permissions = '{}' WHERE name = 'advanced_class'")
+        .execute(&mut *edit)
+        .await
+        .unwrap();
+
+    let result = tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        pool.purchase_promotion(1000, "advanced_class", 50),
+    )
+    .await
+    .expect("a purchase holding the buyer lock must not wait for a class edit");
+    assert!(matches!(result, Err(PromotionNotAvailable(_))));
+    edit.commit().await.unwrap();
+
+    let user = pool.find_user_with_id(1000).await.unwrap();
+    assert_eq!(user.class_name, "basic_class");
+    assert_eq!(user.bonus_points, 100);
+
+    pool.purchase_promotion(1000, "advanced_class", 50)
+        .await
+        .unwrap();
+    let user = pool.find_user_with_id(1000).await.unwrap();
+    assert_eq!(user.class_name, "advanced_class");
+    assert_eq!(user.bonus_points, 50);
+    assert!(!user.permissions.contains(&UserPermission::UploadTorrent));
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_shop_balance"))]

@@ -119,3 +119,30 @@ VALUES
   (11, 146, 10, NOW() - INTERVAL '1 day');
 UPDATE users SET title_group_ratings = 1 WHERE id = 100;
 UPDATE users SET title_group_ratings = 2 WHERE id = 146;
+
+INSERT INTO notifications_collages (collage_id, title_group_id, user_id)
+VALUES (11, 10, 100);
+
+INSERT INTO site_highlights (id, created_by_id, alias, item_type, title_group_id, forum_thread_id, position)
+VALUES (10, 1, 'Album of the week', 'title_group', 10, 1, 10);
+
+-- Related threads: thread 10 only on source, thread 1 on both (conflict)
+INSERT INTO forum_threads (id, forum_sub_category_id, name, created_by_id)
+VALUES (10, 1, 'Source thread', 1);
+
+INSERT INTO title_group_related_threads (title_group_id, forum_thread_id, created_by_id)
+VALUES
+  (10, 1, 1),
+  (10, 10, 1),
+  (11, 1, 1);
+
+-- Similar title groups: 9 only with source, 12 with both (conflict), and source with target
+INSERT INTO title_groups (id, name, name_aliases, created_by_id, description, covers, external_links, trailers, content_type, screenshots)
+VALUES (9, 'Similar Title Group', '{}', 1, 'Similar to the source', '{}', '{}', '{}', 'music', '{}');
+
+INSERT INTO similar_title_groups (group_1_id, group_2_id, note, created_by_id)
+VALUES
+  (9, 10, 'source link', 1),
+  (10, 11, 'source and target link', 1),
+  (10, 12, 'source link', 1),
+  (11, 12, 'target link', 1);

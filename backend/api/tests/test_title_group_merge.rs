@@ -176,6 +176,33 @@ async fn test_merge_title_groups_moves_all_related_data(pool: PgPool) {
     assert_eq!(notifications.artist_title_groups.len(), 1);
     assert_eq!(notifications.artist_title_groups[0].title_group_id, 11);
 
+    assert_eq!(notifications.collages.len(), 1);
+    assert_eq!(notifications.collages[0].title_group_id, 11);
+
+    let highlights = pool.find_all_site_highlights().await.unwrap();
+    assert_eq!(highlights.len(), 1);
+    assert_eq!(highlights[0].item_id, 11);
+
+    let mut related_thread_ids: Vec<i64> = target_hierarchy
+        .related_threads
+        .iter()
+        .map(|thread| thread.forum_thread_id)
+        .collect();
+    related_thread_ids.sort();
+    assert_eq!(related_thread_ids, [1, 10]);
+
+    // The link between the source and the target is dropped
+    let mut similar_title_groups: Vec<(i32, Option<&str>)> = target_hierarchy
+        .similar_title_groups
+        .iter()
+        .map(|similar| (similar.id, similar.note.as_deref()))
+        .collect();
+    similar_title_groups.sort();
+    assert_eq!(
+        similar_title_groups,
+        [(9, Some("source link")), (12, Some("target link"))]
+    );
+
     // No data should remain referencing source title group
     let source_anything: (i64,) =
         sqlx::query_as("SELECT COUNT(*) FROM edition_groups WHERE title_group_id = 10")

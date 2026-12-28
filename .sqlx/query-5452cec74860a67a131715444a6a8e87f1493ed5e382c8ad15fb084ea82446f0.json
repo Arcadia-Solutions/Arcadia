@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE similar_title_groups source\n            SET group_1_id = LEAST(source.group_1_id + source.group_2_id - $1, $2),\n                group_2_id = GREATEST(source.group_1_id + source.group_2_id - $1, $2)\n            WHERE $1 IN (source.group_1_id, source.group_2_id)\n              AND $2 NOT IN (source.group_1_id, source.group_2_id)\n              AND NOT EXISTS (\n                  SELECT 1 FROM similar_title_groups target\n                  WHERE target.group_1_id = LEAST(source.group_1_id + source.group_2_id - $1, $2)\n                    AND target.group_2_id = GREATEST(source.group_1_id + source.group_2_id - $1, $2)\n              )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5452cec74860a67a131715444a6a8e87f1493ed5e382c8ad15fb084ea82446f0"
+}

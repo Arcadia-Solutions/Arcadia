@@ -1334,6 +1334,70 @@ impl ConnectionPool {
         .execute(&mut *transaction)
         .await?;
 
+        // Move notifications_collages
+        sqlx::query!(
+            r#"
+            UPDATE notifications_collages
+            SET title_group_id = $2
+            WHERE title_group_id = $1
+            "#,
+            source_title_group_id,
+            target_title_group_id
+        )
+        .execute(&mut *transaction)
+        .await?;
+
+        // Move site_highlights
+        sqlx::query!(
+            r#"
+            UPDATE site_highlights
+            SET title_group_id = $2
+            WHERE title_group_id = $1
+            "#,
+            source_title_group_id,
+            target_title_group_id
+        )
+        .execute(&mut *transaction)
+        .await?;
+
+        // Move title_group_related_threads (PK on title_group_id, forum_thread_id)
+        sqlx::query!(
+            r#"
+            UPDATE title_group_related_threads source
+            SET title_group_id = $2
+            WHERE source.title_group_id = $1
+              AND NOT EXISTS (
+                  SELECT 1 FROM title_group_related_threads target
+                  WHERE target.title_group_id = $2 AND target.forum_thread_id = source.forum_thread_id
+              )
+            "#,
+            source_title_group_id,
+            target_title_group_id
+        )
+        .execute(&mut *transaction)
+        .await?;
+
+        // Move similar_title_groups (PK on group_1_id, group_2_id, the lowest id first), except the
+        // link between the source and the target
+        sqlx::query!(
+            r#"
+            UPDATE similar_title_groups source
+            SET group_1_id = LEAST(source.group_1_id + source.group_2_id - $1, $2),
+                group_2_id = GREATEST(source.group_1_id + source.group_2_id - $1, $2)
+            WHERE $1 IN (source.group_1_id, source.group_2_id)
+              AND $2 NOT IN (source.group_1_id, source.group_2_id)
+              AND NOT EXISTS (
+                  SELECT 1 FROM similar_title_groups target
+                  WHERE target.group_1_id = LEAST(source.group_1_id + source.group_2_id - $1, $2)
+                    AND target.group_2_id = GREATEST(source.group_1_id + source.group_2_id - $1, $2)
+              )
+            "#,
+            source_title_group_id,
+            target_title_group_id
+        )
+        .execute(&mut *transaction)
+        .await?;
+
         // Append the source's covers, external_links and trailers to the target's,
         // deduplicated while keeping first-occurrence order so the target's main cover stays first
         sqlx::query!(

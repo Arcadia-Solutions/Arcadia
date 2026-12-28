@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT users.id\n            FROM users\n            JOIN user_classes ON user_classes.previous_user_class = users.class_name\n            WHERE users.id = $1\n              AND user_classes.name = $2\n              AND NOT users.class_locked\n              AND (NOT users.warned OR user_classes.promotion_allowed_while_warned)\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "02c0c7291a4560a9c9bbef2b3c458ce8ebe0323d4d1c7d92871722eb9b77b2cf"
+}

@@ -1606,6 +1606,17 @@ impl ConnectionPool {
         bonus_points_cost: i64,
     ) -> Result<()> {
         let mut tx = self.pool.begin().await?;
+        let unavailable =
+            || Error::PromotionNotAvailable("This promotion is no longer available".to_string());
+
+        // Lock the target class before the user, as a rename of the user's current class does.
+        sqlx::query_scalar!(
+            "SELECT name FROM user_classes WHERE name = $1 FOR SHARE",
+            new_class_name
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(unavailable)?;
 
         Self::decrement_bonus_points_and_freeleech_tokens(&mut tx, user_id, bonus_points_cost, 0)
             .await?;
@@ -1620,10 +1631,7 @@ impl ConnectionPool {
         )
         .await?;
 
-        // The debit locked the user. Recheck eligibility and keep the target class
-        // from changing until the promotion is applied.
-        let unavailable =
-            || Error::PromotionNotAvailable("This promotion is no longer available".to_string());
+        // Recheck eligibility now that the debit has locked the user.
         sqlx::query_scalar!(
             r#"
             SELECT users.id
@@ -1633,7 +1641,6 @@ impl ConnectionPool {
               AND user_classes.name = $2
               AND NOT users.class_locked
               AND (NOT users.warned OR user_classes.promotion_allowed_while_warned)
-            FOR SHARE OF user_classes
             "#,
             user_id,
             new_class_name

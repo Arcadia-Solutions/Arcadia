@@ -950,6 +950,20 @@ impl ConnectionPool {
 
         let mut transaction = self.pool.begin().await?;
 
+        // Match purchase_promotion's lock order: lock the classes we will delete or
+        // update before locking any buyers, even if they move to a different class.
+        sqlx::query!(
+            r#"
+                SELECT name FROM user_classes
+                WHERE name = $1 OR previous_user_class = $1
+                ORDER BY name
+                FOR UPDATE
+            "#,
+            name
+        )
+        .fetch_all(&mut *transaction)
+        .await?;
+
         // Migrate all users from the deleted class to the target class
         let moved_users = sqlx::query!(
             r#"

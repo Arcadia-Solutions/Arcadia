@@ -432,6 +432,44 @@ async fn test_users_of_a_deleted_class_get_the_limit_and_permissions_of_the_targ
     );
 }
 
+#[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
+async fn test_deleting_a_class_does_not_deadlock_with_a_promotion_purchase(pool: PgPool) {
+    let connection_pool = ConnectionPool::with_pg_pool(pool.clone());
+    let mut purchase = pool.begin().await.unwrap();
+    // Pause the purchase between locking the promotion class and locking the buyer.
+    sqlx::query("SELECT name FROM user_classes WHERE name = 'advanced_class' FOR SHARE")
+        .fetch_one(&mut *purchase)
+        .await
+        .unwrap();
+
+    let (deletion, ()) = futures::join!(
+        connection_pool.delete_user_class("basic_class", "advanced_class"),
+        async {
+            // Once deletion is waiting for the class, the buyer must still be available.
+            tokio::time::timeout(std::time::Duration::from_secs(5), async {
+                while !sqlx::query_scalar::<_, bool>(
+                    "SELECT EXISTS (SELECT FROM pg_locks
+                     WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))",
+                )
+                .fetch_one(&mut *purchase)
+                .await
+                .unwrap()
+                {
+                    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+                }
+            })
+            .await
+            .expect("deletion should wait for the promotion class");
+            sqlx::query("SELECT id FROM users WHERE id = 1000 FOR UPDATE")
+                .fetch_one(&mut *purchase)
+                .await
+                .unwrap();
+            purchase.commit().await.unwrap();
+        }
+    );
+    deletion.unwrap();
+}
+
 // newbie, given on signup <- member <- elite
 #[sqlx::test(fixtures(
     "with_test_users",

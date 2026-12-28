@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                    WITH RECURSIVE descendants AS (\n                        SELECT name FROM user_classes WHERE name = $1\n                        UNION ALL\n                        SELECT uc.name\n                        FROM user_classes uc\n                        JOIN descendants d ON uc.previous_user_class = d.name\n                    )\n                    UPDATE users\n                    SET permissions = (\n                        SELECT COALESCE(array_agg(p), ARRAY[]::user_permissions_enum[])\n                        FROM (\n                            SELECT unnest(permissions) AS p\n                            EXCEPT\n                            SELECT unnest($2::user_permissions_enum[])\n                            UNION\n                            SELECT unnest($3::user_permissions_enum[])\n                        ) AS combined\n                    )\n                    WHERE class_name IN (SELECT name FROM descendants)\n                ",
+  "query": "\n                    WITH RECURSIVE descendants AS (\n                        SELECT name FROM user_classes WHERE name = $1\n                        -- without ALL, it also ends if the classes form a cycle\n                        UNION\n                        SELECT uc.name\n                        FROM user_classes uc\n                        JOIN descendants d ON uc.previous_user_class = d.name\n                    )\n                    UPDATE users\n                    SET permissions = (\n                        SELECT COALESCE(array_agg(p), ARRAY[]::user_permissions_enum[])\n                        FROM (\n                            SELECT unnest(permissions) AS p\n                            EXCEPT\n                            SELECT unnest($2::user_permissions_enum[])\n                            UNION\n                            SELECT unnest($3::user_permissions_enum[])\n                        ) AS combined\n                    )\n                    WHERE class_name IN (SELECT name FROM descendants)\n                ",
   "describe": {
     "columns": [],
     "parameters": {
@@ -268,5 +268,5 @@
     },
     "nullable": []
   },
-  "hash": "b0f8038a9d64bbfb6246c89608b914f3d3b92d94fbce885ce4054ccb80c0e0d5"
+  "hash": "f48a714064265f0f9cef3f906e196ab8f125fffebc8a4befc1ec665601f60641"
 }

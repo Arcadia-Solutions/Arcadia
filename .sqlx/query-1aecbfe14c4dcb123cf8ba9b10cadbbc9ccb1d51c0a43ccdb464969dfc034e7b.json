@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                WITH RECURSIVE previous_classes AS (\n                    SELECT name, previous_user_class FROM user_classes WHERE name = $1\n                    UNION\n                    SELECT uc.name, uc.previous_user_class\n                    FROM user_classes uc\n                    JOIN previous_classes pc ON uc.name = pc.previous_user_class\n                )\n                SELECT EXISTS(SELECT 1 FROM previous_classes WHERE name = $2) AS \"exists!\"\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1aecbfe14c4dcb123cf8ba9b10cadbbc9ccb1d51c0a43ccdb464969dfc034e7b"
+}

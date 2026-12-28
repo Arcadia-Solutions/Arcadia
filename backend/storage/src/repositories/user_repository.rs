@@ -724,6 +724,28 @@ impl ConnectionPool {
         // First fetch old class to get old permissions for propagation
         let old_class = self.get_user_class_by_name(old_name).await?;
 
+        // The validation of the form only refuses a class directly promoted from itself, going
+        // through other classes can only be detected with the ones of the database
+        let is_promoted_from_itself = sqlx::query_scalar!(
+            r#"
+                WITH RECURSIVE previous_classes AS (
+                    SELECT name, previous_user_class FROM user_classes WHERE name = $1
+                    UNION
+                    SELECT uc.name, uc.previous_user_class
+                    FROM user_classes uc
+                    JOIN previous_classes pc ON uc.name = pc.previous_user_class
+                )
+                SELECT EXISTS(SELECT 1 FROM previous_classes WHERE name = $2) AS "exists!"
+            "#,
+            edited_class.previous_user_class,
+            old_name
+        )
+        .fetch_one(&self.pool)
+        .await?;
+        if is_promoted_from_itself {
+            return Err(Error::UserClassPromotedFromItself);
+        }
+
         // Update the class definition
         let updated_class = sqlx::query_as!(
             UserClass,
@@ -860,7 +882,8 @@ impl ConnectionPool {
                 r#"
                     WITH RECURSIVE descendants AS (
                         SELECT name FROM user_classes WHERE name = $1
-                        UNION ALL
+                        -- without ALL, it also ends if the classes form a cycle
+                        UNION
                         SELECT uc.name
                         FROM user_classes uc
                         JOIN descendants d ON uc.previous_user_class = d.name

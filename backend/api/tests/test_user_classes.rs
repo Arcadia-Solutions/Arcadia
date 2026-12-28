@@ -903,3 +903,33 @@ async fn test_get_users_with_stats_filters_and_paginates(pool: PgPool) {
     assert_eq!(second_page.len(), 1);
     assert!(second_page[0].id > first_page[0].id);
 }
+
+// basic_class -> advanced_class -> elite_class
+#[sqlx::test(fixtures("with_test_users", "with_hierarchy_user_classes"))]
+async fn test_a_class_cannot_be_promoted_from_itself(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool.clone(), TestUser::EditUserClass).await;
+    let class = pool.get_user_class_by_name("basic_class").await.unwrap();
+
+    for (name, previous_user_class, expected_status) in [
+        ("basic_class", "basic_class", StatusCode::BAD_REQUEST),
+        ("basic_class", "elite_class", StatusCode::BAD_REQUEST),
+        ("renamed_class", "elite_class", StatusCode::BAD_REQUEST),
+        ("basic_class", "newbie", StatusCode::OK),
+    ] {
+        let mut form = serde_json::to_value(&class).unwrap();
+        form["name"] = name.into();
+        form["previous_user_class"] = previous_user_class.into();
+        let request = test::TestRequest::put()
+            .uri("/api/user-classes/basic_class")
+            .insert_header(auth_header(&user.token))
+            .set_json(&form)
+            .to_request();
+        let response = test::call_service(&service, request).await;
+        assert_eq!(
+            response.status(),
+            expected_status,
+            "{name} from {previous_user_class}"
+        );
+    }
+}

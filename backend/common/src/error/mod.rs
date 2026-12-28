@@ -739,6 +739,9 @@ pub enum Error {
     #[error("user class already exists")]
     UserClassAlreadyExists,
 
+    #[error("a user class cannot be promoted from itself, directly or through other classes")]
+    UserClassPromotedFromItself,
+
     #[error("user class is locked and cannot be modified")]
     UserClassLocked,
 
@@ -1033,6 +1036,7 @@ impl actix_web::ResponseError for Error {
             | Error::ContentTypeNotEnabled
             | Error::InvalidUserClassName
             | Error::UserClassCannotBeReplacedByItself
+            | Error::UserClassPromotedFromItself
             | Error::UserClassGivenOnSignup
             | Error::InvalidEmailAddress
             | Error::UserApplicationEmpty

@@ -13,15 +13,23 @@ fn validate_user_class_name(name: &str) -> Result<()> {
     Ok(())
 }
 
+fn validate_user_class(name: &str, previous_user_class: Option<&str>) -> Result<()> {
+    validate_user_class_name(name)?;
+    if previous_user_class == Some(name) {
+        return Err(Error::UserClassPromotedFromItself);
+    }
+    Ok(())
+}
+
 impl Validate for UserCreatedUserClass {
     fn validate(&self) -> Result<()> {
-        validate_user_class_name(&self.name)
+        validate_user_class(&self.name, self.previous_user_class.as_deref())
     }
 }
 
 impl Validate for EditedUserClass {
     fn validate(&self) -> Result<()> {
-        validate_user_class_name(&self.name)
+        validate_user_class(&self.name, self.previous_user_class.as_deref())
     }
 }
 

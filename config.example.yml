@@ -262,7 +262,6 @@ periodic_tasks:
   public_ratings_batch_size: 50
 
 # Optional: emails are skipped entirely when this section is incomplete.
-# After changing SMTP availability or demo mode, rebuild the frontend (see docs/src/configuration.md).
 # Production: configure so users can verify accounts, receive invites, and reset passwords.
 # smtp:
 #   host: smtp.gmail.com
@@ -305,10 +304,8 @@ frontend:
   site_name: Arcadia
   # When true, unauthenticated users are served public/home/index.html at /.
   enable_custom_front_page: false
-  # By default, the build checks SMTP and demo mode to show the password reset link.
-  # If only the running API sees the SMTP settings, set this to true. Set it to false to hide the link.
-  # Demo mode always hides the link when detected at build time.
-  # password_reset_enabled: true
+  # When true, the login page offers to reset a password by email. Requires the `smtp` section above.
+  password_reset_enabled: false
   # Label displayed on the big input of /apply.
   apply_input_message: Why should we let you in
   # Message shown once the user sent their application.

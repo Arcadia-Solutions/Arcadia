@@ -37,18 +37,6 @@ Any setting in `config.yml` can be overridden via environment variables using th
 | JWT Secret | `api.jwt_secret` | `ARCADIA_API__JWT_SECRET=supersecret` |
 | Tracker API Key | `tracker.api_key` | `ARCADIA_TRACKER__API_KEY=anothersecret` |
 
-### Password reset on the login page
-
-The frontend build checks the six `smtp` settings and `api.demo_mode` in `config.yml`, including any
-`ARCADIA_SMTP__*` and `ARCADIA_API__DEMO_MODE` overrides available to the build.
-If only the running API sees those overrides, set `frontend.password_reset_enabled` in `config.yml`
-to `true` when email is available or `false` to hide the form. Demo mode detected at build time
-always hides it. The API checks availability again on every request.
-
-Rebuild the frontend when availability changes. Docker mounts `config.yml` as a build secret,
-so changing its contents alone can reuse the cached frontend. Run `docker compose build --no-cache frontend`
-and then `docker compose up -d --no-deps frontend` to use the new image.
-
 ## Site Customization & Theming
 
 For configuring the site logo, favicon, custom landing pages, and unauthenticated CSS/JS stylesheets, see [Customization & Theming](customization.md).

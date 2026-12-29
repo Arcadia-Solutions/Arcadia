@@ -33,5 +33,5 @@ pub async fn exec(
         .delete_subscription_artist_title_groups(query.artist_id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

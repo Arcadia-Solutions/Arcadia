@@ -34,5 +34,5 @@ pub async fn exec(
         .delete_title_group_bookmark(query.id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

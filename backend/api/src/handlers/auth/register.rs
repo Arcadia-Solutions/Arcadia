@@ -24,7 +24,7 @@ pub struct RegisterQuery {
     tag = "Auth",
     path = "/api/auth/register",
     responses(
-        (status = 200, description = "Successfully registered the user", body = RegisteredUser),
+        (status = 201, description = "Successfully registered the user", body = RegisteredUser),
     )
 )]
 pub async fn exec(

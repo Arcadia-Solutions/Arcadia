@@ -34,5 +34,5 @@ pub async fn exec(
         .delete_subscription_forum_sub_category_threads(query.forum_sub_category_id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

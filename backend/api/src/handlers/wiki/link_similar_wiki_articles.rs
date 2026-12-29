@@ -8,7 +8,6 @@ use arcadia_storage::{
     models::{user::UserPermission, wiki::SimilarWikiArticlesLink},
     validation::Validate,
 };
-use serde_json::json;
 
 #[utoipa::path(
     post,
@@ -41,5 +40,5 @@ pub async fn exec(
 
     arc.pool.link_similar_wiki_articles(&link, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

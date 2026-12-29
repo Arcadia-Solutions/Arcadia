@@ -34,5 +34,5 @@ pub async fn exec(
 
     arc.pool.reorder_forum_categories(&reorder).await?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

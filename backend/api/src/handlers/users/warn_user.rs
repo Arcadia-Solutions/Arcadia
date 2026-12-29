@@ -19,7 +19,7 @@ use arcadia_storage::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully warned the user", body=UserWarning),
+        (status = 201, description = "Successfully warned the user", body=UserWarning),
     )
 )]
 pub async fn exec(

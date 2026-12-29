@@ -22,7 +22,7 @@ pub struct AddSubscriptionTitleGroupTorrentsQuery {
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully subscribed to the item"),
+        (status = 201, description = "Successfully subscribed to the item"),
     )
 )]
 pub async fn exec(
@@ -34,5 +34,5 @@ pub async fn exec(
         .create_subscription_title_group_torrents(query.title_group_id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Created().finish())
 }

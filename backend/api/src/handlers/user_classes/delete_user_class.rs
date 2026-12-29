@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::{DeleteUserClass, UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     delete,
@@ -44,5 +43,5 @@ pub async fn exec(
         .delete_user_class(&name, &form.target_class_name)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"status": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

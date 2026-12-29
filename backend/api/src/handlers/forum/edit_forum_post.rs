@@ -54,5 +54,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Created().json(forum_post))
+    Ok(HttpResponse::Ok().json(forum_post))
 }

@@ -8,7 +8,6 @@ use arcadia_storage::{
     models::{title_group::SimilarTitleGroupsLink, user::UserPermission},
     validation::Validate,
 };
-use serde_json::json;
 
 #[utoipa::path(
     post,
@@ -37,5 +36,5 @@ pub async fn exec(
 
     arc.pool.link_similar_title_groups(&link, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

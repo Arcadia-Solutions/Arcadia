@@ -15,7 +15,7 @@ use arcadia_storage::models::master_group::{MasterGroup, UserCreatedMasterGroup}
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the master group", body=MasterGroup),
+        (status = 201, description = "Successfully created the master group", body=MasterGroup),
     )
 )]
 pub async fn exec(

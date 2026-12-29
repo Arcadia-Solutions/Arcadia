@@ -17,7 +17,7 @@ use arcadia_storage::models::torrent_request_vote::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully voted on the torrent_request", body=TorrentRequestVote),
+        (status = 201, description = "Successfully voted on the torrent_request", body=TorrentRequestVote),
     )
 )]
 pub async fn exec(

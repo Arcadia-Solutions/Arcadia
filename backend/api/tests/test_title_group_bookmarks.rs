@@ -79,6 +79,7 @@ async fn test_only_own_bookmarks_can_be_seen_edited_and_removed(pool: PgPool) {
         ]
     );
 
-    let _: Value = call_and_read_body_json(&service, remove(10)).await;
+    let response = test::call_service(&service, remove(10)).await;
+    assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(bookmarks(&pool).await, [(11, 100, None), foreign]);
 }

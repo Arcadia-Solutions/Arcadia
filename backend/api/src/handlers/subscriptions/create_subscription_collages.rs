@@ -20,7 +20,7 @@ pub struct AddSubscriptionCollagesQuery {
         ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully subscribed to the item"),
+        (status = 201, description = "Successfully subscribed to the item"),
     )
 )]
 pub async fn exec(

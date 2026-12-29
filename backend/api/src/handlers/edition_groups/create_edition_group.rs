@@ -18,7 +18,7 @@ use arcadia_storage::models::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the edition_group", body=EditionGroup),
+        (status = 201, description = "Successfully created the edition_group", body=EditionGroup),
     )
 )]
 pub async fn exec(

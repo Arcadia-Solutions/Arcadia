@@ -99,7 +99,7 @@ async fn test_forum_post_mentions_notify_on_creation_and_only_new_ones_on_edit(p
         })
         .to_request();
     let edited_post: ForumPost =
-        common::call_and_read_body_json_with_status(&service, req, StatusCode::CREATED).await;
+        common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
     assert_eq!(
         edited_post.content,
         "hey [url=/user/103]@user_edit_tgc[/url] and [url=/user/101]@user_edit_art[/url]"

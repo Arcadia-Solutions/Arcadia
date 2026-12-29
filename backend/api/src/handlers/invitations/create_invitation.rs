@@ -20,7 +20,7 @@ use arcadia_storage::models::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully sent the invitation", body=Invitation),
+        (status = 201, description = "Successfully sent the invitation", body=Invitation),
     )
 )]
 pub async fn exec(

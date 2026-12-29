@@ -25,7 +25,7 @@ use arcadia_common::error::{Error, Result};
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the title_group", body=TitleGroup),
+        (status = 201, description = "Successfully created the title_group", body=TitleGroup),
     )
 )]
 pub async fn exec(

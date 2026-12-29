@@ -18,7 +18,7 @@ use arcadia_storage::models::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the torrent_request", body=TorrentRequest),
+        (status = 201, description = "Successfully created the torrent_request", body=TorrentRequest),
     )
 )]
 pub async fn exec(

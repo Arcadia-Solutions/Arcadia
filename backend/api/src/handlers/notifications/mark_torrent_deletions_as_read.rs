@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use serde::Deserialize;
-use serde_json::json;
 use utoipa::ToSchema;
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -37,5 +36,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

@@ -280,8 +280,7 @@ async fn test_only_what_was_saved_is_logged(pool: PgPool) {
     let edit =
         json!({ "id": 100, "content": "hi @user_edit_art", "sticky": false, "locked": false });
     let request = authenticated_request(Method::PUT, "/api/forum/post", &user.token, Some(edit));
-    let post: Value =
-        call_and_read_body_json_with_status(&service, request, StatusCode::CREATED).await;
+    let post: Value = call_and_read_body_json_with_status(&service, request, StatusCode::OK).await;
     assert_ne!(post["content"], "hi @user_edit_art");
     let edits = json!({
         "content": {

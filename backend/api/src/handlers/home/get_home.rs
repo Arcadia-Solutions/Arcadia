@@ -51,7 +51,7 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
         find_home_cache(&arc),
     )?;
 
-    Ok(HttpResponse::Created().json(json!({
+    Ok(HttpResponse::Ok().json(json!({
         "recent_announcements":recent_announcements,
         "stats": home_cache.stats,
         "latest_uploads": home_cache.latest_uploads,

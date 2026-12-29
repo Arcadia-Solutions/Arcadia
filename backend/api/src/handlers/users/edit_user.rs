@@ -7,7 +7,6 @@ use actix_web::{
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::{models::user::EditedUser, validation::Validate};
-use serde_json::json;
 
 #[utoipa::path(
     put,
@@ -43,5 +42,5 @@ pub async fn exec(
 
     arc.pool.update_user(user.sub, &form).await?;
 
-    Ok(HttpResponse::Ok().json(json!({"status": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

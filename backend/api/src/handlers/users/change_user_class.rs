@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::user::{UserClassChange, UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     put,
@@ -55,5 +54,5 @@ pub async fn exec(
         .change_user_class(*user_id, &form.class_name, true)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"status": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

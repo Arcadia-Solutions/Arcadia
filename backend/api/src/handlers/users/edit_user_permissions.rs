@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::user::{UpdatedUserPermissions, UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     put,
@@ -50,5 +49,5 @@ pub async fn exec(
         .update_user_permissions(*user_id, &form.permissions)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"status": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

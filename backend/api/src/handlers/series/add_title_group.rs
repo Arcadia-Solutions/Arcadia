@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::models::title_group::TitleGroup;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -23,7 +22,7 @@ pub struct AddTitleGroupToSeriesRequest {
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully attached the title group to the series", body=TitleGroup),
+        (status = 200, description = "Successfully attached the title group to the series"),
     )
 )]
 pub async fn exec(
@@ -40,5 +39,5 @@ pub async fn exec(
         .assign_title_group_to_series(form.title_group_id, form.series_id)
         .await?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

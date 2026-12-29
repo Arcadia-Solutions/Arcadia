@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::UserSettings;
-use serde_json::json;
 
 #[utoipa::path(
     put,
@@ -25,5 +24,5 @@ pub async fn exec(
     arc: Data<Arcadia>,
 ) -> Result<HttpResponse> {
     arc.pool.update_user_settings(user.sub, &settings).await?;
-    Ok(HttpResponse::Ok().json(json!({"status": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

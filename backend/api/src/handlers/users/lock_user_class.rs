@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::{UserClassLockStatus, UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     put,
@@ -39,5 +38,5 @@ pub async fn exec(
         .lock_user_class(*user_id, form.class_locked)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"status": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

@@ -712,10 +712,9 @@ async fn test_set_torrent_staff_checked_with_permission(pool: PgPool) {
         .set_json(&payload)
         .to_request();
 
-    let response: serde_json::Value =
-        common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
-
-    assert_eq!(response["result"], "success");
+    let response = test::call_service(&service, req).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(test::read_body(response).await.is_empty());
 
     // Verify the torrent's staff_checked field was updated
     let torrent = pool.find_torrent(1).await.unwrap();
@@ -902,8 +901,8 @@ async fn test_edit_torrent_up_down_factors_with_permission(pool: PgPool) {
         .set_json(&payload)
         .to_request();
 
-    let _response: serde_json::Value =
-        common::call_and_read_body_json_with_status(&service, req, StatusCode::OK).await;
+    let response = test::call_service(&service, req).await;
+    assert_eq!(response.status(), StatusCode::OK);
 
     let torrent = pool.find_torrent(1).await.unwrap();
     assert_eq!(torrent.upload_factor, 200);
@@ -2181,15 +2180,13 @@ async fn test_upload_torrent_refreshes_cached_home_latest_uploads(pool: PgPool) 
     };
 
     let home: HomePage =
-        common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::CREATED)
-            .await;
+        common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::OK).await;
     assert!(home.latest_uploads.is_empty());
 
     let torrent: Value = upload_test_torrent(&service, &user.token, "TESTGROUP").await;
 
     let home: HomePage =
-        common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::CREATED)
-            .await;
+        common::call_and_read_body_json_with_status(&service, get_home(), StatusCode::OK).await;
     assert_eq!(home.latest_uploads.len(), 1);
     let listed_torrent = &home.latest_uploads[0].edition_groups.0[0].torrents.0[0];
     assert_eq!(listed_torrent.id as i64, torrent["id"].as_i64().unwrap());

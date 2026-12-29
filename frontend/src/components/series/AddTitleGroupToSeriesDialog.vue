@@ -12,12 +12,12 @@
 import { InputText, Button } from 'primevue'
 import { useI18n } from 'vue-i18n'
 import { ref } from 'vue'
-import { addTitleGroupToSeries, type TitleGroup } from '@/services/api-schema'
+import { addTitleGroupToSeries } from '@/services/api-schema'
 
 const { t } = useI18n()
 
 const emit = defineEmits<{
-  titleGroupAdded: [TitleGroup]
+  titleGroupAdded: []
 }>()
 const props = defineProps<{
   seriesId: number
@@ -31,8 +31,8 @@ const addTitleGroup = async () => {
   const titleGroupId = parseInt(titleGroupLink.value.split('/').pop() ?? '')
 
   addTitleGroupToSeries({ series_id: props.seriesId, title_group_id: titleGroupId })
-    .then((data) => {
-      emit('titleGroupAdded', data)
+    .then(() => {
+      emit('titleGroupAdded')
     })
     .finally(() => (loading.value = false))
 }

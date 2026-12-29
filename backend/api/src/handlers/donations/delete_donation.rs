@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::{donation::DeletedDonation, user::UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     delete,
@@ -34,5 +33,5 @@ pub async fn exec(
 
     arc.pool.delete_donation(request.id).await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

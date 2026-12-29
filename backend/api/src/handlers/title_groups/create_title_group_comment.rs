@@ -17,7 +17,7 @@ use arcadia_storage::models::title_group_comment::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully posted the comment", body=TitleGroupComment),
+        (status = 201, description = "Successfully posted the comment", body=TitleGroupComment),
     )
 )]
 pub async fn exec(

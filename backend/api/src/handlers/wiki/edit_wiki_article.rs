@@ -48,5 +48,5 @@ pub async fn exec(
 
     let article = arc.pool.edit_wiki_article(&article, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(article))
+    Ok(HttpResponse::Ok().json(article))
 }

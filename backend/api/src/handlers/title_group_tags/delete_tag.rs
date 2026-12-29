@@ -5,7 +5,6 @@ use actix_web::{
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::{title_group_tag::DeleteTitleGroupTagRequest, user::UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     delete,
@@ -31,5 +30,5 @@ pub async fn exec(
 
     arc.pool.delete_title_group_tag(&request, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

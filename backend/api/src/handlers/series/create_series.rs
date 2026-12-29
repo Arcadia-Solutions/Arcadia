@@ -15,7 +15,7 @@ use arcadia_storage::models::series::{Series, UserCreatedSeries};
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the series", body=Series),
+        (status = 201, description = "Successfully created the series", body=Series),
     )
 )]
 pub async fn exec(

@@ -20,7 +20,7 @@ use arcadia_storage::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully sent the gift", body=Gift),
+        (status = 201, description = "Successfully sent the gift", body=Gift),
     )
 )]
 pub async fn exec(

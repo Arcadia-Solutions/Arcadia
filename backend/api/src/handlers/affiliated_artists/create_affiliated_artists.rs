@@ -15,7 +15,7 @@ use arcadia_storage::models::artist::{AffiliatedArtistHierarchy, UserCreatedAffi
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the artist affiliations", body=Vec<AffiliatedArtistHierarchy>),
+        (status = 201, description = "Successfully created the artist affiliations", body=Vec<AffiliatedArtistHierarchy>),
     )
 )]
 pub async fn exec(

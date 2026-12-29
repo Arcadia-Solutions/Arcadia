@@ -6,7 +6,6 @@ use arcadia_shared::tracker::models::torrent::APIUpdateTorrentFactors;
 use reqwest::Method;
 
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 use utoipa::ToSchema;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
@@ -65,5 +64,5 @@ pub async fn exec(
         )
         .await;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

@@ -3,7 +3,6 @@ use actix_web::{
     web::{Data, Json},
 };
 use serde::{Deserialize, Serialize};
-use serde_json::json;
 use utoipa::ToSchema;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
@@ -46,5 +45,5 @@ pub async fn exec(
         .set_torrent_staff_checked(form.torrent_id, form.staff_checked)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

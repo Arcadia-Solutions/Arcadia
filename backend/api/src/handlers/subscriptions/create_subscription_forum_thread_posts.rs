@@ -22,7 +22,7 @@ pub struct AddSubscriptionForumThreadPostsQuery {
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully subscribed to the item"),
+        (status = 201, description = "Successfully subscribed to the item"),
     )
 )]
 pub async fn exec(
@@ -38,5 +38,5 @@ pub async fn exec(
         .create_subscription_forum_thread_posts(query.thread_id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(serde_json::json!({"result": "success"})))
+    Ok(HttpResponse::Created().finish())
 }

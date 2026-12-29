@@ -15,7 +15,7 @@ use arcadia_storage::models::conversation::{Conversation, UserCreatedConversatio
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the conversation and first message", body=Conversation),
+        (status = 201, description = "Successfully created the conversation and first message", body=Conversation),
     )
 )]
 pub async fn exec(

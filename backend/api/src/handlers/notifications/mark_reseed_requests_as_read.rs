@@ -4,7 +4,6 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
-use serde_json::json;
 
 #[utoipa::path(
     post,
@@ -28,5 +27,5 @@ pub async fn exec(
         .mark_notifications_reseed_requests_as_read(user.sub, torrent_id.into_inner())
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

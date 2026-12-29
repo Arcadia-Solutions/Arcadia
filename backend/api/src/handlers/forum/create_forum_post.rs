@@ -21,7 +21,7 @@ use arcadia_storage::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the forum post", body=ForumPost),
+        (status = 201, description = "Successfully created the forum post", body=ForumPost),
     )
 )]
 pub async fn exec(

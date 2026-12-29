@@ -6,7 +6,6 @@ use actix_web::{
 use arcadia_common::error::Result;
 use arcadia_storage::models::forum::ForumItemId;
 use arcadia_storage::models::{forum::DeleteForumSubCategoryQuery, user::UserPermission};
-use serde_json::json;
 
 #[utoipa::path(
     delete,
@@ -47,5 +46,5 @@ pub async fn exec(
         .delete_forum_sub_category(delete_request.id)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({"result": "success"})))
+    Ok(HttpResponse::Ok().finish())
 }

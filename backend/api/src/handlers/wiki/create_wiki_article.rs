@@ -18,7 +18,7 @@ use arcadia_storage::models::{
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the wiki article", body=WikiArticle),
+        (status = 201, description = "Successfully created the wiki article", body=WikiArticle),
     )
 )]
 pub async fn exec(

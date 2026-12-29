@@ -1,5 +1,5 @@
 use crate::common::{TestUser, auth_header, create_test_app_and_login};
-use actix_web::test::{TestRequest, call_service, read_body_json};
+use actix_web::test::{TestRequest, call_service, read_body, read_body_json};
 use arcadia_periodic_tasks::{
     config::formula_to_sql, periodic_tasks::bonus_points::update_seedtime_and_bonus_points,
 };
@@ -284,8 +284,31 @@ async fn test_side_effects_award_bonus_points_of_the_matching_endpoint(pool: PgP
     let body: Value = read_body_json(call_service(&service, request).await).await;
     assert_eq!(body["side_effects"], json!([]));
 
+    // an empty response carries its side effects
+    let request = TestRequest::post()
+        .uri("/api/notifications/torrent-deletions/read")
+        .insert_header(auth_header(&user.token))
+        .set_json(json!({ "torrent_ids": [] }))
+        .to_request();
+    let response = call_service(&service, request).await;
+    assert!(response.status().is_success());
+    let body: Value = read_body_json(response).await;
+    assert_eq!(
+        body,
+        json!({ "data": null, "side_effects": [{ "type": "bonus_points", "amount": 3 }] })
+    );
+
+    // and stays empty without any
+    let request = TestRequest::post()
+        .uri("/api/notifications/hit-and-runs/1/read")
+        .insert_header(auth_header(&user.token))
+        .to_request();
+    let response = call_service(&service, request).await;
+    assert!(response.status().is_success());
+    assert!(read_body(response).await.is_empty());
+
     assert_eq!(
         pool.find_user_with_id(100).await.unwrap().bonus_points,
-        bonus_points_before + 7
+        bonus_points_before + 7 + 3
     );
 }

@@ -15,7 +15,7 @@ use arcadia_storage::models::collage::{Collage, UserCreatedCollage};
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully created the collage", body=Collage),
+        (status = 201, description = "Successfully created the collage", body=Collage),
     )
 )]
 pub async fn exec(

@@ -32,7 +32,9 @@ pub async fn side_effects_middleware(
 
     let response = next.call(req).await?;
 
-    if !response.status().is_success() || !is_json_response(&response) || path == "/api/auth/irc" {
+    let is_json = is_json_response(&response);
+    let is_empty = response.response().body().size().is_eof();
+    if !response.status().is_success() || !(is_json || is_empty) || path == "/api/auth/irc" {
         return Ok(response.map_into_boxed_body());
     }
 
@@ -43,6 +45,11 @@ pub async fn side_effects_middleware(
         arc.as_deref().map(|v| &**v),
     )
     .await;
+
+    // an empty response only gets the envelope, with null data, when it has side effects to list
+    if is_empty && side_effects.is_empty() {
+        return Ok(response.map_into_boxed_body());
+    }
 
     let status = response.status();
     let response = response.map_into_boxed_body();

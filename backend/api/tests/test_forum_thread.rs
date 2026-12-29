@@ -1418,8 +1418,8 @@ async fn test_forum_post_can_be_edited_by_its_author_or_with_permission(pool: Pg
 
     for (token, expected_status) in [
         (&other_user.token, StatusCode::FORBIDDEN),
-        (&author.token, StatusCode::CREATED),
-        (&moderator.token, StatusCode::CREATED),
+        (&author.token, StatusCode::OK),
+        (&moderator.token, StatusCode::OK),
     ] {
         let request = authenticated_request(
             Method::PUT,

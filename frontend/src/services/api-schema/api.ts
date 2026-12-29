@@ -38,10 +38,6 @@ export const APIKeyScope = {
 export type APIKeyScope = typeof APIKeyScope[keyof typeof APIKeyScope];
 
 
-export interface AddTitleGroupToSeries200Response {
-    'data': TitleGroup;
-    'side_effects': Array<SideEffect>;
-}
 export interface AddTitleGroupToSeriesRequest {
     'series_id': number;
     'title_group_id': number;
@@ -777,7 +773,7 @@ export interface CreateAdventCalendar200Response {
     'data': AdventCalendar;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateArtistAffiliation200Response {
+export interface CreateArtistAffiliation201Response {
     'data': Array<AffiliatedArtistHierarchy>;
     'side_effects': Array<SideEffect>;
 }
@@ -785,11 +781,11 @@ export interface CreateArtists201Response {
     'data': Array<Artist>;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateConversation200Response {
+export interface CreateConversation201Response {
     'data': Conversation;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateConversationMessage200Response {
+export interface CreateConversationMessage201Response {
     'data': ConversationMessage;
     'side_effects': Array<SideEffect>;
 }
@@ -801,15 +797,15 @@ export interface CreateForumPollVote201Response {
     'data': ForumPollHierarchy;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateForumThread200Response {
+export interface CreateForumThread201Response {
     'data': ForumThread;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateGift200Response {
+export interface CreateGift201Response {
     'data': Gift;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateInvitation200Response {
+export interface CreateInvitation201Response {
     'data': Invitation;
     'side_effects': Array<SideEffect>;
 }
@@ -821,7 +817,7 @@ export interface CreateMassGift201Response {
     'data': MassGiftResult;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateMasterGroup200Response {
+export interface CreateMasterGroup201Response {
     'data': MasterGroup;
     'side_effects': Array<SideEffect>;
 }
@@ -858,7 +854,7 @@ export interface CreateStaffPMMessage201Response {
     'data': StaffPmMessage;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateTitleGroupComment200Response {
+export interface CreateTitleGroupComment201Response {
     'data': TitleGroupComment;
     'side_effects': Array<SideEffect>;
 }
@@ -870,7 +866,7 @@ export interface CreateTorrentReport200Response {
     'data': TorrentReport;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateTorrentRequest200Response {
+export interface CreateTorrentRequest201Response {
     'data': TorrentRequest;
     'side_effects': Array<SideEffect>;
 }
@@ -878,7 +874,7 @@ export interface CreateTorrentRequestComment201Response {
     'data': TorrentRequestComment;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateTorrentRequestVote200Response {
+export interface CreateTorrentRequestVote201Response {
     'data': TorrentRequestVote;
     'side_effects': Array<SideEffect>;
 }
@@ -1136,6 +1132,10 @@ export interface EditSiteHighlight {
 }
 
 
+export interface EditTitleGroup200Response {
+    'data': TitleGroup;
+    'side_effects': Array<SideEffect>;
+}
 export interface EditTitleGroupTag200Response {
     'data': TitleGroupTag;
     'side_effects': Array<SideEffect>;
@@ -3770,7 +3770,7 @@ export interface Register {
     'password_verify': string;
     'username': string;
 }
-export interface Register200Response {
+export interface Register201Response {
     'data': RegisteredUser;
     'side_effects': Array<SideEffect>;
 }
@@ -6641,7 +6641,7 @@ export const VideoResolution = {
 export type VideoResolution = typeof VideoResolution[keyof typeof VideoResolution];
 
 
-export interface WarnUser200Response {
+export interface WarnUser201Response {
     'data': UserWarning;
     'side_effects': Array<SideEffect>;
 }
@@ -6813,8 +6813,8 @@ export const resetOwnAdventCalendarProgress = async (id: number, options?: RawAx
 
 
 
-export const createArtistAffiliation = async (userCreatedAffiliatedArtist: Array<UserCreatedAffiliatedArtist>, options?: RawAxiosRequestConfig): Promise<CreateArtistAffiliation200Response['data']> => {
-    const response = await globalAxios.request<CreateArtistAffiliation200Response>({
+export const createArtistAffiliation = async (userCreatedAffiliatedArtist: Array<UserCreatedAffiliatedArtist>, options?: RawAxiosRequestConfig): Promise<CreateArtistAffiliation201Response['data']> => {
+    const response = await globalAxios.request<CreateArtistAffiliation201Response>({
         url: '/api/affiliated-artists',
         method: 'POST',
         data: userCreatedAffiliatedArtist,
@@ -6979,8 +6979,8 @@ export const refreshToken = async (refreshToken: RefreshToken, options?: RawAxio
 
 
 
-export const register = async (register: Register, options?: RawAxiosRequestConfig): Promise<Register200Response['data']> => {
-    const response = await globalAxios.request<Register200Response>({
+export const register = async (register: Register, options?: RawAxiosRequestConfig): Promise<Register201Response['data']> => {
+    const response = await globalAxios.request<Register201Response>({
         url: '/api/auth/register',
         method: 'POST',
         data: register,
@@ -7143,8 +7143,8 @@ export const insertsEntriesIntoACollage = async (userCreatedCollageEntry: Array<
 
 
 
-export const createConversation = async (userCreatedConversation: UserCreatedConversation, options?: RawAxiosRequestConfig): Promise<CreateConversation200Response['data']> => {
-    const response = await globalAxios.request<CreateConversation200Response>({
+export const createConversation = async (userCreatedConversation: UserCreatedConversation, options?: RawAxiosRequestConfig): Promise<CreateConversation201Response['data']> => {
+    const response = await globalAxios.request<CreateConversation201Response>({
         url: '/api/conversations',
         method: 'POST',
         data: userCreatedConversation,
@@ -7156,8 +7156,8 @@ export const createConversation = async (userCreatedConversation: UserCreatedCon
 
 
 
-export const createConversationMessage = async (userCreatedConversationMessage: UserCreatedConversationMessage, options?: RawAxiosRequestConfig): Promise<CreateConversationMessage200Response['data']> => {
-    const response = await globalAxios.request<CreateConversationMessage200Response>({
+export const createConversationMessage = async (userCreatedConversationMessage: UserCreatedConversationMessage, options?: RawAxiosRequestConfig): Promise<CreateConversationMessage201Response['data']> => {
+    const response = await globalAxios.request<CreateConversationMessage201Response>({
         url: '/api/conversations/messages',
         method: 'POST',
         data: userCreatedConversationMessage,
@@ -7612,8 +7612,8 @@ export const createForumSubCategory = async (userCreatedForumSubCategory: UserCr
 
 
 
-export const createForumThread = async (userCreatedForumThread: UserCreatedForumThread, options?: RawAxiosRequestConfig): Promise<CreateForumThread200Response['data']> => {
-    const response = await globalAxios.request<CreateForumThread200Response>({
+export const createForumThread = async (userCreatedForumThread: UserCreatedForumThread, options?: RawAxiosRequestConfig): Promise<CreateForumThread201Response['data']> => {
+    const response = await globalAxios.request<CreateForumThread201Response>({
         url: '/api/forum/thread',
         method: 'POST',
         data: userCreatedForumThread,
@@ -7904,8 +7904,8 @@ export const reorderForumSubCategories = async (reorderForumSubCategories: Reord
 
 
 
-export const createGift = async (userCreatedGift: UserCreatedGift, options?: RawAxiosRequestConfig): Promise<CreateGift200Response['data']> => {
-    const response = await globalAxios.request<CreateGift200Response>({
+export const createGift = async (userCreatedGift: UserCreatedGift, options?: RawAxiosRequestConfig): Promise<CreateGift201Response['data']> => {
+    const response = await globalAxios.request<CreateGift201Response>({
         url: '/api/gifts',
         method: 'POST',
         data: userCreatedGift,
@@ -7956,8 +7956,8 @@ export const uploadImage = async (image: File, options?: RawAxiosRequestConfig):
 
 
 
-export const createInvitation = async (sentInvitation: SentInvitation, options?: RawAxiosRequestConfig): Promise<CreateInvitation200Response['data']> => {
-    const response = await globalAxios.request<CreateInvitation200Response>({
+export const createInvitation = async (sentInvitation: SentInvitation, options?: RawAxiosRequestConfig): Promise<CreateInvitation201Response['data']> => {
+    const response = await globalAxios.request<CreateInvitation201Response>({
         url: '/api/invitations',
         method: 'POST',
         data: sentInvitation,
@@ -8070,8 +8070,8 @@ export const rehashTorrentsWithSourceTag = async (options?: RawAxiosRequestConfi
 
 
 
-export const createMasterGroup = async (userCreatedMasterGroup: UserCreatedMasterGroup, options?: RawAxiosRequestConfig): Promise<CreateMasterGroup200Response['data']> => {
-    const response = await globalAxios.request<CreateMasterGroup200Response>({
+export const createMasterGroup = async (userCreatedMasterGroup: UserCreatedMasterGroup, options?: RawAxiosRequestConfig): Promise<CreateMasterGroup201Response['data']> => {
+    const response = await globalAxios.request<CreateMasterGroup201Response>({
         url: '/api/master-groups',
         method: 'POST',
         data: userCreatedMasterGroup,
@@ -8656,14 +8656,14 @@ export const searchWikiArticles = async (request: SearchWikiArticlesRequest, opt
 
 
 
-export const addTitleGroupToSeries = async (addTitleGroupToSeriesRequest: AddTitleGroupToSeriesRequest, options?: RawAxiosRequestConfig): Promise<AddTitleGroupToSeries200Response['data']> => {
-    const response = await globalAxios.request<AddTitleGroupToSeries200Response>({
+export const addTitleGroupToSeries = async (addTitleGroupToSeriesRequest: AddTitleGroupToSeriesRequest, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
         url: '/api/series/title-group',
         method: 'POST',
         data: addTitleGroupToSeriesRequest,
         ...options
     });
-    return response.data.data;
+    return response.data;
 };
 
 
@@ -9297,8 +9297,8 @@ export const removeTorrentRequestCommentsSubscription = async (torrentRequestId:
 
 
 
-export const createTitleGroup = async (userCreatedTitleGroup: UserCreatedTitleGroup, options?: RawAxiosRequestConfig): Promise<AddTitleGroupToSeries200Response['data']> => {
-    const response = await globalAxios.request<AddTitleGroupToSeries200Response>({
+export const createTitleGroup = async (userCreatedTitleGroup: UserCreatedTitleGroup, options?: RawAxiosRequestConfig): Promise<EditTitleGroup200Response['data']> => {
+    const response = await globalAxios.request<EditTitleGroup200Response>({
         url: '/api/title-groups',
         method: 'POST',
         data: userCreatedTitleGroup,
@@ -9310,8 +9310,8 @@ export const createTitleGroup = async (userCreatedTitleGroup: UserCreatedTitleGr
 
 
 
-export const createTitleGroupComment = async (userCreatedTitleGroupComment: UserCreatedTitleGroupComment, options?: RawAxiosRequestConfig): Promise<CreateTitleGroupComment200Response['data']> => {
-    const response = await globalAxios.request<CreateTitleGroupComment200Response>({
+export const createTitleGroupComment = async (userCreatedTitleGroupComment: UserCreatedTitleGroupComment, options?: RawAxiosRequestConfig): Promise<CreateTitleGroupComment201Response['data']> => {
+    const response = await globalAxios.request<CreateTitleGroupComment201Response>({
         url: '/api/title-groups/comments',
         method: 'POST',
         data: userCreatedTitleGroupComment,
@@ -9373,8 +9373,8 @@ export const deleteTitleGroupRating = async (id: number, options?: RawAxiosReque
 
 
 
-export const editTitleGroup = async (editedTitleGroup: EditedTitleGroup, options?: RawAxiosRequestConfig): Promise<AddTitleGroupToSeries200Response['data']> => {
-    const response = await globalAxios.request<AddTitleGroupToSeries200Response>({
+export const editTitleGroup = async (editedTitleGroup: EditedTitleGroup, options?: RawAxiosRequestConfig): Promise<EditTitleGroup200Response['data']> => {
+    const response = await globalAxios.request<EditTitleGroup200Response>({
         url: '/api/title-groups',
         method: 'PUT',
         data: editedTitleGroup,
@@ -9392,8 +9392,8 @@ export interface EditTitleGroupCommentRequest {
 
 
 
-export const editTitleGroupComment = async (request: EditTitleGroupCommentRequest, options?: RawAxiosRequestConfig): Promise<CreateTitleGroupComment200Response['data']> => {
-    const response = await globalAxios.request<CreateTitleGroupComment200Response>({
+export const editTitleGroupComment = async (request: EditTitleGroupCommentRequest, options?: RawAxiosRequestConfig): Promise<CreateTitleGroupComment201Response['data']> => {
+    const response = await globalAxios.request<CreateTitleGroupComment201Response>({
         url: `/api/title-groups/comments/{id}`.replace('{' + 'id' + '}', String(request['id'])),
         method: 'PUT',
         data: request['EditedTitleGroupComment'],
@@ -9859,8 +9859,8 @@ export const setTorrentStaffChecked = async (setTorrentStaffChecked: SetTorrentS
 
 
 
-export const createTorrentRequest = async (userCreatedTorrentRequest: UserCreatedTorrentRequest, options?: RawAxiosRequestConfig): Promise<CreateTorrentRequest200Response['data']> => {
-    const response = await globalAxios.request<CreateTorrentRequest200Response>({
+export const createTorrentRequest = async (userCreatedTorrentRequest: UserCreatedTorrentRequest, options?: RawAxiosRequestConfig): Promise<CreateTorrentRequest201Response['data']> => {
+    const response = await globalAxios.request<CreateTorrentRequest201Response>({
         url: '/api/torrent-requests',
         method: 'POST',
         data: userCreatedTorrentRequest,
@@ -9885,8 +9885,8 @@ export const createTorrentRequestComment = async (userCreatedTorrentRequestComme
 
 
 
-export const createTorrentRequestVote = async (userCreatedTorrentRequestVote: UserCreatedTorrentRequestVote, options?: RawAxiosRequestConfig): Promise<CreateTorrentRequestVote200Response['data']> => {
-    const response = await globalAxios.request<CreateTorrentRequestVote200Response>({
+export const createTorrentRequestVote = async (userCreatedTorrentRequestVote: UserCreatedTorrentRequestVote, options?: RawAxiosRequestConfig): Promise<CreateTorrentRequestVote201Response['data']> => {
+    const response = await globalAxios.request<CreateTorrentRequestVote201Response>({
         url: '/api/torrent-requests/vote',
         method: 'POST',
         data: userCreatedTorrentRequestVote,
@@ -10505,8 +10505,8 @@ export const updateUserSettings = async (userSettings: UserSettings, options?: R
 
 
 
-export const warnUser = async (userCreatedUserWarning: UserCreatedUserWarning, options?: RawAxiosRequestConfig): Promise<WarnUser200Response['data']> => {
-    const response = await globalAxios.request<WarnUser200Response>({
+export const warnUser = async (userCreatedUserWarning: UserCreatedUserWarning, options?: RawAxiosRequestConfig): Promise<WarnUser201Response['data']> => {
+    const response = await globalAxios.request<WarnUser201Response>({
         url: '/api/users/warn',
         method: 'POST',
         data: userCreatedUserWarning,

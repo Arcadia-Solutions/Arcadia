@@ -51,6 +51,44 @@ impl ConnectionPool {
         Ok(series)
     }
 
+    /// Finds the series a TMDB show corresponds to: the one already holding a season of this show,
+    /// or else one with the same name, unless its seasons are linked to another TMDB show.
+    pub async fn find_series_of_tmdb_show(
+        &self,
+        tmdb_show_id: u64,
+        name: &str,
+        original_name: &str,
+    ) -> Result<Option<SeriesLite>> {
+        let series = sqlx::query_as!(
+            SeriesLite,
+            r#"
+            WITH series_with_tmdb_links AS (
+                SELECT
+                    tg.series_id,
+                    bool_or(substring(link FROM 'themoviedb\.org/tv/(\d+)') = $1) AS holds_the_show
+                FROM title_groups tg
+                CROSS JOIN unnest(tg.external_links) AS link
+                WHERE tg.series_id IS NOT NULL AND link ~ 'themoviedb\.org/tv/\d'
+                GROUP BY tg.series_id
+            )
+            SELECT s.id, s.name
+            FROM series s
+            LEFT JOIN series_with_tmdb_links linked ON linked.series_id = s.id
+            WHERE linked.holds_the_show
+                OR (linked.series_id IS NULL AND LOWER(s.name) IN (LOWER($2), LOWER($3)))
+            ORDER BY linked.holds_the_show DESC NULLS LAST, s.id
+            LIMIT 1
+            "#,
+            tmdb_show_id.to_string(),
+            name,
+            original_name
+        )
+        .fetch_optional(&self.pool)
+        .await?;
+
+        Ok(series)
+    }
+
     pub async fn find_series_enriched(
         &self,
         series_id: i64,

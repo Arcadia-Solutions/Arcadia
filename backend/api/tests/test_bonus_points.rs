@@ -1,5 +1,6 @@
 use crate::common::{TestUser, auth_header, create_test_app_and_login};
 use actix_web::test::{TestRequest, call_service, read_body, read_body_json};
+use arcadia_api::middlewares::side_effects::{SideEffect, side_effects_middleware};
 use arcadia_periodic_tasks::{
     config::formula_to_sql, periodic_tasks::bonus_points::update_seedtime_and_bonus_points,
 };
@@ -310,5 +311,32 @@ async fn test_side_effects_award_bonus_points_of_the_matching_endpoint(pool: PgP
     assert_eq!(
         pool.find_user_with_id(100).await.unwrap().bonus_points,
         bonus_points_before + 7 + 3
+    );
+}
+
+#[actix_web::test]
+async fn test_a_handler_can_send_a_custom_message() {
+    let service = actix_web::test::init_service(
+        actix_web::App::new()
+            .wrap(actix_web::middleware::from_fn(side_effects_middleware))
+            .default_service(actix_web::web::to(|| async {
+                let mut response = actix_web::HttpResponse::Ok().json("some data");
+                response.extensions_mut().insert(SideEffect::CustomMessage {
+                    message: String::from("Something to know"),
+                });
+                response
+            })),
+    )
+    .await;
+
+    let body: Value =
+        read_body_json(call_service(&service, TestRequest::get().to_request()).await).await;
+
+    assert_eq!(
+        body,
+        json!({
+            "data": "some data",
+            "side_effects": [{ "type": "custom_message", "message": "Something to know" }]
+        })
     );
 }

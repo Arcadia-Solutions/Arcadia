@@ -402,7 +402,15 @@ export const ArtistRole = {
     Presenter: 'presenter',
     Contributor: 'contributor',
     Narrator: 'narrator',
-    Translator: 'translator'
+    Translator: 'translator',
+    ExecutiveProducer: 'executive_producer',
+    CoExecutiveProducer: 'co_executive_producer',
+    CoProducer: 'co_producer',
+    SeriesDirector: 'series_director',
+    Screenplay: 'screenplay',
+    Teleplay: 'teleplay',
+    Story: 'story',
+    SeriesComposition: 'series_composition'
 } as const;
 
 export type ArtistRole = typeof ArtistRole[keyof typeof ArtistRole];
@@ -4274,16 +4282,35 @@ export interface ShopPricing {
     'upload_base_price_per_gb'?: number | null;
     'upload_discount_tiers'?: Array<UploadDiscountTier> | null;
 }
-export interface SideEffect {
+/**
+ * @type SideEffect
+ */
+export type SideEffect = SideEffectOneOf | SideEffectOneOf1;
+
+export interface SideEffectOneOf {
     'amount': number;
-    'type': SideEffectTypeEnum;
+    'type': SideEffectOneOfTypeEnum;
 }
 
-export const SideEffectTypeEnum = {
+export const SideEffectOneOfTypeEnum = {
     BonusPoints: 'bonus_points'
 } as const;
 
-export type SideEffectTypeEnum = typeof SideEffectTypeEnum[keyof typeof SideEffectTypeEnum];
+export type SideEffectOneOfTypeEnum = typeof SideEffectOneOfTypeEnum[keyof typeof SideEffectOneOfTypeEnum];
+
+/**
+ * A text to show to the user. Any handler can send one by inserting it in the extensions of its response.
+ */
+export interface SideEffectOneOf1 {
+    'message': string;
+    'type': SideEffectOneOf1TypeEnum;
+}
+
+export const SideEffectOneOf1TypeEnum = {
+    CustomMessage: 'custom_message'
+} as const;
+
+export type SideEffectOneOf1TypeEnum = typeof SideEffectOneOf1TypeEnum[keyof typeof SideEffectOneOf1TypeEnum];
 
 export interface SimilarTitleGroupLite {
     'cover'?: string | null;

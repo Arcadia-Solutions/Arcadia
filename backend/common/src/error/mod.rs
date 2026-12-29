@@ -719,6 +719,9 @@ pub enum Error {
     #[error("invalid tmdb url")]
     InvalidTMDBUrl,
 
+    #[error("a title is a season and not a whole show, paste the url of a season instead")]
+    TMDBSeasonUrlRequired,
+
     #[error("external source '{0}' not found")]
     ExternalSourceNotFound(String),
 
@@ -1085,6 +1088,7 @@ impl actix_web::ResponseError for Error {
             | Error::IpNotPublic
             | Error::InvalidIsbn
             | Error::InvalidTMDBUrl
+            | Error::TMDBSeasonUrlRequired
             | Error::InvalidMusicbrainzUrl
             | Error::InvalidComicVineUrl
             | Error::BookFormatRequired

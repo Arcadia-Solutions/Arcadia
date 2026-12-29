@@ -18,7 +18,9 @@
       />
       <MultiSelect
         v-model="affiliated_artists[index].roles"
-        :options="getArtistRoles(contentType)"
+        :options="getArtistRoles(contentType).map((role) => ({ label: t(`artist.role.${role}`), value: role }))"
+        optionLabel="label"
+        optionValue="value"
         size="small"
         class="select"
         :placeholder="t('artist.role.role', 2)"

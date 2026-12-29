@@ -7,7 +7,10 @@ use actix_web::HttpResponse;
 use arcadia_common::error::Result;
 use arcadia_storage::{
     connection_pool::ConnectionPool,
-    models::artist::{AffiliatedArtistHierarchy, UserCreatedArtist},
+    models::{
+        artist::{AffiliatedArtistHierarchy, UserCreatedArtist},
+        series::{SeriesLite, UserCreatedSeries},
+    },
 };
 use chrono::Utc;
 
@@ -129,6 +132,44 @@ pub async fn create_affiliated_artists(
     Ok(affiliated_artists)
 }
 
+/// Creates a series found on an external source, its tags and images get the same treatment as the
+/// ones of a scraped title group.
+pub async fn create_scraped_series(
+    pool: &ConnectionPool,
+    rehost_image_host: Option<&ImageHost>,
+    current_user_id: i32,
+    mut series: UserCreatedSeries,
+) -> Result<SeriesLite> {
+    series.tags = pool.resolve_tag_names(&series.tags).await?;
+
+    if let Some(image_host) = rehost_image_host
+        && let Some(uploader) = find_uploader(pool, current_user_id).await
+    {
+        rehost_image_urls(image_host, &uploader, &mut series.covers).await;
+        rehost_image_urls(image_host, &uploader, &mut series.banners).await;
+    }
+
+    let created_series = pool.create_series(&series, current_user_id).await?;
+
+    Ok(SeriesLite {
+        id: created_series.id,
+        name: created_series.name,
+    })
+}
+
+async fn find_uploader(pool: &ConnectionPool, user_id: i32) -> Option<Uploader> {
+    match pool.find_user_with_id(user_id).await {
+        Ok(user) => Some(Uploader {
+            id: user.id,
+            username: user.username,
+        }),
+        Err(error) => {
+            log::warn!("Failed to find the user to rehost images for: {error}");
+            None
+        }
+    }
+}
+
 /// Rehosts the covers of the scraped title group, and the pictures of the scraped artists in the
 /// background to avoid blocking the response. They are uploaded on behalf of the current user.
 async fn rehost_external_db_images(
@@ -152,15 +193,8 @@ async fn rehost_external_db_images(
         return;
     }
 
-    let uploader = match pool.find_user_with_id(current_user_id).await {
-        Ok(user) => Uploader {
-            id: user.id,
-            username: user.username,
-        },
-        Err(error) => {
-            log::warn!("Failed to find the user to rehost images for: {error}");
-            return;
-        }
+    let Some(uploader) = find_uploader(pool, current_user_id).await else {
+        return;
     };
 
     if let Some(covers) = covers {

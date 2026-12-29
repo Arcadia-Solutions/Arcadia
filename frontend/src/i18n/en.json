@@ -164,7 +164,15 @@
       "presenter": "Presenter",
       "contributor": "Contributor",
       "narrator": "Narrator",
-      "translator": "Translator"
+      "translator": "Translator",
+      "executive_producer": "Executive producer",
+      "co_executive_producer": "Co-executive producer",
+      "co_producer": "Co-producer",
+      "series_director": "Series director",
+      "screenplay": "Screenplay",
+      "teleplay": "Teleplay",
+      "story": "Story",
+      "series_composition": "Series composition"
     },
     "bookmarked_artists": "Bookmarked artists",
     "title_groups": "Title groups",

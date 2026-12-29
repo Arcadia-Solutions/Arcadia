@@ -19,6 +19,10 @@ use utoipa::ToSchema;
 pub enum SideEffect {
     #[serde(rename = "bonus_points")]
     BonusPoints { amount: i64 },
+    /// A text to show to the user. Any handler can send one by inserting it in the extensions of
+    /// its response.
+    #[serde(rename = "custom_message")]
+    CustomMessage { message: String },
 }
 
 pub async fn side_effects_middleware(
@@ -30,7 +34,7 @@ pub async fn side_effects_middleware(
     let path = req.path().to_owned();
     let arc = req.app_data::<Data<Arcadia>>().cloned();
 
-    let response = next.call(req).await?;
+    let mut response = next.call(req).await?;
 
     let is_json = is_json_response(&response);
     let is_empty = response.response().body().size().is_eof();
@@ -38,13 +42,20 @@ pub async fn side_effects_middleware(
         return Ok(response.map_into_boxed_body());
     }
 
-    let side_effects = compute_side_effects(
+    let mut side_effects = compute_side_effects(
         user_id,
         method.as_ref(),
         &path,
         arc.as_deref().map(|v| &**v),
     )
     .await;
+
+    side_effects.extend(
+        response
+            .response_mut()
+            .extensions_mut()
+            .remove::<SideEffect>(),
+    );
 
     // an empty response only gets the envelope, with null data, when it has side effects to list
     if is_empty && side_effects.is_empty() {

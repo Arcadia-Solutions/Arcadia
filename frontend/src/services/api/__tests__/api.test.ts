@@ -279,6 +279,14 @@ describe('requests', () => {
   })
 })
 
+it('shows the custom message of a response', async () => {
+  handleRequest.mockReturnValue(success('ok', [{ type: 'custom_message', message: 'Something to know' }]))
+
+  await api.get('/api/a')
+
+  expect(showToast.mock.calls).toEqual([['', 'Something to know', 'info', 8000]])
+})
+
 describe('bonus points side effect', () => {
   it('adds the points to the user and shows them in the unit of the site', async () => {
     useUserStore().bonus_points = 1000

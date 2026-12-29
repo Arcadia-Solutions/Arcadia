@@ -281,3 +281,53 @@ async fn test_upload_information_lists_the_websites_declared_by_a_plugin(pool: P
         )])
     );
 }
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_a_tmdb_show_url_is_refused_in_favor_of_a_season_url(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, user) = create_test_app_and_login(pool, TestUser::Standard).await;
+
+    let req = test::TestRequest::get()
+        .insert_header(auth_header(&user.token))
+        .uri("/api/external-sources/tmdb?url=https://www.themoviedb.org/tv/1399-game-of-thrones")
+        .to_request();
+
+    let error_response = call_and_read_body_json_with_status::<ErrorResponse, _>(
+        &service,
+        req,
+        StatusCode::BAD_REQUEST,
+    )
+    .await;
+
+    assert_eq!(
+        error_response.error,
+        "a title is a season and not a whole show, paste the url of a season instead"
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_tmdb_series"))]
+async fn test_find_series_of_tmdb_show(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+
+    for (tmdb_show_id, name, original_name, expected_series_id) in [
+        // a season of the show is preferred over the name
+        (2316, "The Office", "The Office", Some(1)),
+        (2996, "The Office", "The Office", Some(2)),
+        // same name, but the series holds another show
+        (99999, "The Office", "The Office", None),
+        (23, "The Office", "The Office", None),
+        // no season links to TMDB yet
+        (5, "Another name", "CLUTCH CARGO", Some(3)),
+        (6, "Unknown", "Unknown", None),
+    ] {
+        let series = pool
+            .find_series_of_tmdb_show(tmdb_show_id, name, original_name)
+            .await
+            .unwrap();
+        assert_eq!(
+            series.map(|series| series.id),
+            expected_series_id,
+            "{tmdb_show_id} {name}"
+        );
+    }
+}

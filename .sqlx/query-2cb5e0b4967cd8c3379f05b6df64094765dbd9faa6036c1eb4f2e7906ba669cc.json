@@ -71,7 +71,15 @@
                       "presenter",
                       "contributor",
                       "narrator",
-                      "translator"
+                      "translator",
+                      "executive_producer",
+                      "co_executive_producer",
+                      "co_producer",
+                      "series_director",
+                      "screenplay",
+                      "teleplay",
+                      "story",
+                      "series_composition"
                     ]
                   }
                 }

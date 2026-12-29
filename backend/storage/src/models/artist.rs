@@ -116,6 +116,14 @@ pub enum ArtistRole {
     Contributor,
     Narrator,
     Translator,
+    ExecutiveProducer,
+    CoExecutiveProducer,
+    CoProducer,
+    SeriesDirector,
+    Screenplay,
+    Teleplay,
+    Story,
+    SeriesComposition, // main writer of an anime, in charge of the scripts of all its episodes
 }
 
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]

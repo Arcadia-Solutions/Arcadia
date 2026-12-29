@@ -321,6 +321,8 @@ const titleGroupForm = ref<UserCreatedTitleGroupForm>({
   master_group_id: null,
   platform: null,
   trailers: [''],
+  // not editable in the form, only given by the external sources
+  series_id: null,
   content_type: singleContentType ?? null,
 })
 const customFormErrors = ref<Record<string, string>>({})

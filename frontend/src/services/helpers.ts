@@ -284,10 +284,27 @@ export const getSelectableExtras = (contentType: ContentType): Extras[] => {
 }
 export const getArtistRoles = (contentType: ContentType): ArtistRole[] => {
   const commonRoles: ArtistRole[] = [ArtistRole.Main, ArtistRole.Guest]
+  const movieRoles: ArtistRole[] = [
+    ...commonRoles,
+    ArtistRole.Producer,
+    ArtistRole.ExecutiveProducer,
+    ArtistRole.CoExecutiveProducer,
+    ArtistRole.CoProducer,
+    ArtistRole.Director,
+    ArtistRole.Cinematographer,
+    ArtistRole.Actor,
+    ArtistRole.Writer,
+    ArtistRole.Screenplay,
+    ArtistRole.Story,
+    ArtistRole.Composer,
+    ArtistRole.Editor,
+  ]
 
   switch (contentType) {
-    case ContentType.Movie:
     case ContentType.TvShow:
+      return [...movieRoles, ArtistRole.Creator, ArtistRole.SeriesDirector, ArtistRole.Teleplay, ArtistRole.SeriesComposition]
+    case ContentType.Movie:
+      return movieRoles
     case ContentType.LivePerformance:
       return [...commonRoles, ArtistRole.Producer, ArtistRole.Director, ArtistRole.Cinematographer, ArtistRole.Actor, ArtistRole.Writer, ArtistRole.Composer]
     case ContentType.Video:

@@ -12,7 +12,7 @@ use arcadia_storage::models::{
 pub struct ExternalDBData {
     pub title_group: Option<UserCreatedTitleGroup>,
     pub edition_group: Option<UserCreatedEditionGroup>,
-    pub affiliated_artists: Vec<AffiliatedArtistHierarchy>, // pub series: UserCreatedSeries
+    pub affiliated_artists: Vec<AffiliatedArtistHierarchy>,
     pub existing_title_group_id: Option<i32>,
 }
 

@@ -1096,7 +1096,24 @@ impl ConnectionPool {
         notify_tracker: bool,
     ) -> Result<()> {
         let mut tx = self.pool.begin().await?;
+        let new_limit = Self::change_user_class_tx(&mut tx, user_id, new_class_name).await?;
+        tx.commit().await?;
 
+        if notify_tracker && let Some(max_snatches_per_day) = new_limit {
+            self.notify_tracker_of_snatch_limit(&[user_id], max_snatches_per_day)
+                .await;
+        }
+
+        Ok(())
+    }
+
+    /// Returns the `max_snatches_per_day` of the new class, to send to the tracker once the
+    /// transaction is committed, or `None` if the user already had this class.
+    async fn change_user_class_tx(
+        tx: &mut PgConnection,
+        user_id: i32,
+        new_class_name: &str,
+    ) -> Result<Option<Option<i32>>> {
         let user = sqlx::query!(
             r#"
                 SELECT class_name, permissions as "permissions: Vec<UserPermission>"
@@ -1111,7 +1128,7 @@ impl ConnectionPool {
 
         let old_class_name = user.class_name.as_str();
         if old_class_name == new_class_name {
-            return Ok(());
+            return Ok(None);
         }
 
         let classes = sqlx::query!(
@@ -1141,33 +1158,6 @@ impl ConnectionPool {
         } else if old_class.previous_user_class.as_deref() == Some(new_class_name) {
             permissions.retain(|permission| !old_class.new_permissions.contains(permission));
         }
-
-        Self::set_user_class_tx(
-            &mut tx,
-            user_id,
-            new_class_name,
-            permissions,
-            new_class.max_snatches_per_day,
-        )
-        .await?;
-        tx.commit().await?;
-
-        // Notify tracker about the new max_snatches_per_day
-        if notify_tracker {
-            self.notify_tracker_of_snatch_limit(&[user_id], new_class.max_snatches_per_day)
-                .await;
-        }
-
-        Ok(())
-    }
-
-    async fn set_user_class_tx(
-        tx: &mut PgConnection,
-        user_id: i32,
-        new_class_name: &str,
-        permissions: Vec<UserPermission>,
-        max_snatches_per_day: Option<i32>,
-    ) -> Result<()> {
         // Also drops duplicates the user already had
         let mut updated_permissions = Vec::new();
         for permission in permissions {
@@ -1186,12 +1176,12 @@ impl ConnectionPool {
             user_id,
             new_class_name,
             &updated_permissions as &[UserPermission],
-            max_snatches_per_day
+            new_class.max_snatches_per_day
         )
         .execute(&mut *tx)
         .await?;
 
-        Ok(())
+        Ok(Some(new_class.max_snatches_per_day))
     }
 
     pub async fn find_users_lite(&self, username: &String) -> Result<Vec<UserLite>> {
@@ -1613,26 +1603,14 @@ impl ConnectionPool {
         Self::decrement_bonus_points_and_freeleech_tokens(&mut tx, user_id, bonus_points_cost, 0)
             .await?;
 
-        Self::log_bonus_points_change_tx(
-            &mut tx,
-            user_id,
-            BonusPointsLogAction::ShopPurchasePromotion,
-            -bonus_points_cost,
-            Some(new_class_name),
-            None,
-        )
-        .await?;
-
-        // The debit holds the buyer lock. Do not wait for a class edit that may
-        // need that same buyer. Keep the target permissions stable until commit.
-        let promotion = sqlx::query!(
+        // The debit locks the user, this also locks the class so that an edit of its permissions
+        // can not miss them. An edit in progress is not waited for, as it may need this user.
+        sqlx::query_scalar!(
             r#"
-                SELECT u.permissions as "permissions: Vec<UserPermission>",
-                       c.new_permissions as "new_permissions: Vec<UserPermission>",
-                       c.max_snatches_per_day
+                SELECT c.name
                 FROM users u
                 JOIN user_classes c ON c.previous_user_class = u.class_name
-                WHERE u.id = $1 AND c.name = $2 AND u.class_name <> c.name
+                WHERE u.id = $1 AND c.name = $2
                   AND NOT u.class_locked
                   AND (NOT u.warned OR c.promotion_allowed_while_warned)
                 FOR SHARE OF c SKIP LOCKED
@@ -1646,20 +1624,24 @@ impl ConnectionPool {
             Error::PromotionNotAvailable("This promotion is no longer available".to_string())
         })?;
 
-        let mut permissions = promotion.permissions;
-        permissions.extend(promotion.new_permissions);
-        Self::set_user_class_tx(
+        Self::log_bonus_points_change_tx(
             &mut tx,
             user_id,
-            new_class_name,
-            permissions,
-            promotion.max_snatches_per_day,
+            BonusPointsLogAction::ShopPurchasePromotion,
+            -bonus_points_cost,
+            Some(new_class_name),
+            None,
         )
         .await?;
+
+        let new_limit = Self::change_user_class_tx(&mut tx, user_id, new_class_name).await?;
+
         tx.commit().await?;
 
-        self.notify_tracker_of_snatch_limit(&[user_id], promotion.max_snatches_per_day)
-            .await;
+        if let Some(max_snatches_per_day) = new_limit {
+            self.notify_tracker_of_snatch_limit(&[user_id], max_snatches_per_day)
+                .await;
+        }
 
         Ok(())
     }

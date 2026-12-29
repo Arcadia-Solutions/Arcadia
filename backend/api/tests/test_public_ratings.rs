@@ -4,8 +4,8 @@ use arcadia_api::{
     config::ExternalSourcePlugin,
     handlers::scrapers::ScrapedPublicRating,
     services::public_rating_service::{
-        create_public_ratings_to_fetch, fetch_all_due_public_ratings, refetch_public_ratings,
-        save_scraped_public_rating,
+        PublicRatingsFetchSummary, create_public_ratings_to_fetch, fetch_all_due_public_ratings,
+        refetch_public_ratings, save_scraped_public_rating,
     },
 };
 use arcadia_storage::{connection_pool::ConnectionPool, models::title_group::ContentType};
@@ -46,12 +46,12 @@ async fn arcadia_with_rating_plugin(
 
 /// Asks a plugin answering `answer`, and accepting the links of the given domains, for the ratings
 /// of the links of the title group (on musicbrainz.org and www.discogs.com, neither is a TMDB one).
-/// Returns how many ratings were created, the stored ratings and the requests the plugin received.
+/// Returns what the fetch did, the stored ratings and the requests the plugin received.
 async fn fetch_ratings_from_plugin(
     pool: Arc<ConnectionPool>,
     domains: &[&str],
     answer: Value,
-) -> (u64, Value, Vec<String>) {
+) -> (PublicRatingsFetchSummary, Value, Vec<String>) {
     let (plugin_url, requests) = spawn_http_server("200 OK", answer.to_string());
     let arc = arcadia_with_rating_plugin(Arc::clone(&pool), domains, &plugin_url).await;
     let title_group = pool.find_title_group(TITLE_GROUP_ID).await.unwrap();
@@ -59,16 +59,17 @@ async fn fetch_ratings_from_plugin(
     let created_ratings_amount = create_public_ratings_to_fetch(&arc, &title_group.external_links)
         .await
         .unwrap();
+    let summary = fetch_all_due_public_ratings(&arc, None).await.unwrap();
+    assert_eq!(summary.asked, created_ratings_amount);
+    // asked for again only after `public_ratings_retry_seconds`
     assert_eq!(
         fetch_all_due_public_ratings(&arc, None).await.unwrap(),
-        created_ratings_amount
+        PublicRatingsFetchSummary::default()
     );
-    // asked for again only after `public_ratings_retry_seconds`
-    assert_eq!(fetch_all_due_public_ratings(&arc, None).await.unwrap(), 0);
 
     let title_group = pool.find_title_group(TITLE_GROUP_ID).await.unwrap();
     (
-        created_ratings_amount,
+        summary,
         title_group.public_ratings,
         requests.try_iter().collect(),
     )
@@ -77,7 +78,7 @@ async fn fetch_ratings_from_plugin(
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_the_rating_a_plugin_answers_with_is_stored(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    let (created_ratings_amount, public_ratings, requests) = fetch_ratings_from_plugin(
+    let (summary, public_ratings, requests) = fetch_ratings_from_plugin(
         Arc::clone(&pool),
         &["musicbrainz.org", "discogs.com"],
         json!({"status": "rated", "rating": 8.2, "votes": 1234}),
@@ -85,7 +86,7 @@ async fn test_the_rating_a_plugin_answers_with_is_stored(pool: PgPool) {
     .await;
 
     // discogs.com also accepts the links of www.discogs.com
-    assert_eq!(created_ratings_amount, 2);
+    assert_eq!((summary.asked, summary.added, summary.updated), (2, 2, 0));
     assert_eq!(public_ratings.as_array().unwrap().len(), 2);
     // title group lists show the same ratings as the title group page
     let title_groups = pool.find_empty_title_groups(None, None).await.unwrap();
@@ -103,14 +104,14 @@ async fn test_the_rating_a_plugin_answers_with_is_stored(pool: PgPool) {
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_a_plugin_is_only_asked_about_the_links_of_its_websites(pool: PgPool) {
-    let (created_ratings_amount, _, requests) = fetch_ratings_from_plugin(
+    let (summary, _, requests) = fetch_ratings_from_plugin(
         Arc::new(ConnectionPool::with_pg_pool(pool)),
         &["musicbrainz.org", "example.com"],
         json!({"status": "retry_later"}),
     )
     .await;
 
-    assert_eq!(created_ratings_amount, 1);
+    assert_eq!(summary.asked, 1);
     assert_eq!(requests.len(), 1);
     assert!(requests[0].contains("musicbrainz.org"));
 }
@@ -140,7 +141,7 @@ fn test_a_plugin_only_collects_the_ratings_of_its_websites_with_a_rating_scale()
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_nothing_is_stored_when_a_plugin_retries_later(pool: PgPool) {
-    let (_, public_ratings, _) = fetch_ratings_from_plugin(
+    let (summary, public_ratings, _) = fetch_ratings_from_plugin(
         Arc::new(ConnectionPool::with_pg_pool(pool)),
         &["musicbrainz.org", "discogs.com"],
         json!({"status": "retry_later"}),
@@ -148,17 +149,19 @@ async fn test_nothing_is_stored_when_a_plugin_retries_later(pool: PgPool) {
     .await;
 
     assert_eq!(public_ratings, json!([]));
+    assert_eq!(summary.unchanged, 2);
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_the_ratings_a_plugin_does_not_support_are_deleted(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
-    fetch_ratings_from_plugin(
+    let (summary, _, _) = fetch_ratings_from_plugin(
         Arc::clone(&pool),
         &["musicbrainz.org", "discogs.com"],
         json!({"status": "unsupported"}),
     )
     .await;
+    assert_eq!(summary.deleted, 2);
 
     // a deleted rating is created again, the existing ones are left untouched
     let title_group = pool.find_title_group(TITLE_GROUP_ID).await.unwrap();
@@ -226,14 +229,14 @@ async fn test_the_ratings_of_a_replaced_provider_are_reassigned(pool: PgPool) {
         .await
         .unwrap();
 
-    let (reassigned_ratings_amount, public_ratings, _) = fetch_ratings_from_plugin(
+    let (summary, public_ratings, _) = fetch_ratings_from_plugin(
         Arc::clone(&pool),
         &["musicbrainz.org", "discogs.com"],
         json!({"status": "rated", "rating": 8.2, "votes": 1234}),
     )
     .await;
 
-    assert_eq!(reassigned_ratings_amount, 2);
+    assert_eq!(summary.asked, 2);
     assert_eq!(public_ratings.as_array().unwrap().len(), 2);
 }
 
@@ -281,7 +284,7 @@ async fn test_a_manual_refetch_asks_again_right_away(pool: PgPool) {
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
-async fn test_a_manual_refetch_returns_the_failure_of_the_plugin(pool: PgPool) {
+async fn test_the_failure_of_the_plugin_is_counted_and_returned_by_a_manual_refetch(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (plugin_url, _) = spawn_http_server(
         "503 Service Unavailable",
@@ -298,6 +301,12 @@ async fn test_a_manual_refetch_returns_the_failure_of_the_plugin(pool: PgPool) {
         .iter()
         .find(|link| link.contains("musicbrainz.org"))
         .unwrap();
+
+    create_public_ratings_to_fetch(&arc, std::slice::from_ref(link))
+        .await
+        .unwrap();
+    let summary = fetch_all_due_public_ratings(&arc, None).await.unwrap();
+    assert_eq!((summary.asked, summary.failed), (1, 1));
 
     let failures = refetch_public_ratings(&arc, std::slice::from_ref(link))
         .await

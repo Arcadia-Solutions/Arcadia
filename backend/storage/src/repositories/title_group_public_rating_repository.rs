@@ -67,8 +67,8 @@ impl ConnectionPool {
             ) due
             WHERE rating.external_link = due.external_link
             RETURNING
-                rating.external_link, rating.provider, rating.collected_at,
-                due.last_tried_fetching_at,
+                rating.external_link, rating.provider, rating.rating, rating.votes,
+                rating.collected_at, due.last_tried_fetching_at,
                 (
                     SELECT MAX(original_release_date) FROM title_groups
                     WHERE external_links @> ARRAY[rating.external_link]

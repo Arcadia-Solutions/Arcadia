@@ -1,7 +1,10 @@
 use std::time::Duration;
 
 use actix_web::web::Data;
-use arcadia_common::error::{Error, Result};
+use arcadia_common::{
+    error::{Error, Result},
+    metrics::record_public_ratings_rows,
+};
 use arcadia_storage::models::{
     title_group::ContentType,
     title_group_public_rating::{CollectedPublicRating, PublicRatingToFetch},
@@ -34,6 +37,36 @@ enum RatingAnswer {
     RetryLater,
     /// The provider does not handle the link, its rating is deleted.
     Unsupported,
+}
+
+/// What asking a provider for a rating changed.
+enum FetchOutcome {
+    /// The first rating collected for the link.
+    Added,
+    /// The rating or its votes differ from the stored ones.
+    Updated,
+    /// The provider does not handle the link.
+    Deleted,
+    /// The provider had no new rating, or answered with the stored one.
+    Unchanged,
+    /// The message of the provider, or why it could not be asked.
+    Failed(String),
+}
+
+/// What a fetch of the due ratings did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct PublicRatingsFetchSummary {
+    pub asked: u64,
+    /// ratings collected for a link that had none yet
+    pub added: u64,
+    /// ratings whose value or votes changed
+    pub updated: u64,
+    /// ratings of the links their provider does not handle
+    pub deleted: u64,
+    /// the provider had no new rating, or answered with the stored one
+    pub unchanged: u64,
+    /// the provider could not be asked, or answered with an error
+    pub failed: u64,
 }
 
 /// A rating a provider failed to answer with when it was refetched.
@@ -164,26 +197,39 @@ pub fn spawn_public_ratings_fetch(arc: Data<Arcadia>, external_links: Option<Vec
 }
 
 /// Deletes the ratings of the links no title group lists anymore, then fetches every rating due.
+/// Returns how many were asked for.
 pub async fn run_public_ratings_periodic_task(arc: &Arcadia) -> Result<u64> {
     // a rating scraped with a title stays this long for the title to be uploaded
-    arc.pool
-        .delete_unlisted_public_ratings(arc.periodic_tasks.public_ratings_retry_seconds.get() as f64)
-        .await?;
-    fetch_all_due_public_ratings(arc, None).await
+    let unlisted_deleted =
+        arc.pool
+            .delete_unlisted_public_ratings(
+                arc.periodic_tasks.public_ratings_retry_seconds.get() as f64
+            )
+            .await?;
+    let summary = fetch_all_due_public_ratings(arc, None).await?;
+    record_public_ratings_rows(&[
+        ("added", summary.added),
+        ("updated", summary.updated),
+        ("deleted", summary.deleted),
+        ("unlisted_deleted", unlisted_deleted),
+        ("unchanged", summary.unchanged),
+        ("failed", summary.failed),
+    ]);
+    Ok(summary.asked)
 }
 
 /// Asks the providers for every rating that was never asked for, or not for
 /// `public_ratings_retry_seconds`, `public_ratings_batch_size` at a time. Restricted to the given
-/// links when `external_links` is set. Returns how many were asked for.
+/// links when `external_links` is set.
 pub async fn fetch_all_due_public_ratings(
     arc: &Arcadia,
     external_links: Option<&[String]>,
-) -> Result<u64> {
+) -> Result<PublicRatingsFetchSummary> {
     let providers = rating_providers(arc);
     // a rating claimed during this run is not due again before it ends, however long it takes
     let run_started_at = Utc::now();
     let batch_size = arc.periodic_tasks.public_ratings_batch_size.get();
-    let mut asked_amount = 0;
+    let mut summary = PublicRatingsFetchSummary::default();
     loop {
         // claiming a rating marks it as tried, so it is out of the next batches
         let ratings_to_fetch = arc
@@ -197,7 +243,7 @@ pub async fn fetch_all_due_public_ratings(
             )
             .await?;
 
-        join_all(
+        let outcomes = join_all(
             ratings_to_fetch
                 .iter()
                 .map(|rating_to_fetch| fetch_public_rating(arc, rating_to_fetch, false)),
@@ -205,10 +251,19 @@ pub async fn fetch_all_due_public_ratings(
         .await
         .into_iter()
         .collect::<Result<Vec<_>>>()?;
+        for outcome in outcomes {
+            match outcome {
+                FetchOutcome::Added => summary.added += 1,
+                FetchOutcome::Updated => summary.updated += 1,
+                FetchOutcome::Deleted => summary.deleted += 1,
+                FetchOutcome::Unchanged => summary.unchanged += 1,
+                FetchOutcome::Failed(_) => summary.failed += 1,
+            }
+        }
 
-        asked_amount += ratings_to_fetch.len() as u64;
+        summary.asked += ratings_to_fetch.len() as u64;
         if (ratings_to_fetch.len() as i64) < batch_size {
-            return Ok(asked_amount);
+            return Ok(summary);
         }
     }
 }
@@ -247,7 +302,7 @@ pub async fn refetch_public_ratings(
         )
         .await,
     ) {
-        if let Some(error) = result? {
+        if let FetchOutcome::Failed(error) = result? {
             failures.push(PublicRatingFetchFailure {
                 external_link: rating_to_fetch.external_link.clone(),
                 error,
@@ -263,7 +318,7 @@ async fn fetch_public_rating(
     arc: &Arcadia,
     rating_to_fetch: &PublicRatingToFetch,
     manual: bool,
-) -> Result<Option<String>> {
+) -> Result<FetchOutcome> {
     let answer = if rating_to_fetch.provider == TMDB_PROVIDER {
         ask_tmdb(arc, rating_to_fetch, manual).await
     } else {
@@ -278,20 +333,31 @@ async fn fetch_public_rating(
                     &rating_to_fetch.provider,
                     &collected_rating,
                 )
-                .await?
+                .await?;
+            Ok(if rating_to_fetch.collected_at.is_none() {
+                FetchOutcome::Added
+            } else if rating_to_fetch.rating == Some(collected_rating.rating)
+                && rating_to_fetch.votes == Some(collected_rating.votes)
+            {
+                FetchOutcome::Unchanged
+            } else {
+                FetchOutcome::Updated
+            })
         }
-        Ok(RatingAnswer::Unsupported) => arc.pool.delete_public_rating(rating_to_fetch).await?,
-        Ok(RatingAnswer::RetryLater) => {}
+        Ok(RatingAnswer::Unsupported) => {
+            arc.pool.delete_public_rating(rating_to_fetch).await?;
+            Ok(FetchOutcome::Deleted)
+        }
+        Ok(RatingAnswer::RetryLater) => Ok(FetchOutcome::Unchanged),
         Err(error) => {
             log::warn!(
                 "could not get the rating of '{}' from '{}': {error}",
                 rating_to_fetch.external_link,
                 rating_to_fetch.provider
             );
-            return Ok(Some(error));
+            Ok(FetchOutcome::Failed(error))
         }
     }
-    Ok(None)
 }
 
 async fn ask_plugin(

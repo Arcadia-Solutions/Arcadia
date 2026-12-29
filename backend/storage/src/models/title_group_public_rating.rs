@@ -18,6 +18,9 @@ pub struct PublicRating {
 pub struct PublicRatingToFetch {
     pub external_link: String,
     pub provider: String,
+    /// the stored rating, `None` if none has been collected yet
+    pub rating: Option<f64>,
+    pub votes: Option<i64>,
     /// when the stored rating was collected, `None` if none has been yet
     pub collected_at: Option<DateTime<Utc>>,
     /// when the provider was last asked about the link before this time, `None` if it never was

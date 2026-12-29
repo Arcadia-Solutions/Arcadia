@@ -2,11 +2,12 @@ use crate::common;
 
 use actix_web::http::StatusCode;
 use actix_web::test;
+use arcadia_common::error::Error;
 use arcadia_storage::connection_pool::ConnectionPool;
 use arcadia_storage::models::shop::{BuyFreeleechTokensRequest, BuyUploadRequest, ShopPricing};
 use common::{TestUser, auth_header, call_and_read_body_json, create_test_app_and_login};
 use sqlx::PgPool;
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 
 const BYTES_PER_GB: i64 = 1_073_741_824;
 
@@ -188,6 +189,40 @@ async fn test_buy_promotion_success(pool: PgPool) {
         pool.find_user_with_id(100).await.unwrap().bonus_points,
         5000
     );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_shop_balance", "with_buyable_promotion"))]
+async fn test_concurrent_promotion_purchases_are_charged_once(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+
+    let (first, second) = futures::join!(
+        pool.purchase_promotion(100, "member", 5000),
+        pool.purchase_promotion(100, "member", 5000)
+    );
+    assert!(matches!(
+        (first, second),
+        (Ok(()), Err(Error::PromotionNotAvailable(_)))
+            | (Err(Error::PromotionNotAvailable(_)), Ok(()))
+    ));
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.bonus_points, 5000);
+    assert_eq!(user.class_name, "member");
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_shop_balance", "with_buyable_promotion"))]
+async fn test_buy_promotion_during_an_edit_of_the_class(pool: PgPool) {
+    let mut edit = pool.begin().await.unwrap();
+    sqlx::query("UPDATE user_classes SET new_permissions = '{}' WHERE name = 'member'")
+        .execute(&mut *edit)
+        .await
+        .unwrap();
+
+    // waiting for the edit could deadlock, as it may need to update the buyer
+    let purchase = assert_promotion_refused(pool, StatusCode::BAD_REQUEST);
+    tokio::time::timeout(Duration::from_secs(10), purchase)
+        .await
+        .unwrap();
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_shop_balance"))]

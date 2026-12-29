@@ -18,7 +18,7 @@ use arcadia_shared::tracker::models::user::{
     APIInsertUser, APIUpdateUserMaxSnatchesPerDay, Passkey,
 };
 use reqwest::Method;
-use sqlx::types::ipnetwork::IpNetwork;
+use sqlx::{PgConnection, types::ipnetwork::IpNetwork};
 
 struct UnbannedUser {
     id: i32,
@@ -1119,7 +1119,24 @@ impl ConnectionPool {
         notify_tracker: bool,
     ) -> Result<()> {
         let mut tx = self.pool.begin().await?;
+        let new_limit = Self::change_user_class_tx(&mut tx, user_id, new_class_name).await?;
+        tx.commit().await?;
 
+        if notify_tracker && let Some(max_snatches_per_day) = new_limit {
+            self.notify_tracker_of_snatch_limit(&[user_id], max_snatches_per_day)
+                .await;
+        }
+
+        Ok(())
+    }
+
+    /// Returns the `max_snatches_per_day` of the new class, to send to the tracker once the
+    /// transaction is committed, or `None` if the user already had this class.
+    async fn change_user_class_tx(
+        tx: &mut PgConnection,
+        user_id: i32,
+        new_class_name: &str,
+    ) -> Result<Option<Option<i32>>> {
         let user = sqlx::query!(
             r#"
                 SELECT class_name, permissions as "permissions: Vec<UserPermission>"
@@ -1134,7 +1151,7 @@ impl ConnectionPool {
 
         let old_class_name = user.class_name.as_str();
         if old_class_name == new_class_name {
-            return Ok(());
+            return Ok(None);
         }
 
         let classes = sqlx::query!(
@@ -1187,15 +1204,7 @@ impl ConnectionPool {
         .execute(&mut *tx)
         .await?;
 
-        tx.commit().await?;
-
-        // Notify tracker about the new max_snatches_per_day
-        if notify_tracker {
-            self.notify_tracker_of_snatch_limit(&[user_id], new_class.max_snatches_per_day)
-                .await;
-        }
-
-        Ok(())
+        Ok(Some(new_class.max_snatches_per_day))
     }
 
     pub async fn find_users_lite(&self, username: &String) -> Result<Vec<UserLite>> {
@@ -1617,6 +1626,27 @@ impl ConnectionPool {
         Self::decrement_bonus_points_and_freeleech_tokens(&mut tx, user_id, bonus_points_cost, 0)
             .await?;
 
+        // The debit locks the user, this also locks the class so that an edit of its permissions
+        // can not miss them. An edit in progress is not waited for, as it may need this user.
+        sqlx::query_scalar!(
+            r#"
+                SELECT c.name
+                FROM users u
+                JOIN user_classes c ON c.previous_user_class = u.class_name
+                WHERE u.id = $1 AND c.name = $2
+                  AND NOT u.class_locked
+                  AND (NOT u.warned OR c.promotion_allowed_while_warned)
+                FOR SHARE OF c SKIP LOCKED
+            "#,
+            user_id,
+            new_class_name
+        )
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or_else(|| {
+            Error::PromotionNotAvailable("This promotion is no longer available".to_string())
+        })?;
+
         Self::log_bonus_points_change_tx(
             &mut tx,
             user_id,
@@ -1627,8 +1657,15 @@ impl ConnectionPool {
         )
         .await?;
 
+        let new_limit = Self::change_user_class_tx(&mut tx, user_id, new_class_name).await?;
+
         tx.commit().await?;
 
-        self.change_user_class(user_id, new_class_name, true).await
+        if let Some(max_snatches_per_day) = new_limit {
+            self.notify_tracker_of_snatch_limit(&[user_id], max_snatches_per_day)
+                .await;
+        }
+
+        Ok(())
     }
 }

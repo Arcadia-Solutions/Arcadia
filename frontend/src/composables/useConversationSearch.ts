@@ -45,6 +45,11 @@ export function useConversationSearch(options: { tab?: string; allConversations?
   const loading = ref(false)
   const totalPages = computed(() => Math.ceil(totalResults.value / searchForm.value.page_size))
 
+  const search = () => {
+    searchForm.value.page = 1
+    updateUrl()
+  }
+
   const updateUrl = () => {
     if (filterUsername.value === '') {
       searchForm.value.user_id = undefined
@@ -72,8 +77,7 @@ export function useConversationSearch(options: { tab?: string; allConversations?
   const onSort = (event: DataTableSortEvent) => {
     searchForm.value.order_by_column = isOrderByColumn(event.sortField) ? event.sortField : ConversationSearchOrderByColumn.LastMessage
     searchForm.value.order_by_direction = event.sortOrder === 1 ? OrderByDirection.Asc : OrderByDirection.Desc
-    searchForm.value.page = 1
-    updateUrl()
+    search()
   }
 
   const onUserSelected = (user: UserLite) => {
@@ -128,7 +132,7 @@ export function useConversationSearch(options: { tab?: string; allConversations?
     totalResults,
     loading,
     totalPages,
-    updateUrl,
+    search,
     onChangePage,
     onSort,
     onUserSelected,

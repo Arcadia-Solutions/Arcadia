@@ -51,7 +51,7 @@
       <label for="hide-banned">{{ t('user.hide_banned') }}</label>
     </div>
     <div class="actions">
-      <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
+      <Button :label="t('general.search')" size="small" :loading="loading" @click="search" />
       <div
         v-if="userStore.permissions.includes('send_mass_pm')"
         v-tooltip.top="{ disabled: isSearchUpToDate, value: t('user.mass_action_search_first') }"
@@ -362,6 +362,11 @@ const onSort = (event: DataTableSortEvent) => {
 
 const onPageChange = (pagination: { page: number }) => {
   searchForm.value.page = pagination.page
+  updateUrl()
+}
+
+const search = () => {
+  searchForm.value.page = 1
   updateUrl()
 }
 

@@ -1,13 +1,13 @@
 <template>
   <ContentContainer class="search-form">
     <FloatLabel class="mb-2">
-      <InputText v-model="searchString" size="small" @keydown.enter="updateUrl" />
+      <InputText v-model="searchString" size="small" @keydown.enter="search" />
       <label>{{ t('general.search') }}</label>
     </FloatLabel>
     <Checkbox v-model="titleOnly" :binary="true" inputId="titleOnly" class="mr-1" />
     <label for="titleOnly">{{ t('wiki.title_only') }}</label>
     <div class="text-center">
-      <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
+      <Button :label="t('general.search')" size="small" :loading="loading" @click="search" />
     </div>
   </ContentContainer>
   <PaginatedResults
@@ -73,6 +73,11 @@ const { sortColumn, sortDirection, sortField, sortOrder, onSort } = useSortQuery
 
 const onPageChange = (pagination: { page: number }) => {
   page.value = pagination.page
+  updateUrl()
+}
+
+const search = () => {
+  page.value = 1
   updateUrl()
 }
 

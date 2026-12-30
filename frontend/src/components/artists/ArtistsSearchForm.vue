@@ -34,10 +34,12 @@ const searchForm = ref<SearchArtistsRequest | null>(null)
 const changePage = (page: number) => {
   if (!searchForm.value) return
   searchForm.value.page = page
-  search()
+  updateUrl()
 }
 
-const search = () => {
+const search = () => changePage(1)
+
+const updateUrl = () => {
   if (!searchForm.value) return
   router.push({
     query: Object.fromEntries(

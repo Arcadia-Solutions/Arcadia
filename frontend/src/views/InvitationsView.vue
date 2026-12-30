@@ -21,7 +21,7 @@
       <label for="show_foreign_invitations">{{ t('invitation.show_foreign_invites') }}</label>
     </div>
     <div class="text-center">
-      <Button :label="t('general.search')" size="small" :loading="loading" @click="updateUrl" />
+      <Button :label="t('general.search')" size="small" :loading="loading" @click="search" />
     </div>
   </ContentContainer>
   <PaginatedResults
@@ -165,6 +165,11 @@ const onSort = (event: DataTableSortEvent) => {
 
 const onPageChange = (pagination: { page: number }) => {
   searchForm.value.page = pagination.page
+  updateUrl()
+}
+
+const search = () => {
+  searchForm.value.page = 1
   updateUrl()
 }
 

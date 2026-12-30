@@ -6,7 +6,7 @@
           v-model="searchForm.search_term"
           size="small"
           :placeholder="searchForm.search_titles_only ? t('conversation.search_subjects') : t('conversation.search_subjects_and_messages')"
-          @keyup.enter="updateUrl"
+          @keyup.enter="search"
         />
         <div class="search-titles-only">
           <Checkbox v-model="searchForm.search_titles_only" :binary="true" inputId="all-conversations-search-titles-only" />
@@ -21,7 +21,7 @@
         :initialValue="filterUsername"
         @userSelected="onUserSelected"
       />
-      <Button :label="t('general.search')" icon="pi pi-search" size="small" @click="updateUrl" />
+      <Button :label="t('general.search')" icon="pi pi-search" size="small" @click="search" />
     </ContentContainer>
     <PaginatedResults
       v-if="searchResults.length > 0"
@@ -148,7 +148,7 @@ import { useConversationSearch } from '@/composables/useConversationSearch'
 
 const { t } = useI18n()
 
-const { searchForm, filterUsername, searchResults, totalResults, totalPages, updateUrl, onChangePage, onSort, onUserSelected } = useConversationSearch({
+const { searchForm, filterUsername, searchResults, totalResults, totalPages, search, onChangePage, onSort, onUserSelected } = useConversationSearch({
   tab: 'allConversations',
   allConversations: true,
 })

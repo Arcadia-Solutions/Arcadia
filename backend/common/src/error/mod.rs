@@ -21,6 +21,9 @@ pub enum Error {
     #[error("{0}")]
     InvalidTorrentSearchQuery(String),
 
+    #[error("{0}")]
+    InvalidTopQuery(String),
+
     #[error("invalid bonus points formula: {0}")]
     InvalidBonusPointsFormula(String),
 
@@ -1061,6 +1064,7 @@ impl actix_web::ResponseError for Error {
             | Error::InvalidArcadiaSettings(_)
             | Error::BonusPointsSnatchCostOutOfRange(_)
             | Error::InvalidTorrentSearchQuery(_)
+            | Error::InvalidTopQuery(_)
             | Error::InvalidBonusPointsFormula(_)
             | Error::PromotionNotAvailable(_)
             | Error::InvalidTagExpression(_)

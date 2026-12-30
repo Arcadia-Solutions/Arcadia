@@ -38,6 +38,8 @@ const { t } = useI18n()
 const props = defineProps<{
   placeholder: string
   hideTags: string[]
+  /** Doesn't offer to create the tags that aren't found, to filter by tags for example */
+  existingTagsOnly?: boolean
 }>()
 const emit = defineEmits<{
   tagSelected: [TitleGroupTagLite]
@@ -51,7 +53,7 @@ const searchTags = () => {
     foundTags.value = tags.results.filter((tag) => !props.hideTags.includes(tag.name))
     // only show the option to create a new tag if doesn't already exist
     // and if none of the synonyms is already it
-    if (!tags.results.some((tag) => tag.name === name.value || tag.synonyms.some((synonym) => synonym === name.value))) {
+    if (!props.existingTagsOnly && !tags.results.some((tag) => tag.name === name.value || tag.synonyms.some((synonym) => synonym === name.value))) {
       foundTags.value.push({ name: name.value, synonyms: [], id: 0 })
     }
   })

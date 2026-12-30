@@ -41,6 +41,7 @@ use arcadia_storage::models::title_group_rating::{
 use arcadia_storage::models::title_group_tag::{
     SearchTitleGroupAppliedTagsQuery, SearchTitleGroupTagsQuery,
 };
+use arcadia_storage::models::top::{TagMatchMode, TopPeriod};
 use arcadia_storage::models::torrent::{TorrentDeletionReason, TorrentSearch};
 use arcadia_storage::models::torrent_activity::{
     TorrentActivitiesOverview, TorrentActivity, TorrentActivityAndTitleGroup,
@@ -170,6 +171,8 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::user_edit_change_logs::delete_all_user_edit_change_logs::exec,
         crate::handlers::home::get_home::exec,
         crate::handlers::artists::get_artist::exec,
+        crate::handlers::artists::get_top_artists::exec,
+        crate::handlers::artists::get_top_artists_of_custom_period::exec,
         crate::handlers::artists::create_artists::exec,
         crate::handlers::artists::edit_artist::exec,
         crate::handlers::artists::delete_artist::exec,
@@ -179,7 +182,8 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         crate::handlers::torrents::create_torrent::exec,
         crate::handlers::torrents::edit_torrent::exec,
         crate::handlers::torrents::get_upload_information::exec,
-        crate::handlers::torrents::get_top_torrents::exec,
+        crate::handlers::torrents::get_top_title_groups::exec,
+        crate::handlers::torrents::get_top_title_groups_of_custom_period::exec,
         crate::handlers::torrents::delete_torrent::exec,
         crate::handlers::torrents::request_reseed::exec,
         crate::handlers::torrents::create_torrent_report::exec,
@@ -487,6 +491,8 @@ use arcadia_storage::models::user_stats::{UserStatsDataPoint, UserStatsResponse}
         TorrentStatsDataPoint,
         TorrentDeletionsStatsDataPoint,
         TitleGroupsPerReleaseYearDataPoint,
+        TopPeriod,
+        TagMatchMode,
         StatsInterval,
         TorrentStatsGroupBy,
         ForumStatsResponse,

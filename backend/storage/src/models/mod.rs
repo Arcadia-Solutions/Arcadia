@@ -32,6 +32,7 @@ pub mod title_group_public_rating;
 pub mod title_group_rating;
 pub mod title_group_stats;
 pub mod title_group_tag;
+pub mod top;
 pub mod torrent;
 pub mod torrent_activity;
 pub mod torrent_report;

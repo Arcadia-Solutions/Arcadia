@@ -1,6 +1,11 @@
 <template>
   <div class="tag-input-container">
-    <TitleGroupTagSearchBar :hideTags="modelValue" :placeholder="t('title_group.add_tag')" @tag-selected="addTag($event.name)" />
+    <TitleGroupTagSearchBar
+      :hideTags="modelValue"
+      :placeholder="placeholder ?? t('title_group.add_tag')"
+      :existingTagsOnly
+      @tag-selected="addTag($event.name)"
+    />
     <div v-for="(tag, index) in modelValue" :key="index" class="tag-chip">
       <Chip>
         {{ tag }}
@@ -23,6 +28,12 @@ const props = defineProps({
     type: Array<string>,
     default: [],
   },
+  placeholder: {
+    type: String,
+    default: undefined,
+  },
+  /** Doesn't offer to create the tags that aren't found, to filter by tags for example */
+  existingTagsOnly: Boolean,
 })
 const emit = defineEmits(['update:modelValue'])
 

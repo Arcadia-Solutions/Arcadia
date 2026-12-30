@@ -11,6 +11,7 @@ export const mainNavItems = (permissions: UserPermission[]) => {
   const { t } = i18n.global
   return [
     { label: t('nav.torrents'), icon: 'pi pi-list', route: '/torrents' },
+    { label: t('nav.top'), icon: 'pi pi-trophy', route: '/top' },
     { label: t('nav.artists'), icon: 'pi pi-users', route: '/artists' },
     { label: t('nav.series'), icon: 'pi pi-th-large', route: '/series' },
     { label: t('nav.collages'), icon: 'pi pi-images', route: '/collages' },

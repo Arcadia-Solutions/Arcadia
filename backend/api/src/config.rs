@@ -124,6 +124,10 @@ fn default_api_port() -> u16 {
     8080
 }
 
+fn default_top_cache_seconds() -> u64 {
+    900
+}
+
 #[derive(Clone, Deserialize)]
 pub struct ApiConfig {
     #[serde(default = "default_host")]
@@ -149,6 +153,9 @@ pub struct ApiConfig {
     /// Biggest torrent accepted on upload, in bytes. The size is declared by the uploader in the
     /// .torrent file, and is used to compute the bonus points rewarded for seeding.
     pub max_torrent_size_bytes: u64,
+    /// How long the top titles and artists of the default periods are cached, in seconds.
+    #[serde(default = "default_top_cache_seconds")]
+    pub top_cache_seconds: u64,
     #[serde(default)]
     pub ip_check_providers: IpCheckProvidersConfig,
     /// Header set by the reverse proxy holding the original ip address of the client.

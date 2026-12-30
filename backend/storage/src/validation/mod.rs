@@ -12,6 +12,7 @@ pub mod shop;
 pub mod site_highlight;
 pub mod title_group;
 pub mod title_group_tag;
+pub mod top;
 pub mod torrent;
 pub mod torrent_request;
 pub mod user;

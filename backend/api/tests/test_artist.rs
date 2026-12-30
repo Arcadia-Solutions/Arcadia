@@ -248,3 +248,39 @@ async fn test_user_cannot_change_artist_affiliations_of_title_group_created_by_a
         StatusCode::FORBIDDEN
     );
 }
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_artist",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_artist_amounts_follow_the_affiliations(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let artist_amounts = async || {
+        let artist = pool.find_artist_by_id(1).await.unwrap();
+        (
+            artist.title_groups_amount,
+            artist.edition_groups_amount,
+            artist.torrents_amount,
+        )
+    };
+
+    let affiliation = UserCreatedAffiliatedArtist {
+        title_group_id: 1,
+        artist_id: 1,
+        roles: vec![ArtistRole::Main],
+        nickname: None,
+    };
+    let affiliations = pool
+        .create_artists_affiliation(&vec![affiliation], 1)
+        .await
+        .unwrap();
+    assert_eq!(artist_amounts().await, (1, 1, 1));
+
+    pool.delete_artists_affiliation(&vec![affiliations[0].id])
+        .await
+        .unwrap();
+    assert_eq!(artist_amounts().await, (0, 0, 0));
+}

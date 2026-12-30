@@ -13,7 +13,7 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use sqlx::{Postgres, Transaction};
+use sqlx::{PgConnection, Postgres, Transaction};
 use std::collections::HashMap;
 
 impl ConnectionPool {
@@ -105,19 +105,11 @@ impl ConnectionPool {
             Error::CouldNotCreateArtistAffiliation(e)
         })?;
 
-        // Update title_groups_amount for each affected artist
-        for affiliation in &created_affiliations {
-            sqlx::query!(
-                r#"
-                UPDATE artists
-                SET title_groups_amount = title_groups_amount + 1
-                WHERE id = $1
-                "#,
-                affiliation.artist_id,
-            )
-            .execute(&mut *tx)
-            .await?;
-        }
+        let affiliated_artist_ids: Vec<i64> = created_affiliations
+            .iter()
+            .map(|affiliation| affiliation.artist_id)
+            .collect();
+        Self::recompute_artists_amounts(&mut tx, &affiliated_artist_ids).await?;
 
         // one notification per title group, whatever the amount of subscribed artists affiliated to it
         let mut artist_ids_per_title_group: HashMap<i32, Vec<i64>> = HashMap::new();
@@ -381,41 +373,57 @@ impl ConnectionPool {
     }
 
     pub async fn delete_artists_affiliation(&self, affiliation_ids: &Vec<i64>) -> Result<()> {
-        // Get artist_id for affiliations being deleted
-        let affected_artist_ids = sqlx::query_scalar!(
-            r#"
-            SELECT artist_id
-            FROM affiliated_artists
-            WHERE id = ANY($1)
-            "#,
-            affiliation_ids
-        )
-        .fetch_all(&self.pool)
-        .await?;
+        let mut tx = self.pool.begin().await?;
 
-        sqlx::query!(
+        let affected_artist_ids = sqlx::query_scalar!(
             r#"
             DELETE FROM affiliated_artists
             WHERE id = ANY($1)
+            RETURNING artist_id
             "#,
-            &affiliation_ids
+            affiliation_ids
         )
-        .execute(&self.pool)
+        .fetch_all(&mut *tx)
         .await?;
 
-        // Update title_groups_amount for each affected artist
-        for artist_id in affected_artist_ids {
-            sqlx::query!(
-                r#"
-                UPDATE artists
-                SET title_groups_amount = title_groups_amount - 1
-                WHERE id = $1
-                "#,
-                artist_id
-            )
-            .execute(&self.pool)
-            .await?;
-        }
+        Self::recompute_artists_amounts(&mut tx, &affected_artist_ids).await?;
+
+        tx.commit().await?;
+
+        Ok(())
+    }
+
+    /// Recomputes the cached amounts of title groups, edition groups and undeleted torrents of the
+    /// artists, after a change to their affiliations
+    pub(crate) async fn recompute_artists_amounts(
+        connection: &mut PgConnection,
+        artist_ids: &[i64],
+    ) -> Result<()> {
+        sqlx::query!(
+            r#"
+            UPDATE artists
+            SET
+                title_groups_amount = (
+                    SELECT COUNT(*) FROM affiliated_artists aa
+                    WHERE aa.artist_id = artists.id
+                ),
+                edition_groups_amount = (
+                    SELECT COUNT(*) FROM affiliated_artists aa
+                    JOIN edition_groups eg ON eg.title_group_id = aa.title_group_id
+                    WHERE aa.artist_id = artists.id
+                ),
+                torrents_amount = (
+                    SELECT COUNT(*) FROM affiliated_artists aa
+                    JOIN edition_groups eg ON eg.title_group_id = aa.title_group_id
+                    JOIN torrents t ON t.edition_group_id = eg.id AND t.deleted_at IS NULL
+                    WHERE aa.artist_id = artists.id
+                )
+            WHERE id = ANY($1)
+            "#,
+            artist_ids
+        )
+        .execute(connection)
+        .await?;
 
         Ok(())
     }

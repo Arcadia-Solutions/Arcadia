@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE artists\n            SET\n                title_groups_amount = (\n                    SELECT COUNT(*) FROM affiliated_artists aa\n                    WHERE aa.artist_id = artists.id\n                ),\n                edition_groups_amount = (\n                    SELECT COUNT(*) FROM affiliated_artists aa\n                    JOIN edition_groups eg ON eg.title_group_id = aa.title_group_id\n                    WHERE aa.artist_id = artists.id\n                ),\n                torrents_amount = (\n                    SELECT COUNT(*) FROM affiliated_artists aa\n                    JOIN edition_groups eg ON eg.title_group_id = aa.title_group_id\n                    JOIN torrents t ON t.edition_group_id = eg.id AND t.deleted_at IS NULL\n                    WHERE aa.artist_id = artists.id\n                )\n            WHERE id = ANY($1)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ab837c12c0581c260a5bfb0999daf721dc65de65728f80854b083dcbf6926354"
+}

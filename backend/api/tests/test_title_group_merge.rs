@@ -66,6 +66,14 @@ async fn test_merge_title_groups_moves_all_related_data(pool: PgPool) {
             .unwrap();
     assert_eq!(target_artist_count.0, 3);
 
+    // Each of them now has the target only, with both edition groups and torrents
+    for artist_id in [10, 11, 12] {
+        let artist = pool.find_artist_by_id(artist_id).await.unwrap();
+        assert_eq!(artist.title_groups_amount, 1);
+        assert_eq!(artist.edition_groups_amount, 2);
+        assert_eq!(artist.torrents_amount, 2);
+    }
+
     // Tags: tag_a (source-only) moved, tag_shared (conflict) kept target's, tag_b (target-only) stays
     let target_tag_count: (i64,) =
         sqlx::query_as("SELECT COUNT(*) FROM title_group_applied_tags WHERE title_group_id = 11")

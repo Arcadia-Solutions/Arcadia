@@ -1435,6 +1435,14 @@ impl ConnectionPool {
         .execute(&mut *transaction)
         .await?;
 
+        let affiliated_artist_ids = sqlx::query_scalar!(
+            "SELECT artist_id FROM affiliated_artists WHERE title_group_id = $1",
+            target_title_group_id
+        )
+        .fetch_all(&mut *transaction)
+        .await?;
+        Self::recompute_artists_amounts(&mut transaction, &affiliated_artist_ids).await?;
+
         transaction.commit().await?;
 
         Ok(())

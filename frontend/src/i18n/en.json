@@ -136,7 +136,7 @@
     "password_reset_success": "Your password has been changed, you can now log in",
     "confirm_email": "Confirm email",
     "email_confirmed": "Your email is confirmed",
-    "email_confirmation_required": "Account created. Before logging in, confirm your email with the link sent to it. If nothing arrives, log in later to get a new one."
+    "email_confirmation_required": "Account created. Before logging in, confirm your email with the link sent to it. If nothing arrives within an hour, log in to get a new one."
   },
   "artist": {
     "artist": "Artist | Artists",

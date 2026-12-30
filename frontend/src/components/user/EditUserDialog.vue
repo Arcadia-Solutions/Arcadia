@@ -76,13 +76,15 @@ const emit = defineEmits<{
 
 const sendEdits = () => {
   loading.value = true
-  ;(props.userId === undefined ? editUser(editedUser.value) : staffEditUser({ id: props.userId, EditedUser: editedUser.value }))
+  // the form can still be edited while the request is pending
+  const submittedUser = { ...editedUser.value }
+  ;(props.userId === undefined ? editUser(submittedUser) : staffEditUser({ id: props.userId, EditedUser: submittedUser }))
     .then(() => {
       showToast('Success', t('user.profile_edited_success'), 'success', 4000)
-      if (props.userId === undefined && editedUser.value.email !== props.initialUser.email) {
+      if (props.userId === undefined && submittedUser.email !== props.initialUser.email) {
         userStore.email_confirmed = false
       }
-      emit('done', editedUser.value)
+      emit('done', submittedUser)
     })
     .finally(() => (loading.value = false))
 }

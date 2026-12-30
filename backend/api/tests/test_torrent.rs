@@ -2512,3 +2512,31 @@ async fn test_uploaded_torrent_form_is_properly_validated(pool: PgPool) {
         assert_validation(&service, request, StatusCode::CREATED, expected_error).await;
     }
 }
+
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_title_group",
+    "with_test_edition_group",
+    "with_test_torrent"
+))]
+async fn test_torrent_grab_that_cannot_be_recorded_is_refused(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let unknown_user_id = 99999;
+
+    let result = pool
+        .get_torrent_with_passkey(
+            unknown_user_id,
+            "d2037c66dd3e13044e0d2f9b891c3837",
+            1,
+            "Arcadia",
+            "http://localhost/",
+            "http://localhost/",
+            None,
+        )
+        .await;
+
+    assert!(matches!(
+        result.err(),
+        Some(arcadia_common::error::Error::InvalidUserIdOrTorrentId)
+    ));
+}

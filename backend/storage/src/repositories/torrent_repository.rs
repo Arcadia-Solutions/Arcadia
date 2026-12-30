@@ -253,8 +253,7 @@ impl ConnectionPool {
             uploaded_torrent_id,
             user_id,
         )
-        .await
-        .unwrap_or_default();
+        .await?;
 
         // Update torrents_amount for all affiliated artists of this title group
         sqlx::query!(
@@ -673,7 +672,7 @@ impl ConnectionPool {
             .build(1, &info, |_| {})
             .map_err(|_| Error::TorrentFileInvalid)?;
 
-        let _ = sqlx::query!(
+        sqlx::query!(
             r#"
                 INSERT INTO torrent_activities(torrent_id, user_id, grabbed_at)
                 VALUES ($1, $2, NOW())
@@ -684,7 +683,7 @@ impl ConnectionPool {
         )
         .execute(&mut *tx)
         .await
-        .map_err(|_| Error::InvalidUserIdOrTorrentId);
+        .map_err(|_| Error::InvalidUserIdOrTorrentId)?;
 
         tx.commit().await?;
 

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                        SELECT\n                            id, name,\n                            content_type AS \"content_type: ContentType\",\n                            platform AS \"platform: Platform\"\n                        FROM title_groups\n                        WHERE master_group_id = $1 AND id != $2\n                        ",
+  "query": "\n                        SELECT\n                            id, name,\n                            content_type AS \"content_type: ContentType\",\n                            platform AS \"platform: Platform\"\n                        FROM title_groups\n                        WHERE master_group_id = $1 AND id != $2\n                        ORDER BY platform, id\n                        ",
   "describe": {
     "columns": [
       {
@@ -142,5 +142,5 @@
       true
     ]
   },
-  "hash": "8a7e2a6c13a8bc5a66b12aff0664d88622ce194b27f64099c6b13f4464446f2c"
+  "hash": "61bbdae33f999490a68bc3a5791a7dc5159f3d4bcb17438b705dcb911b382a31"
 }

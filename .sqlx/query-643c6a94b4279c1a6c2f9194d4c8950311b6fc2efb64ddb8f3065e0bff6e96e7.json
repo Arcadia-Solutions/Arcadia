@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                INSERT INTO master_groups (name,created_by_id)\n                VALUES ($1, $2)\n                RETURNING id, name, created_at, updated_at, created_by_id\n            ",
+  "query": "\n            UPDATE master_groups\n            SET name = $2, external_links = $3, updated_at = NOW()\n            WHERE id = $1\n            RETURNING id, name, external_links, created_at, updated_at, created_by_id\n            ",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "external_links",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "master_groups",
+            "name": "external_links"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "created_by_id",
         "type_info": "Int4",
         "origin": {
@@ -61,8 +72,9 @@
     ],
     "parameters": {
       "Left": [
+        "Int4",
         "Varchar",
-        "Int4"
+        "TextArray"
       ]
     },
     "nullable": [
@@ -70,8 +82,9 @@
       true,
       false,
       false,
+      false,
       false
     ]
   },
-  "hash": "e5aa5d33849ea0f528ea4b6d1a628d8247aacbe7d2770dce4256879f34a3d515"
+  "hash": "643c6a94b4279c1a6c2f9194d4c8950311b6fc2efb64ddb8f3065e0bff6e96e7"
 }

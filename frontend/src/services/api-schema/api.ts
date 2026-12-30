@@ -825,10 +825,6 @@ export interface CreateMassGift201Response {
     'data': MassGiftResult;
     'side_effects': Array<SideEffect>;
 }
-export interface CreateMasterGroup201Response {
-    'data': MasterGroup;
-    'side_effects': Array<SideEffect>;
-}
 export interface CreatePasswordResetToken201Response {
     'data': GeneratedPasswordResetToken;
     'side_effects': Array<SideEffect>;
@@ -1125,6 +1121,10 @@ export interface EditForumThread200Response {
     'data': ForumThreadEnriched;
     'side_effects': Array<SideEffect>;
 }
+export interface EditMasterGroup200Response {
+    'data': MasterGroup;
+    'side_effects': Array<SideEffect>;
+}
 export interface EditSeries200Response {
     'data': Series;
     'side_effects': Array<SideEffect>;
@@ -1253,6 +1253,11 @@ export interface EditedForumThread {
     'locked': boolean;
     'name': string;
 }
+export interface EditedMasterGroup {
+    'external_links': Array<string>;
+    'id': number;
+    'name': string;
+}
 export interface EditedSeries {
     'banners': Array<string>;
     'covers': Array<string>;
@@ -1268,7 +1273,6 @@ export interface EditedTitleGroup {
     'description': string;
     'external_links': Array<string>;
     'id': number;
-    'master_group_id'?: number | null;
     'name': string;
     'name_aliases': Array<string>;
     'original_language'?: Language | null;
@@ -1641,6 +1645,9 @@ export type EntityRole = typeof EntityRole[keyof typeof EntityRole];
 export interface ExternalDBData {
     'affiliated_artists': Array<AffiliatedArtistHierarchy>;
     'edition_group'?: UserCreatedEditionGroup | null;
+    /**
+     * The title group already having the link. When `title_group` is given as well, the link is one shared by its master group, so the title can still be uploaded for another platform.
+     */
     'existing_title_group_id'?: number | null;
     'title_group'?: UserCreatedTitleGroup | null;
 }
@@ -2543,6 +2550,10 @@ export const Language = {
 export type Language = typeof Language[keyof typeof Language];
 
 
+export interface LinkTitleGroupsInMasterGroupRequest {
+    'other_title_group_id': number;
+    'title_group_id': number;
+}
 export interface ListAdventCalendars200Response {
     'data': Array<AdventCalendarLite>;
     'side_effects': Array<SideEffect>;
@@ -2644,6 +2655,10 @@ export interface MassMessageResult {
 export interface MasterGroup {
     'created_at': string;
     'created_by_id': number;
+    /**
+     * the links shared by all the title groups of the master group
+     */
+    'external_links': Array<string>;
     'id': number;
     'name'?: string | null;
     'updated_at': string;
@@ -3717,7 +3732,7 @@ export interface RefetchTitleGroupPublicRatings200Response {
 }
 export interface RefetchTitleGroupPublicRatingsRequest {
     /**
-     * the links of the title group to refetch the ratings of, the others are ignored
+     * the links of the title group, or of its master group, to refetch the ratings of, the others are ignored
      */
     'external_links': Array<string>;
     'title_group_id': number;
@@ -3771,6 +3786,9 @@ export interface RelatedForumThread {
 }
 export interface RemoveAffiliatedArtistsForm {
     'affiliation_ids': Array<number>;
+}
+export interface RemoveTitleGroupFromMasterGroupRequest {
+    'title_group_id': number;
 }
 export interface RemoveTitleGroupFromSeriesRequest {
     'series_id': number;
@@ -4463,6 +4481,10 @@ export interface TitleGroup {
     'description': string;
     'external_links': Array<string>;
     'id': number;
+    /**
+     * the links of the master group, shared with its other title groups
+     */
+    'master_group_external_links': Array<string>;
     'master_group_id'?: number | null;
     'name': string;
     'name_aliases': Array<string>;
@@ -4497,6 +4519,7 @@ export interface TitleGroupAndAssociatedData {
     'in_same_master_group': Array<MasterGroupEntry>;
     'is_subscribed_to_comments': boolean;
     'is_subscribed_to_torrents': boolean;
+    'master_group'?: MasterGroup | null;
     /**
      * the requesting user\'s rating of this title group
      */
@@ -6106,9 +6129,6 @@ export interface UserCreatedGift {
     'freeleech_tokens': number;
     'message': string;
     'receiver_id': number;
-}
-export interface UserCreatedMasterGroup {
-    'name'?: string | null;
 }
 export interface UserCreatedSeries {
     'banners': Array<string>;
@@ -8175,14 +8195,40 @@ export const rehashTorrentsWithSourceTag = async (options?: RawAxiosRequestConfi
 
 
 
-export const createMasterGroup = async (userCreatedMasterGroup: UserCreatedMasterGroup, options?: RawAxiosRequestConfig): Promise<CreateMasterGroup201Response['data']> => {
-    const response = await globalAxios.request<CreateMasterGroup201Response>({
+export const editMasterGroup = async (editedMasterGroup: EditedMasterGroup, options?: RawAxiosRequestConfig): Promise<EditMasterGroup200Response['data']> => {
+    const response = await globalAxios.request<EditMasterGroup200Response>({
         url: '/api/master-groups',
-        method: 'POST',
-        data: userCreatedMasterGroup,
+        method: 'PUT',
+        data: editedMasterGroup,
         ...options
     });
     return response.data.data;
+};
+
+
+
+
+export const linkTitleGroupsInMasterGroup = async (linkTitleGroupsInMasterGroupRequest: LinkTitleGroupsInMasterGroupRequest, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/master-groups/title-group',
+        method: 'POST',
+        data: linkTitleGroupsInMasterGroupRequest,
+        ...options
+    });
+    return response.data;
+};
+
+
+
+
+export const removeTitleGroupFromMasterGroup = async (removeTitleGroupFromMasterGroupRequest: RemoveTitleGroupFromMasterGroupRequest, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/master-groups/title-group',
+        method: 'DELETE',
+        data: removeTitleGroupFromMasterGroupRequest,
+        ...options
+    });
+    return response.data;
 };
 
 

@@ -23,11 +23,17 @@ import {
   VideoResolution,
   StatsInterval,
   OrderByDirection,
+  type TitleGroup,
   type TitleGroupCategory,
 } from './api-schema'
 import type { LocationQueryValue } from 'vue-router'
 import { config } from '@/config'
 import { referrerPolicyFor } from './referrerPolicy'
+
+/** The links of the title group and of its master group, without duplicates. */
+export const allExternalLinks = (titleGroup: Pick<TitleGroup, 'external_links' | 'master_group_external_links'>) => [
+  ...new Set([...titleGroup.external_links, ...titleGroup.master_group_external_links]),
+]
 
 export type MediaKind = TorrentMedia['media_kind']
 // same as MediaKind::new in the backend, the upload and request forms need it before the torrent or request exists
@@ -449,6 +455,9 @@ export const getSelectableContainers = () => {
     'gz',
     'bz2',
     'xz',
+    'exe',
+    'dmg',
+    'apk',
   ]
 }
 

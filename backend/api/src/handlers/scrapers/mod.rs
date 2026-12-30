@@ -13,6 +13,8 @@ pub struct ExternalDBData {
     pub title_group: Option<UserCreatedTitleGroup>,
     pub edition_group: Option<UserCreatedEditionGroup>,
     pub affiliated_artists: Vec<AffiliatedArtistHierarchy>,
+    /// The title group already having the link. When `title_group` is given as well, the link is one
+    /// shared by its master group, so the title can still be uploaded for another platform.
     pub existing_title_group_id: Option<i32>,
 }
 

@@ -31,10 +31,10 @@ impl ConnectionPool {
         Ok(created.rows_affected())
     }
 
-    /// Claims up to `limit` ratings of the given providers, of links listed by a title group, that
-    /// were never asked for, or not for `retry_seconds` before `run_started_at`, the least recently
-    /// asked first, by marking them as tried now. Ratings claimed by a concurrent fetch are
-    /// skipped. Restricted to the given links when `external_links` is set.
+    /// Claims up to `limit` ratings of the given providers, of links listed by a title group or its
+    /// master group, that were never asked for, or not for `retry_seconds` before `run_started_at`,
+    /// the least recently asked first, by marking them as tried now. Ratings claimed by a
+    /// concurrent fetch are skipped. Restricted to the given links when `external_links` is set.
     pub async fn claim_public_ratings_to_fetch(
         &self,
         external_links: Option<&[String]>,
@@ -57,9 +57,16 @@ impl ConnectionPool {
                       last_tried_fetching_at IS NULL
                       OR last_tried_fetching_at < $5::TIMESTAMPTZ - make_interval(secs => $3)
                   )
-                  AND EXISTS (
-                      SELECT 1 FROM title_groups
-                      WHERE external_links @> ARRAY[public_ratings.external_link]
+                  AND (
+                      EXISTS (
+                          SELECT 1 FROM title_groups
+                          WHERE external_links @> ARRAY[public_ratings.external_link]
+                      )
+                      OR EXISTS (
+                          SELECT 1 FROM master_groups mg
+                          JOIN title_groups tg ON tg.master_group_id = mg.id
+                          WHERE mg.external_links @> ARRAY[public_ratings.external_link]
+                      )
                   )
                 ORDER BY last_tried_fetching_at NULLS FIRST
                 LIMIT $4
@@ -70,8 +77,14 @@ impl ConnectionPool {
                 rating.external_link, rating.provider, rating.rating, rating.votes,
                 rating.collected_at, due.last_tried_fetching_at,
                 (
-                    SELECT MAX(original_release_date) FROM title_groups
-                    WHERE external_links @> ARRAY[rating.external_link]
+                    SELECT MAX(original_release_date) FROM (
+                        SELECT original_release_date FROM title_groups
+                        WHERE external_links @> ARRAY[rating.external_link]
+                        UNION ALL
+                        SELECT tg.original_release_date FROM master_groups mg
+                        JOIN title_groups tg ON tg.master_group_id = mg.id
+                        WHERE mg.external_links @> ARRAY[rating.external_link]
+                    ) listing_title_groups
                 ) AS "original_release_date?"
             "#,
             external_links,
@@ -134,9 +147,9 @@ impl ConnectionPool {
         Ok(())
     }
 
-    /// Deletes the ratings of the links no title group lists, last asked for (or collected while
-    /// scraping) more than `grace_seconds` ago, so a title being uploaded keeps the rating scraped
-    /// with it.
+    /// Deletes the ratings of the links listed by no title group nor its master group, last asked
+    /// for (or collected while scraping) more than `grace_seconds` ago, so a title being uploaded
+    /// keeps the rating scraped with it.
     pub async fn delete_unlisted_public_ratings(&self, grace_seconds: f64) -> Result<u64> {
         let deleted = sqlx::query!(
             r#"
@@ -149,6 +162,11 @@ impl ConnectionPool {
                   SELECT 1 FROM title_groups
                   WHERE external_links @> ARRAY[public_ratings.external_link]
               )
+              AND NOT EXISTS (
+                  SELECT 1 FROM master_groups mg
+                  JOIN title_groups tg ON tg.master_group_id = mg.id
+                  WHERE mg.external_links @> ARRAY[public_ratings.external_link]
+              )
             "#,
             grace_seconds
         )
@@ -158,12 +176,16 @@ impl ConnectionPool {
         Ok(deleted.rows_affected())
     }
 
-    /// Every link listed by a title group.
+    /// Every link listed by a title group or its master group.
     pub async fn find_all_title_groups_external_links(&self) -> Result<Vec<String>> {
         let links = sqlx::query_scalar!(
             r#"
-            SELECT DISTINCT unnest(external_links) AS "external_link!"
+            SELECT unnest(external_links) AS "external_link!"
             FROM title_groups
+            UNION
+            SELECT unnest(mg.external_links)
+            FROM master_groups mg
+            JOIN title_groups tg ON tg.master_group_id = mg.id
             "#
         )
         .fetch_all(&self.pool)

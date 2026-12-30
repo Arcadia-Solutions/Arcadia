@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id, master_group_id, name, name_aliases AS \"name_aliases!: _\",\n                created_at, updated_at, created_by_id, description,\n                platform AS \"platform: _\", original_language AS \"original_language: _\", original_release_date,\n                original_release_date_only_year_known, tagline, country_from, covers AS \"covers!: _\",\n                external_links AS \"external_links!: _\", trailers,\n                category AS \"category: _\", content_type AS \"content_type: _\",\n                screenshots AS \"screenshots!: _\", series_id,\n                user_rating_average, user_rating_count,\n                COALESCE(\n                    ARRAY(\n                        SELECT t.name\n                        FROM title_group_applied_tags tat\n                        JOIN title_group_tags t ON t.id = tat.tag_id\n                        WHERE tat.title_group_id = title_groups.id\n                    ),\n                    ARRAY[]::text[]\n                ) AS \"tags!: _\",\n                COALESCE(\n                    (\n                        SELECT json_agg(json_build_object(\n                            'external_link', r.external_link,\n                            'rating', r.rating,\n                            'votes', r.votes, 'collected_at', r.collected_at\n                        ) ORDER BY r.external_link)\n                        FROM public_ratings r\n                        WHERE r.external_link = ANY(title_groups.external_links)\n                          AND r.rating IS NOT NULL\n                    ),\n                    '[]'\n                ) AS \"public_ratings!: _\"\n            FROM title_groups\n            WHERE id = $1\n            ",
+  "query": "\n            SELECT\n                id, master_group_id, name, name_aliases AS \"name_aliases!: _\",\n                created_at, updated_at, created_by_id, description,\n                platform AS \"platform: _\", original_language AS \"original_language: _\", original_release_date,\n                original_release_date_only_year_known, tagline, country_from, covers AS \"covers!: _\",\n                external_links AS \"external_links!: _\",\n                COALESCE(\n                    (SELECT mg.external_links FROM master_groups mg WHERE mg.id = title_groups.master_group_id),\n                    '{}'\n                ) AS \"master_group_external_links!: _\",\n                trailers,\n                category AS \"category: _\", content_type AS \"content_type: _\",\n                screenshots AS \"screenshots!: _\", series_id,\n                user_rating_average, user_rating_count,\n                COALESCE(\n                    ARRAY(\n                        SELECT t.name\n                        FROM title_group_applied_tags tat\n                        JOIN title_group_tags t ON t.id = tat.tag_id\n                        WHERE tat.title_group_id = title_groups.id\n                    ),\n                    ARRAY[]::text[]\n                ) AS \"tags!: _\",\n                COALESCE(\n                    (\n                        SELECT json_agg(json_build_object(\n                            'external_link', r.external_link,\n                            'rating', r.rating,\n                            'votes', r.votes, 'collected_at', r.collected_at\n                        ) ORDER BY r.external_link)\n                        FROM public_ratings r\n                        WHERE r.external_link = ANY(title_groups.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = title_groups.master_group_id))\n                          AND r.rating IS NOT NULL\n                    ),\n                    '[]'\n                ) AS \"public_ratings!: _\"\n            FROM title_groups\n            WHERE id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -310,6 +310,12 @@
       },
       {
         "ordinal": 16,
+        "name": "master_group_external_links!: _",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
         "name": "trailers",
         "type_info": "TextArray",
         "origin": {
@@ -320,7 +326,7 @@
         }
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "category: _",
         "type_info": {
           "Custom": {
@@ -360,7 +366,7 @@
         }
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "content_type: _",
         "type_info": {
           "Custom": {
@@ -388,7 +394,7 @@
         }
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "screenshots!: _",
         "type_info": "TextArray",
         "origin": {
@@ -399,7 +405,7 @@
         }
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "series_id",
         "type_info": "Int8",
         "origin": {
@@ -410,7 +416,7 @@
         }
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "user_rating_average",
         "type_info": "Float4",
         "origin": {
@@ -421,7 +427,7 @@
         }
       },
       {
-        "ordinal": 22,
+        "ordinal": 23,
         "name": "user_rating_count",
         "type_info": "Int4",
         "origin": {
@@ -432,13 +438,13 @@
         }
       },
       {
-        "ordinal": 23,
+        "ordinal": 24,
         "name": "tags!: _",
         "type_info": "VarcharArray",
         "origin": "Expression"
       },
       {
-        "ordinal": 24,
+        "ordinal": 25,
         "name": "public_ratings!: _",
         "type_info": "Json",
         "origin": "Expression"
@@ -466,6 +472,7 @@
       true,
       false,
       false,
+      null,
       false,
       true,
       false,
@@ -477,5 +484,5 @@
       null
     ]
   },
-  "hash": "f1d278dc2691cbbb66c66745f3163590343f2f54b3c66ef8d1ef815177744602"
+  "hash": "ff056eacf6309a718f77e4a549018324ed9497fd6eb0ca429ce39e0c2d333976"
 }

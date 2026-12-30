@@ -54,6 +54,7 @@ mod test_invitations;
 mod test_irc_auth;
 mod test_maintenance_tools;
 mod test_mass_conversation;
+mod test_master_groups;
 mod test_mentions;
 mod test_migrations;
 mod test_notifications;

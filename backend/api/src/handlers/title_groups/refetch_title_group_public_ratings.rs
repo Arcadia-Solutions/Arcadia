@@ -17,7 +17,7 @@ use crate::{
 #[derive(Deserialize, ToSchema)]
 pub struct RefetchTitleGroupPublicRatingsRequest {
     pub title_group_id: i32,
-    /// the links of the title group to refetch the ratings of, the others are ignored
+    /// the links of the title group, or of its master group, to refetch the ratings of, the others are ignored
     pub external_links: Vec<String>,
 }
 
@@ -55,10 +55,11 @@ pub async fn exec(
 
     let title_group = arc.pool.find_title_group(form.title_group_id).await?;
 
+    let title_group_links = title_group.all_external_links();
     let external_links: Vec<String> = form
         .external_links
         .iter()
-        .filter(|link| title_group.external_links.contains(link))
+        .filter(|link| title_group_links.contains(link))
         .cloned()
         .collect();
     let failures = refetch_public_ratings(&arc, &external_links).await?;

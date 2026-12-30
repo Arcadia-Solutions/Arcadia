@@ -54,12 +54,6 @@
       </div>
     </div>
     <div v-if="titleGroupForm.content_type !== null">
-      <div class="line" v-if="titleGroupForm.content_type == 'software'">
-        <FloatLabel>
-          <InputNumber size="small" v-model="titleGroupForm.master_group_id" name="master_group_id" :format="false" />
-          <label for="master_group_id">{{ t('master_group.master_group_id') }}</label>
-        </FloatLabel>
-      </div>
       <div class="line">
         <div v-if="selectableCategories[titleGroupForm.content_type].length !== 0">
           <FloatLabel>

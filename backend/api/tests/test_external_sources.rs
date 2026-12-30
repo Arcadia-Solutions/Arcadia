@@ -8,7 +8,10 @@ use actix_web::{
     test,
 };
 use arcadia_api::config::ExternalSourcePlugin;
-use arcadia_storage::{connection_pool::ConnectionPool, models::title_group::ContentType};
+use arcadia_storage::{
+    connection_pool::ConnectionPool,
+    models::title_group::{ContentType, UserCreatedTitleGroup, create_default_title_group},
+};
 use common::{
     TestUser, arcadia_with_plugin, auth_header, call_and_read_body_json,
     call_and_read_body_json_with_status, create_test_app_and_login, login_as, spawn_http_server,
@@ -52,6 +55,7 @@ struct ScrapedAffiliatedArtist {
 struct ExternalDBData {
     title_group: ScrapedTitleGroup,
     affiliated_artists: Vec<ScrapedAffiliatedArtist>,
+    existing_title_group_id: Option<i32>,
 }
 
 #[derive(Deserialize)]
@@ -183,6 +187,59 @@ async fn test_getting_data_from_a_plugin(pool: PgPool) {
         external_db_data.affiliated_artists[1].nickname,
         Some(String::from("The Hero"))
     );
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_software_title_groups"))]
+async fn test_a_link_shared_by_a_master_group_is_scraped_along_with_its_title_group(pool: PgPool) {
+    const LINK: &str = "https://example.com/games/some-game";
+    let title_group = UserCreatedTitleGroup {
+        external_links: vec![LINK.to_string()],
+        content_type: ContentType::Software,
+        ..create_default_title_group()
+    };
+    let (plugin_url, _) = spawn_http_server(
+        "200 OK",
+        serde_json::json!({ "title_group": title_group, "edition_group": null }).to_string(),
+    );
+    sqlx::query(
+        "WITH master_group AS (
+            INSERT INTO master_groups (name, external_links, created_by_id)
+            VALUES ('Some Game', ARRAY[$1], 100) RETURNING id
+        )
+        UPDATE title_groups SET master_group_id = master_group.id FROM master_group
+        WHERE title_groups.id IN (30, 31)",
+    )
+    .bind(LINK)
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let service = create_test_app_with_plugin(
+        pool,
+        ExternalSourcePlugin {
+            id: String::from("example"),
+            placeholder: String::from("Example url"),
+            sources: BTreeMap::from([(
+                String::from("Example"),
+                website(vec![ContentType::Software]),
+            )]),
+            title_url: format!("{plugin_url}/scrape"),
+            ratings_url: None,
+            timeout_seconds: 30,
+        },
+    )
+    .await;
+    let user = login_as(&service, TestUser::Standard).await;
+
+    let req = test::TestRequest::get()
+        .insert_header(auth_header(&user.token))
+        .uri(&format!("/api/external-sources/example?url={LINK}"))
+        .to_request();
+    let external_db_data = call_and_read_body_json::<ExternalDBData, _>(&service, req).await;
+
+    assert_eq!(external_db_data.existing_title_group_id, Some(30));
+    assert_eq!(external_db_data.title_group.external_links, vec![LINK]);
 }
 
 #[sqlx::test(fixtures("with_test_users"))]

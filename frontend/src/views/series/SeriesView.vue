@@ -25,7 +25,7 @@
         <TitleGroupList :titleGroups :skeletonCount="loading ? pageSize : 0" />
       </PaginatedResults>
     </div>
-    <SeriesSidebar :series :titleGroupStats v-model:relatedThreads="relatedThreads" class="sidebar" />
+    <SeriesSidebar :series :tags :titleGroupStats v-model:relatedThreads="relatedThreads" class="sidebar" />
     <Dialog modal :header="t('series.add_title_group_to_series')" v-model:visible="addTitleGroupModalVisible">
       <AddTitleGroupToSeriesDialog :seriesId="series.id" @titleGroupAdded="titleGroupAdded" />
     </Dialog>
@@ -81,6 +81,7 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const series = ref<Series>()
+const tags = ref<{ [key: string]: number }>({})
 const titleGroupStats = ref<TitleGroupStatsResponse>()
 const relatedThreads = ref<RelatedForumThread[]>([])
 const { titleGroups, totalItems, pageSize, loading, totalPages, search } = useTitleGroupSearch(25)
@@ -111,6 +112,7 @@ const fetchSeries = () => {
   if (!Number.isNaN(id)) {
     Promise.all([getSeries(id), fetchSeriesEntries()]).then(([data]) => {
       series.value = data.series
+      tags.value = data.tags
       titleGroupStats.value = data.title_group_stats
       relatedThreads.value = data.related_threads ?? []
       document.title = `${series.value?.name} - ${siteName}`
@@ -124,7 +126,7 @@ const changePage = (page: number) => {
 
 const titleGroupAdded = () => {
   addTitleGroupModalVisible.value = false
-  fetchSeriesEntries()
+  fetchSeries()
   showToast('', t('series.title_group_added_successfully'), 'success', 3000)
 }
 

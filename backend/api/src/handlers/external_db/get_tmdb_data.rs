@@ -357,7 +357,6 @@ async fn get_tmdb_season_data(
                     description: show.overview.clone().unwrap_or_default(),
                     covers: tmdb_image_urls(show.poster_path.as_ref()),
                     banners: tmdb_image_urls(show.backdrop_path.as_ref()),
-                    tags: tags.clone(),
                 },
             )
             .await?

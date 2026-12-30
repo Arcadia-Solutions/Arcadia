@@ -24,25 +24,18 @@
       <div>{{ t('stats.total_size') }}: {{ bytesToReadable(artist.total_size) }}</div>
     </ContentContainer>
     <CatalogStats :titleGroupStats />
-    <ContentContainer v-if="sortedTags.length > 0" :container-title="t('general.tags')">
-      <div class="tags">
-        <span v-for="[name, count] in sortedTags" :key="name" class="tag">
-          <RouterLink :to="{ path: '/torrents', query: { title_group_tags: name } }">{{ name }}</RouterLink>
-          ({{ formatNumber(count) }})
-        </span>
-      </div>
-    </ContentContainer>
+    <TitleGroupTagsAmounts :tags />
     <RelatedForumThreads :itemType="SiteHighlightItemType.Artist" :itemId="artist.id" v-model="relatedThreads" />
   </div>
 </template>
 <script setup lang="ts">
 import defaultArtistPicture from '@/assets/default_artist_picture'
-import { computed } from 'vue'
 import ContentContainer from '@/components/ContentContainer.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'
 import CatalogStats from '@/components/stats/CatalogStats.vue'
+import TitleGroupTagsAmounts from '@/components/title_group/TitleGroupTagsAmounts.vue'
 import { useI18n } from 'vue-i18n'
 import LoadingImage from '../LoadingImage.vue'
 import { SiteHighlightItemType, type Artist, type RelatedForumThread, type TitleGroupStatsResponse } from '@/services/api-schema'
@@ -50,36 +43,24 @@ import { formatNumber, bytesToReadable } from '@/services/helpers'
 
 const { t } = useI18n()
 
-const props = defineProps<{
+defineProps<{
   artist: Artist
   tags: { [key: string]: number }
   titleGroupStats: TitleGroupStatsResponse
 }>()
 
 const relatedThreads = defineModel<RelatedForumThread[]>('relatedThreads')
-
-const sortedTags = computed(() => Object.entries(props.tags).sort((a, b) => b[1] - a[1]))
 </script>
 <style scoped>
 .description {
   max-height: 50vh;
   overflow-y: scroll;
 }
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-}
 .external-links {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem;
-}
-.tag {
-  background: var(--p-content-hover-background);
-  padding: 2px 6px;
-  border-radius: 4px;
 }
 </style>
 <style>

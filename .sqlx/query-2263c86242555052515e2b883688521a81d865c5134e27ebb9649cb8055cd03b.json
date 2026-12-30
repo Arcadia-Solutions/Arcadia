@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT id, name, description, created_at, updated_at, created_by_id, covers, banners, tags FROM series\n            WHERE series.id = $1\n            ",
+  "query": "\n            SELECT id, name, description, created_at, updated_at, created_by_id, covers, banners FROM series\n            WHERE series.id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -90,17 +90,6 @@
             "name": "banners"
           }
         }
-      },
-      {
-        "ordinal": 8,
-        "name": "tags",
-        "type_info": "TextArray",
-        "origin": {
-          "Table": {
-            "table": "series",
-            "name": "tags"
-          }
-        }
       }
     ],
     "parameters": {
@@ -116,9 +105,8 @@
       false,
       false,
       false,
-      false,
       false
     ]
   },
-  "hash": "170973165b81ca0d7b1a58460c3f946f28169a7ffbc01b49afec1bf87ef03507"
+  "hash": "2263c86242555052515e2b883688521a81d865c5134e27ebb9649cb8055cd03b"
 }

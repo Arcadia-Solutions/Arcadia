@@ -4,8 +4,8 @@
 INSERT INTO artists (id, name, description, pictures, created_by_id, created_at)
 VALUES (20, 'Stats Artist', 'An artist used for the title group stats', '{}', 100, NOW());
 
-INSERT INTO series (id, name, description, tags, covers, banners, created_by_id, created_at, updated_at)
-VALUES (20, 'Stats Series', 'A series used for the title group stats', '{}', '{}', '{}', 100, NOW(), NOW());
+INSERT INTO series (id, name, description, covers, banners, created_by_id, created_at, updated_at)
+VALUES (20, 'Stats Series', 'A series used for the title group stats', '{}', '{}', 100, NOW(), NOW());
 
 INSERT INTO collage (id, created_by_id, name, cover, description, tags, category)
 VALUES (20, 100, 'Stats Collage', NULL, 'A collage used for the title group stats', '{}', 'Personal');

@@ -11,22 +11,22 @@ use crate::{
 };
 use arcadia_common::error::{Error, Result};
 use sqlx::{query_as, query_scalar};
+use std::collections::HashMap;
 
 impl ConnectionPool {
     pub async fn create_series(&self, series: &UserCreatedSeries, user_id: i32) -> Result<Series> {
         let created_series = sqlx::query_as!(
             Series,
             r#"
-                INSERT INTO series (name,description,created_by_id,covers,banners,tags)
-                VALUES ($1, $2, $3, $4, $5, $6)
-                RETURNING id, name, description, created_at, updated_at, created_by_id, covers, banners, tags
+                INSERT INTO series (name,description,created_by_id,covers,banners)
+                VALUES ($1, $2, $3, $4, $5)
+                RETURNING id, name, description, created_at, updated_at, created_by_id, covers, banners
             "#,
             series.name,
             series.description,
             user_id,
             &series.covers,
-            &series.banners,
-            &series.tags
+            &series.banners
         )
         .fetch_one(&self.pool)
         .await
@@ -39,7 +39,7 @@ impl ConnectionPool {
         let series = sqlx::query_as!(
             Series,
             r#"
-            SELECT id, name, description, created_at, updated_at, created_by_id, covers, banners, tags FROM series
+            SELECT id, name, description, created_at, updated_at, created_by_id, covers, banners FROM series
             WHERE series.id = $1
             "#,
             series_id
@@ -99,6 +99,17 @@ impl ConnectionPool {
                 SELECT
                     to_jsonb(s) AS "series!: sqlx::types::Json<Series>",
                     COALESCE((
+                        SELECT jsonb_object_agg(tags.name, tags.cnt)
+                        FROM (
+                            SELECT tgt.name AS name, COUNT(*) AS cnt
+                            FROM title_groups tg
+                            JOIN title_group_applied_tags tgat ON tgat.title_group_id = tg.id
+                            JOIN title_group_tags tgt ON tgt.id = tgat.tag_id
+                            WHERE tg.series_id = s.id AND tgt.deleted_at IS NULL
+                            GROUP BY tgt.name
+                        ) tags
+                    ), '{}'::jsonb) AS "tags!: sqlx::types::Json<HashMap<String, i64>>",
+                    COALESCE((
                         SELECT jsonb_agg(
                             jsonb_build_object(
                                 'forum_thread_id', srt.forum_thread_id,
@@ -126,6 +137,7 @@ impl ConnectionPool {
             .await?;
         Ok(SeriesEnriched {
             series: row.series.0,
+            tags: row.tags.0,
             related_threads: row.related_threads.0,
             title_group_stats,
         })
@@ -157,7 +169,6 @@ impl ConnectionPool {
                 s.created_by_id,
                 s.covers,
                 s.banners,
-                s.tags,
                 COALESCE(tg_count.cnt, 0) AS "title_groups_amount!"
             FROM series s
             LEFT JOIN (
@@ -224,17 +235,15 @@ impl ConnectionPool {
                     description = $3,
                     covers = $4,
                     banners = $5,
-                    tags = $6,
                     updated_at = NOW()
                 WHERE id = $1
-                RETURNING id, name, description, created_at, updated_at, created_by_id, covers, banners, tags
+                RETURNING id, name, description, created_at, updated_at, created_by_id, covers, banners
             "#,
             edited_series.id,
             edited_series.name,
             edited_series.description,
             &edited_series.covers,
-            &edited_series.banners,
-            &edited_series.tags
+            &edited_series.banners
         )
         .fetch_one(&self.pool)
         .await

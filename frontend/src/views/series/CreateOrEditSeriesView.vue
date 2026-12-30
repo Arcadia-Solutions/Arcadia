@@ -93,7 +93,6 @@ const seriesForm = ref<UserCreatedSeries>({
   description: '',
   covers: [''],
   banners: [''],
-  tags: [],
 })
 
 const resolver = ({ values }: FormResolverOptions) => {
@@ -160,7 +159,6 @@ onMounted(() => {
       description: clonedForm.description || '',
       covers: clonedForm.covers && clonedForm.covers.length > 0 ? clonedForm.covers : [''],
       banners: clonedForm.banners && clonedForm.banners.length > 0 ? clonedForm.banners : [''],
-      tags: [],
     }
   }
   isFormReady.value = true

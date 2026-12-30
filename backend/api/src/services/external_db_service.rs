@@ -132,16 +132,14 @@ pub async fn create_affiliated_artists(
     Ok(affiliated_artists)
 }
 
-/// Creates a series found on an external source, its tags and images get the same treatment as the
-/// ones of a scraped title group.
+/// Creates a series found on an external source, its images get the same treatment as the ones of a
+/// scraped title group.
 pub async fn create_scraped_series(
     pool: &ConnectionPool,
     rehost_image_host: Option<&ImageHost>,
     current_user_id: i32,
     mut series: UserCreatedSeries,
 ) -> Result<SeriesLite> {
-    series.tags = pool.resolve_tag_names(&series.tags).await?;
-
     if let Some(image_host) = rehost_image_host
         && let Some(uploader) = find_uploader(pool, current_user_id).await
     {

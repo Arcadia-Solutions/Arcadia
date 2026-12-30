@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use chrono::{DateTime, Local};
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::FromRow;
@@ -17,12 +19,12 @@ pub struct Series {
     pub created_by_id: i32,
     pub covers: Vec<String>,
     pub banners: Option<Vec<String>>,
-    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct SeriesEnriched {
     pub series: Series,
+    pub tags: HashMap<String, i64>,
     pub related_threads: Vec<crate::models::forum::RelatedForumThread>,
     pub title_group_stats: crate::models::title_group_stats::TitleGroupStatsResponse,
 }
@@ -33,7 +35,6 @@ pub struct UserCreatedSeries {
     pub description: String,
     pub covers: Vec<String>,
     pub banners: Vec<String>,
-    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -43,7 +44,6 @@ pub struct EditedSeries {
     pub description: String,
     pub covers: Vec<String>,
     pub banners: Vec<String>,
-    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Deserialize, Serialize, ToSchema, sqlx::FromRow, Clone)]
@@ -61,7 +61,6 @@ pub struct SeriesSearchResult {
     pub created_by_id: i32,
     pub covers: Vec<String>,
     pub banners: Option<Vec<String>>,
-    pub tags: Vec<String>,
     pub title_groups_amount: i64,
     // pub newest_title_group: Option<TitleGroupInfoLite>,
 }
@@ -79,7 +78,6 @@ pub enum SeriesSearchOrderByColumn {
 #[derive(Debug, Deserialize, ToSchema, IntoParams)]
 pub struct SearchSeriesQuery {
     pub name: Option<String>,
-    pub tags: Option<Vec<String>>,
     pub order_by_column: SeriesSearchOrderByColumn,
     pub order_by_direction: OrderByDirection,
     pub page: u32,

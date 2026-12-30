@@ -163,7 +163,7 @@ async fn test_series_and_collages_reject_unapproved_hosts(pool: PgPool) {
     let unapproved = "https://evil.example.com/image.jpg";
     let series = |cover: &str, banner: &str| {
         json!({
-            "id": 1, "name": "A series", "description": "A test series", "tags": [],
+            "id": 1, "name": "A series", "description": "A test series",
             "covers": [cover], "banners": [banner]
         })
     };

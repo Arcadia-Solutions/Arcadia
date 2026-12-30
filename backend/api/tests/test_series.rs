@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 use actix_web::{
     http::{Method, StatusCode},
@@ -7,7 +7,7 @@ use actix_web::{
 use arcadia_storage::{
     connection_pool::ConnectionPool,
     models::{
-        series::{EditedSeries, Series},
+        series::{EditedSeries, Series, SeriesEnriched},
         title_group::TitleGroupAndAssociatedData,
         user::UserPermission,
     },
@@ -31,7 +31,6 @@ async fn test_edit_series(pool: PgPool) {
         description: "Updated description".to_string(),
         covers: vec!["https://example.com/updated-cover.jpg".to_string()],
         banners: vec!["https://example.com/updated-banner.jpg".to_string()],
-        tags: vec!["updated".to_string()],
     };
 
     let req = test::TestRequest::put()
@@ -46,10 +45,15 @@ async fn test_edit_series(pool: PgPool) {
     assert_eq!(series.description, payload.description);
     assert_eq!(series.covers, payload.covers);
     assert_eq!(series.banners, Some(payload.banners));
-    assert_eq!(series.tags, payload.tags);
 }
 
-#[sqlx::test(fixtures("with_test_users", "with_test_series", "with_test_title_group"))]
+#[sqlx::test(fixtures(
+    "with_test_users",
+    "with_test_series",
+    "with_test_title_group",
+    "with_test_title_group_tag",
+    "with_test_title_group_tag_applied"
+))]
 async fn test_add_title_group_to_series(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let (standard_service, standard_user) =
@@ -82,6 +86,11 @@ async fn test_add_title_group_to_series(pool: PgPool) {
 
     assert_eq!(title_group.title_group.id, 1);
     assert_eq!(title_group.title_group.series_id, Some(1));
+
+    let request = authenticated_request(Method::GET, "/api/series?id=1", &user.token, None);
+    let series: SeriesEnriched =
+        call_and_read_body_json_with_status(&service, request, StatusCode::OK).await;
+    assert_eq!(series.tags, HashMap::from([("action".to_string(), 1)]));
 }
 
 #[sqlx::test(fixtures("with_test_users", "with_test_series", "with_test_title_group"))]
@@ -178,8 +187,7 @@ async fn test_create_then_delete_series(pool: PgPool) {
         "name": "New Series",
         "description": "A new series",
         "covers": ["https://example.com/new-cover.jpg"],
-        "banners": ["https://example.com/new-banner.jpg"],
-        "tags": ["new"]
+        "banners": ["https://example.com/new-banner.jpg"]
     });
     let request = authenticated_request(
         Method::POST,

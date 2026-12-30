@@ -1259,7 +1259,6 @@ export interface EditedSeries {
     'description': string;
     'id': number;
     'name': string;
-    'tags': Array<string>;
 }
 export interface EditedTitleGroup {
     'category'?: TitleGroupCategory | null;
@@ -3984,7 +3983,6 @@ export interface SearchSeriesQuery {
     'order_by_direction': OrderByDirection;
     'page': number;
     'page_size': number;
-    'tags'?: Array<string> | null;
 }
 
 
@@ -4200,12 +4198,12 @@ export interface Series {
     'description': string;
     'id': number;
     'name': string;
-    'tags': Array<string>;
     'updated_at': string;
 }
 export interface SeriesEnriched {
     'related_threads': Array<RelatedForumThread>;
     'series': Series;
+    'tags': { [key: string]: number; };
     'title_group_stats': TitleGroupStatsResponse;
 }
 export interface SeriesLite {
@@ -4232,7 +4230,6 @@ export interface SeriesSearchResult {
     'created_by_id': number;
     'id': number;
     'name': string;
-    'tags': Array<string>;
     'title_groups_amount': number;
 }
 export interface SetTorrentStaffChecked {
@@ -6111,7 +6108,6 @@ export interface UserCreatedSeries {
     'covers': Array<string>;
     'description': string;
     'name': string;
-    'tags': Array<string>;
 }
 export interface UserCreatedStaffNote {
     'content': string;
@@ -8435,7 +8431,6 @@ export interface SearchSeriesRequest {
     'page': number;
     'page_size': number;
     'name'?: string | null;
-    'tags'?: Array<string> | null;
 }
 
 
@@ -8444,7 +8439,7 @@ export const searchSeries = async (request: SearchSeriesRequest, options?: RawAx
     const response = await globalAxios.request<SearchSeries200Response>({
         url: `/api/search/series`,
         method: 'GET',
-        params: { 'name': request['name'], 'tags': request['tags'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'page': request['page'], 'page_size': request['page_size'] },
+        params: { 'name': request['name'], 'order_by_column': request['order_by_column'], 'order_by_direction': request['order_by_direction'], 'page': request['page'], 'page_size': request['page_size'] },
         ...options
     });
     return response.data.data;

@@ -9,7 +9,7 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-# 1. Main Arcadia Website (Web UI, API, IRC Webchat & WebSocket)
+# 1. Main Arcadia Website (Web UI, API, IRC Webchat & WebSocket, Elysia, Grafana)
 # ------------------------------------------------------------------------------
 # Ensure api.reverse_proxy_client_ip_header_name: X-Forwarded-For is set in
 # config.yml, so the backend records the ip address of the users.
@@ -46,6 +46,17 @@ arcadia.example.com {
     # Elysia image host, served under /elysia (profile `images`)
     import elysia.caddy
 
+    # Grafana, which serves itself under /grafana (profile `telemetry`)
+    # Credentials: admin / $GF_SECURITY_ADMIN_PASSWORD
+    redir /grafana /grafana/
+    handle /grafana/* {
+        # Optional: restrict the dashboards to specific management IPs/subnets:
+        # @denied not remote_ip 192.168.1.0/24 203.0.113.50
+        # respond @denied 403
+
+        reverse_proxy otel-lgtm:3000
+    }
+
     # Arcadia Vue SPA (Frontend static files and client-side router fallback)
     handle {
         root * /srv/arcadia
@@ -70,23 +81,4 @@ tracker.example.com {
     reverse_proxy tracker:8081 {
         header_up X-Forwarded-For {remote_host}
     }
-}
-
-# ------------------------------------------------------------------------------
-# 3. Grafana & Telemetry Dashboard (Optional - enabled with --profile telemetry)
-# ------------------------------------------------------------------------------
-# Monitoring UI: https://grafana.example.com/
-# Credentials: admin / $GF_SECURITY_ADMIN_PASSWORD
-# ------------------------------------------------------------------------------
-grafana.example.com {
-    encode zstd gzip
-
-    # Optional: Restrict dashboard access to specific management IPs/subnets:
-    # @allowed remote_ip 192.168.1.0/24 203.0.113.50
-    # handle @allowed {
-    #     reverse_proxy otel-lgtm:3000
-    # }
-    # respond 403
-
-    reverse_proxy otel-lgtm:3000
 }

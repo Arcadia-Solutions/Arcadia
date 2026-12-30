@@ -39,6 +39,12 @@
 	# Elysia image host, served under /elysia (profile `images`)
 	import elysia.caddy
 
+	# Grafana, which serves itself under /grafana (profile `telemetry`)
+	redir /grafana /grafana/
+	handle /grafana/* {
+		reverse_proxy otel-lgtm:3000
+	}
+
 	handle {
 		root * /srv/arcadia
 		# logged out visitors get the custom front page (if any) at /, see docs/src/customization.md

@@ -1,5 +1,7 @@
 <template>
+  <p v-if="emailConfirmationRequired" class="email-confirmation-required">{{ t('auth.email_confirmation_required') }}</p>
   <Form
+    v-else
     class="form"
     v-slot="$form"
     :initialValues="form"
@@ -43,7 +45,6 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import { Message } from 'primevue'
-import { showToast } from '@/main'
 import { register, type Register } from '@/services/api-schema'
 import { isValidEmail, routeValue, validatePasswordStrength } from '@/services/helpers'
 
@@ -61,6 +62,7 @@ const form = ref<Register>({
 })
 
 const loading = ref(false)
+const emailConfirmationRequired = ref(false)
 
 const handleRegister = ({ valid }: FormSubmitEvent) => {
   if (!valid) {
@@ -70,9 +72,10 @@ const handleRegister = ({ valid }: FormSubmitEvent) => {
   register(form.value, { params: { invitation_key: routeValue(route.query.invitation_key) } })
     .then(({ email_confirmation_required }) => {
       if (email_confirmation_required) {
-        showToast('', t('auth.email_confirmation_required'), 'success', 10000)
+        emailConfirmationRequired.value = true
+      } else {
+        router.push('/login')
       }
-      router.push('/login')
     })
     .catch((error) => {
       console.error('Registration failed:', error)
@@ -122,5 +125,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 .form {
   display: flex;
   flex-direction: column;
+}
+.email-confirmation-required {
+  max-width: 30rem;
+  text-align: center;
 }
 </style>

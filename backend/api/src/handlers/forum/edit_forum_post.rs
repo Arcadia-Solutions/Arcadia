@@ -35,7 +35,11 @@ pub async fn exec(
 
     let original_forum_post = arc.pool.find_forum_post(edited_forum_post.id).await?;
 
-    if original_forum_post.created_by_id != user.sub || original_forum_post.locked {
+    if original_forum_post.created_by_id != user.sub
+        || original_forum_post.locked
+        || edited_forum_post.locked != original_forum_post.locked
+        || edited_forum_post.sticky != original_forum_post.sticky
+    {
         arc.pool
             .require_permission(user.sub, &UserPermission::EditForumPost, req.path())
             .await?;

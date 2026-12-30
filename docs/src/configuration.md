@@ -34,8 +34,8 @@ Any setting in `config.yml` can be overridden via environment variables using th
 | Database host | `database.host` | `ARCADIA_DATABASE__HOST=db` |
 | API host & port | `api.host`, `api.port` | `ARCADIA_API__HOST=0.0.0.0`, `ARCADIA_API__PORT=8080` |
 | Tracker host & port | `tracker.host`, `tracker.port` | `ARCADIA_TRACKER__HOST=0.0.0.0`, `ARCADIA_TRACKER__PORT=8081` |
-| JWT Secret | `api.jwt_secret` | `ARCADIA_API__JWT_SECRET=supersecret` |
-| Tracker API Key | `tracker.api_key` | `ARCADIA_TRACKER__API_KEY=anothersecret` |
+| JWT Secret | `api.jwt_secret` | `ARCADIA_API__JWT_SECRET=<openssl rand -hex 32>` |
+| Tracker API Key | `tracker.api_key` | `ARCADIA_TRACKER__API_KEY=<openssl rand -hex 32>` |
 
 ## Site Customization & Theming
 

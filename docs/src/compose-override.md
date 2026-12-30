@@ -54,5 +54,5 @@ services:
       ARCADIA_API__JWT_SECRET: "output-of-openssl-rand-hex-32"
   tracker:
     environment:
-      ARCADIA_TRACKER__NUMWANT: "30"
+      ARCADIA_TRACKER__NUMWANT_MAX: "30"
 ```

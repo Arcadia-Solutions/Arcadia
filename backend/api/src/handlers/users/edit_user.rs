@@ -30,7 +30,8 @@ pub async fn exec(
     arc.validate_image_urls(&form.avatar)?;
 
     let current_user = arc.pool.find_user_with_id(user.sub).await?;
-    if form.email != current_user.email {
+    let email_changed = form.email != current_user.email;
+    if email_changed {
         arc.ensure_not_demo_mode()?;
         verify_password(
             form.current_password
@@ -40,7 +41,7 @@ pub async fn exec(
         )?;
     }
 
-    arc.pool.update_user(user.sub, &form).await?;
+    arc.pool.update_user(user.sub, &form, email_changed).await?;
 
     Ok(HttpResponse::Ok().finish())
 }

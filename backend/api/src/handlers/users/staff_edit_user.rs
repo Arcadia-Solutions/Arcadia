@@ -38,11 +38,20 @@ pub async fn exec(
     arc.validate_image_urls(&form.avatar)?;
 
     let edited_user = arc.pool.find_user_with_id(*user_id).await?;
-    if form.email != edited_user.email {
+    let email_changed = form.email != edited_user.email;
+    if email_changed {
         arc.ensure_not_demo_mode()?;
+        // password reset links are sent to the email
+        arc.pool
+            .require_permission(
+                current_user.sub,
+                &UserPermission::GenerateResetPasswordToken,
+                req.path(),
+            )
+            .await?;
     }
 
-    arc.pool.update_user(*user_id, &form).await?;
+    arc.pool.update_user(*user_id, &form, email_changed).await?;
 
     Ok(HttpResponse::Ok().finish())
 }

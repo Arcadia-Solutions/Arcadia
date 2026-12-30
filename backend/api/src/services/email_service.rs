@@ -1,5 +1,6 @@
 use crate::Arcadia;
 use arcadia_common::error::{Error, Result};
+use arcadia_storage::repositories::auth_repository::REQUESTED_PASSWORD_RESET_TOKEN_HOURS;
 use lettre::message::Mailbox;
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
@@ -112,6 +113,28 @@ impl EmailService {
         );
 
         self.send_email(recipient_email, &subject, &body).await
+    }
+
+    pub async fn send_password_reset_email(&self, user_email: &str, token: &str) -> Result<()> {
+        let subject = format!("Reset your {} password", self.tracker_name);
+        let hours = REQUESTED_PASSWORD_RESET_TOKEN_HOURS;
+        let unit = if hours == 1 { "hour" } else { "hours" };
+        let body = format!(
+            "Hello,\n\n\
+            A password reset was requested for your {} account. \
+            To choose a new password, please click the link below:\n\
+            {}/reset-password?token={}\n\n\
+            This link can only be used once and expires in {hours} {unit}. \
+            If you did not request it, you can ignore this email.\n\n\
+            Best regards,\n\
+            The {} Team",
+            self.tracker_name,
+            self.frontend_url.trim_end_matches('/'),
+            token,
+            self.tracker_name
+        );
+
+        self.send_email(user_email, &subject, &body).await
     }
 
     async fn send_email(&self, to_email: &str, subject: &str, body: &str) -> Result<()> {

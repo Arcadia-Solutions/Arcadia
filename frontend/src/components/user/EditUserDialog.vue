@@ -7,7 +7,11 @@
         <label for="avatar">{{ t('user.avatar_url') }}</label>
       </FloatLabel>
       <FloatLabel class="input email">
-        <InputText name="email" v-model="editedUser.email" />
+        <InputText
+          name="email"
+          v-model="editedUser.email"
+          :disabled="userId !== undefined && !userStore.permissions.includes('generate_reset_password_token')"
+        />
         <label for="email">{{ t('user.email') }}</label>
       </FloatLabel>
       <FloatLabel class="input" v-if="userId === undefined && editedUser.email !== props.initialUser.email">
@@ -34,8 +38,10 @@ import { onMounted } from 'vue'
 import type { VNodeRef } from 'vue'
 import { nextTick } from 'vue'
 import { editUser, staffEditUser, type EditedUser } from '@/services/api-schema'
+import { useUserStore } from '@/stores/user'
 
 const { t } = useI18n()
+const userStore = useUserStore()
 const formRef = ref<VNodeRef | null>(null)
 
 const props = defineProps<{

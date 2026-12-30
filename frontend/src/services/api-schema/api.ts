@@ -6464,6 +6464,9 @@ export interface UserRegistrationIp {
     'region'?: string | null;
     'registered_from_ip': string;
 }
+export interface UserRequestedPasswordReset {
+    'email': string;
+}
 export interface UserResetPassword {
     'new_password': string;
     'new_password_verify': string;
@@ -7014,6 +7017,19 @@ export const register = async (register: Register, options?: RawAxiosRequestConf
         ...options
     });
     return response.data.data;
+};
+
+
+
+
+export const requestPasswordReset = async (userRequestedPasswordReset: UserRequestedPasswordReset, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/auth/request-password-reset',
+        method: 'POST',
+        data: userRequestedPasswordReset,
+        ...options
+    });
+    return response.data;
 };
 
 

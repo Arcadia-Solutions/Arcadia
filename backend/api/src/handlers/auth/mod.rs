@@ -5,6 +5,7 @@ pub mod logout;
 pub mod oauth_authorize;
 pub mod refresh_token;
 pub mod register;
+pub mod request_password_reset;
 pub mod reset_password;
 
 use actix_web::{
@@ -22,6 +23,9 @@ pub fn config(cfg: &mut ServiceConfig) {
     cfg.service(resource("/apply").route(post().to(self::create_user_application::exec)));
     cfg.service(resource("/oauth-authorize").route(post().to(self::oauth_authorize::exec)));
     cfg.service(resource("/irc").route(post().to(self::irc_auth::exec)));
+    cfg.service(
+        resource("/request-password-reset").route(post().to(self::request_password_reset::exec)),
+    );
     cfg.service(resource("/reset-password").route(post().to(self::reset_password::exec)));
 }
 

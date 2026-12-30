@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            DELETE FROM password_reset_tokens\n            WHERE user_id = $1\n              AND ($2::bytea IS NULL OR (value_hash = $2 AND expires_at > NOW()))\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dfa99dcf7af19412000380723cf53ddb9e6a8780ceb4242cbbf02eee79947214"
+}

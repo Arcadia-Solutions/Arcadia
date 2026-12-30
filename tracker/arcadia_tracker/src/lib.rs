@@ -161,7 +161,7 @@ async fn connect_to_database(database_config: &DatabaseConfig) -> sqlx::Pool<sql
         .max_lifetime(Duration::from_secs(30 * 60))
         .idle_timeout(Duration::from_secs(10 * 60))
         .acquire_timeout(Duration::from_secs(database_config.acquire_timeout_seconds))
-        .connect(&database_config.url())
+        .connect_with(database_config.connect_options())
         .await
         .expect("Could not connect to the database using the 'database' section of the configuration file. Aborting.")
 }

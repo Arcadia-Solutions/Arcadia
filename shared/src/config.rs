@@ -171,16 +171,6 @@ pub struct DatabaseConfig {
     pub acquire_timeout_seconds: u64,
 }
 
-impl DatabaseConfig {
-    /// Connection string given to sqlx.
-    pub fn url(&self) -> String {
-        format!(
-            "postgresql://{}:{}@{}:{}/{}",
-            self.user, self.password, self.host, self.port, self.name
-        )
-    }
-}
-
 /// Keeps the password out of any debug output.
 impl std::fmt::Debug for DatabaseConfig {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {

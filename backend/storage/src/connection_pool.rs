@@ -25,7 +25,7 @@ impl ConnectionPool {
         let pool = PgPoolOptions::new()
             .max_connections(database_config.max_connections)
             .acquire_timeout(Duration::from_secs(database_config.acquire_timeout_seconds))
-            .connect(&database_config.url())
+            .connect_with(database_config.connect_options())
             .await?;
 
         Ok(Self {

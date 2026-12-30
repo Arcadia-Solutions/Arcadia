@@ -3,8 +3,11 @@ use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Path},
 };
-use arcadia_common::error::Result;
-use arcadia_storage::models::user::{GeneratedPasswordResetToken, UserPermission};
+use arcadia_common::error::{Error, Result};
+use arcadia_storage::{
+    models::user::{GeneratedPasswordResetToken, UserPermission},
+    repositories::auth_repository::PasswordResetTokenRecipient,
+};
 
 #[utoipa::path(
     post,
@@ -38,10 +41,13 @@ pub async fn exec(
         .await?;
 
     let target_user_id = *user_id;
-    // makes sure the user exists before handing out a token for them
-    let _ = arc.pool.find_user_with_id(target_user_id).await?;
-
-    let (token, expires_at) = arc.pool.create_password_reset_token(target_user_id).await?;
+    let (token, expires_at) = arc
+        .pool
+        .create_password_reset_token(PasswordResetTokenRecipient::GeneratedByStaff {
+            user_id: target_user_id,
+        })
+        .await?
+        .ok_or(Error::UserWithIdNotFound(target_user_id))?;
 
     let reset_url = format!(
         "{}/reset-password?token={}",

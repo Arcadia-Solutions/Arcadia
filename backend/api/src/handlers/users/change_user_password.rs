@@ -44,7 +44,7 @@ pub async fn exec(
     let password_hash = hash_password(&form.new_password);
 
     arc.pool
-        .update_user_password_hash(target_user_id, &password_hash)
+        .update_user_password_hash(target_user_id, &password_hash, None)
         .await?;
 
     // every session opened with the old password is closed
@@ -52,7 +52,6 @@ pub async fn exec(
         .token_invalidations
         .invalidate(&[target_user_id])
         .await?;
-    arc.pool.revoke_password_reset_token(target_user_id).await?;
 
     // the user keeps browsing with tokens issued after the invalidation instead of having to
     // log in again

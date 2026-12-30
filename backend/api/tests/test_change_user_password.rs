@@ -9,6 +9,7 @@ use arcadia_common::error::Error;
 use arcadia_storage::{
     connection_pool::ConnectionPool,
     models::user::{EditedUser, GeneratedPasswordResetToken, Login, LoginResponse},
+    repositories::auth_repository::PasswordResetTokenRecipient,
 };
 use common::{
     TestUser, auth_header, create_test_app_and_login, create_test_app_with_config, login_as,
@@ -79,6 +80,21 @@ fn password_reset_request(email: &str) -> actix_http::Request {
         .uri("/api/auth/request-password-reset")
         .set_json(serde_json::json!({ "email": email }))
         .to_request()
+}
+
+async fn create_staff_token(pool: &ConnectionPool) -> String {
+    pool.create_password_reset_token(PasswordResetTokenRecipient::GeneratedByStaff { user_id: 100 })
+        .await
+        .unwrap()
+        .expect("the staff can always generate a token")
+        .0
+}
+
+async fn request_token(pool: &ConnectionPool, email: &str) -> Option<String> {
+    pool.create_password_reset_token(PasswordResetTokenRecipient::RequestedByEmail { email })
+        .await
+        .unwrap()
+        .map(|(token, _)| token)
 }
 
 fn token_of(reset_url: &str) -> String {
@@ -219,6 +235,21 @@ async fn test_create_password_reset_token_without_permission(pool: PgPool) {
 
     let resp = call_service(&service, req).await;
     assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_create_password_reset_token_for_unknown_user(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (service, staff) =
+        create_test_app_and_login(pool, TestUser::GenerateResetPasswordToken).await;
+
+    let req = TestRequest::post()
+        .insert_header(auth_header(&staff.token))
+        .uri("/api/users/999999/password-reset-token")
+        .to_request();
+
+    let resp = call_service(&service, req).await;
+    assert_eq!(resp.status(), StatusCode::NOT_FOUND);
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -398,13 +429,7 @@ async fn test_failed_password_reset_email_allows_retry(pool: PgPool) {
     })
     .await
     .expect("the undelivered token should have been revoked");
-    assert!(
-        connection_pool
-            .create_requested_password_reset_token(email)
-            .await
-            .unwrap()
-            .is_some()
-    );
+    assert!(request_token(&connection_pool, email).await.is_some());
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -430,24 +455,20 @@ async fn test_password_reset_request_requires_emails(pool: PgPool) {
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_concurrent_password_reset_requests_create_a_single_token(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
-    let request = || pool.create_requested_password_reset_token("test_user@testdomain.com");
+    let request = || request_token(&pool, "test_user@testdomain.com");
 
     let (first, second) = futures::join!(request(), request());
 
-    assert!(first.unwrap().is_some() != second.unwrap().is_some());
+    assert!(first.is_some() != second.is_some());
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_password_reset_request_only_replaces_an_expired_token(pool: PgPool) {
     let connection_pool = ConnectionPool::with_pg_pool(pool.clone());
-    let request =
-        || connection_pool.create_requested_password_reset_token("test_user@testdomain.com");
-    let (staff_token, _) = connection_pool
-        .create_password_reset_token(100)
-        .await
-        .unwrap();
+    let request = || request_token(&connection_pool, "test_user@testdomain.com");
+    let staff_token = create_staff_token(&connection_pool).await;
 
-    assert!(request().await.unwrap().is_none());
+    assert!(request().await.is_none());
     assert_eq!(
         connection_pool
             .find_password_reset_token_user(&staff_token)
@@ -460,7 +481,7 @@ async fn test_password_reset_request_only_replaces_an_expired_token(pool: PgPool
         .execute(&pool)
         .await
         .unwrap();
-    let token = request().await.unwrap().unwrap();
+    let token = request().await.unwrap();
     assert_eq!(
         connection_pool
             .find_password_reset_token_user(&token)
@@ -473,12 +494,10 @@ async fn test_password_reset_request_only_replaces_an_expired_token(pool: PgPool
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_failed_password_reset_email_keeps_a_newer_staff_token(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
-    let token = pool
-        .create_requested_password_reset_token("test_user@testdomain.com")
+    let token = request_token(&pool, "test_user@testdomain.com")
         .await
-        .unwrap()
         .unwrap();
-    let (staff_token, _) = pool.create_password_reset_token(100).await.unwrap();
+    let staff_token = create_staff_token(&pool).await;
 
     pool.revoke_undelivered_password_reset_token(&token)
         .await
@@ -502,11 +521,7 @@ async fn test_password_reset_request_ignores_ineligible_addresses(pool: PgPool) 
         "unknown@testdomain.com",
         "TEST_user@testdomain.com", // different case
     ] {
-        let token = pool
-            .create_requested_password_reset_token(email)
-            .await
-            .unwrap();
-        assert!(token.is_none(), "{email}");
+        assert!(request_token(&pool, email).await.is_none(), "{email}");
     }
 }
 
@@ -531,7 +546,7 @@ async fn test_changing_the_email_revokes_the_reset_token(pool: PgPool) {
             "changed_by_staff@testdomain.com",
         ),
     ] {
-        let (reset_token, _) = pool.create_password_reset_token(100).await.unwrap();
+        let reset_token = create_staff_token(&pool).await;
 
         for (email, token_kept) in [(current_email, true), (new_email, false)] {
             let resp = call_service(&service, edit_user_request(uri, token, email)).await;
@@ -588,11 +603,11 @@ async fn test_staff_changing_an_email_requires_the_reset_permission(pool: PgPool
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_reset_password_with_a_token_replaced_in_the_meantime(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
-    let (replaced_token, _) = pool.create_password_reset_token(100).await.unwrap();
-    let (token, _) = pool.create_password_reset_token(100).await.unwrap();
+    let replaced_token = create_staff_token(&pool).await;
+    let token = create_staff_token(&pool).await;
 
     assert!(matches!(
-        pool.reset_user_password(100, &replaced_token, "new_hash")
+        pool.update_user_password_hash(100, "new_hash", Some(&replaced_token))
             .await,
         Err(Error::InvalidOrExpiredPasswordResetToken)
     ));
@@ -608,7 +623,7 @@ async fn test_reset_password_with_a_token_replaced_in_the_meantime(pool: PgPool)
 #[sqlx::test(fixtures("with_test_users"))]
 async fn test_same_password_reset_link_used_twice_at_the_same_time(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
-    let (token, _) = pool.create_password_reset_token(100).await.unwrap();
+    let token = create_staff_token(&pool).await;
 
     // both requests find the token before any of them consumes it
     for _ in 0..2 {
@@ -618,8 +633,8 @@ async fn test_same_password_reset_link_used_twice_at_the_same_time(pool: PgPool)
         );
     }
     let (first, second) = futures::join!(
-        pool.reset_user_password(100, &token, "first_hash"),
-        pool.reset_user_password(100, &token, "second_hash"),
+        pool.update_user_password_hash(100, "first_hash", Some(&token)),
+        pool.update_user_password_hash(100, "second_hash", Some(&token)),
     );
 
     assert_ne!(first.is_ok(), second.is_ok());
@@ -632,4 +647,22 @@ async fn test_same_password_reset_link_used_twice_at_the_same_time(pool: PgPool)
             "second_hash"
         }
     );
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_reset_password_after_the_password_was_changed(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let token = create_staff_token(&pool).await;
+
+    pool.update_user_password_hash(100, "changed_hash", None)
+        .await
+        .unwrap();
+    assert!(matches!(
+        pool.update_user_password_hash(100, "reset_hash", Some(&token))
+            .await,
+        Err(Error::InvalidOrExpiredPasswordResetToken)
+    ));
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.password_hash, "changed_hash");
 }

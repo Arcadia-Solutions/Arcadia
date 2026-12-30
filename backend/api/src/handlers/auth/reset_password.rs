@@ -27,7 +27,7 @@ pub async fn exec(form: Json<UserResetPassword>, arc: Data<Arcadia>) -> Result<H
     let password_hash = hash_password(&form.new_password);
 
     arc.pool
-        .reset_user_password(user_id, &form.token, &password_hash)
+        .update_user_password_hash(user_id, &password_hash, Some(&form.token))
         .await?;
     // whoever was logged in with the old password is logged out
     arc.auth.token_invalidations.invalidate(&[user_id]).await?;

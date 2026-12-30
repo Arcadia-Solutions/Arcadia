@@ -4,7 +4,10 @@ use actix_web::{
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
-use arcadia_storage::{models::user::UserRequestedPasswordReset, validation::Validate};
+use arcadia_storage::{
+    models::user::UserRequestedPasswordReset,
+    repositories::auth_repository::PasswordResetTokenRecipient, validation::Validate,
+};
 
 #[utoipa::path(
     post,
@@ -29,10 +32,12 @@ pub async fn exec(
     tokio::spawn(async move {
         let token = match arc
             .pool
-            .create_requested_password_reset_token(&form.email)
+            .create_password_reset_token(PasswordResetTokenRecipient::RequestedByEmail {
+                email: &form.email,
+            })
             .await
         {
-            Ok(Some(token)) => token,
+            Ok(Some((token, _))) => token,
             Ok(None) => return,
             Err(error) => {
                 log::error!("Failed to create a requested password reset token: {error}");

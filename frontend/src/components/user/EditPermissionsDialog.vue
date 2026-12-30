@@ -58,11 +58,12 @@ const savePermissions = () => {
   editUserPermissions({
     id: props.userId,
     UpdatedUserPermissions: updatedPermissions,
-  }).then(() => {
-    loading.value = false
-    showToast('Success', t('user.profile_edited_success'), 'success', 4000)
-    emit('saved')
   })
+    .then(() => {
+      showToast('Success', t('user.profile_edited_success'), 'success', 4000)
+      emit('saved')
+    })
+    .finally(() => (loading.value = false))
 }
 </script>
 

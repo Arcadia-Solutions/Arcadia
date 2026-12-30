@@ -33,11 +33,12 @@ const toggleLock = () => {
   lockUserClass({
     id: props.userId,
     UserClassLockStatus: lockStatus,
-  }).then(() => {
-    loading.value = false
-    showToast('Success', t('user.class_lock_changed_success'), 'success', 4000)
-    emit('saved', !props.classLocked)
   })
+    .then(() => {
+      showToast('Success', t('user.class_lock_changed_success'), 'success', 4000)
+      emit('saved', !props.classLocked)
+    })
+    .finally(() => (loading.value = false))
 }
 </script>
 

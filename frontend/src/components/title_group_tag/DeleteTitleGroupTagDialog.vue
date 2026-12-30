@@ -42,10 +42,11 @@ const emit = defineEmits<{
 
 const sendDeletion = () => {
   loading.value = true
-  deleteTitleGroupTag({ id: props.tag.id, deletion_reason: deletionReason.value.trim() }).then(() => {
-    loading.value = false
-    emit('deleted')
-  })
+  deleteTitleGroupTag({ id: props.tag.id, deletion_reason: deletionReason.value.trim() })
+    .then(() => {
+      emit('deleted')
+    })
+    .finally(() => (loading.value = false))
 }
 </script>
 

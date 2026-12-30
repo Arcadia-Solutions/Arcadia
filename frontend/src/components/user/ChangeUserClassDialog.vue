@@ -45,11 +45,12 @@ const saveClass = () => {
   changeUserClass({
     id: props.userId,
     UserClassChange: classChange,
-  }).then(() => {
-    loading.value = false
-    showToast('Success', t('user.class_changed_success'), 'success', 4000)
-    emit('saved', selectedClassName.value)
   })
+    .then(() => {
+      showToast('Success', t('user.class_changed_success'), 'success', 4000)
+      emit('saved', selectedClassName.value)
+    })
+    .finally(() => (loading.value = false))
 }
 </script>
 

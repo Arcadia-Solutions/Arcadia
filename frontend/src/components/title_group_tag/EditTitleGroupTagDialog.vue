@@ -61,10 +61,11 @@ const removeSynonym = (index: number) => {
 
 const sendEdits = () => {
   loading.value = true
-  editTitleGroupTag(editedTag.value).then(() => {
-    loading.value = false
-    emit('done', editedTag.value)
-  })
+  editTitleGroupTag(editedTag.value)
+    .then(() => {
+      emit('done', editedTag.value)
+    })
+    .finally(() => (loading.value = false))
 }
 
 onMounted(() => {

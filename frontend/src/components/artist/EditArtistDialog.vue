@@ -108,10 +108,11 @@ const sendEdits = () => {
   editedArtist.value.pictures = editedArtist.value.pictures.filter((picture) => picture.trim() !== '')
   editedArtist.value.aliases = editedArtist.value.aliases.filter((alias) => alias.trim() !== '')
   editedArtist.value.external_links = editedArtist.value.external_links.filter((link) => link.trim() !== '')
-  editArtist(editedArtist.value).then((newArtist) => {
-    loading.value = false
-    emit('done', newArtist)
-  })
+  editArtist(editedArtist.value)
+    .then((newArtist) => {
+      emit('done', newArtist)
+    })
+    .finally(() => (loading.value = false))
 }
 
 onMounted(() => {

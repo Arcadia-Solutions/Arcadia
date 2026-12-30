@@ -49,11 +49,12 @@ const emit = defineEmits<{
 
 const sendWarning = () => {
   loading.value = true
-  warnUser(warning.value).then((data: UserWarning) => {
-    loading.value = false
-    showToast('Success', t('user.user_warned_success'), 'success', 4000)
-    emit('warned', data)
-  })
+  warnUser(warning.value)
+    .then((data: UserWarning) => {
+      showToast('Success', t('user.user_warned_success'), 'success', 4000)
+      emit('warned', data)
+    })
+    .finally(() => (loading.value = false))
 }
 </script>
 

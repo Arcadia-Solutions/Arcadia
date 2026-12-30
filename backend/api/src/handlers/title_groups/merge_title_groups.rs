@@ -61,15 +61,6 @@ pub async fn exec(
         return Err(Error::CannotMergeTitleGroupsWithDifferentContentTypes);
     }
 
-    // merging would delete the source's master group, and its links, when it is alone in it
-    if let (Some(source_id), Some(target_id)) = (
-        source_title_group.master_group_id,
-        target_title_group.master_group_id,
-    ) && source_id != target_id
-    {
-        return Err(Error::TitleGroupsInDifferentMasterGroups);
-    }
-
     arc.pool
         .merge_title_groups(query.source_title_group_id, query.target_title_group_id)
         .await?;

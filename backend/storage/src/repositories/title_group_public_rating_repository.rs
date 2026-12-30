@@ -17,7 +17,7 @@ impl ConnectionPool {
         let created = sqlx::query!(
             r#"
             INSERT INTO public_ratings (external_link, provider)
-            SELECT * FROM unnest($1::TEXT[], $2::TEXT[])
+            SELECT DISTINCT * FROM unnest($1::TEXT[], $2::TEXT[])
             ON CONFLICT (external_link) DO UPDATE SET
                 provider = EXCLUDED.provider
             WHERE public_ratings.provider <> EXCLUDED.provider

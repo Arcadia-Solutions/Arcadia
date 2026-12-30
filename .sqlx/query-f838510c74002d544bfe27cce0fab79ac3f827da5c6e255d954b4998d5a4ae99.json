@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO public_ratings (external_link, provider)\n            SELECT DISTINCT * FROM unnest($1::TEXT[], $2::TEXT[])\n            ON CONFLICT (external_link) DO UPDATE SET\n                provider = EXCLUDED.provider\n            WHERE public_ratings.provider <> EXCLUDED.provider\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f838510c74002d544bfe27cce0fab79ac3f827da5c6e255d954b4998d5a4ae99"
+}

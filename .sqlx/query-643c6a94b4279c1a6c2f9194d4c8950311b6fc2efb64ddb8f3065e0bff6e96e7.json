@@ -17,7 +17,7 @@
       {
         "ordinal": 1,
         "name": "name",
-        "type_info": "Varchar",
+        "type_info": "Text",
         "origin": {
           "Table": {
             "table": "master_groups",
@@ -73,7 +73,7 @@
     "parameters": {
       "Left": [
         "Int4",
-        "Varchar",
+        "Text",
         "TextArray"
       ]
     },

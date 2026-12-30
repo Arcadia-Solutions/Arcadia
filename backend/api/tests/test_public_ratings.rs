@@ -216,6 +216,18 @@ async fn test_a_scraped_rating_is_kept_until_a_title_group_lists_its_link(pool: 
     assert_eq!(pool.delete_unlisted_public_ratings(-60.0).await.unwrap(), 1);
 }
 
+#[sqlx::test]
+async fn test_a_link_listed_twice_gets_one_rating(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let links = vec![String::from("https://example.com/some-game"); 2];
+    let providers = vec![String::from("some_plugin"); 2];
+    let created_ratings_amount = pool
+        .create_public_ratings_to_fetch(&links, &providers)
+        .await
+        .unwrap();
+    assert_eq!(created_ratings_amount, 1);
+}
+
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_the_ratings_of_a_replaced_provider_are_reassigned(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));

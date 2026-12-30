@@ -17,7 +17,7 @@
     ],
     "parameters": {
       "Left": [
-        "Varchar",
+        "Text",
         "Int4"
       ]
     },

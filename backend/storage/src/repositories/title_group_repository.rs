@@ -1131,12 +1131,27 @@ impl ConnectionPool {
         .await?)
     }
 
+    /// Refused when the title groups are in different master groups, as the source's one, and its
+    /// links, would be deleted when it is alone in it
     pub async fn merge_title_groups(
         &self,
         source_title_group_id: i32,
         target_title_group_id: i32,
     ) -> Result<()> {
         let mut transaction = self.pool.begin().await?;
+
+        // locked until the merge is done, so that a concurrent link can't change their master group
+        let master_group_ids = sqlx::query_scalar!(
+            "SELECT master_group_id FROM title_groups WHERE id = ANY($1) ORDER BY id FOR UPDATE",
+            &[source_title_group_id, target_title_group_id]
+        )
+        .fetch_all(&mut *transaction)
+        .await?;
+        if let [Some(first_id), Some(second_id)] = master_group_ids.as_slice()
+            && first_id != second_id
+        {
+            return Err(Error::TitleGroupsInDifferentMasterGroups);
+        }
 
         // Rows that conflict with the target stay on the source and are removed by
         // ON DELETE CASCADE when the source title group is deleted at the end.

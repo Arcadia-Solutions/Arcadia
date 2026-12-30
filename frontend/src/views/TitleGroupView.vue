@@ -413,7 +413,11 @@ const fetchTitleGroup = () => {
   })
 }
 
+// a response received after leaving the page must not fill the store again, the upload page would use its title group
+let pageLeft = false
+
 onBeforeRouteLeave((to, from, next) => {
+  pageLeft = true
   if (to.name !== 'UploadTorrent' && to.name !== 'NewTorrentRequest') {
     titleGroupStore.$reset()
     useEditionGroupStore().$reset()
@@ -423,7 +427,7 @@ onBeforeRouteLeave((to, from, next) => {
 })
 
 const populateTitleGroupStore = () => {
-  if (titleGroupAndAssociatedData.value) {
+  if (titleGroupAndAssociatedData.value && !pageLeft) {
     titleGroupStore.id = titleGroupAndAssociatedData.value.title_group.id
     titleGroupStore.original_release_date = titleGroupAndAssociatedData.value.title_group.original_release_date
     titleGroupStore.original_release_date_only_year_known = titleGroupAndAssociatedData.value.title_group.original_release_date_only_year_known

@@ -5,7 +5,7 @@
       <label for="name">{{ t('forum.thread_name') }}</label>
     </FloatLabel>
     <div class="text-center">
-      <Button :label="t('general.search')" size="small" @click="updateUrl" />
+      <Button :label="t('general.search')" size="small" @click="search" />
     </div>
   </ContentContainer>
   <PaginatedResults
@@ -14,6 +14,7 @@
     :pageSize="searchForm.page_size"
     :initialPage="searchForm.page"
     :totalPages="totalPages"
+    @changePage="onPageChange"
   >
     <ForumSearchResults :searchResults :skeletonCount="loading ? searchForm.page_size : 0" />
   </PaginatedResults>
@@ -45,6 +46,16 @@ const searchResults = ref<ForumSearchResult[]>([])
 const totalResults = ref<number>(0)
 const totalPages = computed(() => Math.ceil(totalResults.value / searchForm.value.page_size))
 
+const search = () => {
+  searchForm.value.page = 1
+  updateUrl()
+}
+
+const onPageChange = (pagination: { page: number }) => {
+  searchForm.value.page = pagination.page
+  updateUrl()
+}
+
 const updateUrl = () => {
   router.push({
     query: {
@@ -66,6 +77,7 @@ const fetchSearchResultsFromUrl = () => {
       searchResults.value.length = 0
       return nextTick().then(() => {
         searchResults.value = response.results
+        totalResults.value = response.total_items
       })
     })
     .finally(() => (loading.value = false))

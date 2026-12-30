@@ -1,8 +1,8 @@
 <template>
   <ContentContainer>
-    <Form @submit="fetchCollages">
+    <Form @submit="search">
       <FloatLabel>
-        <InputText v-model="form.name" name="name" size="small" />
+        <InputText v-model="name" name="name" size="small" />
         <label for="name">{{ t('general.name') }}</label>
       </FloatLabel>
       <div class="text-center mt-3">
@@ -21,27 +21,21 @@ import { InputText, Button, FloatLabel } from 'primevue'
 import { Form } from '@primevue/forms'
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  searchCollages,
-  type CollageSearchOrderByColumn,
-  type OrderByDirection,
-  type PaginatedResultsCollageSearchResult,
-  type SearchCollagesQuery,
-} from '@/services/api-schema'
+import { useRoute, useRouter } from 'vue-router'
+import { searchCollages, type CollageSearchOrderByColumn, type OrderByDirection, type PaginatedResultsCollageSearchResult } from '@/services/api-schema'
+import { routeValue } from '@/services/helpers'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
 const props = defineProps<{
+  page: number
   orderByColumn: CollageSearchOrderByColumn
   orderByDirection: OrderByDirection
 }>()
 
-const form = ref<Omit<SearchCollagesQuery, 'order_by_column' | 'order_by_direction'>>({
-  name: '',
-  page: 1,
-  page_size: collageSearchPageSize,
-  tags: [],
-})
+const name = ref('')
 const loading = defineModel<boolean>('loading', { default: false })
 const collageSearchResponse = ref<PaginatedResultsCollageSearchResult>()
 
@@ -50,13 +44,25 @@ onMounted(() => {
 })
 
 watch(
-  () => [props.orderByColumn, props.orderByDirection],
+  () => [route.query.name, props.page, props.orderByColumn, props.orderByDirection],
   () => fetchCollages(),
 )
 
+const search = () => {
+  router.push({ query: { ...route.query, name: name.value || undefined, page: undefined } })
+}
+
 const fetchCollages = () => {
+  name.value = routeValue(route.query.name)
   loading.value = true
-  searchCollages({ ...form.value, order_by_column: props.orderByColumn, order_by_direction: props.orderByDirection })
+  searchCollages({
+    name: name.value,
+    tags: [],
+    page: props.page,
+    page_size: collageSearchPageSize,
+    order_by_column: props.orderByColumn,
+    order_by_direction: props.orderByDirection,
+  })
     .finally(() => (loading.value = false))
     .then((response) => {
       collageSearchResponse.value = response

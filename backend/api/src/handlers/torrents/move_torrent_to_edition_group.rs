@@ -78,6 +78,8 @@ pub async fn exec(
         .move_torrent_to_edition_group(form.torrent_id, form.target_edition_group_id)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     arc.pool
         .create_user_edit_change_log(&NewUserEditChangeLog {
             item_type: "torrent".to_string(),

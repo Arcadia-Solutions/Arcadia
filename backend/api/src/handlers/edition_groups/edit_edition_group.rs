@@ -45,6 +45,8 @@ pub async fn exec(
         .update_edition_group(&form, edition_group.title_group_id)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     if let Some(edits) = compute_diff(&edition_group, &updated_edition_group, &["updated_at"]) {
         arc.pool
             .create_user_edit_change_log(&NewUserEditChangeLog {

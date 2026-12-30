@@ -58,6 +58,8 @@ pub async fn exec(
         )
         .await?;
 
+    arc.home_page_cache.invalidate_title_group_sections();
+
     Ok(HttpResponse::Ok().json(DeleteEmptyTitleGroupsResponse {
         deleted_title_groups_amount,
     }))

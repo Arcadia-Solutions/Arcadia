@@ -33,6 +33,8 @@ pub async fn reset_demo(arc: &Arcadia, fixtures: &'static str) -> Result<u64> {
     // The cached settings can differ from the fixtures' (e.g. the default css sheet was renamed)
     *arc.settings.lock() = arc.pool.get_arcadia_settings().await?;
 
+    arc.home_page_cache.invalidate_all_sections();
+
     // The fixture users must not be reachable with the tokens issued before the reset
     let previous_user_ids: Vec<i32> = (1..=highest_user_id).collect();
     arc.auth

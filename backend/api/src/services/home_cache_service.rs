@@ -21,7 +21,7 @@ const HOME_LIST_SIZE: u32 = 5;
 /// change only rebuilds the part listing it
 #[derive(Default)]
 pub struct HomePageCache {
-    /// never invalidated, only expires
+    /// not invalidated by the changes to what it counts, only expires
     stats: CachedSection<HomeStats>,
     pub latest_uploads: CachedSection<Vec<TitleGroupHierarchyLite>>,
     pub latest_title_group_comments: CachedSection<Vec<TitleGroupCommentSearchResult>>,
@@ -30,6 +30,12 @@ pub struct HomePageCache {
 }
 
 impl HomePageCache {
+    /// Invalidates every section, after the whole database was replaced
+    pub fn invalidate_all_sections(&self) {
+        self.stats.invalidate();
+        self.invalidate_title_group_sections();
+    }
+
     /// Invalidates the sections listing title groups, outdated by a change to a title group
     pub fn invalidate_title_group_sections(&self) {
         self.latest_uploads.invalidate();

@@ -49,6 +49,8 @@ pub async fn exec(
         .update_torrent_up_down_factors(form.torrent_id, form.upload_factor, form.download_factor)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     // Notify tracker to update its in-memory state
     let payload = APIUpdateTorrentFactors {
         upload_factor: form.upload_factor,

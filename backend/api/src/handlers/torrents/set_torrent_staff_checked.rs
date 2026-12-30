@@ -45,5 +45,7 @@ pub async fn exec(
         .set_torrent_staff_checked(form.torrent_id, form.staff_checked)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     Ok(HttpResponse::Ok().finish())
 }

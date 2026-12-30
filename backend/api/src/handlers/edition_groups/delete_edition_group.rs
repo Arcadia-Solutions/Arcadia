@@ -58,5 +58,7 @@ pub async fn exec(
         .delete_edition_group(query.edition_group_id)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     Ok(HttpResponse::Ok().finish())
 }

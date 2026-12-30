@@ -444,6 +444,16 @@ async fn test_updating_the_anonymity_of_all_uploaded_torrents(pool: PgPool) {
     assert_eq!(settings.anonymous_uploaded_torrents, 1);
     assert_eq!(settings.non_anonymous_uploaded_torrents, 1);
 
+    let is_uploader_on_home_page = async || {
+        let request = test::TestRequest::get()
+            .insert_header(auth_header(&basic_user.token))
+            .uri("/api/home")
+            .to_request();
+        let home: serde_json::Value = call_and_read_body_json(&service, request).await;
+        home["latest_uploads"].to_string().contains("user_basic")
+    };
+    assert!(is_uploader_on_home_page().await);
+
     let req = test::TestRequest::put()
         .insert_header(auth_header(&basic_user.token))
         .uri("/api/users/uploaded-torrents-anonymity")
@@ -453,6 +463,8 @@ async fn test_updating_the_anonymity_of_all_uploaded_torrents(pool: PgPool) {
         test::call_service(&service, req).await.status(),
         StatusCode::OK
     );
+    // the cached home page is refreshed
+    assert!(!is_uploader_on_home_page().await);
 
     let settings =
         call_and_read_body_json::<UserSettingsResponse, _>(&service, get_settings_request()).await;

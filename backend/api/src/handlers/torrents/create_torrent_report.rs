@@ -25,5 +25,7 @@ pub async fn exec(
 ) -> Result<HttpResponse> {
     let report = arc.pool.report_torrent(&form, user.sub).await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     Ok(HttpResponse::Ok().json(report))
 }

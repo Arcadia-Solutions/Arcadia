@@ -27,5 +27,7 @@ pub async fn exec(
         .update_all_uploaded_torrents_anonymity(user.sub, form.anonymous)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     Ok(HttpResponse::Ok().finish())
 }

@@ -31,5 +31,7 @@ pub async fn exec(
         .delete_torrent_report(query.torrent_report_id)
         .await?;
 
+    arc.home_page_cache.latest_uploads.invalidate();
+
     Ok(HttpResponse::Ok().finish())
 }

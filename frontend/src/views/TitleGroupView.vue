@@ -265,7 +265,7 @@ import LoadingImage from '@/components/LoadingImage.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { config, isRatableLink } from '@/config'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/user'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import TitleGroupComments from '@/components/title_group/TitleGroupComments.vue'
@@ -294,7 +294,6 @@ import { Dialog } from 'primevue'
 const EmbeddedLinks = defineAsyncComponent(() => import('@/components/title_group/EmbeddedLinks.vue'))
 const CreateOrEditTitleGroup = defineAsyncComponent(() => import('@/components/title_group/CreateOrEditTitleGroup.vue'))
 import { useEditionGroupStore } from '@/stores/editionGroup'
-import { onBeforeRouteLeave } from 'vue-router'
 const AddCollagesToEntryDialog = defineAsyncComponent(() => import('@/components/collage/AddCollagesToEntryDialog.vue'))
 const CollagesTable = defineAsyncComponent(() => import('@/components/collage/CollagesTable.vue'))
 const LinkSimilarTitleGroupDialog = defineAsyncComponent(() => import('@/components/title_group/LinkSimilarTitleGroupDialog.vue'))
@@ -380,8 +379,13 @@ const refreshAndCompleteMissingAttributes = () => {
   fetchTitleGroup()
 }
 
+// only the response of the latest fetch is used, none is after leaving the page
+let latestFetchId = 0
+
 const fetchTitleGroup = () => {
+  const fetchId = ++latestFetchId
   getTitleGroup(parseInt(route.params.id.toString())).then((data) => {
+    if (fetchId !== latestFetchId) return
     titleGroupAndAssociatedData.value = data
     missingAttributesDialogVisible.value = titleGroupIdToCheckForMissingAttributes.value === data.title_group.id && torrentMissingAttributes.value !== undefined
 
@@ -413,21 +417,20 @@ const fetchTitleGroup = () => {
   })
 }
 
-// a response received after leaving the page must not fill the store again, the upload page would use its title group
-let pageLeft = false
-
-onBeforeRouteLeave((to, from, next) => {
-  pageLeft = true
-  if (to.name !== 'UploadTorrent' && to.name !== 'NewTorrentRequest') {
+// not done in a route leave guard, as the navigation can still be cancelled after it, i.e. to keep an unsaved comment
+onBeforeUnmount(() => {
+  latestFetchId++
+  // the route is already the one of the next page. The upload page skips the creation of the title group when the store
+  // holds one, which is not wanted for another platform
+  const nextPageUsesTitleGroup = (route.name === 'UploadTorrent' && !route.query.other_platform_of) || route.name === 'NewTorrentRequest'
+  if (!nextPageUsesTitleGroup) {
     titleGroupStore.$reset()
     useEditionGroupStore().$reset()
   }
-  // we must call `next()` to continue navigation
-  next()
 })
 
 const populateTitleGroupStore = () => {
-  if (titleGroupAndAssociatedData.value && !pageLeft) {
+  if (titleGroupAndAssociatedData.value) {
     titleGroupStore.id = titleGroupAndAssociatedData.value.title_group.id
     titleGroupStore.original_release_date = titleGroupAndAssociatedData.value.title_group.original_release_date
     titleGroupStore.original_release_date_only_year_known = titleGroupAndAssociatedData.value.title_group.original_release_date_only_year_known
@@ -442,8 +445,6 @@ const uploadTorrent = () => {
 }
 
 const uploadOtherPlatform = () => {
-  // the upload page skips the creation of the title group when the store holds one
-  titleGroupStore.$reset()
   router.push({ path: '/upload', query: { other_platform_of: route.params.id } })
 }
 

@@ -1131,8 +1131,8 @@ impl ConnectionPool {
         .await?)
     }
 
-    /// Refused when the title groups are in different master groups, as the source's one, and its
-    /// links, would be deleted when it is alone in it
+    /// Refused when the title groups have different content types, or are in different master groups,
+    /// as the source's one, and its links, would be deleted when it is alone in it
     pub async fn merge_title_groups(
         &self,
         source_title_group_id: i32,
@@ -1140,14 +1140,26 @@ impl ConnectionPool {
     ) -> Result<()> {
         let mut transaction = self.pool.begin().await?;
 
-        // locked until the merge is done, so that a concurrent link can't change their master group
-        let master_group_ids = sqlx::query_scalar!(
-            "SELECT master_group_id FROM title_groups WHERE id = ANY($1) ORDER BY id FOR UPDATE",
+        // locked until the merge is done, so that a concurrent link or edit can't change what is checked
+        let title_groups = sqlx::query!(
+            r#"
+            SELECT master_group_id, content_type AS "content_type: ContentType"
+            FROM title_groups
+            WHERE id = ANY($1)
+            ORDER BY id
+            FOR UPDATE
+            "#,
             &[source_title_group_id, target_title_group_id]
         )
         .fetch_all(&mut *transaction)
         .await?;
-        if let [Some(first_id), Some(second_id)] = master_group_ids.as_slice()
+        let [first, second] = title_groups.as_slice() else {
+            return Err(Error::TitleGroupNotFound);
+        };
+        if first.content_type != second.content_type {
+            return Err(Error::CannotMergeTitleGroupsWithDifferentContentTypes);
+        }
+        if let (Some(first_id), Some(second_id)) = (first.master_group_id, second.master_group_id)
             && first_id != second_id
         {
             return Err(Error::TitleGroupsInDifferentMasterGroups);
@@ -1453,6 +1465,11 @@ impl ConnectionPool {
         .execute(&mut *transaction)
         .await?;
 
+        // Locked before the target is given the master group, which takes a shared lock on it: concurrent
+        // merges both holding the shared one would deadlock
+        let source_master_group_ids =
+            Self::lock_master_groups_of(&mut transaction, &[source_title_group_id]).await?;
+
         // Give the target the source's master group when it has none, and append the source's
         // covers, external_links and trailers to the target's, deduplicated while keeping
         // first-occurrence order so the target's main cover stays first
@@ -1481,9 +1498,6 @@ impl ConnectionPool {
         )
         .execute(&mut *transaction)
         .await?;
-
-        let source_master_group_ids =
-            Self::lock_master_groups_of(&mut transaction, &[source_title_group_id]).await?;
 
         // Delete the now-empty source title group
         sqlx::query!(

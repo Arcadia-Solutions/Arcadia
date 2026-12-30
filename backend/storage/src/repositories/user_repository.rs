@@ -14,15 +14,13 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_shared::tracker::models::user::{
-    APIInsertUser, APIUpdateUserMaxSnatchesPerDay, Passkey,
-};
+use arcadia_shared::tracker::models::user::{APIInsertUser, APIUpdateUserMaxSnatchesPerDay};
 use reqwest::Method;
 use sqlx::{PgConnection, types::ipnetwork::IpNetwork};
 
 struct UnbannedUser {
     id: i32,
-    passkey: Passkey,
+    passkey: String,
     max_snatches_per_day: Option<i32>,
 }
 
@@ -463,7 +461,7 @@ impl ConnectionPool {
                 GROUP BY user_id
                 HAVING COUNT(*) FILTER (WHERE expires_at IS NULL OR expires_at > NOW()) = 0
             )
-            RETURNING id, passkey AS "passkey: Passkey", max_snatches_per_day
+            RETURNING id, passkey, max_snatches_per_day
             "#,
         )
         .fetch_all(&mut *tx)
@@ -519,7 +517,7 @@ impl ConnectionPool {
                 UPDATE users
                 SET warned = false, banned = false
                 WHERE id = $1
-                RETURNING id, passkey AS "passkey: Passkey", max_snatches_per_day
+                RETURNING id, passkey, max_snatches_per_day
             "#,
             user_id
         )
@@ -564,12 +562,8 @@ impl ConnectionPool {
     /// announces to be accepted.
     async fn notify_tracker_users_unbanned(&self, users: &[UnbannedUser]) {
         for user in users {
-            self.upsert_tracker_user(
-                user.id,
-                &user.passkey.to_string(),
-                user.max_snatches_per_day,
-            )
-            .await;
+            self.upsert_tracker_user(user.id, &user.passkey, user.max_snatches_per_day)
+                .await;
         }
     }
 

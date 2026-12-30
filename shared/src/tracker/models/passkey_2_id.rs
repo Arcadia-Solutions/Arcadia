@@ -35,8 +35,6 @@ impl Map {
                         passkey as "passkey: Passkey"
                     FROM users
                     WHERE banned = FALSE
-                      -- users who neither confirmed their email nor logged in are left out
-                      AND (email_confirmed OR last_seen > created_at)
                 "#
         )
         .fetch_all(db)

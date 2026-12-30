@@ -219,6 +219,7 @@ describe('routes', () => {
     ['/register', false],
     ['/apply', false],
     ['/reset-password', false],
+    ['/confirm-email', false],
     ['/home/index.html', false],
     ['/', true],
     ['/torrents', true],
@@ -232,6 +233,8 @@ describe('routes', () => {
     // the return target already there is kept rather than nested
     ['/login', '?redirect=%2Ftorrents', '/login?redirect=%2Ftorrents'],
     ['/login', '', '/login'],
+    // the link can not be used again after logging in
+    ['/confirm-email', '?token=a', '/login'],
   ])('loginLocation from %s%s is %s', (pathname, search, expected) => {
     vi.stubGlobal('location', { pathname, search })
     expect(loginLocation()).toBe(expected)

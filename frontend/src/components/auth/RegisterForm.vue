@@ -1,5 +1,5 @@
 <template>
-  <p v-if="emailConfirmationRequired" class="email-confirmation-required">{{ t('auth.email_confirmation_required') }}</p>
+  <p v-if="emailConfirmationRequired" class="auth-message">{{ t('auth.email_confirmation_required') }}</p>
   <Form
     v-else
     class="form"
@@ -125,9 +125,5 @@ const resolver = ({ values }: FormResolverOptions) => {
 .form {
   display: flex;
   flex-direction: column;
-}
-.email-confirmation-required {
-  max-width: 30rem;
-  text-align: center;
 }
 </style>

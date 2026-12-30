@@ -27,10 +27,13 @@ pub struct Profile {
     pub user: User,
 }
 
+/// Emails are disabled, even when the local configuration holds an smtp server.
 pub async fn create_test_app(
     pool: Arc<ConnectionPool>,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
-    create_test_app_with_config(pool, Config::load()).await
+    let mut config = Config::load();
+    config.smtp = SmtpConfig::default();
+    create_test_app_with_config(pool, config).await
 }
 
 /// The test requests carry no peer address, so the address of an anonymous client can only come

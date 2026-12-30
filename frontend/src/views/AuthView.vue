@@ -49,6 +49,11 @@ const siteName = config.site_name
   margin-top: 0.5rem;
 }
 
+.auth-message {
+  max-width: 30rem;
+  text-align: center;
+}
+
 .auth-links {
   text-align: center;
   margin-bottom: 1rem;

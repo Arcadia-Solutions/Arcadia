@@ -11,6 +11,7 @@ actix-web.workspace = true
 actix-multipart.workspace = true
 arcadia-common.workspace = true
 lazy-regex.workspace = true
+lettre.workspace = true
 argon2.workspace = true
 bip_metainfo.workspace = true
 cambia-core.workspace = true

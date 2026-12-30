@@ -790,10 +790,8 @@ impl ConnectionPool {
         Ok(())
     }
 
-    /// Consumes the token and informs the tracker, which does not know the users who never logged
-    /// in before their email is confirmed.
     pub async fn confirm_email(&self, token: &str) -> Result<()> {
-        let user = sqlx::query!(
+        let result = sqlx::query!(
             r#"
             UPDATE users
             SET email_confirmed = TRUE,
@@ -801,17 +799,14 @@ impl ConnectionPool {
                 email_confirmation_token_expires_at = NULL
             WHERE email_confirmation_token_hash = $1
               AND email_confirmation_token_expires_at > NOW()
-            RETURNING id, passkey, max_snatches_per_day, banned
             "#,
             &hash_secret(token)[..]
         )
-        .fetch_optional(&self.pool)
-        .await?
-        .ok_or(Error::InvalidOrExpiredEmailConfirmationToken)?;
+        .execute(&self.pool)
+        .await?;
 
-        if !user.banned {
-            self.upsert_tracker_user(user.id, &user.passkey, user.max_snatches_per_day)
-                .await;
+        if result.rows_affected() == 0 {
+            return Err(Error::InvalidOrExpiredEmailConfirmationToken);
         }
 
         Ok(())

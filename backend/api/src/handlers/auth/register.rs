@@ -107,6 +107,11 @@ pub async fn exec(
         );
     }
 
+    // Inform tracker about the new user so it can accept announces immediately
+    arc.pool
+        .upsert_tracker_user(user.id, &user.passkey, user.max_snatches_per_day)
+        .await;
+
     let email_confirmation_required = arc.emails_enabled();
     if email_confirmation_required {
         // Don't fail the registration if the email can't be sent, logging in sends another one
@@ -116,11 +121,6 @@ pub async fn exec(
                 new_user.username
             );
         }
-    } else {
-        // Inform tracker about the new user so it can accept announces immediately
-        arc.pool
-            .upsert_tracker_user(user.id, &user.passkey, user.max_snatches_per_day)
-            .await;
     }
 
     // Send automated signup message if configured

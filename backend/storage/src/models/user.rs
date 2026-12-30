@@ -72,7 +72,7 @@ pub struct User {
 }
 
 impl User {
-    /// Both dates are set together on registration, and every login updates the first one.
+    /// Both dates are set together on registration, and using the site updates the first one.
     pub fn never_logged_in(&self) -> bool {
         self.last_seen == self.created_at
     }

@@ -31,6 +31,11 @@ fn test_validate_email() {
         validate_email("user@"),
         Err(Error::InvalidEmailAddress)
     ));
+    // no email could be sent to it
+    assert!(matches!(
+        validate_email("john..doe@example.com"),
+        Err(Error::InvalidEmailAddress)
+    ));
 }
 
 #[test]

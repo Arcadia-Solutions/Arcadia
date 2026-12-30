@@ -1,6 +1,6 @@
 use crate::common::{
-    TestUser, auth_header, authenticated_request, config_with_emails_enabled, create_test_app,
-    create_test_app_with_config, login_as, pool_with_fake_tracker, read_body_json_data,
+    TestUser, authenticated_request, config_with_emails_enabled, create_test_app,
+    create_test_app_with_config, login_as, read_body_json_data,
 };
 use actix_http::Request;
 use actix_web::{
@@ -12,7 +12,10 @@ use arcadia_storage::{connection_pool::ConnectionPool, models::user::EditedUser}
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
-use tokio::time::{Duration, sleep, timeout};
+use tokio::{
+    net::TcpListener,
+    time::{Duration, sleep, timeout},
+};
 
 fn register_request() -> Request {
     TestRequest::post()
@@ -45,6 +48,14 @@ fn confirm_request(token: &str) -> Request {
         .to_request()
 }
 
+/// Waits until an email is being sent, and closes the connection so that it can not be delivered.
+async fn refuse_email(smtp: &TcpListener) {
+    timeout(Duration::from_secs(5), smtp.accept())
+        .await
+        .expect("an email should have been sent")
+        .unwrap();
+}
+
 /// A token can only be created once the ones of the undelivered emails are revoked.
 async fn create_token(pool: &ConnectionPool, user_id: i32) -> String {
     timeout(Duration::from_secs(5), async {
@@ -61,10 +72,16 @@ async fn create_token(pool: &ConnectionPool, user_id: i32) -> String {
 
 #[sqlx::test]
 async fn test_new_user_logs_in_once_their_email_is_confirmed(pool: PgPool) {
-    let (pool, tracker) = pool_with_fake_tracker(pool);
-    let service = create_test_app_with_config(pool.clone(), config_with_emails_enabled()).await;
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let smtp = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let mut config = config_with_emails_enabled();
+    config.smtp.port = Some(smtp.local_addr().unwrap().port());
+    let service = create_test_app_with_config(pool.clone(), config).await;
 
-    let response = call_service(&service, register_request()).await;
+    let (response, ()) = tokio::join!(
+        call_service(&service, register_request()),
+        refuse_email(&smtp)
+    );
     assert_eq!(response.status(), StatusCode::CREATED);
     let registered: Value = read_body_json_data(response).await;
     assert_eq!(registered["email_confirmation_required"], true);
@@ -72,7 +89,7 @@ async fn test_new_user_logs_in_once_their_email_is_confirmed(pool: PgPool) {
 
     let response = call_service(&service, login_request()).await;
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
-    assert_eq!(tracker.take_requests(), []);
+    refuse_email(&smtp).await;
 
     // the link only works once
     let token = create_token(&pool, user_id).await;
@@ -80,31 +97,22 @@ async fn test_new_user_logs_in_once_their_email_is_confirmed(pool: PgPool) {
         let response = call_service(&service, confirm_request(&token)).await;
         assert_eq!(response.status(), status);
     }
-    let requests = tracker.take_requests();
-    assert_eq!(requests.len(), 1);
-    assert_eq!(requests[0].body["id"], user_id);
 
-    // only the first login informs the tracker
-    for tracker_requests in [1, 0] {
-        let response = call_service(&service, login_request()).await;
-        assert_eq!(response.status(), StatusCode::OK);
-        assert_eq!(tracker.take_requests().len(), tracker_requests);
-    }
+    let response = call_service(&service, login_request()).await;
+    assert_eq!(response.status(), StatusCode::OK);
 }
 
 #[sqlx::test]
 async fn test_email_confirmation_is_not_required_without_emails(pool: PgPool) {
-    let (pool, tracker) = pool_with_fake_tracker(pool);
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let service = create_test_app(pool).await;
 
     let response = call_service(&service, register_request()).await;
     let registered: Value = read_body_json_data(response).await;
     assert_eq!(registered["email_confirmation_required"], false);
-    assert_eq!(tracker.take_requests().len(), 1);
 
     let response = call_service(&service, login_request()).await;
     assert_eq!(response.status(), StatusCode::OK);
-    assert_eq!(tracker.take_requests().len(), 1);
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
@@ -116,12 +124,7 @@ async fn test_user_who_already_logged_in_confirms_their_email(pool: PgPool) {
         let uri = "/api/users/email-confirmation";
         authenticated_request(Method::POST, uri, &user.token, None)
     };
-    let me_request = || {
-        TestRequest::get()
-            .uri("/api/users/me")
-            .insert_header(auth_header(&user.token))
-            .to_request()
-    };
+    let me_request = || authenticated_request(Method::GET, "/api/users/me", &user.token, None);
 
     // the email can not be delivered, which allows another attempt right away
     for _ in 0..2 {

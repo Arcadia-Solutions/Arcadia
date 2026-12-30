@@ -21,7 +21,7 @@ The page is served at `/`, so links to its own assets must be absolute (e.g. `/h
 
 ## Unauthenticated Pages (Custom CSS & JS)
 
-Pages accessible before signing in (`/login`, `/register`, `/apply`, `/reset-password`) cannot use the user-selectable CSS stylesheets configured in the database, because no user session exists. 
+Pages accessible before signing in (`/login`, `/register`, `/apply`, `/reset-password`, `/confirm-email`) cannot use the user-selectable CSS stylesheets configured in the database, because no user session exists.
 
 To apply custom branding to these pages, create two optional, git-ignored files:
 

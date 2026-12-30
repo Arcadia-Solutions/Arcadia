@@ -33,7 +33,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const token = String(route.query.token ?? '')
+const token = String(route.query.token)
 const form = ref({
   new_password: '',
   new_password_verify: '',

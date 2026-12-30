@@ -601,19 +601,29 @@ async fn test_staff_changing_an_email_requires_the_reset_permission(pool: PgPool
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
-async fn test_reset_password_with_a_token_replaced_in_the_meantime(pool: PgPool) {
+async fn test_reset_password_with_a_revoked_or_replaced_token(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
+
+    let revoked_token = create_staff_token(&pool).await;
+    pool.update_user_password_hash(100, "changed_hash", None)
+        .await
+        .unwrap();
+    assert!(matches!(
+        pool.update_user_password_hash(100, "reset_hash", Some(&revoked_token))
+            .await,
+        Err(Error::InvalidOrExpiredPasswordResetToken)
+    ));
+
     let replaced_token = create_staff_token(&pool).await;
     let token = create_staff_token(&pool).await;
-
     assert!(matches!(
-        pool.update_user_password_hash(100, "new_hash", Some(&replaced_token))
+        pool.update_user_password_hash(100, "reset_hash", Some(&replaced_token))
             .await,
         Err(Error::InvalidOrExpiredPasswordResetToken)
     ));
 
     let user = pool.find_user_with_id(100).await.unwrap();
-    assert_ne!(user.password_hash, "new_hash");
+    assert_eq!(user.password_hash, "changed_hash");
     assert_eq!(
         pool.find_password_reset_token_user(&token).await.unwrap(),
         100
@@ -647,22 +657,4 @@ async fn test_same_password_reset_link_used_twice_at_the_same_time(pool: PgPool)
             "second_hash"
         }
     );
-}
-
-#[sqlx::test(fixtures("with_test_users"))]
-async fn test_reset_password_after_the_password_was_changed(pool: PgPool) {
-    let pool = ConnectionPool::with_pg_pool(pool);
-    let token = create_staff_token(&pool).await;
-
-    pool.update_user_password_hash(100, "changed_hash", None)
-        .await
-        .unwrap();
-    assert!(matches!(
-        pool.update_user_password_hash(100, "reset_hash", Some(&token))
-            .await,
-        Err(Error::InvalidOrExpiredPasswordResetToken)
-    ));
-
-    let user = pool.find_user_with_id(100).await.unwrap();
-    assert_eq!(user.password_hash, "changed_hash");
 }

@@ -1,5 +1,7 @@
 use crate::{
-    Arcadia, middlewares::client_ip, services::auth_service::verify_two_factor_authentication_code,
+    Arcadia,
+    middlewares::client_ip,
+    services::{auth_service::verify_two_factor_authentication_code, email_service::EmailService},
 };
 use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::{Error, Result};
@@ -19,6 +21,7 @@ enum FailedLoginReason {
     path = "/api/auth/login",
     responses(
         (status = 200, description = "Successfully logged in", body=LoginResponse),
+        (status = 403, description = "The user is banned, or has to confirm their email before their first login"),
         (status = 428, description = "The user enabled two factor authentication and no code was sent"),
     )
 )]
@@ -51,6 +54,19 @@ pub async fn exec(
         return Err(Error::AccountBanned);
     }
 
+    let is_first_login = user.never_logged_in();
+    if is_first_login && !user.email_confirmed && arc.emails_enabled() {
+        tokio::spawn(async move {
+            if let Err(error) = EmailService::send_email_confirmation_link(&arc, user.id).await {
+                log::warn!(
+                    "No email confirmation link sent to user {}: {error}",
+                    user.id
+                );
+            }
+        });
+        return Err(Error::EmailNotConfirmed);
+    }
+
     if let Some(secret) = arc
         .pool
         .find_user_two_factor_authentication_secret(user.id)
@@ -72,6 +88,16 @@ pub async fn exec(
                     );
                 }
             })?;
+    }
+
+    // the user is only known as having logged in once this is saved
+    arc.pool.update_last_seen_and_streak(user.id).await?;
+    if is_first_login {
+        // the tracker leaves out the users who never logged in if it starts before their email is
+        // confirmed
+        arc.pool
+            .upsert_tracker_user(user.id, &user.passkey, user.max_snatches_per_day)
+            .await;
     }
 
     let tokens = arc

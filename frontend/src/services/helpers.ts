@@ -466,12 +466,14 @@ export const getHostname = () => {
   return window.location.hostname
 }
 export const isRouteProtected = (path: string) => {
-  return ['/login', '/register', '/apply', '/reset-password', '/home/index.html'].indexOf(path) < 0
+  return ['/login', '/register', '/apply', '/reset-password', '/confirm-email', '/home/index.html'].indexOf(path) < 0
 }
 // the login page, sending the user back to the current page once logged in. On the login page
-// itself, its own return target is kept.
+// itself, its own return target is kept. The link confirming an email only works once, there is no
+// point in going back to it.
 export const loginLocation = () => {
   const { pathname, search } = window.location
+  if (pathname === '/confirm-email') return '/login'
   return pathname === '/login' ? `/login${search}` : `/login?redirect=${encodeURIComponent(pathname + search)}`
 }
 // tells the web server whether to serve the app or the custom front page at /, see docs/src/customization.md

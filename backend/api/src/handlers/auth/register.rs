@@ -4,12 +4,10 @@ use crate::{
 };
 use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::{Error, Result};
-use arcadia_shared::tracker::models::user::APIInsertUser;
 use arcadia_storage::{
     models::user::{Register, RegisteredUser},
     validation::Validate,
 };
-use reqwest::Method;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -109,35 +107,20 @@ pub async fn exec(
         );
     }
 
-    // Inform tracker about the new user so it can accept announces immediately
-    {
-        #[expect(
-            clippy::expect_used,
-            reason = "passkeys are generated with 32 characters"
-        )]
-        let payload = APIInsertUser {
-            id: user.id as u32,
-            passkey: user.passkey.parse().expect("invalid passkey format"),
-            max_snatches_per_day: user.max_snatches_per_day.map(|x| x as u32),
-        };
-
-        // Fire and log; don't fail registration if tracker call fails
-        arc.pool
-            .notify_tracker(Method::PUT, &["users"], Some(&payload), "upsert user")
-            .await;
-    }
-
-    // Send welcome email
-    if let Ok(email_service) = EmailService::new(&arc) {
-        if let Err(e) = email_service
-            .send_registration_email(&new_user.email, &new_user.username)
-            .await
-        {
-            // Log the error but don't fail the registration
-            log::warn!("Failed to send welcome email to {}: {}", new_user.email, e);
+    let email_confirmation_required = arc.emails_enabled();
+    if email_confirmation_required {
+        // Don't fail the registration if the email can't be sent, logging in sends another one
+        if let Err(error) = EmailService::send_email_confirmation_link(&arc, user.id).await {
+            log::warn!(
+                "Failed to send the email confirmation link to {}: {error}",
+                new_user.username
+            );
         }
     } else {
-        log::warn!("Email service not configured, skipping welcome email");
+        // Inform tracker about the new user so it can accept announces immediately
+        arc.pool
+            .upsert_tracker_user(user.id, &user.passkey, user.max_snatches_per_day)
+            .await;
     }
 
     // Send automated signup message if configured
@@ -183,5 +166,6 @@ pub async fn exec(
         id: user.id,
         username: user.username,
         email: user.email,
+        email_confirmation_required,
     }))
 }

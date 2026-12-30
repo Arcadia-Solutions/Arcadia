@@ -45,6 +45,11 @@ pub enum Error {
     #[error("account banned")]
     AccountBanned,
 
+    #[error(
+        "confirm your email to log in, a new link is sent if the last one is more than an hour old"
+    )]
+    EmailNotConfirmed,
+
     #[error("could not create user application")]
     CouldNotCreateUserApplication(#[source] sqlx::Error),
 
@@ -285,6 +290,14 @@ pub enum Error {
 
     #[error("invalid or expired password reset token")]
     InvalidOrExpiredPasswordResetToken,
+
+    #[error("invalid or expired email confirmation link")]
+    InvalidOrExpiredEmailConfirmationToken,
+
+    #[error(
+        "your email is already confirmed, or a confirmation link was sent less than an hour ago"
+    )]
+    EmailConfirmationLinkNotAvailable,
 
     #[error("JWT error")]
     JwtError(#[source] jsonwebtoken::errors::Error),
@@ -1016,6 +1029,8 @@ impl actix_web::ResponseError for Error {
             | Error::TwoFactorAuthenticationNotEnabled
             | Error::CannotDisableOwnTwoFactorAuthenticationAsStaff
             | Error::InvalidOrExpiredPasswordResetToken
+            | Error::InvalidOrExpiredEmailConfirmationToken
+            | Error::EmailConfirmationLinkNotAvailable
             | Error::TorrentFileInvalid
             | Error::InvalidLanguage(_)
             | Error::InvalidFeature(_)
@@ -1103,6 +1118,7 @@ impl actix_web::ResponseError for Error {
 
             // 403 Forbidden
             Error::AccountBanned
+            | Error::EmailNotConfirmed
             | Error::InsufficientPermissions(_)
             | Error::DisabledInDemoMode
             | Error::TorrentDeletionWindowExpired

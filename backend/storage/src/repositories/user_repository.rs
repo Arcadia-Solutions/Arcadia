@@ -122,7 +122,8 @@ impl ConnectionPool {
     }
 
     /// The email is only written when `email_changed`, so that the form of another change can not
-    /// restore an email that was changed in the meantime.
+    /// restore an email that was changed in the meantime. A new email has to be confirmed again, the
+    /// date of the last link is kept so that changing the email does not allow sending more of them.
     pub async fn update_user(
         &self,
         user_id: i32,
@@ -134,7 +135,11 @@ impl ConnectionPool {
         sqlx::query!(
             r#"
                 UPDATE users
-                SET avatar = $2, description = $3, email = CASE WHEN $5 THEN $4 ELSE email END
+                SET avatar = $2,
+                    description = $3,
+                    email = CASE WHEN $5 THEN $4 ELSE email END,
+                    email_confirmed = email_confirmed AND NOT $5,
+                    email_confirmation_token_hash = CASE WHEN NOT $5 THEN email_confirmation_token_hash END
                 WHERE id = $1
             "#,
             user_id,
@@ -529,21 +534,40 @@ impl ConnectionPool {
         Ok(())
     }
 
+    /// Makes the tracker accept the announces of the user, or updates the passkey it accepts.
+    pub async fn upsert_tracker_user(
+        &self,
+        user_id: i32,
+        passkey: &str,
+        max_snatches_per_day: Option<i32>,
+    ) {
+        #[expect(
+            clippy::expect_used,
+            reason = "passkeys are generated with 32 characters"
+        )]
+        let payload = APIInsertUser {
+            id: user_id as u32,
+            passkey: passkey.parse().expect("invalid passkey format"),
+            max_snatches_per_day: max_snatches_per_day.map(|x| x as u32),
+        };
+
+        self.notify_tracker(
+            Method::PUT,
+            &["users"],
+            Some(&payload),
+            &format!("upsert user {user_id}"),
+        )
+        .await;
+    }
+
     /// Banned users are not known by the tracker, so unbanned ones must be inserted again for their
     /// announces to be accepted.
     async fn notify_tracker_users_unbanned(&self, users: &[UnbannedUser]) {
         for user in users {
-            let payload = APIInsertUser {
-                id: user.id as u32,
-                passkey: user.passkey,
-                max_snatches_per_day: user.max_snatches_per_day.map(|x| x as u32),
-            };
-
-            self.notify_tracker(
-                Method::PUT,
-                &["users"],
-                Some(&payload),
-                &format!("insert unbanned user {}", user.id),
+            self.upsert_tracker_user(
+                user.id,
+                &user.passkey.to_string(),
+                user.max_snatches_per_day,
             )
             .await;
         }

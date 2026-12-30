@@ -43,6 +43,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { Form, type FormResolverOptions, type FormSubmitEvent } from '@primevue/forms'
 import { Message } from 'primevue'
+import { showToast } from '@/main'
 import { register, type Register } from '@/services/api-schema'
 import { isValidEmail, routeValue, validatePasswordStrength } from '@/services/helpers'
 
@@ -67,7 +68,10 @@ const handleRegister = ({ valid }: FormSubmitEvent) => {
   }
   loading.value = true
   register(form.value, { params: { invitation_key: routeValue(route.query.invitation_key) } })
-    .then(() => {
+    .then(({ email_confirmation_required }) => {
+      if (email_confirmation_required) {
+        showToast('', t('auth.email_confirmation_required'), 'success', 10000)
+      }
       router.push('/login')
     })
     .catch((error) => {

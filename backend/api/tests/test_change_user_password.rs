@@ -12,8 +12,8 @@ use arcadia_storage::{
     repositories::auth_repository::PasswordResetTokenRecipient,
 };
 use common::{
-    TestUser, auth_header, create_test_app_and_login, create_test_app_with_config, login_as,
-    read_body_json_data,
+    TestUser, auth_header, config_with_emails_enabled, create_test_app_and_login,
+    create_test_app_with_config, login_as, read_body_json_data,
 };
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -38,19 +38,6 @@ fn me_request(token: &str) -> actix_http::Request {
         .insert_header(auth_header(token))
         .uri("/api/users/me")
         .to_request()
-}
-
-fn config_with_emails_enabled() -> Config {
-    let mut config = Config::load();
-    config.smtp = SmtpConfig {
-        host: Some("127.0.0.1".into()),
-        port: Some(1),
-        username: Some("username".into()),
-        password: Some("password".into()),
-        from_email: Some("noreply@testdomain.com".into()),
-        from_name: Some("Arcadia".into()),
-    };
-    config
 }
 
 async fn grant_edit_user_permission(pool: &PgPool) {

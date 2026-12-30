@@ -51,6 +51,7 @@ const initialState = (): User => ({
   show_slug_icons: true,
   irc_password: null,
   two_factor_authentication_enabled: false,
+  email_confirmed: false,
 })
 
 export const useUserStore = defineStore('user', {

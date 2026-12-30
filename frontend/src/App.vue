@@ -70,7 +70,7 @@ const isTwoFactorAuthenticationSetupNeeded = (to: RouteLocationNormalizedLoadedG
   !useUserStore().two_factor_authentication_enabled
 
 router.beforeEach((to, from, next) => {
-  const ready = from.path === '/login' && isRouteProtected(to.path) ? getAppReady(true) : Promise.resolve()
+  const ready = ['/login', '/confirm-email'].includes(from.path) && isRouteProtected(to.path) ? getAppReady(true) : Promise.resolve()
   return ready.then(() => {
     if (isTwoFactorAuthenticationSetupNeeded(to)) {
       return next({ path: TWO_FACTOR_AUTHENTICATION_SETUP_PATH, query: { redirect: to.fullPath } })

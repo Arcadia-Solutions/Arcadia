@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE users\n            SET email_confirmation_token_hash = NULL, email_confirmation_token_expires_at = NULL\n            WHERE email_confirmation_token_hash = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc86da3f89ae5f33248028b11e0e72aae350f898e792c6dbe41c341e9ef2bb6e"
+}

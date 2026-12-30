@@ -133,7 +133,10 @@
     "password_reset_email_hint": "Enter your email exactly as it appears on your account, including uppercase and lowercase letters.",
     "password_reset_requested": "If the email address matches an active account, we'll send a password reset link valid for 1 hour, unless an earlier one is still valid.",
     "password_reset_not_received": "Check your spam folder. If nothing arrives, try again later or contact the staff.",
-    "password_reset_success": "Your password has been changed, you can now log in"
+    "password_reset_success": "Your password has been changed, you can now log in",
+    "confirm_email": "Confirm email",
+    "email_confirmed": "Your email is confirmed",
+    "email_confirmation_required": "Account created. Before logging in, confirm your email with the link sent to it. If nothing arrives, log in later to get a new one."
   },
   "artist": {
     "artist": "Artist | Artists",
@@ -299,6 +302,7 @@
     "avatar_url": "Avatar url",
     "edit_profile": "Edit profile",
     "profile_edited_success": "Profile edited successfully",
+    "email_confirmation_link_sent": "A confirmation link was sent to {0}",
     "register": "Register",
     "login": "Login",
     "apply": "Apply",
@@ -1013,6 +1017,8 @@
     "save": "Save settings",
     "saved": "Settings saved",
     "settings_were_not_changed": "Settings were not changed",
+    "email_not_confirmed": "Your email is not confirmed yet. To confirm it, edit your profile.",
+    "go_to_profile": "Go to your profile",
     "irc": "IRC",
     "irc_account": "IRC Account",
     "create_irc_account": "Create IRC Account",

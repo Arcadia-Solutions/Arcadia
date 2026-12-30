@@ -68,6 +68,14 @@ pub struct User {
     pub show_upload_method: bool,
     pub show_slug_icons: bool,
     pub two_factor_authentication_enabled: bool,
+    pub email_confirmed: bool,
+}
+
+impl User {
+    /// Both dates are set together on registration, and every login updates the first one.
+    pub fn never_logged_in(&self) -> bool {
+        self.last_seen == self.created_at
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, sqlx::Type, ToSchema, PartialEq, Eq)]
@@ -251,6 +259,8 @@ pub struct RegisteredUser {
     pub id: i32,
     pub username: String,
     pub email: String,
+    /// whether the user has to follow the link sent to their email before logging in
+    pub email_confirmation_required: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, ToSchema)]
@@ -335,6 +345,11 @@ pub struct GeneratedPasswordResetToken {
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct UserRequestedPasswordReset {
     pub email: String,
+}
+
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct UserConfirmedEmail {
+    pub token: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]

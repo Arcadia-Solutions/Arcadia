@@ -30,6 +30,7 @@ mod test_demo_mode;
 mod test_donations;
 mod test_download_user_torrents_archive;
 mod test_edition_group;
+mod test_email_confirmation;
 mod test_emojis;
 mod test_expired_warnings;
 mod test_external_sources;

@@ -9,7 +9,11 @@ use arcadia_shared::tracker::models::{
 use chrono::{Duration, Utc};
 use std::convert::Infallible;
 use std::sync::OnceLock;
-use tokio::{join, sync::oneshot};
+use tokio::{
+    join,
+    sync::oneshot,
+    time::{Instant, Interval, MissedTickBehavior, interval_at},
+};
 
 use crate::Tracker;
 
@@ -19,30 +23,36 @@ fn instruments() -> &'static PeriodicTaskInstruments {
     INSTRUMENTS.get_or_init(|| PeriodicTaskInstruments::register("arcadia.tracker", "tracker_task"))
 }
 
+/// Ticks for the first time after one `period`, which is at least a millisecond as tokio panics on
+/// an empty one.
+fn interval(period: std::time::Duration) -> Interval {
+    let period = period.max(std::time::Duration::from_millis(1));
+    let mut interval = interval_at(Instant::now() + period, period);
+    interval.set_missed_tick_behavior(MissedTickBehavior::Delay);
+    interval
+}
+
 /// Flushes the updates and reaps the peers periodically, until `stop` is received. The running
 /// flush or reap is finished before returning.
 pub async fn handle(arc: &Data<Tracker>, mut stop: oneshot::Receiver<()>) {
-    let mut interval = tokio::time::interval(std::time::Duration::from_millis(1));
-    let mut counter = 0_u64;
+    let mut flush_interval = interval(std::time::Duration::from_millis(
+        arc.flush_interval_milliseconds,
+    ));
+    let mut reap_interval = interval(std::time::Duration::from_secs(arc.peer_expiry_interval));
     let _ = instruments();
 
     loop {
         tokio::select! {
             biased;
             _ = &mut stop => return,
-            _ = interval.tick() => {}
-        }
-        counter += 1;
-
-        if counter.is_multiple_of(arc.flush_interval_milliseconds) {
-            flush(arc).await;
-        }
-
-        if counter.is_multiple_of(arc.peer_expiry_interval * 1000) {
-            instrument_periodic_task::<_, _, Infallible>(instruments(), "reap", || async {
-                Ok(reap(arc).await)
-            })
-            .await;
+            // before the flush, which is always ready when it takes longer than its interval
+            _ = reap_interval.tick() => {
+                instrument_periodic_task::<_, _, Infallible>(instruments(), "reap", || async {
+                    Ok(reap(arc).await)
+                })
+                .await;
+            }
+            _ = flush_interval.tick() => flush(arc).await,
         }
     }
 }

@@ -1364,7 +1364,12 @@ impl actix_web::ResponseError for Error {
 
     fn error_response(&self) -> actix_web::HttpResponse {
         let status_code = self.status_code();
-        log::error!("The request generated this error: {self}");
+        let log_level = if status_code.is_server_error() {
+            log::Level::Error
+        } else {
+            log::Level::Warn
+        };
+        log::log!(log_level, "The request generated this error: {self}");
         crate::metrics::record_error(self.as_ref(), status_code.as_u16());
 
         let mut response = actix_web::HttpResponse::build(status_code);

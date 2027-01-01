@@ -26,7 +26,6 @@ const initialState = (): User => ({
   invited: 0,
   last_seen: '',
   leeching: 0,
-  password_hash: '',
   real_downloaded: 0,
   real_uploaded: 0,
   registered_from_ip: '',

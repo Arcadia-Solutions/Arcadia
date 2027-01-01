@@ -311,6 +311,7 @@ async fn test_authorized_endpoint_after_login(pool: PgPool) {
     #[derive(PartialEq, Deserialize)]
     struct User {
         username: String,
+        password_hash: Option<String>,
     }
     #[derive(PartialEq, Deserialize)]
     struct MeResponse {
@@ -318,6 +319,7 @@ async fn test_authorized_endpoint_after_login(pool: PgPool) {
     }
 
     let user = call_and_read_body_json::<MeResponse, _>(&service, req).await;
+    assert_eq!(user.user.password_hash, None);
 
     assert_eq!(user.user.username, "user_basic");
 }

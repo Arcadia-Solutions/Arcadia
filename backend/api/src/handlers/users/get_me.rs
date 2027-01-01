@@ -20,8 +20,7 @@ use arcadia_storage::models::{
     )
 )]
 pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
-    let mut current_user = arc.pool.find_user_with_id(user.sub).await?;
-    current_user.password_hash = String::from("");
+    let current_user = arc.pool.find_user_with_id(user.sub).await?;
     let torrent_clients = arc.pool.get_user_torrent_clients(current_user.id).await?;
     let user_warnings = arc.pool.find_user_warnings(current_user.id).await?;
 

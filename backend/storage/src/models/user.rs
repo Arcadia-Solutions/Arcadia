@@ -19,6 +19,7 @@ pub struct User {
     pub username: String,
     pub avatar: Option<String>,
     pub email: String,
+    #[serde(skip)]
     pub password_hash: String,
     #[schema(value_type = String, format = "0.0.0.0")]
     pub registered_from_ip: IpNetwork,

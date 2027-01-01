@@ -71,15 +71,10 @@ impl EmailService {
             .await?;
 
         let tracker_name = &email_service.tracker_name;
-        let welcome = if confirmation.never_logged_in {
-            format!("Welcome to {tracker_name}! Your account has been successfully created.\n\n")
-        } else {
-            String::new()
-        };
         let subject = format!("Confirm your {tracker_name} email");
         let body = format!(
             "Hello {},\n\n\
-            {welcome}To confirm your email, please click the link below:\n\
+            To confirm your email, please click the link below:\n\
             {}/confirm-email?token={}\n\n\
             This link can only be used once and expires in {EMAIL_CONFIRMATION_TOKEN_HOURS} hours. \
             If you do not have an account, you can ignore this email.\n\n\

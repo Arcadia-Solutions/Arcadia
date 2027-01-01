@@ -67,7 +67,6 @@ pub struct EmailConfirmation {
     pub token: String,
     pub email: String,
     pub username: String,
-    pub never_logged_in: bool,
 }
 
 impl ConnectionPool {
@@ -756,7 +755,7 @@ impl ConnectionPool {
               AND NOT email_confirmed
               AND (email_confirmation_token_expires_at IS NULL
                    OR email_confirmation_token_expires_at < NOW() + make_interval(hours => $3 - 1))
-            RETURNING email, username, last_seen = created_at AS "never_logged_in!"
+            RETURNING email, username
             "#,
             user_id,
             &hash_secret(&token)[..],
@@ -770,7 +769,6 @@ impl ConnectionPool {
             token,
             email: user.email,
             username: user.username,
-            never_logged_in: user.never_logged_in,
         })
     }
 

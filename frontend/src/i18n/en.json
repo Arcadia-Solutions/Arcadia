@@ -302,6 +302,7 @@
     "avatar_url": "Avatar url",
     "edit_profile": "Edit profile",
     "profile_edited_success": "Profile edited successfully",
+    "email_already_confirmed": "Email already confirmed",
     "email_confirmation_link_sent": "A confirmation link was sent to {0}",
     "register": "Register",
     "login": "Login",

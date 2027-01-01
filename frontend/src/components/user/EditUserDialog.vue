@@ -16,7 +16,7 @@
         <Button
           v-if="userId === undefined && publicArcadiaSettings.emails_enabled"
           class="ml-1"
-          :label="t('auth.confirm_email')"
+          :label="userStore.email_confirmed && editedUser.email === initialUser.email ? t('user.email_already_confirmed') : t('auth.confirm_email')"
           size="small"
           :disabled="userStore.email_confirmed || editedUser.email !== initialUser.email"
           :loading="sendingConfirmationLink"

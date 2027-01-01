@@ -80,7 +80,7 @@ FROM debian:trixie-slim AS runtime
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y libssl-dev openssl curl pkg-config ca-certificates
+RUN apt-get update && apt-get install -y openssl curl ca-certificates
 
 COPY --from=builder /usr/local/bin/arcadia_tracker /usr/local/bin
 

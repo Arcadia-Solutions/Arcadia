@@ -502,6 +502,8 @@ impl ConnectionPool {
     }
 
     /// Changes the password of the user and revokes their password reset token, if they have one.
+    /// The confirmation link of a new email is also revoked, as it may have been requested by someone
+    /// else who knew the previous password.
     /// When the password is changed with a `reset_token`, nothing is changed if this token was
     /// revoked or replaced since [`Self::find_password_reset_token_user`].
     pub async fn update_user_password_hash(
@@ -515,7 +517,11 @@ impl ConnectionPool {
         // locks the user before the token, like a change of their email does
         sqlx::query!(
             r#"
-            UPDATE users SET password_hash = $2 WHERE id = $1
+            UPDATE users
+            SET password_hash = $2,
+                email_confirmation_token_hash =
+                    CASE WHEN email_confirmation_new_email IS NULL THEN email_confirmation_token_hash END
+            WHERE id = $1
             "#,
             user_id,
             password_hash
@@ -748,26 +754,32 @@ impl ConnectionPool {
         .ok_or(Error::InvalidOrExpiredPasswordResetToken)
     }
 
-    /// Creates a single use token confirming the current email of the user and revokes the previous
-    /// one. Fails when the email is already confirmed, or when the previous token is less than an
-    /// hour old, so that the user can not be flooded with emails.
-    pub async fn create_email_confirmation_token(&self, user_id: i32) -> Result<EmailConfirmation> {
+    /// Creates a single use token confirming the current email of the user, or replacing it with
+    /// `new_email`, and revokes the previous one. Fails when the current email is already confirmed,
+    /// or when the previous token is less than an hour old, so that nobody can be flooded with emails.
+    pub async fn create_email_confirmation_token(
+        &self,
+        user_id: i32,
+        new_email: Option<&str>,
+    ) -> Result<EmailConfirmation> {
         let token = Alphanumeric.sample_string(&mut rng(), EMAIL_CONFIRMATION_TOKEN_LENGTH);
 
         let user = sqlx::query!(
             r#"
             UPDATE users
             SET email_confirmation_token_hash = $2,
-                email_confirmation_token_expires_at = NOW() + make_interval(hours => $3)
+                email_confirmation_token_expires_at = NOW() + make_interval(hours => $3),
+                email_confirmation_new_email = $4
             WHERE id = $1
-              AND NOT email_confirmed
+              AND (NOT email_confirmed OR $4::text IS NOT NULL)
               AND (email_confirmation_token_expires_at IS NULL
                    OR email_confirmation_token_expires_at < NOW() + make_interval(hours => $3 - 1))
-            RETURNING email, username
+            RETURNING COALESCE(email_confirmation_new_email, email) AS "email!", username
             "#,
             user_id,
             &hash_secret(&token)[..],
-            EMAIL_CONFIRMATION_TOKEN_HOURS
+            EMAIL_CONFIRMATION_TOKEN_HOURS,
+            new_email
         )
         .fetch_optional(&self.pool)
         .await?
@@ -797,23 +809,36 @@ impl ConnectionPool {
     }
 
     pub async fn confirm_email(&self, token: &str) -> Result<()> {
-        let result = sqlx::query!(
+        let mut tx = self.pool.begin().await?;
+
+        let user = sqlx::query!(
             r#"
             UPDATE users
-            SET email_confirmed = TRUE,
+            SET email = COALESCE(email_confirmation_new_email, email),
+                email_confirmed = TRUE,
                 email_confirmation_token_hash = NULL,
                 email_confirmation_token_expires_at = NULL
             WHERE email_confirmation_token_hash = $1
               AND email_confirmation_token_expires_at > NOW()
+            RETURNING id, email_confirmation_new_email
             "#,
             &hash_secret(token)[..]
         )
-        .execute(&self.pool)
-        .await?;
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(Error::InvalidOrExpiredEmailConfirmationToken)?;
 
-        if result.rows_affected() == 0 {
-            return Err(Error::InvalidOrExpiredEmailConfirmationToken);
+        // a password reset link may have been sent to the previous email
+        if user.email_confirmation_new_email.is_some() {
+            sqlx::query!(
+                "DELETE FROM password_reset_tokens WHERE user_id = $1",
+                user.id
+            )
+            .execute(&mut *tx)
+            .await?;
         }
+
+        tx.commit().await?;
 
         Ok(())
     }

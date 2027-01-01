@@ -8,7 +8,10 @@ use actix_web::{
     test::{TestRequest, call_service},
 };
 use arcadia_common::error::Error;
-use arcadia_storage::{connection_pool::ConnectionPool, models::user::EditedUser};
+use arcadia_storage::{
+    connection_pool::ConnectionPool, models::user::EditedUser,
+    repositories::auth_repository::PasswordResetTokenRecipient,
+};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -60,7 +63,7 @@ async fn refuse_email(smtp: &TcpListener) {
 async fn create_token(pool: &ConnectionPool, user_id: i32) -> String {
     timeout(Duration::from_secs(5), async {
         loop {
-            match pool.create_email_confirmation_token(user_id).await {
+            match pool.create_email_confirmation_token(user_id, None).await {
                 Ok(email_confirmation) => return email_confirmation.token,
                 Err(_) => sleep(Duration::from_millis(10)).await,
             }
@@ -149,7 +152,10 @@ async fn test_user_who_already_logged_in_confirms_their_email(pool: PgPool) {
 #[sqlx::test(fixtures("with_email_confirmation_tokens"))]
 async fn test_expired_and_replaced_email_confirmation_links_are_refused(pool: PgPool) {
     let pool = ConnectionPool::with_pg_pool(pool);
-    let new_token = pool.create_email_confirmation_token(401).await.unwrap();
+    let new_token = pool
+        .create_email_confirmation_token(401, None)
+        .await
+        .unwrap();
 
     for token in ["expired_token", "previous_token"] {
         assert!(matches!(
@@ -187,7 +193,82 @@ async fn test_changing_the_email_requires_a_new_confirmation(pool: PgPool) {
 
     // changing the email does not allow sending more than one link per hour
     assert!(matches!(
-        pool.create_email_confirmation_token(100).await,
+        pool.create_email_confirmation_token(100, None).await,
         Err(Error::EmailConfirmationLinkNotAvailable)
     ));
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_new_email_only_applies_once_confirmed(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let new_email = "new_email@testdomain.com";
+    let token = create_token(&pool, 100).await;
+    pool.confirm_email(&token).await.unwrap();
+
+    let confirmation = pool
+        .create_email_confirmation_token(100, Some(new_email))
+        .await
+        .unwrap();
+    assert_eq!(confirmation.email, new_email);
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_ne!(user.email, new_email);
+    assert!(user.email_confirmed);
+
+    let (password_reset_token, _) = pool
+        .create_password_reset_token(PasswordResetTokenRecipient::RequestedByEmail {
+            email: &user.email,
+        })
+        .await
+        .unwrap()
+        .unwrap();
+    pool.confirm_email(&confirmation.token).await.unwrap();
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.email, new_email);
+    assert!(user.email_confirmed);
+
+    // the password reset link sent to the previous email does not work anymore
+    assert!(
+        pool.find_password_reset_token_user(&password_reset_token)
+            .await
+            .is_err()
+    );
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_profile_is_not_edited_when_the_new_email_can_not_be_reached(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let service = create_test_app_with_config(pool.clone(), config_with_emails_enabled()).await;
+    let user = login_as(&service, TestUser::Standard).await;
+    let previous_user = pool.find_user_with_id(100).await.unwrap();
+
+    let body = json!({
+        "email": "new_email@testdomain.com",
+        "description": "new description",
+        "current_password": "test_password",
+    });
+    let request = authenticated_request(Method::PUT, "/api/users", &user.token, Some(body));
+    let response = call_service(&service, request).await;
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.email, previous_user.email);
+    assert_eq!(user.description, previous_user.description);
+}
+
+#[sqlx::test(fixtures("with_email_confirmation_tokens"))]
+async fn test_changing_the_password_only_revokes_the_link_of_a_new_email(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    pool.update_user_password_hash(401, "changed_hash", None)
+        .await
+        .unwrap();
+    pool.confirm_email("previous_token").await.unwrap();
+
+    let confirmation = pool
+        .create_email_confirmation_token(401, Some("new_email@testdomain.com"))
+        .await
+        .unwrap();
+    pool.update_user_password_hash(401, "changed_again_hash", None)
+        .await
+        .unwrap();
+    assert!(pool.confirm_email(&confirmation.token).await.is_err());
 }

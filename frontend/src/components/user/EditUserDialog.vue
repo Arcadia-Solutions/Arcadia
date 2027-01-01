@@ -81,8 +81,10 @@ const sendEdits = () => {
   ;(props.userId === undefined ? editUser(submittedUser) : staffEditUser({ id: props.userId, EditedUser: submittedUser }))
     .then(() => {
       showToast('Success', t('user.profile_edited_success'), 'success', 4000)
-      if (props.userId === undefined && submittedUser.email !== props.initialUser.email) {
-        userStore.email_confirmed = false
+      if (props.userId === undefined && submittedUser.email !== props.initialUser.email && publicArcadiaSettings.emails_enabled) {
+        showToast('', t('user.new_email_confirmation_link_sent', [submittedUser.email]), 'success', 8000)
+        // the current email is kept until the new one is confirmed
+        submittedUser.email = props.initialUser.email
       }
       emit('done', submittedUser)
     })

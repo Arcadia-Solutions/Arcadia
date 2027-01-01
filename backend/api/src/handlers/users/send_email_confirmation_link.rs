@@ -16,7 +16,7 @@ use arcadia_common::error::Result;
     )
 )]
 pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
-    EmailService::send_email_confirmation_link(&arc, user.sub).await?;
+    EmailService::send_email_confirmation_link(&arc, user.sub, None).await?;
 
     Ok(HttpResponse::Ok().finish())
 }

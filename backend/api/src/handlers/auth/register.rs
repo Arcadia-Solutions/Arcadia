@@ -56,7 +56,7 @@ pub async fn exec(
         Some(invitation)
     };
 
-    let password_hash = hash_password(&new_user.password);
+    let password_hash = hash_password(&new_user.password).await;
 
     let client_ip = super::client_ip(
         &req,

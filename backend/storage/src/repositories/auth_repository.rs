@@ -157,6 +157,10 @@ impl ConnectionPool {
         Ok(registered_user)
     }
 
+    #[expect(
+        clippy::expect_used,
+        reason = "joining only fails if the verification panics"
+    )]
     pub async fn find_user_with_password(&self, login: &Login) -> Result<User> {
         let user = sqlx::query_as!(
             User,
@@ -179,12 +183,16 @@ impl ConnectionPool {
         .fetch_optional(&self.pool)
         .await?;
 
-        let password_hash = user
-            .as_ref()
-            .map_or(DUMMY_PASSWORD_HASH.as_str(), |user| &user.password_hash);
-        Argon2::default()
-            .verify_password(login.password.as_bytes(), password_hash)
-            .map_err(|_| Error::WrongUsernameOrPassword)?;
+        let password = login.password.clone();
+        let password_hash = user.as_ref().map(|user| user.password_hash.clone());
+        // argon2 would stall the other requests of the async worker
+        tokio::task::spawn_blocking(move || {
+            let password_hash = password_hash.as_deref().unwrap_or(&DUMMY_PASSWORD_HASH);
+            Argon2::default().verify_password(password.as_bytes(), password_hash)
+        })
+        .await
+        .expect("the password verification panicked")
+        .map_err(|_| Error::WrongUsernameOrPassword)?;
 
         user.ok_or(Error::WrongUsernameOrPassword)
     }

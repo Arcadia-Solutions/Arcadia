@@ -39,9 +39,9 @@ pub async fn exec(
 
     let target_user = arc.pool.find_user_with_id(target_user_id).await?;
 
-    verify_password(&form.current_password, &target_user.password_hash)?;
+    verify_password(&form.current_password, &target_user.password_hash).await?;
 
-    let password_hash = hash_password(&form.new_password);
+    let password_hash = hash_password(&form.new_password).await;
 
     arc.pool
         .update_user_password_hash(target_user_id, &password_hash, None)

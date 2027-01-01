@@ -28,7 +28,7 @@ utoipa = { workspace = true, features = ["actix_extras"] }
 log.workspace = true
 arcadia-shared.workspace = true
 reqwest = { workspace = true, features = ["json"] }
-tokio = { workspace = true, default-features = true, features = ["sync"] }
+tokio = { workspace = true, default-features = true, features = ["rt", "sync"] }
 url.workspace = true
 
 [dev-dependencies]

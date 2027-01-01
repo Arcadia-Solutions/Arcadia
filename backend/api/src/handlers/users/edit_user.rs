@@ -38,7 +38,8 @@ pub async fn exec(
                 .as_deref()
                 .ok_or(Error::WrongUsernameOrPassword)?,
             &current_user.password_hash,
-        )?;
+        )
+        .await?;
     }
 
     arc.pool.update_user(user.sub, &form, email_changed).await?;

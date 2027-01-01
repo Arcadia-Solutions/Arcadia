@@ -38,7 +38,7 @@ pub async fn exec(
     arc.ensure_not_demo_mode()?;
 
     let user = arc.pool.find_user_with_id(current_user.sub).await?;
-    verify_password(&form.password, &user.password_hash)?;
+    verify_password(&form.password, &user.password_hash).await?;
 
     let secret = arc
         .pool

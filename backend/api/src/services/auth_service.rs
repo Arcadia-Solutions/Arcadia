@@ -3,22 +3,38 @@ use arcadia_storage::{connection_pool::ConnectionPool, models::user::TwoFactorAu
 use argon2::{Argon2, PasswordHasher, PasswordVerifier};
 use totp_rs::{Builder, Secret};
 
-pub fn verify_password(password: &str, password_hash: &str) -> Result<()> {
-    Argon2::default()
-        .verify_password(password.as_bytes(), password_hash)
-        .map_err(|_| Error::WrongUsernameOrPassword)
+/// Runs on the blocking threads, as argon2 would stall the other requests of the async worker.
+#[expect(
+    clippy::expect_used,
+    reason = "joining only fails if the verification panics"
+)]
+pub async fn verify_password(password: &str, password_hash: &str) -> Result<()> {
+    let password = password.to_owned();
+    let password_hash = password_hash.to_owned();
+    tokio::task::spawn_blocking(move || {
+        Argon2::default().verify_password(password.as_bytes(), password_hash.as_str())
+    })
+    .await
+    .expect("the password verification panicked")
+    .map_err(|_| Error::WrongUsernameOrPassword)
 }
 
-/// Hashes a password to a PHC string (Argon2id v19).
+/// Hashes a password to a PHC string (Argon2id v19), on the blocking threads like
+/// [`verify_password`].
 #[expect(
-    clippy::unwrap_used,
+    clippy::expect_used,
     reason = "hashing only fails on invalid argon2 params, the defaults are valid"
 )]
-pub fn hash_password(password: &str) -> String {
-    Argon2::default()
-        .hash_password(password.as_bytes())
-        .unwrap()
-        .to_string()
+pub async fn hash_password(password: &str) -> String {
+    let password = password.to_owned();
+    tokio::task::spawn_blocking(move || {
+        Argon2::default()
+            .hash_password(password.as_bytes())
+            .expect("the default argon2 params are valid")
+            .to_string()
+    })
+    .await
+    .expect("the password hashing panicked")
 }
 
 /// Checks a code of the TOTP app against the secret, and returns the TOTP step it belongs to.

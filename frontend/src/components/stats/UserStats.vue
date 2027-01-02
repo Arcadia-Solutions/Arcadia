@@ -51,7 +51,7 @@ import Select from 'primevue/select'
 import FloatLabel from 'primevue/floatlabel'
 import { useI18n } from 'vue-i18n'
 import { getUserStats, StatsInterval, type UserStatsResponse } from '@/services/api-schema'
-import { baseChartOptions, CHART_COLORS, sideLegend, textColor, MapChart as Chart } from '@/services/charts'
+import { baseChartOptions, CHART_COLORS, sideLegend, textColor, zoomableChartOptions, MapChart as Chart } from '@/services/charts'
 import { formatDateToLocalString, formatDateTimeLabel, formatNumber } from '@/services/helpers'
 
 const { t } = useI18n()
@@ -108,10 +108,8 @@ const userFluxChartOptions = computed<Highcharts.Options>(() => {
   if (!userStats.value) return {}
   const data = userStats.value.data
   return {
-    chart: { backgroundColor: 'transparent', type: 'line' },
-    title: { text: undefined },
-    credits: { enabled: false },
-    legend: { enabled: false },
+    ...baseChartOptions,
+    chart: zoomableChartOptions('line'),
     xAxis: {
       categories: data.map((d) => formatDateTimeLabel(d.period, interval.value)),
       labels: { style: { color: textColor() } },

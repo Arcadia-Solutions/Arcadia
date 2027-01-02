@@ -34,10 +34,12 @@ export const CHART_COLORS = [
   '#65A30D',
 ]
 
+const cssVar = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
+
 export const textColor = () => getComputedStyle(document.documentElement).getPropertyValue('color') || '#ccc'
 
 /** Main color of the site, read from the CSS variable so a theme change follows. */
-export const primaryColor = () => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#5fe1ab'
+export const primaryColor = () => cssVar('--color-primary', '#5fe1ab')
 
 export const baseChartOptions: Highcharts.Options = {
   chart: {
@@ -46,6 +48,35 @@ export const baseChartOptions: Highcharts.Options = {
   title: { text: undefined },
   credits: { enabled: false },
   legend: { enabled: false },
+}
+
+/** Chart section for zoomable Cartesian stats graphs: drag along the x-axis to zoom in, click the
+ * reset button to zoom back out, and hold Shift while dragging to pan. */
+export const zoomableChartOptions = (type: 'line' | 'area' | 'column'): Highcharts.ChartOptions => {
+  const color = textColor()
+  return {
+    ...baseChartOptions.chart,
+    type,
+    zooming: {
+      type: 'x',
+      resetButton: {
+        theme: {
+          fill: cssVar('--color-background-secondary', '#1e1e1e'),
+          stroke: cssVar('--color-border', '#555'),
+          style: { color },
+          states: {
+            hover: {
+              fill: cssVar('--color-background-primary', '#2d2d2d'),
+              stroke: primaryColor(),
+              style: { color },
+            },
+          },
+        },
+      },
+    },
+    panning: { enabled: true, type: 'x' },
+    panKey: 'shift',
+  }
 }
 
 /** Legend drawn by Highcharts itself, for the narrow panels with no room for an HTML one. */
@@ -95,7 +126,7 @@ export const titleGroupsPerReleaseYearChartOptions = (
 
   return {
     ...baseChartOptions,
-    chart: { ...baseChartOptions.chart, type: 'area' },
+    chart: zoomableChartOptions('area'),
     xAxis: {
       categories,
       labels: { style: { color: textColor() } },
@@ -128,7 +159,7 @@ export const titleGroupsPerReleaseYearBarChartOptions = (
 
   return {
     ...baseChartOptions,
-    chart: { ...baseChartOptions.chart, type: 'column' },
+    chart: zoomableChartOptions('column'),
     xAxis: {
       categories,
       labels: { style: { color: textColor() } },

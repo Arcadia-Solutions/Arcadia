@@ -18,6 +18,7 @@ use crate::{
     Arcadia,
     handlers::{
         external_db::{
+            get_igdb_data::extract_game_slug,
             get_plugin_data::PluginFailure,
             get_tmdb_data::{build_tmdb_client, extract_media_type_and_id},
         },
@@ -27,6 +28,9 @@ use crate::{
 
 /// The provider of the built in TMDB ratings.
 const TMDB_PROVIDER: &str = "tmdb";
+
+/// The provider of the built in IGDB ratings.
+const IGDB_PROVIDER: &str = "igdb";
 
 /// What a provider answers when asked for the rating of a link.
 #[derive(Deserialize)]
@@ -96,13 +100,15 @@ struct PluginRatingQuery<'a> {
     manual_fetch: bool,
 }
 
-/// TMDB when its API key is set, and the scraper plugins collecting ratings.
+/// TMDB when its API key is set, IGDB when it is available, and the scraper plugins collecting
+/// ratings.
 fn rating_providers(arc: &Arcadia) -> Vec<String> {
     arc.api
         .tmdb_api_key
         .as_ref()
         .map(|_| TMDB_PROVIDER.to_string())
         .into_iter()
+        .chain(arc.igdb_client.as_ref().map(|_| IGDB_PROVIDER.to_string()))
         .chain(
             arc.scrapers
                 .iter()
@@ -112,11 +118,14 @@ fn rating_providers(arc: &Arcadia) -> Vec<String> {
         .collect()
 }
 
-/// The provider asked for the rating of the link: TMDB for its own links when its API key is set,
-/// else the first plugin collecting the ratings of the link's website.
+/// The provider asked for the rating of the link: TMDB and IGDB for their own links when they are
+/// available, else the first plugin collecting the ratings of the link's website.
 fn link_provider<'a>(arc: &'a Arcadia, link: &str) -> Option<&'a str> {
     if arc.api.tmdb_api_key.is_some() && extract_media_type_and_id(link).is_ok() {
         return Some(TMDB_PROVIDER);
+    }
+    if arc.igdb_client.is_some() && extract_game_slug(link).is_ok() {
+        return Some(IGDB_PROVIDER);
     }
     arc.scrapers
         .iter()
@@ -315,10 +324,19 @@ async fn fetch_public_rating(
     rating_to_fetch: &PublicRatingToFetch,
     manual: bool,
 ) -> Result<FetchOutcome> {
-    let answer = if rating_to_fetch.provider == TMDB_PROVIDER {
-        ask_tmdb(arc, rating_to_fetch, manual).await
-    } else {
-        ask_plugin(arc, rating_to_fetch, manual).await
+    let is_built_in = matches!(
+        rating_to_fetch.provider.as_str(),
+        TMDB_PROVIDER | IGDB_PROVIDER
+    );
+    // the plugins decide themselves whether their rating needs a refresh
+    if is_built_in && !manual && is_recently_collected(rating_to_fetch) {
+        return Ok(FetchOutcome::Unchanged);
+    }
+
+    let answer = match rating_to_fetch.provider.as_str() {
+        TMDB_PROVIDER => ask_tmdb(arc, rating_to_fetch).await,
+        IGDB_PROVIDER => ask_igdb(arc, rating_to_fetch).await,
+        _ => ask_plugin(arc, rating_to_fetch, manual).await,
     };
 
     match answer {
@@ -395,11 +413,8 @@ async fn ask_plugin(
     serde_json::from_slice::<RatingAnswer>(&body).map_err(|error| error.to_string())
 }
 
-async fn ask_tmdb(
-    arc: &Arcadia,
-    rating_to_fetch: &PublicRatingToFetch,
-    manual: bool,
-) -> std::result::Result<RatingAnswer, String> {
+/// Whether the stored rating of a built in provider does not need a refresh yet.
+fn is_recently_collected(rating_to_fetch: &PublicRatingToFetch) -> bool {
     // the rating of a recent release still moves a lot, an older one barely does
     let is_recent_release = rating_to_fetch
         .original_release_date
@@ -409,13 +424,41 @@ async fn ask_tmdb(
     } else {
         TimeDelta::days(60)
     };
-    if !manual
-        && rating_to_fetch
-            .collected_at
-            .is_some_and(|collected_at| Utc::now() - collected_at < refresh_after)
-    {
-        return Ok(RatingAnswer::RetryLater);
-    }
+    rating_to_fetch
+        .collected_at
+        .is_some_and(|collected_at| Utc::now() - collected_at < refresh_after)
+}
+
+/// The rating given by the users of IGDB, the one of the critics comes from other websites.
+async fn ask_igdb(
+    arc: &Arcadia,
+    rating_to_fetch: &PublicRatingToFetch,
+) -> std::result::Result<RatingAnswer, String> {
+    let slug =
+        extract_game_slug(&rating_to_fetch.external_link).map_err(|error| error.to_string())?;
+    let game = arc
+        .igdb_client
+        .as_ref()
+        .ok_or("IGDB is not available")?
+        .find_game(slug, &["rating", "rating_count"])
+        .await
+        .map_err(|error| error.to_string())?
+        .ok_or("the game does not exist on IGDB")?;
+
+    // both are missing until a user rates the game
+    Ok(match (game.rating, game.rating_count) {
+        (Some(rating), Some(votes)) => RatingAnswer::Rated(CollectedPublicRating {
+            rating,
+            votes: votes as i64,
+        }),
+        _ => RatingAnswer::RetryLater,
+    })
+}
+
+async fn ask_tmdb(
+    arc: &Arcadia,
+    rating_to_fetch: &PublicRatingToFetch,
+) -> std::result::Result<RatingAnswer, String> {
     let (media_type, id) = extract_media_type_and_id(&rating_to_fetch.external_link)
         .map_err(|error| error.to_string())?;
     let api_key = arc

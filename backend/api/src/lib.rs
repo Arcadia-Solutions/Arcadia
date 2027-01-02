@@ -8,7 +8,10 @@ use std::{ops::Deref, sync::Arc, time::Duration};
 
 use crate::{
     config::Config,
-    handlers::external_db::get_musicbrainz_data::build_musicbrainz_client,
+    handlers::external_db::{
+        get_igdb_data::{IgdbClient, build_igdb_client},
+        get_musicbrainz_data::build_musicbrainz_client,
+    },
     middlewares::rate_limit::RateLimitPolicy,
     services::{
         auth::Auth,
@@ -53,6 +56,8 @@ pub struct Arcadia {
     /// HTTP client for internal services (tracker, IRC, etc.), always bypasses proxy.
     pub internal_http_client: reqwest::Client,
     pub musicbrainz_client: MusicBrainzClient,
+    /// `None` when the IGDB credentials are missing.
+    pub igdb_client: Option<IgdbClient>,
     /// Where images are uploaded, resolved once from `config.image_host` and `config.oidc`.
     pub image_host: Option<ImageHost>,
     /// Every section is reachable directly on `Arcadia`, through its `Deref`.
@@ -132,6 +137,7 @@ impl Arcadia {
             oauth_access_tokens: ExpiringTokens::default(),
             pool,
             settings: Arc::new(Mutex::new(settings)),
+            igdb_client: build_igdb_client(&config.api, http_client.clone()),
             http_client,
             internal_http_client,
             musicbrainz_client,

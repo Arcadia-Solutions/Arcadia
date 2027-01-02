@@ -13,7 +13,7 @@ pub struct PublicRating {
     pub collected_at: DateTime<Utc>,
 }
 
-/// A rating a provider (TMDB or a scraper plugin) has to be asked for.
+/// A rating a provider (TMDB, IGDB or a scraper plugin) has to be asked for.
 #[derive(Debug)]
 pub struct PublicRatingToFetch {
     pub external_link: String,

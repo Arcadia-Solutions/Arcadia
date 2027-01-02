@@ -38,7 +38,7 @@ pub enum ContentType {
     Collection,
 }
 
-#[derive(Debug, Serialize, Deserialize, sqlx::Type, ToSchema, Clone)]
+#[derive(Debug, Serialize, Deserialize, sqlx::Type, ToSchema, Clone, PartialEq, Eq)]
 #[sqlx(type_name = "platform_enum")]
 pub enum Platform {
     Windows,

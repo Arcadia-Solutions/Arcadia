@@ -172,4 +172,41 @@ impl ConnectionPool {
 
         Ok(())
     }
+
+    /// The id of the master group listing the link, created with this name when there is none.
+    pub async fn find_or_create_master_group_with_link(
+        &self,
+        external_link: &str,
+        name: &str,
+        current_user_id: i32,
+    ) -> Result<i32> {
+        let existing_id = sqlx::query_scalar!(
+            r#"
+            SELECT id FROM master_groups
+            WHERE external_links @> ARRAY[$1::TEXT]
+            ORDER BY id
+            LIMIT 1
+            "#,
+            external_link
+        )
+        .fetch_optional(&self.pool)
+        .await?;
+        if let Some(id) = existing_id {
+            return Ok(id);
+        }
+
+        sqlx::query_scalar!(
+            r#"
+            INSERT INTO master_groups (name, external_links, created_by_id)
+            VALUES ($1, ARRAY[$2::TEXT], $3)
+            RETURNING id
+            "#,
+            name,
+            external_link,
+            current_user_id
+        )
+        .fetch_one(&self.pool)
+        .await
+        .map_err(Error::CouldNotCreateMasterGroup)
+    }
 }

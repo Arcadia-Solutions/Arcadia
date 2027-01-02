@@ -29,8 +29,8 @@ pub struct PeriodicTasksConfig {
     /// Announce errors not seen again within this delay are considered stale and removed,
     /// in seconds. Must be longer than the tracker's announce interval.
     pub announce_errors_retention_seconds: u64,
-    /// Interval for asking the providers (TMDB and the scraper plugins) for the ratings due, in
-    /// seconds.
+    /// Interval for asking the providers (TMDB, IGDB and the scraper plugins) for the ratings due,
+    /// in seconds.
     pub public_ratings_fetch_seconds: u64,
     /// A rating is asked for again this long after the last attempt, whatever its outcome, in
     /// seconds. The scraper plugins decide themselves whether their rating needs a refresh.

@@ -18,6 +18,7 @@ const knownLogos: Record<string, string> = {
   'themoviedb.org': 'tmdb.svg',
   'thetvdb.com': 'tvdb.svg',
   'store.steampowered.com': 'steam.svg',
+  'igdb.com': 'igdb.svg',
   'comicvine.gamespot.com': 'comic_vine.svg',
   'redacted.sh': 'red.ico',
   'orpheus.network': 'ops.ico',

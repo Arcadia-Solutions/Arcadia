@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use arcadia_common::error::{Error, Result};
+use futures::future::join_all;
 use reqwest::{Client, RequestBuilder, multipart};
 use serde::{Deserialize, de::DeserializeOwned};
 
@@ -146,24 +147,28 @@ async fn can_be_rehosted(url: &str) -> bool {
     }
 }
 
-/// Rehosts all non-empty URLs in the slice, one by one.
+/// Rehosts all non-empty URLs in the slice, in parallel.
 /// Failures are logged and the original URL is kept.
 pub async fn rehost_image_urls(image_host: &ImageHost, uploader: &Uploader, urls: &mut [String]) {
     let Ok(client) = build_client() else {
         return;
     };
 
-    for url in urls.iter_mut() {
-        if url.is_empty() {
-            continue;
-        }
-        if !can_be_rehosted(url).await {
-            log::warn!("Not rehosting image {url}: it does not point to a public address");
-            continue;
-        }
-        match upload_with_client(&client, image_host, uploader, ImageSource::Url(url)).await {
-            Ok(new_url) => *url = new_url,
-            Err(e) => log::warn!("Failed to rehost image {url}: {e}"),
-        }
-    }
+    let client = &client;
+    join_all(
+        urls.iter_mut()
+            .filter(|url| !url.is_empty())
+            .map(|url| async move {
+                if !can_be_rehosted(url).await {
+                    log::warn!("Not rehosting image {url}: it does not point to a public address");
+                    return;
+                }
+                match upload_with_client(client, image_host, uploader, ImageSource::Url(url)).await
+                {
+                    Ok(new_url) => *url = new_url,
+                    Err(e) => log::warn!("Failed to rehost image {url}: {e}"),
+                }
+            }),
+    )
+    .await;
 }

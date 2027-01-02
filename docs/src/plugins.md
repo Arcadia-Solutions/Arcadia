@@ -4,9 +4,9 @@ Plugins let an instance add custom behaviour without forking arcadia and without
 upstream. A plugin is a **separate service** that arcadia calls over HTTP, so it can be written in
 any language and deployed independently.
 
-For now, plugins can add **external sources** (scrapers), like the built in TMDB, MusicBrainz, ISBN
-and Comic Vine ones, and collect the **ratings** of the title groups on external websites, like the
-built in TMDB ones.
+For now, plugins can add **external sources** (scrapers), like the built in TMDB, MusicBrainz, ISBN,
+Comic Vine and IGDB ones, and collect the **ratings** of the title groups on external websites, like
+the built in TMDB and IGDB ones.
 
 ## Configuration
 
@@ -38,7 +38,7 @@ scrapers:
 
 | Field | Description |
 | --- | --- |
-| `id` | Identifier used in the route `/api/external-sources/<id>`. Must not clash with a built in source (`tmdb`, `musicbrainz`, `isbn`, `comic-vine`). |
+| `id` | Identifier used in the route `/api/external-sources/<id>`. Must not clash with a built in source (`tmdb`, `musicbrainz`, `isbn`, `comic-vine`, `igdb`). |
 | `placeholder` | Placeholder of the input field displayed in the interface, also used as the source's display name. |
 | `sources` | The websites the plugin accepts links from, by name, each with the `content_types` it supports (`movie`, `video`, `tv_show`, `music`, `podcast`, `software`, `book`, `live_performance`, `collection`) and the `domain`, `icon` and `abbreviation` of the website: the links on that domain (or one of its subdomains) belong to the website, displayed with the website's name and icon on the title group page, and with its abbreviation in the lists of title groups (e.g. the torrent search results). `rating_scale` (e.g. `/ 10` or `%`) is set only for the websites whose ratings the plugin collects (it needs `ratings_url`): it is appended to their ratings on the title group page, and only those websites are offered to sort the torrent search by. A single plugin may serve several websites, dispatching on the link it is given. They are listed in a tooltip next to the input on the upload page once there are several of them, and the source is offered for every content type at least one of them supports. |
 | `title_url` | Endpoint scraping a title, see [Writing a scraper plugin](#writing-a-scraper-plugin). |
@@ -132,10 +132,10 @@ stack trace or an internal identifier.
 
 When a title group is created or edited, the `ratings_url` endpoint of a plugin declaring one is
 asked for the rating of each external link of the title group on the `domain` (or a subdomain) of
-one of its websites with a `rating_scale`, in the background. Each link is asked about to a single provider: TMDB for its
-own links when its API key is set, else the first plugin in the `scrapers` section accepting it. Then, every
-`public_ratings_fetch_seconds` (in the `periodic_tasks` section), it is asked again about each link
-at most once every `public_ratings_retry_seconds`, whatever it answered last time. The
+one of its websites with a `rating_scale`, in the background. Each link is asked about to a single
+provider: TMDB and IGDB for their own links when they are configured, else the first plugin in the
+`scrapers` section accepting it. Then, every `public_ratings_fetch_seconds` (in the
+`periodic_tasks` section), it is asked again about each link at most once every `public_ratings_retry_seconds`, whatever it answered last time. The
 `Fetch missing public ratings` maintenance tool asks about the links of the title groups created
 before the plugin was configured. A user allowed to use the maintenance tools can also refetch the
 ratings of a title group's links right away from its page, the plugin is then given

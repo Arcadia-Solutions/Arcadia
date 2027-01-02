@@ -21,8 +21,8 @@
     "gen:api": "openapi-generator-cli generate -g typescript-axios -i ${OPENAPI_SPEC:-http://127.0.0.1:8080/api/openapi.json} -o ./src/services/api-schema -t .openapi-generator/templates --config .openapi-generator/openapi-generator.config.json --global-property=apiDocs=false,modelDocs=false,skipFormModel=false"
   },
   "dependencies": {
-    "@bbob/html": "^4.4.1",
-    "@bbob/preset-html5": "^4.4.1",
+    "@bbob/html": "~4.5.0",
+    "@bbob/preset-html5": "~4.5.0",
     "@openapitools/openapi-generator-cli": "^2.25.2",
     "@primeuix/themes": "^1.0.3",
     "@primevue/forms": "^4.5.5",
@@ -50,7 +50,7 @@
     "@types/node": "^22.13.10",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vitejs/plugin-vue-jsx": "^5.0.0",
-    "@vitest/eslint-plugin": "1.6.28",
+    "@vitest/eslint-plugin": "1.6.30",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/runtime-dom": "^3.5.13",
@@ -75,6 +75,7 @@
     "yaml": "^2.9.0"
   },
   "overrides": {
+    "domutils": "4.2.0",
     "glob": "^15.0.0",
     "minimatch": "^11.0.4"
   }

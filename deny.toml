@@ -23,4 +23,7 @@ ignore = [
     # cookie 0.16 is pinned by actix-web. Only processes that fork() and then add private
     # cookies are affected, Arcadia never forks.
     { id = "RUSTSEC-2026-0594", reason = "cookie private jar after fork(), Arcadia does not fork" },
+    # serde_yaml pulls it to parse whipper logs in cambia-core. Archived upstream, with no
+    # known vulnerability and no fixed release.
+    { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained, via cambia-core" },
 ]

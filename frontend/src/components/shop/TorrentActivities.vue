@@ -107,6 +107,12 @@
               <template v-if="slotProps.data.torrent_activity.grabbed_at">
                 · {{ t('shop.grabbed_at') }} <TimeAgo :date="slotProps.data.torrent_activity.grabbed_at" />
               </template>
+              <template v-if="slotProps.data.torrent_activity.first_seen_seeding_at">
+                · {{ t('torrent.first_seen_seeding') }} <TimeAgo :date="slotProps.data.torrent_activity.first_seen_seeding_at" />
+              </template>
+              <template v-if="slotProps.data.torrent_activity.last_seen_seeding_at">
+                · {{ t('torrent.last_seen_seeding') }} <TimeAgo :date="slotProps.data.torrent_activity.last_seen_seeding_at" />
+              </template>
             </div>
           </template>
         </Column>
@@ -168,6 +174,21 @@
         <Column class="desktop-only" field="grabbed_at" :header="t('shop.grabbed_at')" sortable style="width: 9em">
           <template #body="slotProps">
             <TimeAgo v-if="slotProps.data.torrent_activity.grabbed_at" :date="slotProps.data.torrent_activity.grabbed_at" /><template v-else>-</template>
+          </template>
+        </Column>
+        <Column class="desktop-only" field="first_seen_seeding_at" :header="t('torrent.first_seen_seeding')" sortable style="width: 11em">
+          <template #body="slotProps">
+            <TimeAgo v-if="slotProps.data.torrent_activity.first_seen_seeding_at" :date="slotProps.data.torrent_activity.first_seen_seeding_at" /><template
+              v-else
+              >-</template
+            >
+          </template>
+        </Column>
+        <Column class="desktop-only" field="last_seen_seeding_at" :header="t('torrent.last_seen_seeding')" sortable style="width: 11em">
+          <template #body="slotProps">
+            <TimeAgo v-if="slotProps.data.torrent_activity.last_seen_seeding_at" :date="slotProps.data.torrent_activity.last_seen_seeding_at" /><template v-else
+              >-</template
+            >
           </template>
         </Column>
       </DataTable>

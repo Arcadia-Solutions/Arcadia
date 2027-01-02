@@ -1652,6 +1652,12 @@ impl ConnectionPool {
                 "COALESCE((SELECT ROUND({formula})::bigint FROM torrents t INNER JOIN peers p ON p.torrent_id = t.id AND p.user_id = ta.user_id WHERE t.id = ta.torrent_id AND t.staff_checked AND p.seeder = true AND p.active = true LIMIT 1), 0)",
                 formula = formula_sql
             ),
+            TorrentActivityOrderByColumn::FirstSeenSeedingAt => {
+                "ta.first_seen_seeding_at".to_string()
+            }
+            TorrentActivityOrderByColumn::LastSeenSeedingAt => {
+                "ta.last_seen_seeding_at".to_string()
+            }
         };
 
         let direction = match query.order_by_direction {
@@ -1660,7 +1666,9 @@ impl ConnectionPool {
         };
 
         let nulls_clause = match query.order_by_column {
-            TorrentActivityOrderByColumn::GrabbedAt => " NULLS LAST",
+            TorrentActivityOrderByColumn::GrabbedAt
+            | TorrentActivityOrderByColumn::FirstSeenSeedingAt
+            | TorrentActivityOrderByColumn::LastSeenSeedingAt => " NULLS LAST",
             _ => "",
         };
 

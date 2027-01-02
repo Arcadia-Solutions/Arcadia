@@ -43,6 +43,12 @@ pub enum TorrentActivityOrderByColumn {
     #[serde(rename = "bonus_points_per_day")]
     #[strum(serialize = "bonus_points_per_day")]
     BonusPointsPerDay,
+    #[serde(rename = "first_seen_seeding_at")]
+    #[strum(serialize = "first_seen_seeding_at")]
+    FirstSeenSeedingAt,
+    #[serde(rename = "last_seen_seeding_at")]
+    #[strum(serialize = "last_seen_seeding_at")]
+    LastSeenSeedingAt,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema, Display)]

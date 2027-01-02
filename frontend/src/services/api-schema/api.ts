@@ -4983,7 +4983,9 @@ export const TorrentActivityOrderByColumn = {
     TorrentSize: 'torrent_size',
     TorrentSeeders: 'torrent_seeders',
     BonusPoints: 'bonus_points',
-    BonusPointsPerDay: 'bonus_points_per_day'
+    BonusPointsPerDay: 'bonus_points_per_day',
+    FirstSeenSeedingAt: 'first_seen_seeding_at',
+    LastSeenSeedingAt: 'last_seen_seeding_at'
 } as const;
 
 export type TorrentActivityOrderByColumn = typeof TorrentActivityOrderByColumn[keyof typeof TorrentActivityOrderByColumn];

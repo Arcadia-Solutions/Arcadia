@@ -21,7 +21,6 @@ use std::sync::Arc;
 fn edited_title_group(name: &str) -> Option<Value> {
     Some(json!({
         "id": 1,
-        "master_group_id": null,
         "name": name,
         "name_aliases": [],
         "description": "a description",

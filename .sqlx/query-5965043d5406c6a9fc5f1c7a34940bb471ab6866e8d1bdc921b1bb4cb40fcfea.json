@@ -1,11 +1,10 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE title_groups\n            SET\n                master_group_id = $2,\n                name = $3,\n                name_aliases = $4,\n                description = $5,\n                platform = $6,\n                original_language = $7,\n                original_release_date = $8,\n                original_release_date_only_year_known = $9,\n                tagline = $10,\n                country_from = $11,\n                covers = $12,\n                external_links = $13,\n                trailers = $14,\n                category = $15,\n                content_type = $16,\n                screenshots = $17,\n                updated_at = NOW()\n            WHERE id = $1\n            ",
+  "query": "\n            UPDATE title_groups\n            SET\n                master_group_id = CASE WHEN $15::content_type_enum = 'software' THEN master_group_id END,\n                name = $2,\n                name_aliases = $3,\n                description = $4,\n                platform = $5,\n                original_language = $6,\n                original_release_date = $7,\n                original_release_date_only_year_known = $8,\n                tagline = $9,\n                country_from = $10,\n                covers = $11,\n                external_links = $12,\n                trailers = $13,\n                category = $14,\n                content_type = $15,\n                screenshots = $16,\n                updated_at = NOW()\n            WHERE id = $1\n            ",
   "describe": {
     "columns": [],
     "parameters": {
       "Left": [
-        "Int4",
         "Int4",
         "Text",
         "TextArray",
@@ -201,5 +200,5 @@
     },
     "nullable": []
   },
-  "hash": "c66c9281bf43f75cd6f0619b22557afc90bf0b66de0ea141dda769e5741af441"
+  "hash": "5965043d5406c6a9fc5f1c7a34940bb471ab6866e8d1bdc921b1bb4cb40fcfea"
 }

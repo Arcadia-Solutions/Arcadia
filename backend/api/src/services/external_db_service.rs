@@ -21,8 +21,9 @@ use crate::{
 
 /// The treatment every scraper answer goes through, so that no scraper has to
 /// remember it: the tags are put in the form arcadia stores them (sanitized,
-/// replaced by the tag they are a synonym of, without the deleted ones), and
-/// the images are rehosted to `rehost_image_host` when set.
+/// replaced by the tag they are a synonym of, without the deleted ones), the
+/// title group sharing one of the links through its master group is looked up,
+/// and the images are rehosted to `rehost_image_host` when set.
 pub async fn respond_with_scraped_data(
     pool: &Arc<ConnectionPool>,
     rehost_image_host: Option<&ImageHost>,
@@ -31,6 +32,9 @@ pub async fn respond_with_scraped_data(
 ) -> Result<HttpResponse> {
     if let Some(title_group) = &mut external_db_data.title_group {
         title_group.tags = pool.resolve_tag_names(&title_group.tags).await?;
+        external_db_data.existing_title_group_id = pool
+            .find_title_group_sharing_links(&title_group.external_links)
+            .await?;
     }
 
     if let Some(image_host) = rehost_image_host {

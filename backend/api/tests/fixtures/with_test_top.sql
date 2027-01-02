@@ -27,3 +27,6 @@ INSERT INTO affiliated_artists (title_group_id, artist_id, roles, created_by_id)
 (10, 20, '{main,composer}', 100),
 (11, 20, '{main}', 100),
 (11, 21, '{main}', 100);
+
+-- only title groups of the same content type can be merged
+UPDATE title_groups SET content_type = 'movie', category = 'FeatureFilm' WHERE id = 11;

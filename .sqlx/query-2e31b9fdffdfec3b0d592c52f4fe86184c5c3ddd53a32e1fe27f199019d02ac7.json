@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE title_groups SET master_group_id = $1, updated_at = NOW() WHERE id = ANY($2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e31b9fdffdfec3b0d592c52f4fe86184c5c3ddd53a32e1fe27f199019d02ac7"
+}

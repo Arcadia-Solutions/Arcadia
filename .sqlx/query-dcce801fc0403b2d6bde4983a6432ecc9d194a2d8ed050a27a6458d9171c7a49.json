@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE title_groups t\n            SET\n                master_group_id = COALESCE(t.master_group_id, s.master_group_id),\n                covers = ARRAY(\n                    SELECT value FROM unnest(t.covers || s.covers) WITH ORDINALITY merged(value, position)\n                    GROUP BY value ORDER BY MIN(position)\n                ),\n                external_links = ARRAY(\n                    SELECT value FROM unnest(t.external_links || s.external_links) WITH ORDINALITY merged(value, position)\n                    GROUP BY value ORDER BY MIN(position)\n                ),\n                trailers = ARRAY(\n                    SELECT value FROM unnest(t.trailers || s.trailers) WITH ORDINALITY merged(value, position)\n                    GROUP BY value ORDER BY MIN(position)\n                )\n            FROM title_groups s\n            WHERE t.id = $2 AND s.id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dcce801fc0403b2d6bde4983a6432ecc9d194a2d8ed050a27a6458d9171c7a49"
+}

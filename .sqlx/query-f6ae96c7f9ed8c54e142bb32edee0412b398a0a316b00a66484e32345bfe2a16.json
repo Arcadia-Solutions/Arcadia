@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            DELETE FROM master_groups\n            WHERE id = ANY($1)\n              AND NOT EXISTS (\n                  SELECT 1 FROM title_groups WHERE master_group_id = master_groups.id\n              )\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f6ae96c7f9ed8c54e142bb32edee0412b398a0a316b00a66484e32345bfe2a16"
+}

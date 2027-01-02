@@ -47,10 +47,10 @@
   </template>
   <CreateOrEditTitleGroup v-else-if="action === 'create'" @done="titleGroupCreated" :initial-title-group="titleGroupForm" :initialArtistsAffiliation />
   <Dialog closeOnEscape modal :header="t('title_group.existing_title_group')" v-model:visible="existingTitleGroupModalVisible">
-    {{ t('title_group.existing_title_group_explanation') }}
+    {{ t(existingTitleGroupSharesLink ? 'master_group.existing_title_group_explanation' : 'title_group.existing_title_group_explanation') }}
     <br />
     <div class="text-center mt-3">
-      <RouterLink :to="`/title-group/${existingTitleGroupId}`">
+      <RouterLink :to="`/title-group/${existingTitleGroupId}`" :target="existingTitleGroupSharesLink ? '_blank' : undefined">
         <span class="font-bold"> {{ t('title_group.go_to_title_group') }}</span>
       </RouterLink>
     </div>
@@ -58,19 +58,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CreateOrEditTitleGroup from './CreateOrEditTitleGroup.vue'
 import TitleGroupSearchBar from './TitleGroupSearchBar.vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import ExternalDBSearchBar from './ExternalDBSearchBar.vue'
 import { Select, FloatLabel, Dialog } from 'primevue'
 import { useTitleGroupStore } from '@/stores/titleGroup'
 import { enabledContentTypes, singleContentType } from '@/config'
 import { nextTick } from 'vue'
 import {
+  getTitleGroup,
+  linkTitleGroupsInMasterGroup,
   type AffiliatedArtistHierarchy,
-  type ContentType,
+  ContentType,
   type ExternalDBData,
   type Language,
   type TitleGroup,
@@ -83,6 +85,8 @@ import {
 
 const { t } = useI18n()
 const titleGroupStore = useTitleGroupStore()
+// the title group the upload was started from, to link the created one to
+const otherPlatformId = Number(useRoute().query.other_platform_of)
 const props = defineProps<{
   uploadInfo: UploadInformation
 }>()
@@ -94,6 +98,8 @@ const emit = defineEmits<{
 const action = ref<'select' | 'create'>('select')
 const existingTitleGroupModalVisible = ref(false)
 const existingTitleGroupId = ref(0)
+// the link is one of its master group, the title can still be uploaded for another platform
+const existingTitleGroupSharesLink = ref(false)
 
 // this type is used to allow more flexibility in certain fields in the frontend forms
 export type UserCreatedTitleGroupForm = Omit<UserCreatedTitleGroup, 'content_type' | 'original_language'> & {
@@ -145,6 +151,9 @@ const titleGroupSelected = (titleGroup: TitleGroupLite) => {
 const titleGroupCreated = (titleGroup: TitleGroup | TitleGroupLite) => {
   titleGroupStore.id = titleGroup.id
   titleGroupStore.content_type = titleGroup.content_type
+  if (otherPlatformId && titleGroup.content_type === ContentType.Software) {
+    linkTitleGroupsInMasterGroup({ title_group_id: titleGroup.id, other_title_group_id: otherPlatformId })
+  }
   emit('done', titleGroup)
 }
 const createNew = () => {
@@ -161,9 +170,34 @@ const updateTitleGroupForm = (form: Partial<UserCreatedTitleGroupForm>) => {
   }
   createNew()
 }
+// what is common to all the platforms of a software, the links, images and release date of this one are left to fill
+const prefillFromOtherPlatform = (titleGroupId: number) => {
+  getTitleGroup(titleGroupId).then(({ title_group, affiliated_artists }) => {
+    titleGroupStore.content_type = title_group.content_type
+    if (affiliated_artists.length > 0) initialArtistsAffiliation.value = affiliated_artists
+    updateTitleGroupForm({
+      name: title_group.name,
+      name_aliases: title_group.name_aliases,
+      tagline: title_group.tagline,
+      description: title_group.description,
+      original_language: title_group.original_language,
+      country_from: title_group.country_from,
+      trailers: title_group.trailers,
+      category: title_group.category,
+      content_type: title_group.content_type,
+      tags: title_group.tags,
+    })
+  })
+}
+
+onMounted(() => {
+  if (otherPlatformId) prefillFromOtherPlatform(otherPlatformId)
+})
+
 const externalDBDataFound = (data: ExternalDBData) => {
   if (data.existing_title_group_id) {
     existingTitleGroupId.value = data.existing_title_group_id
+    existingTitleGroupSharesLink.value = !!data.title_group
     existingTitleGroupModalVisible.value = true
   }
   if (data.title_group) {

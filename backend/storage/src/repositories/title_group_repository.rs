@@ -68,7 +68,9 @@ impl ConnectionPool {
             )
             RETURNING id
             "#,
-            title_group_form.master_group_id,
+            title_group_form
+                .master_group_id
+                .filter(|_| title_group_form.content_type == ContentType::Software),
             &title_group_form.name,
             &title_group_form.name_aliases,
             user_id,
@@ -358,6 +360,7 @@ impl ConnectionPool {
                             platform AS "platform: Platform"
                         FROM title_groups
                         WHERE master_group_id = $1 AND id != $2
+                        ORDER BY platform, id
                         "#,
                         master_group_id,
                         title_group_id
@@ -660,11 +663,19 @@ impl ConnectionPool {
             })
             .collect();
 
-        let (related_threads, similar_title_groups, own_rating, collages) = tokio::try_join!(
+        let (related_threads, similar_title_groups, own_rating, collages, master_group) = tokio::try_join!(
             self.find_related_forum_threads_for_title_group(title_group_id, user_id),
             self.find_similar_title_groups(title_group_id),
             self.find_user_title_group_rating(user_id, title_group_id),
             self.find_title_group_collages(title_group_id, None),
+            async {
+                match title_group.master_group_id {
+                    Some(master_group_id) => {
+                        self.find_master_group(master_group_id).await.map(Some)
+                    }
+                    None => Ok(None),
+                }
+            },
         )?;
 
         Ok(TitleGroupAndAssociatedData {
@@ -679,6 +690,7 @@ impl ConnectionPool {
             is_subscribed_to_comments: subscriptions.is_subscribed_to_comments,
             bookmark_id: subscriptions.bookmark_id,
             own_rating,
+            master_group,
             in_same_master_group: master_group_entries,
             collages,
             related_threads,
@@ -894,7 +906,12 @@ impl ConnectionPool {
                 created_at, updated_at, created_by_id, description,
                 platform AS "platform: _", original_language AS "original_language: _", original_release_date,
                 original_release_date_only_year_known, tagline, country_from, covers AS "covers!: _",
-                external_links AS "external_links!: _", trailers,
+                external_links AS "external_links!: _",
+                COALESCE(
+                    (SELECT mg.external_links FROM master_groups mg WHERE mg.id = title_groups.master_group_id),
+                    '{}'
+                ) AS "master_group_external_links!: _",
+                trailers,
                 category AS "category: _", content_type AS "content_type: _",
                 screenshots AS "screenshots!: _", series_id,
                 user_rating_average, user_rating_count,
@@ -915,7 +932,7 @@ impl ConnectionPool {
                             'votes', r.votes, 'collected_at', r.collected_at
                         ) ORDER BY r.external_link)
                         FROM public_ratings r
-                        WHERE r.external_link = ANY(title_groups.external_links)
+                        WHERE r.external_link = ANY(title_groups.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = title_groups.master_group_id))
                           AND r.rating IS NOT NULL
                     ),
                     '[]'
@@ -941,32 +958,33 @@ impl ConnectionPool {
 
         let previous_content_type =
             Self::find_title_group_content_type(&mut *transaction, title_group_id).await?;
+        let previous_master_group_ids =
+            Self::lock_master_groups_of(&mut transaction, &[title_group_id]).await?;
 
         sqlx::query!(
             r#"
             UPDATE title_groups
             SET
-                master_group_id = $2,
-                name = $3,
-                name_aliases = $4,
-                description = $5,
-                platform = $6,
-                original_language = $7,
-                original_release_date = $8,
-                original_release_date_only_year_known = $9,
-                tagline = $10,
-                country_from = $11,
-                covers = $12,
-                external_links = $13,
-                trailers = $14,
-                category = $15,
-                content_type = $16,
-                screenshots = $17,
+                master_group_id = CASE WHEN $15::content_type_enum = 'software' THEN master_group_id END,
+                name = $2,
+                name_aliases = $3,
+                description = $4,
+                platform = $5,
+                original_language = $6,
+                original_release_date = $7,
+                original_release_date_only_year_known = $8,
+                tagline = $9,
+                country_from = $10,
+                covers = $11,
+                external_links = $12,
+                trailers = $13,
+                category = $14,
+                content_type = $15,
+                screenshots = $16,
                 updated_at = NOW()
             WHERE id = $1
             "#,
             title_group_id,
-            edited_title_group.master_group_id,
             edited_title_group.name,
             edited_title_group.name_aliases as _,
             edited_title_group.description,
@@ -986,6 +1004,8 @@ impl ConnectionPool {
         .execute(&mut *transaction)
         .await
         .map_err(|e| Error::ErrorWhileUpdatingTitleGroup(e.to_string()))?;
+
+        Self::delete_empty_master_groups(&mut transaction, &previous_master_group_ids).await?;
 
         if previous_content_type != edited_title_group.content_type {
             Self::clear_edition_group_attributes_of_other_content_types(
@@ -1091,12 +1111,59 @@ impl ConnectionPool {
         Ok(title_group_id)
     }
 
+    /// A title group of a master group sharing one of the links.
+    pub async fn find_title_group_sharing_links(
+        &self,
+        external_links: &[String],
+    ) -> Result<Option<i32>> {
+        Ok(sqlx::query_scalar!(
+            r#"
+            SELECT tg.id
+            FROM master_groups mg
+            JOIN title_groups tg ON tg.master_group_id = mg.id
+            WHERE mg.external_links && $1
+            ORDER BY tg.id
+            LIMIT 1
+            "#,
+            external_links
+        )
+        .fetch_optional(&self.pool)
+        .await?)
+    }
+
+    /// Refused when the title groups have different content types, or are in different master groups,
+    /// as the source's one, and its links, would be deleted when it is alone in it
     pub async fn merge_title_groups(
         &self,
         source_title_group_id: i32,
         target_title_group_id: i32,
     ) -> Result<()> {
         let mut transaction = self.pool.begin().await?;
+
+        // locked until the merge is done, so that a concurrent link or edit can't change what is checked
+        let title_groups = sqlx::query!(
+            r#"
+            SELECT master_group_id, content_type AS "content_type: ContentType"
+            FROM title_groups
+            WHERE id = ANY($1)
+            ORDER BY id
+            FOR UPDATE
+            "#,
+            &[source_title_group_id, target_title_group_id]
+        )
+        .fetch_all(&mut *transaction)
+        .await?;
+        let [first, second] = title_groups.as_slice() else {
+            return Err(Error::TitleGroupNotFound);
+        };
+        if first.content_type != second.content_type {
+            return Err(Error::CannotMergeTitleGroupsWithDifferentContentTypes);
+        }
+        if let (Some(first_id), Some(second_id)) = (first.master_group_id, second.master_group_id)
+            && first_id != second_id
+        {
+            return Err(Error::TitleGroupsInDifferentMasterGroups);
+        }
 
         // Rows that conflict with the target stay on the source and are removed by
         // ON DELETE CASCADE when the source title group is deleted at the end.
@@ -1398,12 +1465,19 @@ impl ConnectionPool {
         .execute(&mut *transaction)
         .await?;
 
-        // Append the source's covers, external_links and trailers to the target's,
-        // deduplicated while keeping first-occurrence order so the target's main cover stays first
+        // Locked before the target is given the master group, which takes a shared lock on it: concurrent
+        // merges both holding the shared one would deadlock
+        let source_master_group_ids =
+            Self::lock_master_groups_of(&mut transaction, &[source_title_group_id]).await?;
+
+        // Give the target the source's master group when it has none, and append the source's
+        // covers, external_links and trailers to the target's, deduplicated while keeping
+        // first-occurrence order so the target's main cover stays first
         sqlx::query!(
             r#"
             UPDATE title_groups t
             SET
+                master_group_id = COALESCE(t.master_group_id, s.master_group_id),
                 covers = ARRAY(
                     SELECT value FROM unnest(t.covers || s.covers) WITH ORDINALITY merged(value, position)
                     GROUP BY value ORDER BY MIN(position)
@@ -1434,6 +1508,8 @@ impl ConnectionPool {
         )
         .execute(&mut *transaction)
         .await?;
+
+        Self::delete_empty_master_groups(&mut transaction, &source_master_group_ids).await?;
 
         let affiliated_artist_ids = sqlx::query_scalar!(
             "SELECT artist_id FROM affiliated_artists WHERE title_group_id = $1",
@@ -1540,7 +1616,7 @@ impl ConnectionPool {
                         'votes', r.votes, 'collected_at', r.collected_at
                     ) ORDER BY r.external_link)
                     FROM public_ratings r
-                    WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
+                    WHERE r.external_link = ANY(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) AND r.rating IS NOT NULL
                 ), '[]') AS "public_ratings!: _"
             FROM title_groups tg
             LEFT JOIN series s ON s.id = tg.series_id
@@ -1727,9 +1803,11 @@ impl ConnectionPool {
         .execute(&mut *tx)
         .await?;
 
+        let master_group_ids = Self::lock_master_groups_of(tx, ids).await?;
         sqlx::query!("DELETE FROM title_groups WHERE id = ANY($1)", ids)
             .execute(&mut *tx)
             .await?;
+        Self::delete_empty_master_groups(tx, &master_group_ids).await?;
 
         Ok(())
     }

@@ -14,7 +14,7 @@ use arcadia_storage::{
 
 use crate::{
     Arcadia, middlewares::auth_middleware::Authdata,
-    services::public_rating_service::fetch_title_group_public_ratings,
+    services::public_rating_service::fetch_public_ratings_of_links,
 };
 use arcadia_common::error::{Error, Result};
 
@@ -71,11 +71,6 @@ pub async fn exec(
             .await?;
     }
 
-    fetch_title_group_public_ratings(
-        &arc,
-        updated_title_group.id,
-        &updated_title_group.external_links,
-    )
-    .await;
+    fetch_public_ratings_of_links(&arc, &updated_title_group.all_external_links()).await;
     Ok(HttpResponse::Ok().json(updated_title_group))
 }

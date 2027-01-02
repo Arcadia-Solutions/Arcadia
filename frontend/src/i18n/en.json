@@ -459,8 +459,17 @@
     "invited": "Invited"
   },
   "master_group": {
-    "master_group_id": "Master group id",
-    "in_same_master_group": "In same master group"
+    "other_platforms": "Other platforms",
+    "no_other_platform": "Not linked to any other platform",
+    "upload_other_platform": "Upload for another platform",
+    "link_title_group": "Link another platform",
+    "link_title_group_explanation": "Both titles will share the links and the public ratings of their master group.",
+    "search_title_group": "Search the title for the other platform, or paste its link",
+    "edit": "Edit master group",
+    "existing_title_group_explanation": "This title already exists, with this link shared by all its platforms. If you're uploading it for one of these platforms, use the 'add format' button of its page. For another platform, you can continue here, then link both titles from the 'Other platforms' section of their page.",
+    "links_explanation": "shown on every platform's title",
+    "remove_title_group": "Unlink from the other platforms",
+    "confirm_remove_title_group": "Unlink this title from the other platforms? It will no longer show their shared links, which are deleted if no other platform uses them."
   },
   "title_group": {
     "complete_missing_attributes": "Complete the missing information",

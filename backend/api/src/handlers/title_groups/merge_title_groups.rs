@@ -52,15 +52,6 @@ pub async fn exec(
             .await?;
     }
 
-    let target_title_group = arc
-        .pool
-        .find_title_group(query.target_title_group_id)
-        .await?;
-
-    if source_title_group.content_type != target_title_group.content_type {
-        return Err(Error::CannotMergeTitleGroupsWithDifferentContentTypes);
-    }
-
     arc.pool
         .merge_title_groups(query.source_title_group_id, query.target_title_group_id)
         .await?;

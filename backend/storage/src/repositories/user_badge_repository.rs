@@ -473,7 +473,7 @@ impl ConnectionPool {
               AND (
                 $5::TEXT IS NULL
                 OR EXISTS (
-                    SELECT 1 FROM unnest(tg.external_links) link
+                    SELECT 1 FROM unnest(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) link
                     WHERE rtrim(link, '/') = $5
                 )
               )

@@ -4,6 +4,7 @@ use url::Url;
 
 use super::Validate;
 use crate::models::{
+    master_group::EditedMasterGroup,
     title_group::{
         ContentType, EditedTitleGroup, SimilarTitleGroupsLink, TitleGroupCategory,
         UserCreatedTitleGroup,
@@ -70,10 +71,14 @@ pub fn validate_rating(rating: i16) -> Result<()> {
     }
 }
 
+fn is_http_url(url: &str) -> bool {
+    Url::parse(url).is_ok_and(|url| matches!(url.scheme(), "http" | "https"))
+}
+
 // trailers end up in a <video>/<iframe> src, any other scheme (javascript:, data:...) must never be stored
 fn validate_trailer_urls(trailer_urls: &[String]) -> Result<()> {
     for trailer_url in trailer_urls {
-        if !Url::parse(trailer_url).is_ok_and(|url| matches!(url.scheme(), "http" | "https")) {
+        if !is_http_url(trailer_url) {
             return Err(Error::InvalidTrailerUrl(trailer_url.clone()));
         }
     }
@@ -116,6 +121,19 @@ impl Validate for TitleGroupRatingSearchQuery {
             return Err(Error::TitleGroupRatingRangeInverted);
         }
         Ok(())
+    }
+}
+
+impl Validate for EditedMasterGroup {
+    fn validate(&self) -> Result<()> {
+        if self.name.is_empty() {
+            return Err(Error::RequiredFieldMissing("name"));
+        }
+        // the external links end up in a link, same risk as the trailers
+        match self.external_links.iter().find(|link| !is_http_url(link)) {
+            Some(link) => Err(Error::InvalidExternalLink(link.clone())),
+            None => Ok(()),
+        }
     }
 }
 

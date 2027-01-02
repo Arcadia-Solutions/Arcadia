@@ -8,6 +8,7 @@ use utoipa::ToSchema;
 use super::{
     artist::{AffiliatedArtistHierarchy, AffiliatedArtistLite, UserCreatedAffiliatedArtist},
     edition_group::{EditionGroupHierarchy, EditionGroupHierarchyLite, EditionGroupInfoLite},
+    master_group::MasterGroup,
     series::SeriesLite,
     title_group_comment::TitleGroupCommentHierarchy,
     title_group_public_rating::PublicRating,
@@ -137,7 +138,7 @@ pub enum TitleGroupCategory {
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
 pub struct TitleGroup {
     pub id: i32,
-    pub master_group_id: Option<i32>, // only if master groups are needed for this type of content
+    pub master_group_id: Option<i32>, // only for software
     pub name: String,
     pub name_aliases: Vec<String>,
     #[schema(value_type = String, format = DateTime)]
@@ -155,6 +156,8 @@ pub struct TitleGroup {
     pub country_from: Option<String>,
     pub covers: Vec<String>,
     pub external_links: Vec<String>, // (public DBs, other trackers)
+    /// the links of the master group, shared with its other title groups
+    pub master_group_external_links: Vec<String>,
     pub trailers: Vec<String>,
     pub category: Option<TitleGroupCategory>, // ((movie: feature film, short film), (music: ep, album, compilation))
     pub content_type: ContentType,            // movies, tv shows, books, games, etc
@@ -167,6 +170,19 @@ pub struct TitleGroup {
     /// mean of the ratings of the title group, None when there is none
     pub user_rating_average: Option<f32>,
     pub user_rating_count: i32,
+}
+
+impl TitleGroup {
+    /// The links of the title group and of its master group, without duplicates.
+    pub fn all_external_links(&self) -> Vec<String> {
+        let mut links = self.external_links.clone();
+        for link in &self.master_group_external_links {
+            if !links.contains(link) {
+                links.push(link.clone());
+            }
+        }
+        links
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
@@ -209,9 +225,7 @@ pub struct UserCreatedTitleGroup {
     pub affiliated_artists: Vec<UserCreatedAffiliatedArtist>,
     pub series_id: Option<i64>,
     pub screenshots: Vec<String>,
-    // one of them should be given, if master groups are required for this type of content
-    pub master_group_id: Option<i32>,
-    // pub master_group: Option<UserCreatedMasterGroup>,
+    pub master_group_id: Option<i32>, // only for software
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, ToSchema)]
@@ -282,6 +296,7 @@ pub struct TitleGroupAndAssociatedData {
     pub bookmark_id: Option<i64>,
     /// the requesting user's rating of this title group
     pub own_rating: Option<TitleGroupRating>,
+    pub master_group: Option<MasterGroup>,
     pub in_same_master_group: Vec<MasterGroupEntry>,
     pub collages: Vec<TitleGroupCollage>,
     pub related_threads: Vec<crate::models::forum::RelatedForumThread>,
@@ -291,7 +306,6 @@ pub struct TitleGroupAndAssociatedData {
 #[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
 pub struct EditedTitleGroup {
     pub id: i32,
-    pub master_group_id: Option<i32>,
     pub name: String,
     pub name_aliases: Vec<String>,
     pub description: String,

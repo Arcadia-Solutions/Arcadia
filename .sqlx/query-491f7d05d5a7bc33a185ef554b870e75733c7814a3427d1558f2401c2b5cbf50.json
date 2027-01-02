@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT unnest(external_links) AS \"external_link!\"\n            FROM title_groups\n            UNION\n            SELECT unnest(mg.external_links)\n            FROM master_groups mg\n            JOIN title_groups tg ON tg.master_group_id = mg.id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "external_link!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "491f7d05d5a7bc33a185ef554b870e75733c7814a3427d1558f2401c2b5cbf50"
+}

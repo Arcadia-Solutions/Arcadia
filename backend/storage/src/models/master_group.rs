@@ -5,10 +5,7 @@ use utoipa::ToSchema;
 
 // TODO: This is a temporary doc, move it to a proper documentation when made
 // MasterGroups are optional depending on the type of content
-// They are not used for : Movies, Books, TV Shows
-// They are used for :
-//   - Games (master group = game, title group = platform)
-//   - Music (master group = game, title group = soundtrack)
+// For now, they are only used for software (master group = game, title group = platform)
 //
 // When they are used, SimilarMasterGroups should be favored over SimilarTitleGroups for similarities/recommendations
 //
@@ -22,6 +19,8 @@ pub struct MasterGroup {
     pub id: i32,
     pub name: Option<String>,
     // pub name_aliases: Vec<String>,
+    /// the links shared by all the title groups of the master group
+    pub external_links: Vec<String>,
     #[schema(value_type = String, format = DateTime)]
     pub created_at: DateTime<Local>,
     #[schema(value_type = String, format = DateTime)]
@@ -37,16 +36,9 @@ pub struct MasterGroup {
     // pub tags: Vec<String>,
 }
 
-#[derive(Debug, Serialize, Deserialize, FromRow, ToSchema)]
-pub struct UserCreatedMasterGroup {
-    pub name: Option<String>,
-    // pub name_aliases: Vec<String>,
-    // pub description: String,
-    // pub original_language: String,
-    // pub country_from: String,
-    // pub covers: Option<Vec<String>>,
-    // pub banners: Option<Vec<String>>,
-    // pub fan_arts: Option<Vec<String>>,
-    // pub category: Option<String>,
-    // pub tags: Vec<String>,
+#[derive(Debug, Serialize, Deserialize, ToSchema)]
+pub struct EditedMasterGroup {
+    pub id: i32,
+    pub name: String,
+    pub external_links: Vec<String>,
 }

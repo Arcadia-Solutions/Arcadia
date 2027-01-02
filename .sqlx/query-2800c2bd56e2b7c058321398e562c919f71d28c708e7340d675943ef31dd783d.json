@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT tg.id AS \"id!\", tg.name AS \"name!\", tg.covers AS \"covers!\",\n            tg.category AS \"category: _\", tg.content_type AS \"content_type!: _\",\n            ARRAY(\n                SELECT tag.name\n                FROM title_group_applied_tags applied_tag\n                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id\n                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL\n            )::TEXT[] AS \"tags!\",\n            tg.original_release_date,\n            tg.original_release_date_only_year_known AS \"original_release_date_only_year_known!\",\n            tg.platform AS \"platform: _\",\n            '[]'::jsonb AS \"edition_groups!: _\",\n            '[]'::jsonb AS \"affiliated_artists!: _\",\n            (\n                SELECT jsonb_build_object('id', s.id, 'name', s.name)\n                FROM series s WHERE s.id = tg.series_id\n            ) AS \"series: _\",\n            tg.user_rating_average,\n            tg.user_rating_count AS \"user_rating_count!\",\n            COALESCE((\n                SELECT jsonb_agg(jsonb_build_object(\n                    'external_link', r.external_link, 'rating', r.rating,\n                    'votes', r.votes, 'collected_at', r.collected_at\n                ) ORDER BY r.external_link)\n                FROM public_ratings r\n                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL\n            ), '[]') AS \"public_ratings!: _\"\n            FROM title_groups tg\n            WHERE tg.id = ANY($1)\n            ",
+  "query": "\n            -- walks the uploads from the latest one, each step takes the next upload of a title group\n            -- that wasn't picked yet, so that a batch of uploads in one title group can't hide the others\n            WITH RECURSIVE latest_title_groups(title_group_id, created_at, torrent_id, picked_title_group_ids) AS (\n                (\n                    SELECT edition_groups.title_group_id, torrents.created_at, torrents.id, ARRAY[edition_groups.title_group_id]\n                    FROM torrents\n                    JOIN edition_groups ON edition_groups.id = torrents.edition_group_id\n                    WHERE torrents.deleted_at IS NULL\n                    ORDER BY torrents.created_at DESC, torrents.id DESC\n                    LIMIT 1\n                )\n                UNION ALL\n                SELECT next_upload.title_group_id, next_upload.created_at, next_upload.id,\n                       previous_upload.picked_title_group_ids || next_upload.title_group_id\n                FROM latest_title_groups previous_upload\n                CROSS JOIN LATERAL (\n                    SELECT edition_groups.title_group_id, torrents.created_at, torrents.id\n                    FROM torrents\n                    JOIN edition_groups ON edition_groups.id = torrents.edition_group_id\n                    WHERE torrents.deleted_at IS NULL\n                      AND (torrents.created_at, torrents.id) < (previous_upload.created_at, previous_upload.torrent_id)\n                      AND edition_groups.title_group_id <> ALL(previous_upload.picked_title_group_ids)\n                    ORDER BY torrents.created_at DESC, torrents.id DESC\n                    LIMIT 1\n                ) AS next_upload\n                WHERE CARDINALITY(previous_upload.picked_title_group_ids) < $1::BIGINT\n            )\n            SELECT tg.id, tg.name, tg.covers,\n            tg.category AS \"category: _\", tg.content_type AS \"content_type: _\",\n            ARRAY(\n                SELECT tag.name\n                FROM title_group_applied_tags applied_tag\n                JOIN title_group_tags tag ON tag.id = applied_tag.tag_id\n                WHERE applied_tag.title_group_id = tg.id AND tag.deleted_at IS NULL\n            )::TEXT[] AS \"tags!\",\n            tg.original_release_date,\n            tg.original_release_date_only_year_known,\n            tg.platform AS \"platform: _\",\n            '[]'::jsonb AS \"edition_groups!: _\",\n            '[]'::jsonb AS \"affiliated_artists!: _\",\n            CASE\n                WHEN s.id IS NOT NULL THEN jsonb_build_object('id', s.id, 'name', s.name)\n                ELSE NULL\n            END AS \"series: _\",\n            tg.user_rating_average,\n            tg.user_rating_count,\n            COALESCE((\n                SELECT jsonb_agg(jsonb_build_object(\n                    'external_link', r.external_link, 'rating', r.rating,\n                    'votes', r.votes, 'collected_at', r.collected_at\n                ) ORDER BY r.external_link)\n                FROM public_ratings r\n                WHERE r.external_link = ANY(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) AND r.rating IS NOT NULL\n            ), '[]') AS \"public_ratings!: _\"\n            FROM latest_title_groups\n            JOIN title_groups tg ON tg.id = latest_title_groups.title_group_id\n            LEFT JOIN series s ON s.id = tg.series_id\n            ORDER BY latest_title_groups.created_at DESC, latest_title_groups.torrent_id DESC\n            ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id!",
+        "name": "id",
         "type_info": "Int4",
         "origin": {
           "Table": {
@@ -16,7 +16,7 @@
       },
       {
         "ordinal": 1,
-        "name": "name!",
+        "name": "name",
         "type_info": "Text",
         "origin": {
           "Table": {
@@ -27,7 +27,7 @@
       },
       {
         "ordinal": 2,
-        "name": "covers!",
+        "name": "covers",
         "type_info": "TextArray",
         "origin": {
           "Table": {
@@ -78,7 +78,7 @@
       },
       {
         "ordinal": 4,
-        "name": "content_type!: _",
+        "name": "content_type: _",
         "type_info": {
           "Custom": {
             "name": "content_type_enum",
@@ -123,7 +123,7 @@
       },
       {
         "ordinal": 7,
-        "name": "original_release_date_only_year_known!",
+        "name": "original_release_date_only_year_known",
         "type_info": "Bool",
         "origin": {
           "Table": {
@@ -238,7 +238,7 @@
       },
       {
         "ordinal": 13,
-        "name": "user_rating_count!",
+        "name": "user_rating_count",
         "type_info": "Int4",
         "origin": {
           "Table": {
@@ -256,7 +256,7 @@
     ],
     "parameters": {
       "Left": [
-        "Int4Array"
+        "Int8"
       ]
     },
     "nullable": [
@@ -277,5 +277,5 @@
       null
     ]
   },
-  "hash": "2bf4593d35e07b5494a085d38ac790581180f9260934c4ba7467380aa35946c3"
+  "hash": "2800c2bd56e2b7c058321398e562c919f71d28c708e7340d675943ef31dd783d"
 }

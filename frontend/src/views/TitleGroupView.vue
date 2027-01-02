@@ -122,7 +122,7 @@
           titleGroupAndAssociatedData.title_group.public_ratings.length > 0 ||
           titleGroupAndAssociatedData.title_group.user_rating_count > 0 ||
           userStore.permissions.includes('rate_title_groups') ||
-          (userStore.permissions.includes('use_maintenance_tools') && titleGroupAndAssociatedData.title_group.external_links.some(isRatableLink))
+          (userStore.permissions.includes('use_maintenance_tools') && allExternalLinks(titleGroupAndAssociatedData.title_group).some(isRatableLink))
         "
         :key="titleGroupAndAssociatedData.title_group.id"
         :titleGroupId="titleGroupAndAssociatedData.title_group.id"
@@ -130,7 +130,7 @@
         :userRatingAverage="titleGroupAndAssociatedData.title_group.user_rating_average ?? null"
         :userRatingCount="titleGroupAndAssociatedData.title_group.user_rating_count"
         :ownRating="titleGroupAndAssociatedData.own_rating ?? null"
-        :externalLinks="titleGroupAndAssociatedData.title_group.external_links"
+        :externalLinks="allExternalLinks(titleGroupAndAssociatedData.title_group)"
         @ownRatingSaved="ownRatingSaved"
         @ratingDeleted="ratingDeleted"
         @publicRatingsRefetched="titleGroupAndAssociatedData.title_group.public_ratings = $event"
@@ -174,6 +174,7 @@
     <div class="sidebar">
       <TitleGroupSidebar
         :title_group="titleGroupAndAssociatedData.title_group"
+        :masterGroup="titleGroupAndAssociatedData.master_group"
         :inSameMasterGroup="titleGroupAndAssociatedData.in_same_master_group"
         :affiliatedArtists="titleGroupAndAssociatedData.affiliated_artists"
         :affiliatedEntities="titleGroupAndAssociatedData.affiliated_entities"
@@ -184,6 +185,8 @@
         @tag-applied="titleGroupAndAssociatedData.title_group.tags.push($event)"
         @tag-removed="titleGroupAndAssociatedData.title_group.tags = titleGroupAndAssociatedData.title_group.tags.filter((tag_name) => $event != tag_name)"
         @series-removed="titleGroupAndAssociatedData.series = { id: 0, name: '' }"
+        @masterGroupChanged="fetchTitleGroup"
+        @uploadOtherPlatformClicked="uploadOtherPlatform"
       />
     </div>
     <Dialog modal :header="t('title_group.edit_affiliated_artists')" v-model:visible="editAffiliatedArtistsDialogVisible">
@@ -262,7 +265,7 @@ import LoadingImage from '@/components/LoadingImage.vue'
 import SkeletonList from '@/components/SkeletonList.vue'
 import SidebarPageSkeleton from '@/components/SidebarPageSkeleton.vue'
 import { config, isRatableLink } from '@/config'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/user'
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import TitleGroupComments from '@/components/title_group/TitleGroupComments.vue'
@@ -281,7 +284,7 @@ import FloatLabel from 'primevue/floatlabel'
 import Select from 'primevue/select'
 const CustomGalleria = defineAsyncComponent(() => import('@/components/CustomGalleria.vue'))
 import { useRoute, useRouter } from 'vue-router'
-import { isTorrentMissingAttributes } from '@/services/helpers'
+import { allExternalLinks, isTorrentMissingAttributes } from '@/services/helpers'
 import EditionGroupSlug from '@/components/edition_group/EditionGroupSlug.vue'
 import { useI18n } from 'vue-i18n'
 import { useConfirmAction } from '@/composables/useConfirmAction'
@@ -291,7 +294,6 @@ import { Dialog } from 'primevue'
 const EmbeddedLinks = defineAsyncComponent(() => import('@/components/title_group/EmbeddedLinks.vue'))
 const CreateOrEditTitleGroup = defineAsyncComponent(() => import('@/components/title_group/CreateOrEditTitleGroup.vue'))
 import { useEditionGroupStore } from '@/stores/editionGroup'
-import { onBeforeRouteLeave } from 'vue-router'
 const AddCollagesToEntryDialog = defineAsyncComponent(() => import('@/components/collage/AddCollagesToEntryDialog.vue'))
 const CollagesTable = defineAsyncComponent(() => import('@/components/collage/CollagesTable.vue'))
 const LinkSimilarTitleGroupDialog = defineAsyncComponent(() => import('@/components/title_group/LinkSimilarTitleGroupDialog.vue'))
@@ -377,8 +379,13 @@ const refreshAndCompleteMissingAttributes = () => {
   fetchTitleGroup()
 }
 
+// only the response of the latest fetch is used, none is after leaving the page
+let latestFetchId = 0
+
 const fetchTitleGroup = () => {
+  const fetchId = ++latestFetchId
   getTitleGroup(parseInt(route.params.id.toString())).then((data) => {
+    if (fetchId !== latestFetchId) return
     titleGroupAndAssociatedData.value = data
     missingAttributesDialogVisible.value = titleGroupIdToCheckForMissingAttributes.value === data.title_group.id && torrentMissingAttributes.value !== undefined
 
@@ -410,13 +417,16 @@ const fetchTitleGroup = () => {
   })
 }
 
-onBeforeRouteLeave((to, from, next) => {
-  if (to.name !== 'UploadTorrent' && to.name !== 'NewTorrentRequest') {
+// not done in a route leave guard, as the navigation can still be cancelled after it, i.e. to keep an unsaved comment
+onBeforeUnmount(() => {
+  latestFetchId++
+  // the route is already the one of the next page. The upload page skips the creation of the title group when the store
+  // holds one, which is not wanted for another platform
+  const nextPageUsesTitleGroup = (route.name === 'UploadTorrent' && !route.query.other_platform_of) || route.name === 'NewTorrentRequest'
+  if (!nextPageUsesTitleGroup) {
     titleGroupStore.$reset()
     useEditionGroupStore().$reset()
   }
-  // we must call `next()` to continue navigation
-  next()
 })
 
 const populateTitleGroupStore = () => {
@@ -432,6 +442,10 @@ const populateTitleGroupStore = () => {
 
 const uploadTorrent = () => {
   router.push({ path: '/upload' })
+}
+
+const uploadOtherPlatform = () => {
+  router.push({ path: '/upload', query: { other_platform_of: route.params.id } })
 }
 
 const requestTorrent = () => {

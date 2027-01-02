@@ -170,19 +170,15 @@ pub async fn save_scraped_public_rating(
     }
 }
 
-/// Creates the ratings of the title group's links, then fetches the new ones in the background.
-/// The title group is saved already, so a failure is only logged: its ratings are created again at
-/// its next edit or by the maintenance tool.
-pub async fn fetch_title_group_public_ratings(
-    arc: &Data<Arcadia>,
-    title_group_id: i32,
-    external_links: &[String],
-) {
+/// Creates the ratings of the links of a title group or a master group, then fetches the new ones in
+/// the background. The group is saved already, so a failure is only logged: its ratings are created
+/// again at its next edit or by the maintenance tool.
+pub async fn fetch_public_ratings_of_links(arc: &Data<Arcadia>, external_links: &[String]) {
     match create_public_ratings_to_fetch(arc, external_links).await {
         Ok(_) => spawn_public_ratings_fetch(arc.clone(), Some(external_links.to_vec())),
-        Err(error) => log::error!(
-            "could not create the public ratings of title group {title_group_id}: {error}"
-        ),
+        Err(error) => {
+            log::error!("could not create the public ratings of {external_links:?}: {error}");
+        }
     }
 }
 

@@ -17,7 +17,7 @@
     <LoadingImage v-else :fallback="defaultCover" class="cover full-width" />
     <ContentContainer :container-title="t('general.link', 2)">
       <div class="external-links links">
-        <ExternalLink v-for="link in title_group.external_links" :key="link" :link="link" />
+        <ExternalLink v-for="link in allExternalLinks(title_group)" :key="link" :link="link" />
       </div>
     </ContentContainer>
     <ContentContainer :container-title="t('artist.artist', 2)">
@@ -37,14 +37,14 @@
         <AffiliatedEntity class="affiliated-entity" v-for="entity in affiliatedEntities" :key="entity.entity_id" :affiliatedEntity="entity" />
       </div>
     </ContentContainer>
-    <ContentContainer
-      :container-title="`${t('master_group.in_same_master_group')} (${title_group.master_group_id})`"
-      v-if="inSameMasterGroup && inSameMasterGroup?.length != 0"
-    >
-      <div class="flex justify-content-center links">
-        <MasterGroupLink v-for="tg in inSameMasterGroup" :key="tg.id" :title_group="tg" />
-      </div>
-    </ContentContainer>
+    <TitleGroupMasterGroup
+      v-if="inSameMasterGroup && title_group.content_type === ContentType.Software"
+      :titleGroup="title_group"
+      :masterGroup
+      :inSameMasterGroup
+      @changed="emit('masterGroupChanged')"
+      @uploadOtherPlatformClicked="emit('uploadOtherPlatformClicked')"
+    />
     <ContentContainer :container-title="t('series.series')" v-if="series">
       <div class="series">
         <RouterLink :to="`/series/${series.id}`">
@@ -84,16 +84,17 @@ import defaultCover from '@/assets/default_cover'
 import { Galleria } from 'primevue'
 import AffiliatedArtist from '@/components/artist/AffiliatedArtist.vue'
 import ExternalLink from '@/components/ExternalLink.vue'
-import MasterGroupLink from '@/components/MasterGroupLink.vue'
 import ContentContainer from '../ContentContainer.vue'
 import RelatedForumThreads from '@/components/forum/RelatedForumThreads.vue'
 import { useI18n } from 'vue-i18n'
 import { useConfirmAction } from '@/composables/useConfirmAction'
 import AffiliatedEntity from '../artist/AffiliatedEntity.vue'
 import LoadingImage from '../LoadingImage.vue'
+import TitleGroupMasterGroup from './TitleGroupMasterGroup.vue'
 import TitleGroupTagSearchBar from './TitleGroupTagSearchBar.vue'
 import {
   applyTagToTitleGroup,
+  ContentType,
   removeTitleGroupFromSeries,
   removeTagFromTitleGroup,
   SiteHighlightItemType,
@@ -103,9 +104,11 @@ import {
   type SeriesLite,
   type TitleGroup,
   type TitleGroupTagLite,
+  type MasterGroup,
   type MasterGroupEntry,
 } from '@/services/api-schema'
 import { useUserStore } from '@/stores/user'
+import { allExternalLinks } from '@/services/helpers'
 
 const { t } = useI18n()
 const confirmAction = useConfirmAction()
@@ -116,10 +119,13 @@ const emit = defineEmits<{
   tagApplied: [string]
   tagRemoved: [string]
   seriesRemoved: []
+  masterGroupChanged: []
+  uploadOtherPlatformClicked: []
 }>()
 
 const props = defineProps<{
   title_group: TitleGroup
+  masterGroup?: MasterGroup | null
   inSameMasterGroup?: MasterGroupEntry[]
   series?: SeriesLite | null
   affiliatedArtists: AffiliatedArtistHierarchy[]

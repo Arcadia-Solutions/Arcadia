@@ -216,6 +216,18 @@ async fn test_a_scraped_rating_is_kept_until_a_title_group_lists_its_link(pool: 
     assert_eq!(pool.delete_unlisted_public_ratings(-60.0).await.unwrap(), 1);
 }
 
+#[sqlx::test]
+async fn test_a_link_listed_twice_gets_one_rating(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+    let links = vec![String::from("https://example.com/some-game"); 2];
+    let providers = vec![String::from("some_plugin"); 2];
+    let created_ratings_amount = pool
+        .create_public_ratings_to_fetch(&links, &providers)
+        .await
+        .unwrap();
+    assert_eq!(created_ratings_amount, 1);
+}
+
 #[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
 async fn test_the_ratings_of_a_replaced_provider_are_reassigned(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
@@ -314,4 +326,56 @@ async fn test_the_failure_of_the_plugin_is_counted_and_returned_by_a_manual_refe
     assert_eq!(failures.len(), 1);
     assert_eq!(&failures[0].external_link, link);
     assert_eq!(failures[0].error, "musicbrainz.org is down");
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
+async fn test_the_rating_of_a_master_group_link_is_shared_by_its_title_groups(pool: PgPool) {
+    const LINK: &str = "https://example.com/games/some-game";
+    let pg_pool = pool.clone();
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let (plugin_url, _requests) = spawn_http_server(
+        "200 OK",
+        json!({ "status": "rated", "rating": 8.5, "votes": 120 }).to_string(),
+    );
+    let arc = arcadia_with_rating_plugin(Arc::clone(&pool), &["example.com"], &plugin_url).await;
+    let master_group_id: i32 = sqlx::query_scalar(
+        "INSERT INTO master_groups (name, external_links, created_by_id) VALUES ('Some Game', ARRAY[$1], 100) RETURNING id",
+    )
+    .bind(LINK)
+    .fetch_one(&pg_pool)
+    .await
+    .unwrap();
+
+    // no title group uses the link yet
+    create_public_ratings_to_fetch(&arc, &[LINK.to_string()])
+        .await
+        .unwrap();
+    let summary = fetch_all_due_public_ratings(&arc, None).await.unwrap();
+    assert_eq!(summary.asked, 0);
+
+    sqlx::query("UPDATE title_groups SET master_group_id = $1 WHERE id = $2")
+        .bind(master_group_id)
+        .bind(TITLE_GROUP_ID)
+        .execute(&pg_pool)
+        .await
+        .unwrap();
+    assert!(
+        pool.find_all_title_groups_external_links()
+            .await
+            .unwrap()
+            .contains(&LINK.to_string())
+    );
+    let summary = fetch_all_due_public_ratings(&arc, None).await.unwrap();
+    assert_eq!((summary.asked, summary.added), (1, 1));
+
+    assert_eq!(pool.delete_unlisted_public_ratings(0.0).await.unwrap(), 0);
+    let title_group = pool.find_title_group(TITLE_GROUP_ID).await.unwrap();
+    assert_eq!(title_group.public_ratings[0]["external_link"], LINK);
+    assert_eq!(title_group.public_ratings[0]["rating"], 8.5);
+
+    sqlx::query("UPDATE title_groups SET master_group_id = NULL")
+        .execute(&pg_pool)
+        .await
+        .unwrap();
+    assert_eq!(pool.delete_unlisted_public_ratings(0.0).await.unwrap(), 1);
 }

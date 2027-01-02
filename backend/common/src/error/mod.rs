@@ -119,6 +119,17 @@ pub enum Error {
     #[error("could not create master group")]
     CouldNotCreateMasterGroup(#[source] sqlx::Error),
 
+    #[error("master group not found")]
+    MasterGroupNotFound,
+
+    #[error("only software can be in a master group")]
+    MasterGroupOnlyForSoftware,
+
+    #[error(
+        "the title groups are already in different master groups, remove one from its master group first"
+    )]
+    TitleGroupsInDifferentMasterGroups,
+
     #[error("could not create notification")]
     CouldNotCreateNotification(#[source] sqlx::Error),
 
@@ -827,6 +838,9 @@ pub enum Error {
     #[error("invalid trailer url: {0}, only http(s) links are allowed")]
     InvalidTrailerUrl(String),
 
+    #[error("invalid external link: '{0}'")]
+    InvalidExternalLink(String),
+
     #[error("image host upload failed: {0}")]
     ImageHostUploadFailed(String),
 
@@ -1067,6 +1081,8 @@ impl actix_web::ResponseError for Error {
             | Error::ImageHostNotApproved { .. }
             | Error::ImageHostNotConfigured
             | Error::InvalidTrailerUrl(_)
+            | Error::InvalidExternalLink(_)
+            | Error::MasterGroupOnlyForSoftware
             | Error::RequiredFieldMissing(_)
             | Error::TitleGroupDescriptionTooShort(_)
             | Error::NonPublicImageUrl(_)
@@ -1156,6 +1172,7 @@ impl actix_web::ResponseError for Error {
             | Error::CouldNotFindArtist(_)
             | Error::TitleGroupTagNotFound
             | Error::TitleGroupNotFound
+            | Error::MasterGroupNotFound
             | Error::CouldNotFindTitleGroupBookmark(_)
             | Error::UserApplicationNotFound
             | Error::CouldNotFindTitleGroupComment(_)
@@ -1200,6 +1217,7 @@ impl actix_web::ResponseError for Error {
             | Error::UserClassAlreadyExists
             | Error::TorrentAlreadyExists
             | Error::TitleGroupTagConflict(_)
+            | Error::TitleGroupsInDifferentMasterGroups
             | Error::UserAlreadyHasBadge
             | Error::DuplicateArtistAffiliation
             | Error::ForumThreadAlreadyHasPoll

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT tg.id\n            FROM master_groups mg\n            JOIN title_groups tg ON tg.master_group_id = mg.id\n            WHERE mg.external_links && $1\n            ORDER BY tg.id\n            LIMIT 1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "title_groups",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d64d2e903d661dbb762865f5d554630324e020792486856c06cb9e027c37b226"
+}

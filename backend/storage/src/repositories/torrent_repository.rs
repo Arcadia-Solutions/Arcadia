@@ -875,7 +875,7 @@ impl ConnectionPool {
                 LEFT JOIN LATERAL (
                     SELECT CASE WHEN $1 = 'title_group_public_rating' THEN MAX(r.rating) ELSE MAX(r.votes)::DOUBLE PRECISION END AS value
                     FROM public_ratings r, substring(r.external_link FROM '^[a-zA-Z]+://([^/:?#]+)') host
-                    WHERE r.external_link = ANY(tg.external_links) AND (host = $25 OR host LIKE '%.' || $25)
+                    WHERE r.external_link = ANY(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) AND (host = $25 OR host LIKE '%.' || $25)
                 ) public_rating ON $1 IN ('title_group_public_rating', 'title_group_public_rating_votes')
                 WHERE ($4::BOOLEAN IS NULL OR t.staff_checked = $4)
                 AND ($5::BOOLEAN IS NULL OR EXISTS (SELECT 1 FROM torrent_reports tr WHERE tr.reported_torrent_id = t.id) = $5)
@@ -891,7 +891,7 @@ impl ConnectionPool {
                     s.name ILIKE '%' || $10 || '%' ESCAPE '\' OR
                     EXISTS (SELECT 1 FROM unnest(tg.name_aliases) alias WHERE alias ILIKE '%' || $10 || '%')
                 )
-                AND ($11::TEXT IS NULL OR EXISTS (SELECT 1 FROM unnest(tg.external_links) link WHERE rtrim(link, '/') = $11))
+                AND ($11::TEXT IS NULL OR EXISTS (SELECT 1 FROM unnest(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) link WHERE rtrim(link, '/') = $11))
                 AND ($12::BOOLEAN IS TRUE OR t.id IS NOT NULL)
                 AND ($13::BIGINT IS NULL OR tg.series_id = $13)
                 AND ($14::INT IS NULL OR EXISTS (SELECT 1 FROM collage_entry ce WHERE ce.title_group_id = tg.id AND ce.collage_id = $14))
@@ -1025,7 +1025,7 @@ impl ConnectionPool {
                     'votes', r.votes, 'collected_at', r.collected_at
                 ) ORDER BY r.external_link)
                 FROM public_ratings r
-                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
+                WHERE r.external_link = ANY(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) AND r.rating IS NOT NULL
             ), '[]') AS "public_ratings!: _"
             FROM title_groups tg
             WHERE tg.id = ANY($1)
@@ -1093,7 +1093,7 @@ impl ConnectionPool {
                     'votes', r.votes, 'collected_at', r.collected_at
                 ) ORDER BY r.external_link)
                 FROM public_ratings r
-                WHERE r.external_link = ANY(tg.external_links) AND r.rating IS NOT NULL
+                WHERE r.external_link = ANY(tg.external_links || (SELECT mg.external_links FROM master_groups mg WHERE mg.id = tg.master_group_id)) AND r.rating IS NOT NULL
             ), '[]') AS "public_ratings!: _"
             FROM latest_title_groups
             JOIN title_groups tg ON tg.id = latest_title_groups.title_group_id

@@ -55,3 +55,5 @@ a4d906b1b4bc54e41c5b6a6de1a3ef44876586f9
 3f9fb10eaea1acbda6a505051153d9ce7e4091c4
 # 2026-12-21: refactor: remove redis from the backend, the deployment, the backups and the documentation
 4165bf19692106e80f6c684e7923592e9b4c4ac2
+# 2027-01-02: refactor: migrate the handlers answering JSON to api_path and Reply
+b1f995bb72d54eb41bc537dba70eb9342fdbe2f7

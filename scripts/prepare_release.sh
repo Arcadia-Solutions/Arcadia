@@ -24,6 +24,8 @@ sed -i "/^\[workspace\.package\]/,/^version = / s/^version = .*/version = \"$VER
 # only updates the versions of the workspace members in Cargo.lock
 cargo update --workspace --offline
 (cd frontend && npm version "$VERSION" --no-git-tag-version --allow-same-version)
+# the headers of the generated api client hold the version, CI checks that they are up to date
+sed -i "s/^\( \* The version of the OpenAPI document: \).*/\1$VERSION/" frontend/src/services/api-schema/*.ts
 git cliff --unreleased --tag "v$VERSION" --prepend CHANGELOG.md
 
 echo "Prepared $VERSION, now edit its section of CHANGELOG.md"

@@ -1,9 +1,10 @@
-use actix_multipart::form::MultipartForm;
 use actix_web::{HttpRequest, web::Data};
 use arcadia_shared::tracker::models::torrent::APIInsertTorrent;
 use reqwest::Method;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{
+    Arcadia, extractors::MultipartForm, middlewares::auth_middleware::Authdata, reply::Reply,
+};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::{

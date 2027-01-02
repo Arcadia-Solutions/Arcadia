@@ -5,6 +5,7 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
 /// A custom emoji image can be an SVG, which is served from our own origin and can carry
 /// script. `sandbox` disables script execution and every other active capability, and
@@ -15,7 +16,7 @@ use arcadia_common::error::Result;
 const EMOJI_IMAGE_CONTENT_SECURITY_POLICY: &str =
     "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get emoji image",
     tag = "Emojis",

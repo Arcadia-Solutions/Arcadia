@@ -1,5 +1,5 @@
-use crate::{Arcadia, reply::Reply};
-use actix_web::web::{Data, Query};
+use crate::{Arcadia, extractors::Query, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::models::common::PaginatedResults;

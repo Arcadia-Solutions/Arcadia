@@ -1,8 +1,8 @@
 use crate::{
-    Arcadia, handlers::gifts::send_gift_notifications, middlewares::auth_middleware::Authdata,
-    reply::Reply,
+    Arcadia, extractors::Json, handlers::gifts::send_gift_notifications,
+    middlewares::auth_middleware::Authdata, reply::Reply,
 };
-use actix_web::web::{Data, Json};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::{

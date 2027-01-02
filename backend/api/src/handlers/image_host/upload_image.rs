@@ -1,4 +1,4 @@
-use actix_multipart::form::{MultipartForm, bytes::Bytes};
+use actix_multipart::form::bytes::Bytes;
 use actix_web::web::Data;
 use arcadia_common::error::{Error, Result};
 use arcadia_macros::api_path;
@@ -7,12 +7,13 @@ use utoipa::ToSchema;
 
 use crate::{
     Arcadia,
+    extractors::MultipartForm,
     middlewares::auth_middleware::Authdata,
     reply::Reply,
     services::image_host_service::{self, Uploader},
 };
 
-#[derive(Debug, MultipartForm, ToSchema)]
+#[derive(Debug, actix_multipart::form::MultipartForm, ToSchema)]
 pub struct UploadImageForm {
     #[schema(value_type = String, format = Binary, content_media_type = "application/octet-stream")]
     pub image: Bytes,

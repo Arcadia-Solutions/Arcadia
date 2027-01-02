@@ -1,13 +1,12 @@
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
 use crate::{
-    Arcadia, handlers::torrents::download_torrents_archive::stream_torrents_archive,
+    Arcadia, extractors::Query,
+    handlers::torrents::download_torrents_archive::stream_torrents_archive,
     middlewares::auth_middleware::Authdata,
 };
 use arcadia_common::error::Result;
@@ -26,7 +25,7 @@ pub struct DownloadUserTorrentsQuery {
     pub kind: UserTorrentsArchiveKind,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Download user torrents",
     tag = "User",

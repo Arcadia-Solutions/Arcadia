@@ -1,16 +1,14 @@
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use reqwest::Method;
 
 use chrono::Local;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::{torrent::TorrentToDelete, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Delete torrent",
     tag = "Torrent",

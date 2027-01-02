@@ -1,8 +1,9 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Logout",
     tag = "Auth",

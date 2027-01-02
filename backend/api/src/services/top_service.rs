@@ -1,8 +1,6 @@
 use crate::services::cache_service::CachedSection;
-use actix_web::HttpRequest;
-use arcadia_common::error::{Error, Result};
+use arcadia_common::error::Result;
 use arcadia_storage::models::top::{MostSnatched, TopPeriod, TopQuery};
-use serde::de::DeserializeOwned;
 use std::{sync::Arc, time::Duration};
 
 /// The top title groups or artists of each period, without tags filter. Only their ids and snatches
@@ -50,10 +48,4 @@ impl<Id> TopCache<Id> {
             .find_or_rebuild(Duration::from_secs(cache_seconds), most_snatched_query)
             .await
     }
-}
-
-/// The extractor of actix can't read the list of tags
-pub fn parse_top_query<Query: DeserializeOwned>(request: &HttpRequest) -> Result<Query> {
-    serde_qs::from_str(request.query_string())
-        .map_err(|error| Error::InvalidTopQuery(error.to_string()))
 }

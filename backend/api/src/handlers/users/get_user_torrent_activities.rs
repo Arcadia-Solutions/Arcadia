@@ -1,8 +1,9 @@
 use crate::{
-    Arcadia, handlers::users::get_user_torrent_activities_overview::SeedersPerTorrent,
+    Arcadia, extractors::Query,
+    handlers::users::get_user_torrent_activities_overview::SeedersPerTorrent,
     middlewares::auth_middleware::Authdata, reply::Reply,
 };
-use actix_web::web::{Data, Query};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_periodic_tasks::config::formula_to_sql;

@@ -1,7 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
     HttpRequest,
-    web::{Data, Json, Path},
+    web::{Data, Path},
 };
 use arcadia_common::error::{Error, Result};
 use arcadia_macros::api_path;

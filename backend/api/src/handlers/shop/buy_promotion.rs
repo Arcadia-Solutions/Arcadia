@@ -1,11 +1,12 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::arcadia_settings::AvailableShopItem, services::promotion_service::meets_requirements,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Buy promotion",
     tag = "Shop",

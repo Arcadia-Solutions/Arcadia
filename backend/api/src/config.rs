@@ -43,6 +43,9 @@ pub struct Config {
     /// Optional: per subject rate limiting. Absent = rate limiting is disabled.
     #[serde(default)]
     pub rate_limits: Option<RateLimitsConfig>,
+    /// The configuration of each plugin compiled in the binary, by plugin name.
+    #[serde(default)]
+    pub plugins: BTreeMap<String, yaml_serde::Value>,
 }
 
 impl Config {

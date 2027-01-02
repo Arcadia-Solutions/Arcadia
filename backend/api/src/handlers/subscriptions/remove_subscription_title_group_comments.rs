@@ -1,17 +1,15 @@
 use crate::{
-    Arcadia,
+    Arcadia, extractors::Query,
     handlers::subscriptions::create_subscription_title_group_comments::AddSubscriptionTitleGroupCommentsQuery,
     middlewares::auth_middleware::Authdata,
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
 pub type RemoveSubscriptionTitleGroupCommentsQuery = AddSubscriptionTitleGroupCommentsQuery;
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Remove title group comments subscription",
     tag = "Subscription",

@@ -1,8 +1,8 @@
-use actix_web::web::{Data, Query};
+use actix_web::web::Data;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 
@@ -13,7 +13,7 @@ pub struct GetTorrentTitleGroupQuery {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct TorrentTitleGroupId {
-    title_group_id: i32,
+    pub title_group_id: i32,
 }
 
 #[api_path(

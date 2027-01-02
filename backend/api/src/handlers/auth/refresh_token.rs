@@ -1,4 +1,4 @@
-use crate::{Arcadia, reply::Reply};
+use crate::{Arcadia, extractors::Json, reply::Reply};
 use actix_web::web;
 use arcadia_common::error::{Error, Result};
 use arcadia_macros::api_path;
@@ -14,7 +14,7 @@ use jsonwebtoken::{DecodingKey, Validation, decode};
 )]
 pub async fn exec(
     arc: web::Data<Arcadia>,
-    form: web::Json<RefreshToken>,
+    form: Json<RefreshToken>,
 ) -> Result<Reply<LoginResponse>> {
     let old_refresh_token = decode::<Claims>(
         &form.refresh_token,

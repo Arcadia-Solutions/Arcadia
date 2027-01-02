@@ -4,9 +4,10 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::notification::NotificationKind;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Mark all notifications as read",
     tag = "Notification",

@@ -1,9 +1,8 @@
 use crate::Arcadia;
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use crate::extractors::Json;
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use serde::{Deserialize, Serialize};
 use subtle::ConstantTimeEq;
 use utoipa::ToSchema;
@@ -20,7 +19,7 @@ pub struct IrcAuthResponse {
     pub success: bool,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "IRC auth callback",
     tag = "Auth",

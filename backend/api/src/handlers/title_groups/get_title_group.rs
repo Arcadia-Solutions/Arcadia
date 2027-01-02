@@ -1,4 +1,4 @@
-use actix_web::web::{Data, Query};
+use actix_web::web::Data;
 use arcadia_storage::{
     models::title_group::TitleGroupAndAssociatedData,
     repositories::notification_repository::MentionParent,
@@ -6,7 +6,7 @@ use arcadia_storage::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 

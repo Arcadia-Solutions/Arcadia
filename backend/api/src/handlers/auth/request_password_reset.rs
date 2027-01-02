@@ -1,15 +1,13 @@
-use crate::{Arcadia, services::email_service::EmailService};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, extractors::Json, services::email_service::EmailService};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user::UserRequestedPasswordReset,
     repositories::auth_repository::PasswordResetTokenRecipient, validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Request password reset",
     tag = "Auth",

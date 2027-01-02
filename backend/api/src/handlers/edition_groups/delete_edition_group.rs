@@ -1,12 +1,10 @@
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use chrono::Utc;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::user::UserPermission;
 
@@ -15,7 +13,7 @@ pub struct DeleteEditionGroupQuery {
     pub edition_group_id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Delete edition group",
     tag = "Edition Group",

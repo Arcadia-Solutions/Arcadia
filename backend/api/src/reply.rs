@@ -5,14 +5,15 @@ use actix_web::{
     http::{StatusCode, header::ContentType},
 };
 use serde::Serialize;
+use std::any::Any;
 
 /// Inserted in the request extensions by the side effects middleware, which then has to serialize
 /// the data of the `Reply` answered by the handler.
 pub(crate) struct DeferReplySerialization;
 
 /// A JSON answer. Under the side effects middleware, its data is kept unserialized in the response
-/// extensions until the middleware serializes it, inside the envelope. On the routes without
-/// envelope, it is serialized as is.
+/// extensions until the middleware runs the response hooks on it and serializes it, inside the
+/// envelope. On the routes without envelope, it is serialized as is and no response hook runs.
 ///
 /// `STATUS` has to be a successful one: errors are answered with an `Err`.
 pub struct Reply<T, const STATUS: u16 = 200>(pub T);
@@ -41,7 +42,7 @@ impl<T: Serialize + 'static, const STATUS: u16> Responder for Reply<T, STATUS> {
 }
 
 /// The data of a `Reply`, with its type erased so that the middleware can reach it.
-pub(crate) trait ReplyData {
+pub(crate) trait ReplyData: Any {
     fn serialize_in_envelope(&self, side_effects: &[SideEffect]) -> serde_json::Result<Vec<u8>>;
 }
 

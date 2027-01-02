@@ -1,12 +1,13 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use actix_web::{
     HttpRequest, HttpResponse,
-    web::{Data, Json, Path},
+    web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{user::UserPermission, user_staff_note::EditedUserStaffNote};
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit user staff note",
     tag = "User",

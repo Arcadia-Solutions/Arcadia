@@ -1,13 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::forum::ForumItemId;
 use arcadia_storage::models::{forum::DeleteForumCategoryQuery, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Delete forum category",
     tag = "Forum",

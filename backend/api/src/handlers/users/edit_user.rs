@@ -1,14 +1,13 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata, services::auth_service::verify_password,
+    Arcadia, extractors::Json, middlewares::auth_middleware::Authdata,
+    services::auth_service::verify_password,
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{models::user::EditedUser, validation::Validate};
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit user",
     tag = "User",

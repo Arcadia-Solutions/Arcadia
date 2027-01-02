@@ -1,6 +1,6 @@
 use actix_web::{HttpRequest, web::Data};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::QsQuery, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::{Error, Result};
 use arcadia_macros::api_path;
 use arcadia_storage::models::{
@@ -18,15 +18,11 @@ use arcadia_storage::models::{
     path = "/api/search/torrents/lite"
 )]
 pub async fn exec(
+    mut form: QsQuery<TorrentSearch>,
     req: HttpRequest,
     arc: Data<Arcadia>,
     user: Authdata,
 ) -> Result<Reply<PaginatedResults<TitleGroupHierarchyLite>>> {
-    let qs_config = serde_qs::Config::new().max_depth(5);
-    let mut form: TorrentSearch = qs_config
-        .deserialize_str(req.query_string())
-        .map_err(|e| Error::InvalidTorrentSearchQuery(e.to_string()))?;
-
     if let Some(username) = &form.torrent_created_by_username {
         form.torrent_created_by_id = Some(arc.pool.username_to_id(username).await?);
     }

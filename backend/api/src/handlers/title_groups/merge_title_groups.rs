@@ -1,6 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{models::user::UserPermission, validation::Validate};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -20,7 +21,7 @@ impl Validate for MergeTitleGroupsQuery {
     }
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Merge title groups",
     tag = "Title Group",

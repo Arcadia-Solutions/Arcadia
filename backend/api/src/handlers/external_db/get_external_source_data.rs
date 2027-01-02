@@ -1,5 +1,6 @@
 use crate::{
     Arcadia,
+    extractors::Query,
     handlers::{
         external_db::{
             get_comic_vine_data, get_isbn_data, get_musicbrainz_data, get_plugin_data,
@@ -11,9 +12,10 @@ use crate::{
 };
 use actix_web::{
     HttpResponse,
-    web::{Data, Path, Query},
+    web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group::ContentType;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -35,7 +37,7 @@ pub struct GetExternalSourceDataPath {
 
 /// Gets the data of a resource from an external source, be it one bundled with arcadia or one
 /// provided by a plugin declared by the instance administrator.
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get external source data",
     tag = "External Source",

@@ -1,12 +1,11 @@
 use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::extractors::Json;
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserConfirmedEmail;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Confirm email",
     tag = "Auth",

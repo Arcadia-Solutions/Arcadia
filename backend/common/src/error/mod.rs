@@ -19,7 +19,11 @@ pub enum Error {
     BonusPointsSnatchCostOutOfRange(String),
 
     #[error("{0}")]
-    InvalidTorrentSearchQuery(String),
+    InvalidQuery(String),
+
+    /// The reason a plugin refused a request for, shown to the user.
+    #[error("{0}")]
+    RefusedByPlugin(String),
 
     #[error("{0}")]
     InvalidTopQuery(String),
@@ -1096,7 +1100,8 @@ impl actix_web::ResponseError for Error {
             | Error::DonationAmountMustBePositive
             | Error::InvalidArcadiaSettings(_)
             | Error::BonusPointsSnatchCostOutOfRange(_)
-            | Error::InvalidTorrentSearchQuery(_)
+            | Error::InvalidQuery(_)
+            | Error::RefusedByPlugin(_)
             | Error::InvalidTopQuery(_)
             | Error::InvalidBonusPointsFormula(_)
             | Error::PromotionNotAvailable(_)

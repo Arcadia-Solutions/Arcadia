@@ -1,8 +1,5 @@
-use crate::{Arcadia, reply::Reply};
-use actix_web::{
-    HttpRequest,
-    web::{Data, Json},
-};
+use crate::{Arcadia, extractors::Json, reply::Reply};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::{

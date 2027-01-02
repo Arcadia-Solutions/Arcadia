@@ -21,6 +21,9 @@ kiwiirc/dist/
 config.yml
 
 compose.override.yml
+
+# plugins of the instance, see PLUGINS.md
+/plugins/
 Caddyfile
 
 CLAUDE.md

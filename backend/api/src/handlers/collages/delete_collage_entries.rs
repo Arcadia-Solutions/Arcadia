@@ -1,10 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data, web::Query};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::collage::DeleteCollageEntriesQuery;
 use arcadia_storage::models::user::UserPermission;
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Delete collage entry",
     tag = "Collage",

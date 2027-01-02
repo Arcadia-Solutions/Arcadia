@@ -13,13 +13,13 @@ use arcadia_macros::api_path;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct UploadInformation {
-    announce_url: String,
-    upload_page_top_text: Option<String>,
-    bonus_points_given_on_upload: i64,
-    allow_uploader_set_torrent_bonus_points_cost: bool,
-    default_torrent_bonus_points_cost: i64,
+    pub announce_url: String,
+    pub upload_page_top_text: Option<String>,
+    pub bonus_points_given_on_upload: i64,
+    pub allow_uploader_set_torrent_bonus_points_cost: bool,
+    pub default_torrent_bonus_points_cost: i64,
     /// External sources available on this instance, built in ones and the ones provided by plugins.
-    external_sources: Vec<ExternalSource>,
+    pub external_sources: Vec<ExternalSource>,
 }
 
 #[api_path(

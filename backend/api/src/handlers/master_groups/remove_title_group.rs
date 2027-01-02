@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -13,7 +11,7 @@ pub struct RemoveTitleGroupFromMasterGroupRequest {
     pub title_group_id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Remove title group from master group",
     tag = "Master Group",

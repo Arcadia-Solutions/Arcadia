@@ -1,12 +1,13 @@
 use crate::{
     Arcadia,
+    extractors::MultipartForm,
     handlers::emojis::{
         extract_emoji_representation, validate_emoji_name, validate_emoji_representation,
     },
     middlewares::auth_middleware::Authdata,
     reply::Reply,
 };
-use actix_multipart::form::{MultipartForm, bytes::Bytes, text::Text};
+use actix_multipart::form::{bytes::Bytes, text::Text};
 use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
@@ -16,7 +17,7 @@ use arcadia_storage::{
 };
 use utoipa::ToSchema;
 
-#[derive(Debug, MultipartForm, ToSchema)]
+#[derive(Debug, actix_multipart::form::MultipartForm, ToSchema)]
 pub struct UserCreatedEmojiForm {
     #[schema(value_type = String)]
     pub name: Text<String>,

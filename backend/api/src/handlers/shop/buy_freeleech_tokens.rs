@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::arcadia_settings::AvailableShopItem,
     models::shop::{BuyFreeleechTokensRequest, FreeleechTokenDiscountTier},
@@ -11,7 +9,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Buy freeleech tokens",
     tag = "Shop",

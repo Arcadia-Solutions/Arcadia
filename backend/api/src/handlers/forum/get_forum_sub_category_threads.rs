@@ -1,16 +1,14 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     forum::{ForumItemId, ForumSubCategoryHierarchy, GetForumSubCategoryThreadsQuery},
     user::UserPermission,
 };
 use serde_json::json;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get forum sub-category threads",
     tag = "Forum",

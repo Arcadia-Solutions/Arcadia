@@ -61,6 +61,7 @@ mod test_notifications;
 mod test_oauth_flow;
 mod test_page_size_cap;
 mod test_paranoia_settings;
+mod test_plugin_hooks;
 mod test_public_ratings;
 mod test_rate_limit;
 mod test_recompute_cached_amounts;

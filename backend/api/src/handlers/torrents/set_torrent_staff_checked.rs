@@ -1,11 +1,9 @@
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::UserPermission;
 
@@ -15,7 +13,7 @@ pub struct SetTorrentStaffChecked {
     pub staff_checked: bool,
 }
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Set torrent staff checked",
     tag = "Torrent",

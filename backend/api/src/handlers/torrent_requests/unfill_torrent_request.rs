@@ -1,16 +1,14 @@
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::{torrent_request::TorrentRequestUnfill, user::UserPermission},
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Unfill torrent request",
     tag = "Torrent Request",

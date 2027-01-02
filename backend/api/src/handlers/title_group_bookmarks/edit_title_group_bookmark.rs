@@ -1,7 +1,7 @@
-use actix_web::web::{Data, Json};
+use actix_web::web::Data;
 use arcadia_storage::models::title_group_bookmark::{EditedTitleGroupBookmark, TitleGroupBookmark};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 

@@ -1,15 +1,13 @@
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 use utoipa::ToSchema;
 
 use crate::{
-    Arcadia, handlers::oauth::OAuthErrorResponse, middlewares::auth_middleware::Authdata,
-    services::oauth::AuthorizationCode,
+    Arcadia, extractors::Json, handlers::oauth::OAuthErrorResponse,
+    middlewares::auth_middleware::Authdata, services::oauth::AuthorizationCode,
 };
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -50,7 +48,7 @@ fn redirect_location(
     format!("{redirect_uri}{separator}{query}")
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "OAuth authorize",
     tag = "OAuth",

@@ -4,9 +4,10 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{staff_pm::StaffPmHierarchy, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
 	get,
 	operation_id = "Get staff PM",
 	tag = "StaffPM",

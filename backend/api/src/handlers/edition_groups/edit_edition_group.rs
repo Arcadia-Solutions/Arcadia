@@ -1,7 +1,4 @@
-use actix_web::{
-    HttpRequest,
-    web::{Data, Json},
-};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_storage::models::{
     edition_group::{EditedEditionGroup, EditionGroup},
     user::UserPermission,
@@ -9,7 +6,7 @@ use arcadia_storage::models::{
 };
 use arcadia_storage::utils::compute_diff;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 

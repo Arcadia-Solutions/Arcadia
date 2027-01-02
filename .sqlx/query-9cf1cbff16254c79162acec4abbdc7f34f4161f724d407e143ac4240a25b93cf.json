@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE users\n                SET avatar = $2,\n                    description = $3,\n                    email = CASE WHEN $5 THEN $4 ELSE email END,\n                    email_confirmed = email_confirmed AND NOT $5,\n                    email_confirmation_token_hash =\n                        CASE WHEN NOT $5 AND COALESCE(email_confirmation_new_email, $4) = $4\n                        THEN email_confirmation_token_hash END\n                WHERE id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Text",
+        "Varchar",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9cf1cbff16254c79162acec4abbdc7f34f4161f724d407e143ac4240a25b93cf"
+}

@@ -755,8 +755,9 @@ impl ConnectionPool {
     }
 
     /// Creates a single use token confirming the current email of the user, or replacing it with
-    /// `new_email`, and revokes the previous one. Fails when the current email is already confirmed,
-    /// or when the previous token is less than an hour old, so that nobody can be flooded with emails.
+    /// `new_email` if set, and revokes the previous one. Fails when the current email is already
+    /// confirmed (without `new_email`), or when the previous token is less than an hour old, so that
+    /// nobody can be flooded with emails.
     pub async fn create_email_confirmation_token(
         &self,
         user_id: i32,
@@ -783,7 +784,11 @@ impl ConnectionPool {
         )
         .fetch_optional(&self.pool)
         .await?
-        .ok_or(Error::EmailConfirmationLinkNotAvailable)?;
+        .ok_or(if new_email.is_some() {
+            Error::EmailChangeNotAvailable
+        } else {
+            Error::EmailConfirmationLinkNotAvailable
+        })?;
 
         Ok(EmailConfirmation {
             token,
@@ -825,7 +830,13 @@ impl ConnectionPool {
             &hash_secret(token)[..]
         )
         .fetch_optional(&mut *tx)
-        .await?
+        .await
+        .map_err(|error| match &error {
+            sqlx::Error::Database(database_error) if database_error.is_unique_violation() => {
+                Error::EmailAlreadyUsed
+            }
+            _ => error.into(),
+        })?
         .ok_or(Error::InvalidOrExpiredEmailConfirmationToken)?;
 
         // a password reset link may have been sent to the previous email

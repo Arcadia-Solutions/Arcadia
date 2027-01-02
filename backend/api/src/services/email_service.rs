@@ -61,8 +61,9 @@ impl EmailService {
         })
     }
 
-    /// Sends a link confirming the current email of the user, unless it is already confirmed, or
-    /// replacing it with `new_email`. Fails when another link was sent less than an hour ago.
+    /// Sends a link confirming the current email of the user, or replacing it with `new_email` if set.
+    /// Fails when the current email is already confirmed (without `new_email`), or when another link
+    /// was sent less than an hour ago.
     pub async fn send_email_confirmation_link(
         arcadia: &Arcadia,
         user_id: i32,

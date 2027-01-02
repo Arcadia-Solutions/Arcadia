@@ -130,6 +130,8 @@ impl ConnectionPool {
     ) -> Result<()> {
         let mut tx = self.pool.begin().await?;
 
+        // the link of a new email is revoked when another email is submitted, which lets the user
+        // cancel the change by submitting the current one
         sqlx::query!(
             r#"
                 UPDATE users
@@ -137,7 +139,9 @@ impl ConnectionPool {
                     description = $3,
                     email = CASE WHEN $5 THEN $4 ELSE email END,
                     email_confirmed = email_confirmed AND NOT $5,
-                    email_confirmation_token_hash = CASE WHEN NOT $5 THEN email_confirmation_token_hash END
+                    email_confirmation_token_hash =
+                        CASE WHEN NOT $5 AND COALESCE(email_confirmation_new_email, $4) = $4
+                        THEN email_confirmation_token_hash END
                 WHERE id = $1
             "#,
             user_id,

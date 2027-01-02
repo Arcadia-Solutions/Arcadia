@@ -235,6 +235,73 @@ async fn test_new_email_only_applies_once_confirmed(pool: PgPool) {
 }
 
 #[sqlx::test(fixtures("with_test_users"))]
+async fn test_already_used_email_can_not_be_confirmed(pool: PgPool) {
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let service = create_test_app(pool.clone()).await;
+    let previous_email = pool.find_user_with_id(100).await.unwrap().email;
+    let used_email = pool.find_user_with_id(101).await.unwrap().email;
+
+    let confirmation = pool
+        .create_email_confirmation_token(100, Some(&used_email))
+        .await
+        .unwrap();
+    let response = call_service(&service, confirm_request(&confirmation.token)).await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+
+    let user = pool.find_user_with_id(100).await.unwrap();
+    assert_eq!(user.email, previous_email);
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
+async fn test_saving_the_current_email_only_cancels_the_change_to_a_new_one(pool: PgPool) {
+    let pool = ConnectionPool::with_pg_pool(pool);
+
+    for (user_id, requested_email, saved_email, link_still_works) in [
+        (100, None, None, true),
+        // requesting a new email also saves the rest of the profile
+        (
+            101,
+            Some("new_email@testdomain.com"),
+            Some("new_email@testdomain.com"),
+            true,
+        ),
+        (102, Some("mistyped_email@testdomain.com"), None, false),
+    ] {
+        let user = pool.find_user_with_id(user_id).await.unwrap();
+        let confirmation = pool
+            .create_email_confirmation_token(user_id, requested_email)
+            .await
+            .unwrap();
+        let edited_user = EditedUser {
+            avatar: None,
+            email: saved_email.map_or(user.email, String::from),
+            description: String::new(),
+            current_password: None,
+        };
+        pool.update_user(user_id, &edited_user, false)
+            .await
+            .unwrap();
+
+        let result = pool.confirm_email(&confirmation.token).await;
+        if link_still_works {
+            result.unwrap();
+        } else {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidOrExpiredEmailConfirmationToken)
+            ));
+        }
+    }
+
+    // cancelling the change does not allow sending more than one link per hour
+    assert!(matches!(
+        pool.create_email_confirmation_token(102, Some("other_email@testdomain.com"))
+            .await,
+        Err(Error::EmailChangeNotAvailable)
+    ));
+}
+
+#[sqlx::test(fixtures("with_test_users"))]
 async fn test_profile_is_not_edited_when_the_new_email_can_not_be_reached(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let service = create_test_app_with_config(pool.clone(), config_with_emails_enabled()).await;

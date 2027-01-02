@@ -310,6 +310,15 @@ pub enum Error {
     )]
     EmailConfirmationLinkNotAvailable,
 
+    #[error(
+        "your email can't be changed yet, a confirmation link was sent less than an hour ago. \
+        Saving your profile with your current email cancels any pending change"
+    )]
+    EmailChangeNotAvailable,
+
+    #[error("this email is already used by another account")]
+    EmailAlreadyUsed,
+
     #[error("JWT error")]
     JwtError(#[source] jsonwebtoken::errors::Error),
 
@@ -1047,6 +1056,7 @@ impl actix_web::ResponseError for Error {
             | Error::InvalidOrExpiredPasswordResetToken
             | Error::InvalidOrExpiredEmailConfirmationToken
             | Error::EmailConfirmationLinkNotAvailable
+            | Error::EmailChangeNotAvailable
             | Error::TorrentFileInvalid
             | Error::InvalidLanguage(_)
             | Error::InvalidFeature(_)
@@ -1215,6 +1225,7 @@ impl actix_web::ResponseError for Error {
             | Error::InsufficientBonusPointsForBounty
             | Error::InsufficientUploadForBounty
             | Error::UserClassAlreadyExists
+            | Error::EmailAlreadyUsed
             | Error::TorrentAlreadyExists
             | Error::TitleGroupTagConflict(_)
             | Error::TitleGroupsInDifferentMasterGroups

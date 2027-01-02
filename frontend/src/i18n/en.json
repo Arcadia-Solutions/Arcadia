@@ -306,7 +306,7 @@
     "profile_edited_success": "Profile edited successfully",
     "email_already_confirmed": "Email already confirmed",
     "email_confirmation_link_sent": "A confirmation link was sent to {0}",
-    "new_email_confirmation_link_sent": "Your email will change once you confirm it with the link sent to {0}",
+    "new_email_confirmation_link_sent": "Profile edited. Your email will change once you confirm it with the link sent to {0}. Saving your profile again with your current email cancels this change",
     "register": "Register",
     "login": "Login",
     "apply": "Apply",

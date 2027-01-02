@@ -1,6 +1,7 @@
 use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -9,7 +10,7 @@ pub struct RemoveAffiliatedArtistsForm {
     pub affiliation_ids: Vec<i64>,
 }
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Delete artist affiliation",
     tag = "Affiliated Artist",

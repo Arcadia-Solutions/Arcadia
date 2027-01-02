@@ -5,8 +5,9 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 pub type RemoveSubscriptionCollagesQuery = AddSubscriptionCollagesQuery;
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Remove collage subscription",
     tag = "Subscription",

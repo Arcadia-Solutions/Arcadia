@@ -2,6 +2,7 @@ use crate::Arcadia;
 use crate::extractors::Query;
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::wiki::WikiArticleHierarchy;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -11,7 +12,7 @@ pub struct GetWikiArticleQuery {
     id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get wiki article",
     tag = "Wiki",

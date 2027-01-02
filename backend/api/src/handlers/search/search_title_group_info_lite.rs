@@ -1,5 +1,6 @@
 use crate::extractors::Query;
 use actix_web::{HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group::{ContentType, TitleGroupLite};
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -13,7 +14,7 @@ pub struct SearchTitleGroupLiteQuery {
     content_type: Option<ContentType>,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search title group info",
     tag = "Search",

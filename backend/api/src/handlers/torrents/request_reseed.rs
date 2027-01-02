@@ -2,12 +2,13 @@ use actix_web::{
     HttpRequest, HttpResponse,
     web::{Data, Path},
 };
+use arcadia_macros::api_path;
 
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::UserPermission;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Request reseed",
     tag = "Torrent",

@@ -4,8 +4,9 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get CSS sheet content",
     tag = "Css Sheet",

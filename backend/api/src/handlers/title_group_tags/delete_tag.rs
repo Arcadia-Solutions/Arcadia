@@ -1,9 +1,10 @@
 use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{title_group_tag::DeleteTitleGroupTagRequest, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Delete title group tag",
     tag = "Title Group Tag",

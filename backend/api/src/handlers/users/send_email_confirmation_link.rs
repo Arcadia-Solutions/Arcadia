@@ -3,8 +3,9 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Send email confirmation link",
     tag = "User",

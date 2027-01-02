@@ -3,6 +3,7 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     forum::{ForumPostAndThreadName, ForumSearchQuery, ForumSearchResult},
     home_stats::HomeStats,
@@ -26,7 +27,7 @@ pub struct HomePage {
     site_highlights: Vec<SiteHighlightForHome>,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get home data",
     tag = "Home",

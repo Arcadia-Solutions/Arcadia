@@ -1,4 +1,5 @@
 use actix_web::{HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group::TitleGroupLite;
 
 use crate::{
@@ -8,7 +9,7 @@ use arcadia_common::error::Result;
 
 pub type GetTitleGroupLiteQuery = GetTitleGroupQuery;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get title group info lite",
     tag = "Title Group",

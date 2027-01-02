@@ -13,8 +13,9 @@ use actix_web::{
 use arcadia_api::{
     api_doc::ApiDoc,
     extractors::{Json, MultipartForm, QsQuery, Query},
+    handlers::torrents::create_torrent,
     middlewares::side_effects::side_effects_middleware,
-    plugins::{ApiPlugin, Hooks, PluginLoader},
+    plugins::{ApiPlugin, HasBody, HasQuery, HasResponse, Hooks, PluginLoader, Route},
     reply::Reply,
     routes::init,
 };
@@ -41,6 +42,31 @@ struct Tags {
 struct ItemForm {
     name: Text<String>,
 }
+
+/// Declares the route of a handler of `service`, like `api_path` does for the ones of Arcadia.
+macro_rules! route {
+    ($route:ident, $method:ident $pattern:literal $(, $has:ident { $kind:ident = $type:ty })*) => {
+        struct $route;
+
+        impl Route for $route {
+            const METHOD: Method = Method::$method;
+            const PATTERN: &'static str = $pattern;
+        }
+
+        $(impl $has for $route {
+            type $kind = $type;
+        })*
+    };
+}
+
+route!(Items, POST "/items/{id}", HasBody { Body = Item }, HasResponse { Response = Item });
+route!(Other, POST "/other", HasResponse { Response = Item });
+route!(Suffixed, POST "/suffixed", HasBody { Body = Item }, HasQuery { Query = Suffix });
+route!(Multipart, POST "/multipart", HasBody { Body = ItemForm });
+route!(TagsRoute, GET "/tags", HasQuery { Query = Tags });
+route!(ItemsWithWrongBody, POST "/items/{id}", HasBody { Body = Suffix });
+route!(OtherWithWrongResponse, POST "/other", HasResponse { Response = Suffix });
+route!(Unknown, PATCH "/api/torrents", HasQuery { Query = Item });
 
 async fn service(
     hooks: Hooks,
@@ -84,14 +110,14 @@ fn post(uri: &str, name: &str) -> actix_http::Request {
 #[actix_web::test]
 async fn test_hooks_modify_the_request_and_response_of_their_route_only() {
     let mut hooks = Hooks::default();
-    hooks.on_body::<Item>(Method::POST, "/items/{id}", async |item, _| {
+    hooks.on_body::<Items>(async |item, _| {
         if item.name == "forbidden" {
             return Err(ErrorForbidden("refused by a plugin"));
         }
         item.name.push_str(" request");
         Ok(())
     });
-    hooks.on_response::<Item>(Method::POST, "/items/{id}", async |item, _| {
+    hooks.on_response::<Items>(async |item, _| {
         item.name.push_str(" response");
         Ok(())
     });
@@ -118,11 +144,11 @@ async fn test_hooks_modify_the_request_and_response_of_their_route_only() {
 #[actix_web::test]
 async fn test_body_and_query_hooks_of_one_route_each_get_their_own_value() {
     let mut hooks = Hooks::default();
-    hooks.on_body::<Item>(Method::POST, "/suffixed", async |item, _| {
+    hooks.on_body::<Suffixed>(async |item, _| {
         item.name.push_str(" body");
         Ok(())
     });
-    hooks.on_query::<Suffix>(Method::POST, "/suffixed", async |query, _| {
+    hooks.on_query::<Suffixed>(async |query, _| {
         query.suffix.push_str(" query");
         Ok(())
     });
@@ -137,7 +163,7 @@ async fn test_body_and_query_hooks_of_one_route_each_get_their_own_value() {
 #[actix_web::test]
 async fn test_body_hooks_run_on_multipart_forms() {
     let mut hooks = Hooks::default();
-    hooks.on_body::<ItemForm>(Method::POST, "/multipart", async |form, _| {
+    hooks.on_body::<Multipart>(async |form, _| {
         form.name.push_str(" hooked");
         Ok(())
     });
@@ -162,8 +188,8 @@ async fn test_body_hooks_run_on_multipart_forms() {
 #[actix_web::test]
 async fn test_a_hook_with_the_wrong_type_answers_an_error() {
     let mut hooks = Hooks::default();
-    hooks.on_body::<Suffix>(Method::POST, "/items/{id}", async |_, _| Ok(()));
-    hooks.on_response::<Suffix>(Method::POST, "/other", async |_, _| Ok(()));
+    hooks.on_body::<ItemsWithWrongBody>(async |_, _| Ok(()));
+    hooks.on_response::<OtherWithWrongResponse>(async |_, _| Ok(()));
     let service = service(hooks).await;
 
     for uri in ["/items/1", "/other"] {
@@ -179,9 +205,7 @@ async fn test_a_hook_with_the_wrong_type_answers_an_error() {
 #[actix_web::test]
 async fn test_a_response_hook_can_answer_an_error() {
     let mut hooks = Hooks::default();
-    hooks.on_response::<Item>(Method::POST, "/other", async |_, _| {
-        Err(ErrorForbidden("refused by a plugin"))
-    });
+    hooks.on_response::<Other>(async |_, _| Err(ErrorForbidden("refused by a plugin")));
     let service = service(hooks).await;
 
     let response = call_service(&service, post("/other", "item")).await;
@@ -212,8 +236,8 @@ impl ApiPlugin for SuffixPlugin {
     type Config = Suffix;
 
     fn on_load(config: Suffix, hooks: &mut Hooks) {
-        hooks.on_body::<Item>(Method::POST, "/api/torrents", async move |item, _| {
-            item.name.push_str(&config.suffix);
+        hooks.on_body::<create_torrent::Route>(async move |torrent, _| {
+            torrent.release_name.push_str(&config.suffix);
             Ok(())
         });
     }
@@ -225,7 +249,7 @@ impl ApiPlugin for UnknownRoutesPlugin {
     type Config = serde::de::IgnoredAny;
 
     fn on_load(_config: Self::Config, hooks: &mut Hooks) {
-        hooks.on_query::<Item>(Method::PATCH, "/api/torrents", async |_, _| Ok(()));
+        hooks.on_query::<Unknown>(async |_, _| Ok(()));
     }
 }
 
@@ -282,7 +306,7 @@ async fn test_documented_paths_are_the_patterns_of_the_router() {
 #[actix_web::test]
 async fn test_query_hooks_run_on_lists() {
     let mut hooks = Hooks::default();
-    hooks.on_query::<Tags>(Method::GET, "/tags", async |query, _| {
+    hooks.on_query::<TagsRoute>(async |query, _| {
         query.tags.push(String::from("hooked"));
         Ok(())
     });

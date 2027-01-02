@@ -1,5 +1,6 @@
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use serde::{Deserialize, Serialize};
 use url::form_urlencoded;
 use utoipa::ToSchema;
@@ -47,7 +48,7 @@ fn redirect_location(
     format!("{redirect_uri}{separator}{query}")
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "OAuth authorize",
     tag = "OAuth",

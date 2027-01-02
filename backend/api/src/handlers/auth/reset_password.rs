@@ -1,9 +1,10 @@
 use crate::{Arcadia, extractors::Json, services::auth_service::hash_password};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{models::user::UserResetPassword, validation::Validate};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Reset password",
     tag = "Auth",

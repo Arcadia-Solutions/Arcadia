@@ -1,6 +1,7 @@
 use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -10,7 +11,7 @@ pub struct RemovedTitleGroupTag {
     pub tag_name: String,
 }
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Remove tag from title group",
     tag = "Title Group Tag",

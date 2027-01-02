@@ -1,9 +1,10 @@
 use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UpdateUploadedTorrentsAnonymity;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Update uploaded torrents anonymity",
     tag = "User",

@@ -4,8 +4,9 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Mark hit and run notification as read",
     tag = "Notification",

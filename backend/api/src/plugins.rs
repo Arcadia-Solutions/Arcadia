@@ -81,35 +81,52 @@ pub struct Hooks {
     responses: RouteHooks,
 }
 
+/// A route that plugins can hook. `api_path` generates one, named `Route`, next to every handler, and
+/// implements the traits below on it for what the handler receives and answers.
+pub trait Route {
+    const METHOD: Method;
+    /// As declared in the router, such as `/api/torrents/{id}`.
+    const PATTERN: &'static str;
+}
+
+/// A route whose handler deserializes a body, JSON or multipart.
+pub trait HasBody: Route {
+    type Body: 'static;
+}
+
+/// A route whose handler deserializes a query string.
+pub trait HasQuery: Route {
+    type Query: 'static;
+}
+
+/// A route whose handler answers a `Reply`.
+pub trait HasResponse: Route {
+    type Response: 'static;
+}
+
 impl Hooks {
-    /// Runs `hook` on the deserialized body `T` of the route, JSON or multipart, before its handler.
-    pub fn on_body<T: 'static>(
+    /// Runs `hook` on the deserialized body of the route `R`, before its handler.
+    pub fn on_body<R: HasBody>(
         &mut self,
-        method: Method,
-        pattern: &str,
-        hook: impl AsyncFn(&mut T, &HttpRequest) -> HookResult + Send + Sync + 'static,
+        hook: impl AsyncFn(&mut R::Body, &HttpRequest) -> HookResult + Send + Sync + 'static,
     ) {
-        register(&mut self.bodies, method, pattern, hook);
+        register::<R, R::Body>(&mut self.bodies, hook);
     }
 
-    /// Runs `hook` on the deserialized query string `T` of the route, before its handler.
-    pub fn on_query<T: 'static>(
+    /// Runs `hook` on the deserialized query string of the route `R`, before its handler.
+    pub fn on_query<R: HasQuery>(
         &mut self,
-        method: Method,
-        pattern: &str,
-        hook: impl AsyncFn(&mut T, &HttpRequest) -> HookResult + Send + Sync + 'static,
+        hook: impl AsyncFn(&mut R::Query, &HttpRequest) -> HookResult + Send + Sync + 'static,
     ) {
-        register(&mut self.queries, method, pattern, hook);
+        register::<R, R::Query>(&mut self.queries, hook);
     }
 
-    /// Runs `hook` on the data `T` returned by the route, before it is serialized.
-    pub fn on_response<T: 'static>(
+    /// Runs `hook` on the data returned by the route `R`, before it is serialized.
+    pub fn on_response<R: HasResponse>(
         &mut self,
-        method: Method,
-        pattern: &str,
-        hook: impl AsyncFn(&mut T, &HttpRequest) -> HookResult + Send + Sync + 'static,
+        hook: impl AsyncFn(&mut R::Response, &HttpRequest) -> HookResult + Send + Sync + 'static,
     ) {
-        register(&mut self.responses, method, pattern, hook);
+        register::<R, R::Response>(&mut self.responses, hook);
     }
 
     /// The hooked routes that are not in `openapi`, whose hooks would never run.
@@ -138,17 +155,15 @@ fn documented_method(method: &Method) -> Option<HttpMethod> {
     }
 }
 
-/// A hook whose `T` is not the type of the route answers a 500: skipping it would let through the
-/// requests it is there to refuse.
-fn register<T: 'static>(
+/// A hook whose `T` is not the type of the route, which only a `Route` written by hand can cause,
+/// answers a 500: skipping it would let through the requests it is there to refuse.
+fn register<R: Route, T: 'static>(
     hooks: &mut RouteHooks,
-    method: Method,
-    pattern: &str,
     hook: impl AsyncFn(&mut T, &HttpRequest) -> HookResult + Send + Sync + 'static,
 ) {
     let hook = Arc::new(hook);
     hooks
-        .entry((method, pattern.to_owned()))
+        .entry((R::METHOD, R::PATTERN.to_owned()))
         .or_default()
         .push(Box::new(move |value, request| {
             let hook = Arc::clone(&hook);

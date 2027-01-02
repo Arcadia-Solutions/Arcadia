@@ -1,4 +1,5 @@
 use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -24,7 +25,7 @@ pub struct DownloadUserTorrentsQuery {
     pub kind: UserTorrentsArchiveKind,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Download user torrents",
     tag = "User",

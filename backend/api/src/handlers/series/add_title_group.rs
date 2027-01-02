@@ -1,6 +1,7 @@
 use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -10,7 +11,7 @@ pub struct AddTitleGroupToSeriesRequest {
     pub title_group_id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Add title group to series",
     tag = "Series",

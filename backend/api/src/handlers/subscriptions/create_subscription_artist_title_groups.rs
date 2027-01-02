@@ -1,6 +1,7 @@
 use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use serde::Deserialize;
 use utoipa::IntoParams;
 
@@ -9,7 +10,7 @@ pub struct AddSubscriptionArtistTitleGroupsQuery {
     pub artist_id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create artist title groups subscription",
     tag = "Subscription",

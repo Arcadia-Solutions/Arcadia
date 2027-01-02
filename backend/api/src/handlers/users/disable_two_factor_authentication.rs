@@ -6,6 +6,7 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::TwoFactorAuthenticationCode;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -16,7 +17,7 @@ pub struct DisableTwoFactorAuthentication {
     pub two_factor_authentication: TwoFactorAuthenticationCode,
 }
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Disable two factor authentication",
     tag = "User",

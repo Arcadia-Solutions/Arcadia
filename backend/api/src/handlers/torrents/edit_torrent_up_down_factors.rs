@@ -1,4 +1,5 @@
 use actix_web::{HttpRequest, HttpResponse, web::Data};
+use arcadia_macros::api_path;
 use arcadia_shared::tracker::models::torrent::APIUpdateTorrentFactors;
 use reqwest::Method;
 
@@ -16,7 +17,7 @@ pub struct EditTorrentUpDownFactors {
     pub download_factor: i16,
 }
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit torrent factors",
     tag = "Torrent",

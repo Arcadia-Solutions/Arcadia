@@ -1,10 +1,11 @@
 use crate::{Arcadia, middlewares::auth_middleware::Authdata};
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::staff_pm::StaffPmOverview;
 use arcadia_storage::models::user::UserPermission;
 
-#[utoipa::path(
+#[api_path(
 	get,
 	operation_id = "List staff PMs",
 	tag = "StaffPM",

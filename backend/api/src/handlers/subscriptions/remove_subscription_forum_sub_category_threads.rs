@@ -5,11 +5,12 @@ use crate::{
 };
 use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
 pub type RemoveSubscriptionForumSubCategoryThreadsQuery =
     AddSubscriptionForumSubCategoryThreadsQuery;
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Remove forum sub-category threads subscription",
     tag = "Subscription",

@@ -4,9 +4,10 @@ use actix_web::{
     web::{Data, Path},
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 
-#[utoipa::path(
+#[api_path(
     delete,
     operation_id = "Disable user two factor authentication",
     tag = "User",

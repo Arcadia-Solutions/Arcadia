@@ -78,7 +78,7 @@ jobs:
 
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-llvm-cov@0.9.1,cargo-machete
+          tool: cargo-llvm-cov@0.9.4,cargo-machete
 
       - name: Setup configuration
         run: cp config.ci.yml config.yml

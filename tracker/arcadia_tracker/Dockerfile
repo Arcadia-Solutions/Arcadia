@@ -1,4 +1,4 @@
-FROM lukemathwalker/cargo-chef:latest-rust-1.100 AS base
+FROM lukemathwalker/cargo-chef:latest-rust-1.101 AS base
 
 WORKDIR /app
 

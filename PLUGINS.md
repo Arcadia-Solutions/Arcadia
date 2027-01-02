@@ -6,10 +6,11 @@ Only the API and the three hooks of [Request and response hooks](#request-and-re
 
 ## Using plugins
 
-The plugins are compiled by a small crate of yours, in the `plugins` directory at the root of the repository. It is git ignored, so it can be a git repository of its own. Start from the example:
+The plugins are compiled by a small crate of yours, in the `plugins` directory at the root of the repository. It is git ignored, so it can be a git repository of its own. Start from the [example plugin](https://github.com/Arcadia-Solutions/arcadia-plugin-example), whose `plugins.example` directory contains this crate:
 
 ```sh
-cp -r plugins.example plugins
+git clone https://github.com/Arcadia-Solutions/arcadia-plugin-example plugins/arcadia-example-plugin
+cp -r plugins/arcadia-example-plugin/plugins.example/. plugins/
 cp Cargo.lock plugins/
 git clone ssh://git@example.com/my-plugin.git plugins/my-plugin
 ```
@@ -41,11 +42,11 @@ Then build the API:
 - **Docker**: `docker compose up -d --build`, as usual. The image contains the plugins as soon as the `plugins` directory exists. They have to be really in it, a symbolic link to another directory is not followed.
 - **Bare-metal**: `SQLX_OFFLINE=true cargo run --release` in `plugins`, instead of at the root.
 
-When upgrading Arcadia, run `cp Cargo.lock plugins/` again to use the same dependencies as the new version, and compare `plugins/Cargo.toml` with the one of `plugins.example`.
+When upgrading Arcadia, run `cp Cargo.lock plugins/` again to use the same dependencies as the new version, and compare `plugins/Cargo.toml` with the one of the `plugins.example` directory of the example plugin. Its `[profile]` and `[patch.crates-io]` tables have to stay the ones of the `Cargo.toml` of Arcadia.
 
 ## Writing a plugin
 
-A plugin is a library crate with a `Plugin` type at its root, which registers its hooks:
+A plugin is a library crate with a `Plugin` type at its root, which registers its hooks. The [example plugin](https://github.com/Arcadia-Solutions/arcadia-plugin-example) has one hook of each kind, with their tests.
 
 ```rust
 use arcadia_api::plugins::{ApiPlugin, Hooks};
@@ -81,9 +82,9 @@ It is therefore developed from the `plugins` directory, for example with `cargo 
 
 | Registration | Behavior |
 |---|---|
-| `hooks.on_body::<T>(method, pattern, fn)` | Runs on the deserialized body `T` of a route, JSON or multipart, before its handler |
-| `hooks.on_query::<T>(method, pattern, fn)` | Runs on the deserialized query string `T` of a route, before its handler |
-| `hooks.on_response::<T>(method, pattern, fn)` | Runs on the data `T` returned by a route, before it is serialized |
+| `hooks.on_body::<path::to::handler::Route>(fn)` | Runs on the deserialized body of a route, JSON or multipart, before its handler |
+| `hooks.on_query::<path::to::handler::Route>(fn)` | Runs on the deserialized query string of a route, before its handler |
+| `hooks.on_response::<path::to::handler::Route>(fn)` | Runs on the data returned by a route, before it is serialized |
 
 Plugins run in the order they are loaded, and the hooks of one route run in their registration order.
 
@@ -92,7 +93,7 @@ Plugins run in the order they are loaded, and the hooks of one route run in thei
 Hooks are attached to routes, but work on values Arcadia already has in memory: the request body after the handler's extractor deserialized it, and the response data before it gets serialized. A plugin never parses or serializes anything itself, and a response is serialized once, envelope included.
 
 ```rust
-hooks.on_body::<UploadedTorrent>(Method::POST, "/api/torrents", async |torrent, req| {
+hooks.on_body::<create_torrent::Route>(async |torrent, req| {
     // modify `torrent` in place, or refuse the request without reaching the handler
     if torrent.description.is_none() {
         return Err(Error::RefusedByPlugin("a description is required".to_owned()).into());
@@ -100,15 +101,16 @@ hooks.on_body::<UploadedTorrent>(Method::POST, "/api/torrents", async |torrent, 
     Ok(())
 });
 
-hooks.on_response::<TitleGroupAndAssociatedData>(Method::GET, "/api/title-groups", async |data, req| {
+hooks.on_response::<get_title_group::Route>(async |data, req| {
     data.title_group.name.push_str(" (checked)");
     Ok(())
 });
 ```
 
-- The route is matched on the method and the route pattern as declared in Arcadia (`/api/torrents/{id}`, not `/api/torrents/42`), so a hook costs nothing on the routes it did not claim.
-- At startup, every hooked method and pattern is checked against the OpenAPI document (so the undocumented `/api/oauth` routes can't be hooked): a route that was renamed or removed upstream stops the binary instead of silently never matching.
-- `T` is the type the route's handler deserializes or returns. A hook registered with another type makes its route answer a 500 and logs an error, so that a hook refusing requests never lets them through silently.
+- Every handler in `arcadia_api::handlers` has a `Route` type next to it, generated by `api_path` from its method, its path and its signature. The type that the hook receives comes from it, so a plugin declares neither the URL nor the type.
+- A hook costs nothing on the routes it did not claim.
+- A plugin hooking a handler that was renamed or removed upstream, or a body, query string or response that it does not have, fails to compile. The `/api/oauth` routes have no `Route`, so they can't be hooked.
+- As a safety net for the `Route`s written by hand, for example in tests: every hooked method and path is checked against the OpenAPI document at startup, and a hook whose type is not the one of the route makes it answer a 500.
 - Returning `Err(error)` answers with that error: from a body or query hook the handler is never reached, from a response hook the handler's data is dropped, but what the handler did is not undone.
 - Return an `arcadia_common::error::Error`, such as `RefusedByPlugin(reason)` which answers a 400: the frontend shows its message. It can't read the one of actix's errors (`ErrorBadRequest`...), and shows a generic message instead.
 - Body and query hooks run before the permission checks of the handler. Authentication is already done.
@@ -120,7 +122,7 @@ hooks.on_response::<TitleGroupAndAssociatedData>(Method::GET, "/api/title-groups
 - Plugins are trusted code running in-process: a panic or a blocking call affects the whole binary.
 - Body and query hooks only see handlers using the extractors above.
 - Response hooks only see handlers answering through `Reply`, on the routes with the side effects envelope: not `/api/oauth` nor `/api/auth/irc`. A handler answering another way (files, streams, empty bodies) can not be hooked.
-- Upstream changes to internal types break plugins at compile time: rebuild and fix on each upgrade. A route switching to another type is only noticed at runtime, by the 500 of its hooks.
+- Upstream changes to internal types, or moving a handler to another module, break plugins at compile time: rebuild and fix on each upgrade.
 
 ## Planned
 

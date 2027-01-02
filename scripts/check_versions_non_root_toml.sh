@@ -4,7 +4,7 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 FOUND_ERROR=0
-for file in $(git ls-files '*Cargo.toml' ':!Cargo.toml' ':!plugins.example/**' ':!**/vendored/**'); do
+for file in $(git ls-files '*Cargo.toml' ':!Cargo.toml' ':!**/vendored/**'); do
 	RESULT=$(awk '
 		/^\[/ { in_deps = ($0 ~ /^\[(.*\.)?(dev-|build-)?dependencies(\.|\])/) }
 		in_deps && !/^[[:space:]]*#/ && !/workspace[[:space:]]*=[[:space:]]*true/ && /=/ { print }

@@ -1,12 +1,9 @@
 use crate::{
-    Arcadia,
+    Arcadia, extractors::Query,
     handlers::subscriptions::create_subscription_title_group_torrents::AddSubscriptionTitleGroupTorrentsQuery,
     middlewares::auth_middleware::Authdata,
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 
 pub type RemoveSubscriptionTitleGroupTorrentsQuery = AddSubscriptionTitleGroupTorrentsQuery;

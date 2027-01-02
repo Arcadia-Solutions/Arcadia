@@ -1,8 +1,5 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
-use actix_web::{
-    HttpRequest,
-    web::{Data, Query},
-};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::models::{title_group::TitleGroupHierarchyLite, user::UserPermission};

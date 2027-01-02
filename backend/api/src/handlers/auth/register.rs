@@ -1,5 +1,6 @@
 use crate::{
     Arcadia,
+    extractors::{Json, Query},
     reply::Reply,
     services::{auth_service::hash_password, email_service::EmailService, ip_check},
 };
@@ -25,10 +26,10 @@ pub struct RegisterQuery {
     path = "/api/auth/register"
 )]
 pub async fn exec(
-    new_user: web::Json<Register>,
+    new_user: Json<Register>,
     arc: web::Data<Arcadia>,
     req: HttpRequest,
-    query: web::Query<RegisterQuery>,
+    query: Query<RegisterQuery>,
 ) -> Result<Reply<RegisteredUser, 201>> {
     new_user.validate()?;
 

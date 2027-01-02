@@ -1,12 +1,10 @@
 use crate::{
     Arcadia,
+    extractors::Json,
     middlewares::auth_middleware::Authdata,
     services::auth_service::{verify_password, verify_two_factor_authentication_code},
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
 use arcadia_storage::models::user::TwoFactorAuthenticationCode;
 use serde::{Deserialize, Serialize};

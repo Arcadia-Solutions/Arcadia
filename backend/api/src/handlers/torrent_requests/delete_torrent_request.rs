@@ -1,9 +1,6 @@
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
 use arcadia_storage::models::{
     torrent_request::{TorrentRequestDeletionKind, TorrentRequestToDelete},

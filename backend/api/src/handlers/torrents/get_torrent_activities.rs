@@ -1,7 +1,4 @@
-use actix_web::{
-    HttpRequest,
-    web::{Data, Query},
-};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::models::{
@@ -12,7 +9,7 @@ use arcadia_storage::models::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata, reply::Reply};
 
 #[derive(Debug, Deserialize, IntoParams)]
 pub struct GetTorrentActivitiesOfTorrentQuery {

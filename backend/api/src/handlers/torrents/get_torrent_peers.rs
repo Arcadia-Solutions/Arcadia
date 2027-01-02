@@ -1,11 +1,8 @@
-use actix_web::{
-    HttpRequest,
-    web::{Data, Query},
-};
+use actix_web::{HttpRequest, web::Data};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::models::{peer::PublicPeer, user::UserPermission};

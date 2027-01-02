@@ -1,8 +1,5 @@
-use crate::{Arcadia, services::email_service::EmailService};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, extractors::Json, services::email_service::EmailService};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::{
     models::user::UserRequestedPasswordReset,

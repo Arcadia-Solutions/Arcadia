@@ -1,8 +1,6 @@
 use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::extractors::Json;
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::models::user::UserConfirmedEmail;
 

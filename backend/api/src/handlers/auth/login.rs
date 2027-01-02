@@ -1,5 +1,6 @@
 use crate::{
     Arcadia,
+    extractors::Json,
     middlewares::client_ip,
     reply::Reply,
     services::{auth_service::verify_two_factor_authentication_code, email_service::EmailService},
@@ -28,7 +29,7 @@ enum FailedLoginReason {
 )]
 pub async fn exec(
     arc: web::Data<Arcadia>,
-    user_login: web::Json<Login>,
+    user_login: Json<Login>,
     req: HttpRequest,
 ) -> Result<Reply<LoginResponse>> {
     let client_ip = client_ip(&req, arc.api.reverse_proxy_client_ip_header_name.as_deref());

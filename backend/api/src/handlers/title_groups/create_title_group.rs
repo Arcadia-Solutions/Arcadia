@@ -1,7 +1,4 @@
-use actix_web::{
-    HttpRequest,
-    web::{Data, Json},
-};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_storage::{
     models::{
         title_group::{TitleGroup, UserCreatedTitleGroup},
@@ -11,7 +8,7 @@ use arcadia_storage::{
 };
 
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
+    Arcadia, extractors::Json, middlewares::auth_middleware::Authdata, reply::Reply,
     services::public_rating_service::fetch_public_ratings_of_links,
 };
 use arcadia_common::error::{Error, Result};

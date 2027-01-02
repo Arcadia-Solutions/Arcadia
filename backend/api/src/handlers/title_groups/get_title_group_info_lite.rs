@@ -1,10 +1,9 @@
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_storage::models::title_group::TitleGroupLite;
 
-use crate::{Arcadia, handlers::title_groups::get_title_group::GetTitleGroupQuery};
+use crate::{
+    Arcadia, extractors::Query, handlers::title_groups::get_title_group::GetTitleGroupQuery,
+};
 use arcadia_common::error::Result;
 
 pub type GetTitleGroupLiteQuery = GetTitleGroupQuery;

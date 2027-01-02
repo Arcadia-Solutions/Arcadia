@@ -1,8 +1,6 @@
 use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::extractors::Query;
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::models::wiki::WikiArticleHierarchy;
 use serde::Deserialize;

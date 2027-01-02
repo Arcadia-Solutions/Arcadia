@@ -1,8 +1,5 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::models::{
     user::UserPermission, user_edit_change_log::DeleteUserEditChangeLogQuery,

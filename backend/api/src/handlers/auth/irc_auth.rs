@@ -1,8 +1,6 @@
 use crate::Arcadia;
-use actix_web::{
-    HttpRequest, HttpResponse,
-    web::{Data, Json},
-};
+use crate::extractors::Json;
+use actix_web::{HttpRequest, HttpResponse, web::Data};
 use arcadia_common::error::{Error, Result};
 use serde::{Deserialize, Serialize};
 use subtle::ConstantTimeEq;

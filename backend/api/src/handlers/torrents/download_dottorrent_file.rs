@@ -3,13 +3,13 @@ use actix_web::{
     http::header::{
         Charset, ContentDisposition, ContentType, DispositionParam, DispositionType, ExtendedValue,
     },
-    web::{Data, Query},
+    web::Data,
 };
 use arcadia_storage::models::user::UserPermission;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, extractors::Query, middlewares::auth_middleware::Authdata};
 use arcadia_common::error::Result;
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]

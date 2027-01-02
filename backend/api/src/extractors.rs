@@ -5,10 +5,12 @@ use crate::plugins::{run_body_hooks, run_query_hooks};
 use actix_multipart::form::{self, MultipartCollect};
 use actix_web::{FromRequest, HttpRequest, dev::Payload, web};
 use futures::future::LocalBoxFuture;
-use serde::de::DeserializeOwned;
+use serde::{Serialize, de::DeserializeOwned};
 use std::ops::{Deref, DerefMut};
 
 /// `actix_web::web::Json`, then the body hooks of the route.
+#[derive(Serialize)]
+#[serde(transparent)]
 pub struct Json<T>(pub T);
 
 /// `actix_web::web::Query`, then the query hooks of the route.

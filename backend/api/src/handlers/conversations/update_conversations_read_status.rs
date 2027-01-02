@@ -1,8 +1,5 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, extractors::Json, middlewares::auth_middleware::Authdata};
+use actix_web::{HttpResponse, web::Data};
 use arcadia_common::error::Result;
 use arcadia_storage::models::conversation::UpdateConversationsReadStatusForm;
 

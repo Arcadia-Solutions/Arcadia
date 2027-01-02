@@ -1,5 +1,6 @@
 use crate::{
     Arcadia,
+    extractors::Query,
     handlers::{
         external_db::{
             get_comic_vine_data, get_isbn_data, get_musicbrainz_data, get_plugin_data,
@@ -11,7 +12,7 @@ use crate::{
 };
 use actix_web::{
     HttpResponse,
-    web::{Data, Path, Query},
+    web::{Data, Path},
 };
 use arcadia_common::error::Result;
 use arcadia_storage::models::title_group::ContentType;

@@ -1,7 +1,5 @@
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::extractors::Query;
+use actix_web::{HttpResponse, web::Data};
 use arcadia_storage::models::title_group::{ContentType, TitleGroupLite};
 use serde::Deserialize;
 use utoipa::IntoParams;

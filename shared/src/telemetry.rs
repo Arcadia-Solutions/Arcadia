@@ -29,7 +29,10 @@ pub fn init_telemetry(
     log_level: &str,
     service_name: &'static str,
 ) {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(log_level));
+    // tokio_cron_scheduler logs an unspecific "Job creator created" at info level for every job.
+    // `log_level` comes last so that it can still set another level for that module.
+    let filter = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| EnvFilter::new(format!("tokio_cron_scheduler=warn,{log_level}")));
     let fmt_layer = tracing_subscriber::fmt::layer();
 
     if let Some(endpoint) = &config.otlp_endpoint {

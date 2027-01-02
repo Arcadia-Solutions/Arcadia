@@ -36,6 +36,7 @@ where
     TaskFuture: Future<Output = Result<u64, TaskError>> + Send + 'static,
     TaskError: std::fmt::Display + 'static,
 {
+    log::info!("Registering periodic task '{task_name}' (every {interval_seconds}s)");
     let pool = Arc::clone(pool);
     Job::new_repeated_async(
         Duration::from_secs(interval_seconds),
@@ -62,6 +63,7 @@ where
     TaskFuture: Future<Output = Result<u64, TaskError>> + Send + 'static,
     TaskError: std::fmt::Display + 'static,
 {
+    log::info!("Registering periodic task '{task_name}' (cron '{schedule}' UTC)");
     Job::new_async(schedule, move |_job_id, _job_scheduler| {
         let task_future = task();
         Box::pin(instrument_periodic_task(

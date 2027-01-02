@@ -4,7 +4,12 @@ use arcadia_storage::{
 };
 use musicbrainz_rs::client::MusicBrainzClient;
 use parking_lot::Mutex;
-use std::{ops::Deref, sync::Arc, time::Duration};
+use std::{
+    collections::{HashMap, HashSet},
+    ops::Deref,
+    sync::Arc,
+    time::Duration,
+};
 
 use crate::{
     config::Config,
@@ -48,6 +53,8 @@ pub struct Arcadia {
     /// user id the access token was issued to
     pub oauth_access_tokens: ExpiringTokens<i32>,
     pub settings: Arc<Mutex<ArcadiaSettings>>,
+    /// domains listed by each of the `email_blacklist_providers`, by url of the provider
+    pub email_provider_blacklists: Mutex<HashMap<String, HashSet<String>>>,
     /// HTTP client for external requests (scrapers, external APIs), optionally proxied.
     pub http_client: reqwest::Client,
     /// HTTP client for internal services (tracker, IRC, etc.), always bypasses proxy.
@@ -132,6 +139,7 @@ impl Arcadia {
             oauth_access_tokens: ExpiringTokens::default(),
             pool,
             settings: Arc::new(Mutex::new(settings)),
+            email_provider_blacklists: Mutex::default(),
             http_client,
             internal_http_client,
             musicbrainz_client,

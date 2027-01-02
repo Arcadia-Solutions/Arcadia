@@ -3,6 +3,7 @@ pub mod auth;
 pub mod auth_service;
 pub mod cache_service;
 pub mod demo_service;
+pub mod email_domain_service;
 pub mod email_service;
 pub mod external_db_service;
 pub mod home_cache_service;

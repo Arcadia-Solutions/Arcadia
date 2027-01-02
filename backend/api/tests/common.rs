@@ -476,6 +476,19 @@ where
     call_and_read_body_json_with_status(service, req, StatusCode::OK).await
 }
 
+pub fn register_request(email: &str) -> Request {
+    test::TestRequest::post()
+        .peer_addr("10.10.4.88:6881".parse().unwrap())
+        .uri("/api/auth/register")
+        .set_json(serde_json::json!({
+            "username": "newcomer",
+            "password": "TestPassword123",
+            "password_verify": "TestPassword123",
+            "email": email,
+        }))
+        .to_request()
+}
+
 /// Spawns a fake HTTP server answering every request with the given status line and JSON body.
 /// Returns its base URL, and a receiver getting the raw text of every request it answered.
 pub fn spawn_http_server(

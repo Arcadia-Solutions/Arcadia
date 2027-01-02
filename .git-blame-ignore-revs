@@ -57,3 +57,5 @@ a4d906b1b4bc54e41c5b6a6de1a3ef44876586f9
 4165bf19692106e80f6c684e7923592e9b4c4ac2
 # 2027-01-02: refactor: migrate the handlers answering JSON to api_path and Reply
 b1f995bb72d54eb41bc537dba70eb9342fdbe2f7
+# 2027-01-02: refactor: use the hooked extractors in every handler
+4826fa60e4fcb6d823b118c4b3a635ddabaa463c

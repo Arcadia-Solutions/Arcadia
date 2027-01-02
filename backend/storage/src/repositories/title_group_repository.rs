@@ -1131,6 +1131,33 @@ impl ConnectionPool {
         .await?)
     }
 
+    /// The title groups listing the link, or whose master group lists it.
+    pub async fn find_title_groups_sharing_link(
+        &self,
+        external_link: &str,
+    ) -> Result<Vec<MasterGroupEntry>> {
+        let title_groups = sqlx::query_as!(
+            MasterGroupEntry,
+            r#"
+            SELECT
+                id, name,
+                content_type AS "content_type: ContentType",
+                platform AS "platform: Platform"
+            FROM title_groups
+            WHERE external_links @> ARRAY[$1::TEXT]
+               OR master_group_id = ANY(
+                   ARRAY(SELECT id FROM master_groups WHERE external_links @> ARRAY[$1::TEXT])
+               )
+            ORDER BY id
+            "#,
+            external_link
+        )
+        .fetch_all(&self.pool)
+        .await?;
+
+        Ok(title_groups)
+    }
+
     /// Refused when the title groups have different content types, or are in different master groups,
     /// as the source's one, and its links, would be deleted when it is alone in it
     pub async fn merge_title_groups(

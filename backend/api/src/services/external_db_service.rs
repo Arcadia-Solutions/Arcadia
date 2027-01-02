@@ -49,15 +49,16 @@ pub async fn check_if_existing_title_group_with_link_exists(
     url: &str,
 ) -> Result<Option<HttpResponse>> {
     let existing_title_group_id = pool.does_title_group_with_link_exist(url).await?;
-    if existing_title_group_id.is_some() {
-        return Ok(Some(HttpResponse::Ok().json(ExternalDBData {
-            title_group: None,
-            edition_group: None,
-            affiliated_artists: vec![],
-            existing_title_group_id,
-        })));
-    }
-    Ok(None)
+    Ok(existing_title_group_id.map(respond_with_existing_title_group))
+}
+
+pub fn respond_with_existing_title_group(title_group_id: i32) -> HttpResponse {
+    HttpResponse::Ok().json(ExternalDBData {
+        title_group: None,
+        edition_group: None,
+        affiliated_artists: vec![],
+        existing_title_group_id: Some(title_group_id),
+    })
 }
 
 /// Creates the artists returned by an external source and turns them into affiliated artists.
@@ -172,8 +173,9 @@ async fn find_uploader(pool: &ConnectionPool, user_id: i32) -> Option<Uploader> 
     }
 }
 
-/// Rehosts the covers of the scraped title group, and the pictures of the scraped artists in the
-/// background to avoid blocking the response. They are uploaded on behalf of the current user.
+/// Rehosts the covers and screenshots of the scraped title group, and the pictures of the scraped
+/// artists in the background to avoid blocking the response. They are uploaded on behalf of the
+/// current user.
 async fn rehost_external_db_images(
     image_host: &ImageHost,
     pool: &Arc<ConnectionPool>,
@@ -186,12 +188,10 @@ async fn rehost_external_db_images(
         .filter(|affiliation| !affiliation.artist.pictures.is_empty())
         .map(|affiliation| (affiliation.artist.id, affiliation.artist.pictures.clone()))
         .collect();
-    let covers = external_db_data
-        .title_group
-        .as_mut()
-        .map(|title_group| &mut title_group.covers)
-        .filter(|covers| !covers.is_empty());
-    if covers.is_none() && artists.is_empty() {
+    let title_group = external_db_data.title_group.as_mut().filter(|title_group| {
+        !title_group.covers.is_empty() || !title_group.screenshots.is_empty()
+    });
+    if title_group.is_none() && artists.is_empty() {
         return;
     }
 
@@ -199,8 +199,11 @@ async fn rehost_external_db_images(
         return;
     };
 
-    if let Some(covers) = covers {
-        rehost_image_urls(image_host, &uploader, covers).await;
+    if let Some(title_group) = title_group {
+        tokio::join!(
+            rehost_image_urls(image_host, &uploader, &mut title_group.covers),
+            rehost_image_urls(image_host, &uploader, &mut title_group.screenshots),
+        );
     }
 
     let image_host = image_host.clone();

@@ -1,4 +1,4 @@
-use crate::common::{arcadia_with_plugin, spawn_http_server, website};
+use crate::common::{arcadia_with_igdb_games, arcadia_with_plugin, spawn_http_server, website};
 use arcadia_api::{
     Arcadia,
     config::ExternalSourcePlugin,
@@ -378,4 +378,56 @@ async fn test_the_rating_of_a_master_group_link_is_shared_by_its_title_groups(po
         .await
         .unwrap();
     assert_eq!(pool.delete_unlisted_public_ratings(0.0).await.unwrap(), 1);
+}
+
+#[sqlx::test(fixtures("with_test_users", "with_test_title_group"))]
+async fn test_the_user_rating_of_igdb_is_collected(pool: PgPool) {
+    const RATED_GAME: &str = "https://www.igdb.com/games/some-game";
+    let pg_pool = pool.clone();
+    let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
+    let links = [
+        RATED_GAME.to_string(),
+        String::from("https://www.igdb.com/companies/some-company"),
+    ];
+    sqlx::query("UPDATE title_groups SET external_links = $1 WHERE id = $2")
+        .bind(&links)
+        .bind(TITLE_GROUP_ID)
+        .execute(&pg_pool)
+        .await
+        .unwrap();
+
+    let (arc, _) = arcadia_with_igdb_games(Arc::clone(&pool), json!([{ "id": 1 }])).await;
+    // only the links of games have a rating
+    assert_eq!(
+        create_public_ratings_to_fetch(&arc, &links).await.unwrap(),
+        1
+    );
+    let summary = fetch_all_due_public_ratings(&arc, None).await.unwrap();
+    assert_eq!((summary.asked, summary.unchanged), (1, 1), "unrated game");
+
+    let (arc, requests) = arcadia_with_igdb_games(
+        Arc::clone(&pool),
+        json!([{ "id": 1, "rating": 87.5, "rating_count": 120, "aggregated_rating": 91.0 }]),
+    )
+    .await;
+    assert!(
+        refetch_public_ratings(&arc, &links[..1])
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        requests
+            .try_recv()
+            .unwrap()
+            .contains("where slug = \"some-game\";")
+    );
+    let stored_rating: (String, f64, i64) = sqlx::query_as(
+        "SELECT provider, rating, votes FROM public_ratings WHERE external_link = $1",
+    )
+    .bind(RATED_GAME)
+    .fetch_one(&pg_pool)
+    .await
+    .unwrap();
+    assert_eq!(stored_rating, (String::from("igdb"), 87.5, 120));
 }

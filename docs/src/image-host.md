@@ -61,7 +61,7 @@ oidc:
 
 image_host:
   elysia_url: http://elysia_backend:8090
-  # Automatically rehost posters and covers retrieved by scrapers (TMDB, MusicBrainz)
+  # Automatically rehost posters, covers and screenshots retrieved by scrapers (TMDB, MusicBrainz, IGDB)
   rehost_external_images: true
 ```
 

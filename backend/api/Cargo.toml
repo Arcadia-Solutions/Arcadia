@@ -40,6 +40,7 @@ log.workspace = true
 lazy-regex.workspace = true
 musicbrainz_rs = { workspace = true, features = ["async", "rustls"] }
 tmdb-api.workspace = true
+igdb-rs.workspace = true
 arcadia-common.workspace = true
 arcadia-storage.workspace = true
 arcadia-periodic-tasks.workspace = true

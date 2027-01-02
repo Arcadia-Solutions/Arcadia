@@ -80,7 +80,12 @@ api:
   # Optional: Comic Vine API. Signup on comicvine.gamespot.com/api/
   # comic_vine_api_key: your_comic_vine_api_key
 
-  # Optional: proxy for the requests made to external services (TMDB, MusicBrainz, etc.).
+  # Optional: IGDB API, for video game metadata and ratings. Register an application with the "Confidential"
+  # client type on dev.twitch.tv/console/apps. The API is free for non-commercial use only.
+  # igdb_client_id: your_twitch_client_id
+  # igdb_client_secret: your_twitch_client_secret
+
+  # Optional: proxy for the requests made to external services (TMDB, MusicBrainz, IGDB, etc.).
   # Internal requests (tracker, irc, image host, etc.) are not affected.
   # http_proxy: socks5://127.0.0.1:9050
 
@@ -257,7 +262,7 @@ periodic_tasks:
   reseed_request_cleanup_seconds: 900
   # Creating, cancelling and confirming the hit and runs.
   hit_and_runs_update_seconds: 1800
-  # Asking the providers (TMDB and the scraper plugins) for the ratings due.
+  # Asking the providers (TMDB, IGDB and the scraper plugins) for the ratings due.
   public_ratings_fetch_seconds: 600
   # A rating is asked for again this long after the last attempt, whatever its outcome.
   # The scraper plugins decide themselves whether their rating needs a refresh.
@@ -357,8 +362,8 @@ content_types:
   - collection
 
 # Optional: external sources (scrapers) provided by plugins running as separate services.
-# The `id` must not clash with a built in source (tmdb, musicbrainz, isbn, comic-vine), and is
-# used in the route /api/external-sources/<id>. `timeout_seconds` defaults to 30.
+# The `id` must not clash with a built in source (tmdb, musicbrainz, isbn, comic-vine,
+# igdb), and is used in the route /api/external-sources/<id>. `timeout_seconds` defaults to 30.
 # Declare the plugin services themselves in compose.override.yml.
 # scrapers:
 #   - id: anime

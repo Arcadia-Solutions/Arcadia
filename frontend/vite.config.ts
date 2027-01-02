@@ -27,8 +27,8 @@ if (!Array.isArray(contentTypes) || contentTypes.length === 0 || new Set(content
 }
 
 const referrerAllowedDomains: string[] = configuration.frontend.referrer_allowed_domains ?? []
-// The websites whose ratings are displayed: TMDB, collected by arcadia itself when its API key is set, and the ones
-// the scraper plugins accept links from. Only the websites whose ratings are collected have a `rating_scale`.
+// The websites whose ratings are displayed: TMDB and IGDB, collected by arcadia itself when they are configured, and
+// the ones the scraper plugins accept links from. Only the websites whose ratings are collected have a `rating_scale`.
 const publicRatingWebsites = [
   {
     name: 'TMDB',
@@ -36,6 +36,13 @@ const publicRatingWebsites = [
     domain: 'themoviedb.org',
     icon: '/logos/external_links/tmdb.svg',
     rating_scale: configuration.api?.tmdb_api_key ? '/ 10' : undefined,
+  },
+  {
+    name: 'IGDB',
+    abbreviation: 'IGDB',
+    domain: 'igdb.com',
+    icon: '/logos/external_links/igdb.svg',
+    rating_scale: configuration.api?.igdb_client_id && configuration.api.igdb_client_secret ? '/ 100' : undefined,
   },
   ...(configuration.scrapers ?? []).flatMap(
     (plugin: { ratings_url?: string; sources: Record<string, { abbreviation?: string; domain: string; icon: string; rating_scale?: string }> }) =>

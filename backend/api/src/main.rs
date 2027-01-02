@@ -52,6 +52,11 @@ async fn main() -> std::io::Result<()> {
     if config.api.tmdb_api_key.is_none() {
         log::warn!("api.tmdb_api_key is not set. TMDB data fetching won't be available");
     }
+    if config.api.igdb_client_id.is_none() || config.api.igdb_client_secret.is_none() {
+        log::warn!(
+            "api.igdb_client_id and api.igdb_client_secret are not both set. IGDB data fetching won't be available"
+        );
+    }
 
     if config.api.demo_mode {
         log::info!(

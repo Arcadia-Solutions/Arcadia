@@ -54,6 +54,7 @@ chrono = { version = "0.4.44", default-features = false }
 futures = "0.3"
 futures-util = "0.3.32"
 governor = "0.10.4"
+igdb-rs = { git = "https://github.com/FrenchGithubUser/igdb-rs", rev = "0509bf273364cd0716ccc58196fbd493cd334a4a" }
 indexmap = { version = "2.14.0", default-features = false }
 ipnetwork = "0.21"
 jsonwebtoken = "10.4.0"

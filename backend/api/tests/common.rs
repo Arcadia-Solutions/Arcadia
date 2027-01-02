@@ -12,6 +12,7 @@ use actix_web::{
 use arcadia_api::{
     Arcadia,
     config::{Config, ExternalSourcePlugin, ExternalSourceWebsite, RateLimitsConfig, SmtpConfig},
+    handlers::external_db::get_igdb_data::IgdbClient,
 };
 use arcadia_storage::models::{title_group::ContentType, user::Login};
 use arcadia_storage::{
@@ -614,6 +615,31 @@ pub async fn arcadia_with_plugin(
             .await
             .expect("failed to create the app state"),
     )
+}
+
+/// The IGDB client talks to local servers, answering every query with the given games. Also returns
+/// the requests received by the fake IGDB.
+pub async fn arcadia_with_igdb_games(
+    pool: Arc<ConnectionPool>,
+    games: serde_json::Value,
+) -> (web::Data<Arcadia>, std::sync::mpsc::Receiver<String>) {
+    let (token_url, _) = spawn_http_server(
+        "200 OK",
+        serde_json::json!({ "access_token": "token", "expires_in": 5_000_000 }).to_string(),
+    );
+    let (api_url, igdb_requests) = spawn_http_server("200 OK", games.to_string());
+
+    let settings = pool
+        .get_arcadia_settings()
+        .await
+        .expect("failed to load arcadia settings from database");
+    let mut arcadia = Arcadia::new(pool, Config::load(), settings)
+        .await
+        .expect("failed to create the app state");
+    arcadia.igdb_client = Some(IgdbClient::new(igdb_rs::Client::with_base_urls(
+        "id", "secret", api_url, token_url,
+    )));
+    (web::Data::new(arcadia), igdb_requests)
 }
 
 /// Checks that the request is refused with the expected error, or succeeds when there is none

@@ -749,6 +749,15 @@ pub enum Error {
     #[error("a title is a season and not a whole show, paste the url of a season instead")]
     TMDBSeasonUrlRequired,
 
+    #[error("igdb data fetching not available")]
+    IGDBDataFetchingNotAvailable,
+
+    #[error("error fetching igdb data")]
+    IGDBDataFetchingError,
+
+    #[error("invalid igdb url")]
+    InvalidIGDBUrl,
+
     #[error("external source '{0}' not found")]
     ExternalSourceNotFound(String),
 
@@ -1128,6 +1137,7 @@ impl actix_web::ResponseError for Error {
             | Error::TMDBSeasonUrlRequired
             | Error::InvalidMusicbrainzUrl
             | Error::InvalidComicVineUrl
+            | Error::InvalidIGDBUrl
             | Error::BookFormatRequired
             | Error::NoPublicRatingProvider(_) => StatusCode::BAD_REQUEST,
 
@@ -1354,6 +1364,8 @@ impl actix_web::ResponseError for Error {
             | Error::ErrorGettingMusicbrainzData(_)
             | Error::ComicVineDataFetchingNotAvailable
             | Error::TMDBDataFetchingNotAvailable
+            | Error::IGDBDataFetchingNotAvailable
+            | Error::IGDBDataFetchingError
             | Error::TMDBDataFetchingError
             | Error::SerdeError(_)
             | Error::CouldNotCreateUserClass(_)

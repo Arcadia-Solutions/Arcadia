@@ -375,6 +375,7 @@ dependencies = [
  "futures",
  "futures-util",
  "governor",
+ "igdb-rs",
  "jsonwebtoken",
  "lazy-regex",
  "lettre",
@@ -1410,6 +1411,9 @@ name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
+dependencies = [
+ "serde_core",
+]
 
 [[package]]
 name = "derive_builder"
@@ -2404,6 +2408,18 @@ checksum = "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"
 dependencies = [
  "icu_normalizer",
  "icu_properties",
+]
+
+[[package]]
+name = "igdb-rs"
+version = "0.2.1"
+source = "git+https://github.com/FrenchGithubUser/igdb-rs?rev=0509bf273364cd0716ccc58196fbd493cd334a4a#0509bf273364cd0716ccc58196fbd493cd334a4a"
+dependencies = [
+ "reqwest",
+ "serde",
+ "serde_json",
+ "time 0.3.55",
+ "tokio",
 ]
 
 [[package]]

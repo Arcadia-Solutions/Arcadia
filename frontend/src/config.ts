@@ -46,7 +46,7 @@ export interface PublicRatingWebsite {
 
 declare const __PUBLIC_RATING_WEBSITES__: PublicRatingWebsite[]
 
-/** TMDB and the websites the scraper plugins accept links from, from the `scrapers` section of config.yml. */
+/** TMDB, IGDB and the websites the scraper plugins accept links from, from the `scrapers` section of config.yml. */
 export const publicRatingWebsites: PublicRatingWebsite[] = __PUBLIC_RATING_WEBSITES__
 
 /** The website of a rated link. A link matching none (e.g. its domain was removed from config.yml) is displayed with its host name. */

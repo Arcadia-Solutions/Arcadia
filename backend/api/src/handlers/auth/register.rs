@@ -115,7 +115,7 @@ pub async fn exec(
     let email_confirmation_required = arc.emails_enabled();
     if email_confirmation_required {
         // Don't fail the registration if the email can't be sent, logging in sends another one
-        if let Err(error) = EmailService::send_email_confirmation_link(&arc, user.id).await {
+        if let Err(error) = EmailService::send_email_confirmation_link(&arc, user.id, None).await {
             log::warn!(
                 "Failed to send the email confirmation link to {}: {error}",
                 new_user.username

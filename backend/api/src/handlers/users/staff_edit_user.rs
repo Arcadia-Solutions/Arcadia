@@ -19,7 +19,7 @@ use arcadia_storage::{
         ("id" = i32, Path, description = "User ID")
     ),
     responses(
-        (status = 200, description = "Successfully edited the user, `current_password` is ignored"),
+        (status = 200, description = "Successfully edited the user, `current_password` is ignored and a pending change of their email is cancelled"),
         (status = 400, description = "Invalid email"),
         (status = 403, description = "Insufficient permissions"),
     )

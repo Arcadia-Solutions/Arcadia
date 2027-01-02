@@ -56,7 +56,9 @@ pub async fn exec(
 
     if user.never_logged_in() && !user.email_confirmed && arc.emails_enabled() {
         tokio::spawn(async move {
-            if let Err(error) = EmailService::send_email_confirmation_link(&arc, user.id).await {
+            if let Err(error) =
+                EmailService::send_email_confirmation_link(&arc, user.id, None).await
+            {
                 log::warn!(
                     "No email confirmation link sent to user {}: {error}",
                     user.id

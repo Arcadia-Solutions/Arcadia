@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE users\n            SET password_hash = $2,\n                email_confirmation_token_hash =\n                    CASE WHEN email_confirmation_new_email IS NULL THEN email_confirmation_token_hash END\n            WHERE id = $1\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Varchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cd060fbdd139faf7068b049b386af2d9b40a668c78084074890a846df24f3677"
+}

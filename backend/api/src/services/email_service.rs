@@ -61,13 +61,18 @@ impl EmailService {
         })
     }
 
-    /// Sends the user a link confirming their email, unless it is already confirmed or another link
+    /// Sends a link confirming the current email of the user, or replacing it with `new_email` if set.
+    /// Fails when the current email is already confirmed (without `new_email`), or when another link
     /// was sent less than an hour ago.
-    pub async fn send_email_confirmation_link(arcadia: &Arcadia, user_id: i32) -> Result<()> {
+    pub async fn send_email_confirmation_link(
+        arcadia: &Arcadia,
+        user_id: i32,
+        new_email: Option<&str>,
+    ) -> Result<()> {
         let email_service = Self::new(arcadia)?;
         let confirmation = arcadia
             .pool
-            .create_email_confirmation_token(user_id)
+            .create_email_confirmation_token(user_id, new_email)
             .await?;
 
         let tracker_name = &email_service.tracker_name;

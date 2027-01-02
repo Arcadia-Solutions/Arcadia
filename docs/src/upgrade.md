@@ -15,6 +15,8 @@ docker compose up -d --build
 
 The tracker waits for the backend to be healthy, after the migrations are applied.
 
+An instance with compiled plugins (a `plugins` directory) first has to upgrade them, and to run `cp Cargo.lock plugins/` to use the dependencies of the new version, see [PLUGINS.md](https://github.com/Arcadia-Solutions/arcadia/blob/main/PLUGINS.md). Bare-metal builds then run `cargo build --release` in `plugins` instead of building `arcadia-api`.
+
 ## Bare-Metal
 
 ```bash

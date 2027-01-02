@@ -4,29 +4,29 @@ Plugins let a site extend Arcadia without touching its source. They are Rust cra
 
 Only the API and the three hooks of [Request and response hooks](#request-and-response-hooks) are implemented. What is under [Planned](#planned) is the direction, not something to build on yet.
 
-## Building with plugins
+## Using plugins
 
-A site lists its plugins in `plugins.toml`, at the root of the repository, in the order they run:
-
-```toml
-[plugins]
-my-plugin = { git = "ssh://git@example.com/my-plugin.git", tag = "v0.1.0" } # or a rev, or a branch
-other-plugin = { path = "../other-plugin" }
-```
-
-then builds the API with `scripts/build_with_plugins.py` (it needs Python 3.11), which passes its arguments to cargo:
+The plugins are compiled by a small crate of yours, in the `plugins` directory at the root of the repository. It is git ignored, so it can be a git repository of its own. Start from the example:
 
 ```sh
-scripts/build_with_plugins.py                 # build --release, in target/with-plugins/target/release/arcadia-api
-scripts/build_with_plugins.py run             # build and run in debug
-scripts/build_with_plugins.py run -- openapi
+cp -r plugins.example plugins
+cp Cargo.lock plugins/
+git clone ssh://git@example.com/my-plugin.git plugins/my-plugin
 ```
 
-- The script generates a small crate in `target/with-plugins`, whose binary calls `arcadia_api::server::run` and loads the plugins. The tracked files and `Cargo.lock` are never modified.
-- `plugins.toml` is git ignored, and so is `plugins.lock`, where the script keeps the resolved versions so that the builds are reproducible. It starts again from the versions of Arcadia each time `Cargo.lock` changes.
-- The Docker image is still built without plugins.
+Add the plugin to `plugins/Cargo.toml`:
 
-Each plugin reads its own section of `config.yml`, under the name it has in `plugins.toml`:
+```toml
+my-plugin = { path = "my-plugin" }
+```
+
+load it in `plugins/src/main.rs`:
+
+```rust
+loader.load::<my_plugin::Plugin>("my-plugin");
+```
+
+and configure it in `config.yml`, under the name it is loaded with:
 
 ```yaml
 plugins:
@@ -35,6 +35,13 @@ plugins:
 ```
 
 The API refuses to start when this configuration is invalid, or when it configures a plugin that is not part of the binary: a site never runs without the restrictions of its plugins because the wrong binary was deployed.
+
+Then build the API:
+
+- **Docker**: `docker compose up -d --build`, as usual. The image contains the plugins as soon as the `plugins` directory exists. They have to be really in it, a symbolic link to another directory is not followed.
+- **Bare-metal**: `SQLX_OFFLINE=true cargo run --release` in `plugins`, instead of at the root.
+
+When upgrading Arcadia, run `cp Cargo.lock plugins/` again to use the same dependencies as the new version, and compare `plugins/Cargo.toml` with the one of `plugins.example`.
 
 ## Writing a plugin
 
@@ -59,18 +66,18 @@ impl ApiPlugin for Plugin {
 }
 ```
 
-Its dependencies on Arcadia are paths to a sibling directory named `arcadia`. This is what the script sets up, wherever the plugin really is, and what makes the plugin compile on its own when it is cloned next to Arcadia:
+It inherits its dependencies on Arcadia from `plugins/Cargo.toml`, so it always uses the crates of the Arcadia it is compiled with:
 
 ```toml
 [dependencies]
-actix-web = { version = "4", default-features = false }
-arcadia-api = { path = "../arcadia/backend/api" }
-arcadia-storage = { path = "../arcadia/backend/storage" }
-
-# only used when the plugin is compiled on its own
-[patch.crates-io]
-bip_metainfo = { path = "../arcadia/backend/api/vendored/bip_metainfo" }
+actix-web.workspace = true
+arcadia-api.workspace = true
+arcadia-common.workspace = true
+arcadia-storage.workspace = true
+serde.workspace = true
 ```
+
+It is therefore developed from the `plugins` directory, for example with `cargo test -p my-plugin`.
 
 | Registration | Behavior |
 |---|---|
@@ -78,7 +85,7 @@ bip_metainfo = { path = "../arcadia/backend/api/vendored/bip_metainfo" }
 | `hooks.on_query::<T>(method, pattern, fn)` | Runs on the deserialized query string `T` of a route, before its handler |
 | `hooks.on_response::<T>(method, pattern, fn)` | Runs on the data `T` returned by a route, before it is serialized |
 
-Plugins run in the order of `plugins.toml`, and the hooks of one route run in their registration order.
+Plugins run in the order they are loaded, and the hooks of one route run in their registration order.
 
 ### Request and response hooks
 
@@ -88,7 +95,7 @@ Hooks are attached to routes, but work on values Arcadia already has in memory: 
 hooks.on_body::<UploadedTorrent>(Method::POST, "/api/torrents", async |torrent, req| {
     // modify `torrent` in place, or refuse the request without reaching the handler
     if torrent.description.is_none() {
-        return Err(ErrorBadRequest("a description is required"));
+        return Err(Error::RefusedByPlugin("a description is required".to_owned()).into());
     }
     Ok(())
 });
@@ -102,7 +109,9 @@ hooks.on_response::<TitleGroupAndAssociatedData>(Method::GET, "/api/title-groups
 - The route is matched on the method and the route pattern as declared in Arcadia (`/api/torrents/{id}`, not `/api/torrents/42`), so a hook costs nothing on the routes it did not claim.
 - At startup, every hooked method and pattern is checked against the OpenAPI document (so the undocumented `/api/oauth` routes can't be hooked): a route that was renamed or removed upstream stops the binary instead of silently never matching.
 - `T` is the type the route's handler deserializes or returns. A hook registered with another type makes its route answer a 500 and logs an error, so that a hook refusing requests never lets them through silently.
-- Returning `Err(error)` answers with that error: from a body or query hook the handler is never reached, from a response hook the handler's data is dropped.
+- Returning `Err(error)` answers with that error: from a body or query hook the handler is never reached, from a response hook the handler's data is dropped, but what the handler did is not undone.
+- Return an `arcadia_common::error::Error`, such as `RefusedByPlugin(reason)` which answers a 400: the frontend shows its message. It can't read the one of actix's errors (`ErrorBadRequest`...), and shows a generic message instead.
+- Body and query hooks run before the permission checks of the handler. Authentication is already done.
 - Body hooks run on `arcadia_api::extractors::{Json, MultipartForm}`, query hooks on `arcadia_api::extractors::{Query, QsQuery}`, response hooks on `arcadia_api::reply::Reply`. Handlers use these instead of `actix_web`'s `Json` and `Query`, `actix_multipart`'s `MultipartForm`, `serde_qs`'s `QsQuery` and `HttpResponse::Ok().json(...)`.
 - The user is available through `req.extensions().get::<Authdata>()`, the application state, with the database pool and the configuration, through `req.app_data::<Data<Arcadia>>()`.
 
@@ -152,7 +161,7 @@ hooks.wrap::<notification_service::notify_users::Hook>(|args, next| {
 
 ### Frontend
 
-A plugin can ship a `frontend/` folder. The same build step generates `frontend/src/plugins/index.ts` (a tracked stub exporting an empty list) and `main.ts` calls `install(ctx)` on each plugin before mounting the app. The context exposes:
+A plugin can ship a `frontend/` folder. The build generates `frontend/src/plugins/index.ts` (a tracked stub exporting an empty list) and `main.ts` calls `install(ctx)` on each plugin before mounting the app. The context exposes:
 
 - `addRoute` / `replaceRoute`: new pages, or replacing an existing one
 - `component`: global components

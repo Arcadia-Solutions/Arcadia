@@ -60,7 +60,8 @@ impl PluginLoader {
     }
 }
 
-/// What a hook returns: `Err` answers the request with that error instead.
+/// What a hook returns: `Err` answers the request with that error instead. The frontend only shows
+/// the message of an `arcadia_common::error::Error`, such as `RefusedByPlugin`.
 pub type HookResult = actix_web::Result<()>;
 
 type ErasedHook = Box<

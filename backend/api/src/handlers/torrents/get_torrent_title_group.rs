@@ -13,7 +13,7 @@ pub struct GetTorrentTitleGroupQuery {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct TorrentTitleGroupId {
-    title_group_id: i32,
+    pub title_group_id: i32,
 }
 
 #[api_path(

@@ -355,7 +355,7 @@ content_types:
   - live_performance
   - collection
 
-# Optional: configuration of the plugins compiled in the backend, by their name in plugins.toml, see
+# Optional: configuration of the plugins compiled in the backend, by the name they are loaded with, see
 # PLUGINS.md. The backend refuses to start when one of them is not part of its binary.
 # plugins:
 #   my-plugin:

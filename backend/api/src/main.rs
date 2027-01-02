@@ -7,7 +7,7 @@ use arcadia_api::handlers::health::health_check;
 use arcadia_api::routes::init;
 use arcadia_api::services::demo_service::{DEMO_FIXTURES, DEMO_RESET_SCHEDULE, reset_demo};
 use arcadia_api::services::public_rating_service::run_public_ratings_periodic_task;
-use arcadia_api::{Arcadia, api_doc::ApiDoc, config::Config};
+use arcadia_api::{Arcadia, api_doc::ApiDoc, config::Config, plugins::Hooks};
 use arcadia_periodic_tasks::periodic_tasks::scheduler::{
     cron_job, repeated_job, run_periodic_tasks,
 };
@@ -34,6 +34,14 @@ async fn main() -> std::io::Result<()> {
         return Ok(());
     }
     let config = Config::load();
+
+    let hooks = Data::new(Hooks::default());
+    let unknown_routes = hooks.unknown_routes(&ApiDoc::openapi());
+    assert!(
+        unknown_routes.is_empty(),
+        "plugins hook routes that do not exist: {}",
+        unknown_routes.join(", ")
+    );
 
     arcadia_shared::telemetry::init_telemetry(
         &config.telemetry,
@@ -188,6 +196,7 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .wrap(cors)
             .app_data(arc.clone())
+            .app_data(hooks.clone())
             // outside the traced scope so the health check polling doesn't create a span each time
             .route("/health", web::get().to(health_check))
             .service(

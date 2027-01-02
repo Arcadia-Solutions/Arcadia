@@ -1,6 +1,7 @@
 use actix_web::{HttpRequest, error::ErrorInternalServerError, http::Method, web::Data};
 use futures::future::LocalBoxFuture;
 use std::{any::Any, collections::HashMap, sync::Arc};
+use utoipa::openapi::{HttpMethod, OpenApi};
 
 /// What a hook returns: `Err` answers the request with that error instead.
 pub type HookResult = actix_web::Result<()>;
@@ -51,6 +52,31 @@ impl Hooks {
         hook: impl AsyncFn(&mut T, &HttpRequest) -> HookResult + Send + Sync + 'static,
     ) {
         register(&mut self.responses, method, pattern, hook);
+    }
+
+    /// The hooked routes that are not in `openapi`, whose hooks would never run.
+    pub fn unknown_routes(&self, openapi: &OpenApi) -> Vec<String> {
+        [&self.bodies, &self.queries, &self.responses]
+            .into_iter()
+            .flat_map(HashMap::keys)
+            .filter(|(method, pattern)| {
+                documented_method(method)
+                    .and_then(|method| openapi.paths.get_path_operation(pattern, method))
+                    .is_none()
+            })
+            .map(|(method, pattern)| format!("{method} {pattern}"))
+            .collect()
+    }
+}
+
+fn documented_method(method: &Method) -> Option<HttpMethod> {
+    match *method {
+        Method::GET => Some(HttpMethod::Get),
+        Method::POST => Some(HttpMethod::Post),
+        Method::PUT => Some(HttpMethod::Put),
+        Method::PATCH => Some(HttpMethod::Patch),
+        Method::DELETE => Some(HttpMethod::Delete),
+        _ => None,
     }
 }
 

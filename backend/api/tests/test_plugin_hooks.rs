@@ -1,23 +1,26 @@
 use actix_multipart::form::{MultipartForm as MultipartFormDerive, text::Text};
 use actix_multipart_rfc7578::client::multipart;
 use actix_web::{
-    App, Error,
+    App, Error, HttpResponse,
     body::{BoxBody, to_bytes},
-    dev::{Service, ServiceResponse},
+    dev::{Service, ServiceRequest, ServiceResponse},
     error::ErrorForbidden,
     http::{Method, StatusCode, header::CONTENT_TYPE},
-    middleware::from_fn,
-    test::{TestRequest, call_service, init_service, read_body_json},
+    middleware::{Next, from_fn},
+    test::{TestRequest, call_service, init_service, read_body, read_body_json},
     web::{self, Data},
 };
 use arcadia_api::{
+    api_doc::ApiDoc,
     extractors::{Json, MultipartForm, Query},
     middlewares::side_effects::side_effects_middleware,
     plugins::Hooks,
     reply::Reply,
+    routes::init,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use utoipa::OpenApi as _;
 
 #[derive(Serialize, Deserialize)]
 struct Item {
@@ -191,4 +194,35 @@ async fn test_a_reply_without_envelope_is_serialized_as_is() {
     let response = call_service(&service, TestRequest::get().uri("/").to_request()).await;
     let body: Value = read_body_json(response).await;
     assert_eq!(body, "without the middleware");
+}
+
+#[test]
+fn test_hooks_on_unknown_routes_are_found() {
+    let mut hooks = Hooks::default();
+    hooks.on_body::<Item>(Method::POST, "/api/torrents", async |_, _| Ok(()));
+    hooks.on_query::<Item>(Method::PATCH, "/api/torrents", async |_, _| Ok(()));
+    hooks.on_response::<Item>(Method::GET, "/api/renamed", async |_, _| Ok(()));
+
+    let mut unknown_routes = hooks.unknown_routes(&ApiDoc::openapi());
+    unknown_routes.sort();
+    assert_eq!(unknown_routes, ["GET /api/renamed", "PATCH /api/torrents"]);
+}
+
+/// Hooks are checked against the OpenAPI document, but looked up by the pattern of the router.
+#[actix_web::test]
+async fn test_documented_paths_are_the_patterns_of_the_router() {
+    async fn answer_pattern(
+        request: ServiceRequest,
+        _next: Next<BoxBody>,
+    ) -> Result<ServiceResponse<BoxBody>, Error> {
+        let pattern = request.match_pattern().unwrap_or_default();
+        Ok(request.into_response(HttpResponse::Ok().body(pattern)))
+    }
+    let service = init_service(App::new().wrap(from_fn(answer_pattern)).configure(init)).await;
+
+    for path in ApiDoc::openapi().paths.paths.into_keys() {
+        let uri = path.replace(['{', '}'], "");
+        let response = call_service(&service, TestRequest::get().uri(&uri).to_request()).await;
+        assert_eq!(read_body(response).await, path);
+    }
 }

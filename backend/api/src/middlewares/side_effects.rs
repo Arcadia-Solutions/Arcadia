@@ -1,5 +1,6 @@
 use crate::Arcadia;
 use crate::middlewares::{auth_middleware::Authdata, http_method};
+use crate::plugins::run_response_hooks;
 use crate::reply::{DeferReplySerialization, take_reply_data};
 use actix_http::body::to_bytes;
 use actix_web::{
@@ -42,7 +43,12 @@ pub async fn side_effects_middleware(
     req.extensions_mut().insert(DeferReplySerialization);
     let mut response = next.call(req).await?;
 
-    if let Some(data) = take_reply_data(response.response_mut()) {
+    if let Some(mut data) = take_reply_data(response.response_mut()) {
+        let request = response.request().clone();
+        if let Err(error) = run_response_hooks(&request, &mut *data).await {
+            // `from_fn` middlewares do not get their `Err` turned into a response by the framework
+            return Ok(ServiceResponse::from_err(error, request));
+        }
         let side_effects = collect_side_effects(
             user_id,
             method.as_ref(),

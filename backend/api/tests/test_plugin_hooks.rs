@@ -1,0 +1,194 @@
+use actix_multipart::form::{MultipartForm as MultipartFormDerive, text::Text};
+use actix_multipart_rfc7578::client::multipart;
+use actix_web::{
+    App, Error,
+    body::{BoxBody, to_bytes},
+    dev::{Service, ServiceResponse},
+    error::ErrorForbidden,
+    http::{Method, StatusCode, header::CONTENT_TYPE},
+    middleware::from_fn,
+    test::{TestRequest, call_service, init_service, read_body_json},
+    web::{self, Data},
+};
+use arcadia_api::{
+    extractors::{Json, MultipartForm, Query},
+    middlewares::side_effects::side_effects_middleware,
+    plugins::Hooks,
+    reply::Reply,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+#[derive(Serialize, Deserialize)]
+struct Item {
+    name: String,
+}
+
+#[derive(Deserialize)]
+struct Suffix {
+    suffix: String,
+}
+
+#[derive(MultipartFormDerive)]
+struct ItemForm {
+    name: Text<String>,
+}
+
+async fn service(
+    hooks: Hooks,
+) -> impl Service<actix_http::Request, Response = ServiceResponse<BoxBody>, Error = Error> {
+    let echo = || web::post().to(|item: Json<Item>| async { Reply::<_, 201>(item.into_inner()) });
+    init_service(
+        App::new()
+            .app_data(Data::new(hooks))
+            .wrap(from_fn(side_effects_middleware))
+            .route("/items/{id}", echo())
+            .route("/other", echo())
+            .route("/api/auth/irc", echo())
+            .route(
+                "/suffixed",
+                web::post().to(|item: Json<Item>, query: Query<Suffix>| async move {
+                    Reply::<_, 200>(format!("{}{}", item.name, query.suffix))
+                }),
+            )
+            .route(
+                "/multipart",
+                web::post().to(|form: MultipartForm<ItemForm>| async {
+                    Reply::<_, 200>(form.into_inner().name.into_inner())
+                }),
+            ),
+    )
+    .await
+}
+
+fn post(uri: &str, name: &str) -> actix_http::Request {
+    TestRequest::post()
+        .uri(uri)
+        .set_json(json!({ "name": name }))
+        .to_request()
+}
+
+#[actix_web::test]
+async fn test_hooks_modify_the_request_and_response_of_their_route_only() {
+    let mut hooks = Hooks::default();
+    hooks.on_body::<Item>(Method::POST, "/items/{id}", async |item, _| {
+        if item.name == "forbidden" {
+            return Err(ErrorForbidden("refused by a plugin"));
+        }
+        item.name.push_str(" request");
+        Ok(())
+    });
+    hooks.on_response::<Item>(Method::POST, "/items/{id}", async |item, _| {
+        item.name.push_str(" response");
+        Ok(())
+    });
+    let service = service(hooks).await;
+
+    let response = call_service(&service, post("/items/1", "item")).await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let body: Value = read_body_json(response).await;
+    assert_eq!(
+        body,
+        json!({ "side_effects": [], "data": { "name": "item request response" } })
+    );
+
+    let body: Value = read_body_json(call_service(&service, post("/other", "item")).await).await;
+    assert_eq!(
+        body,
+        json!({ "side_effects": [], "data": { "name": "item" } })
+    );
+
+    let response = call_service(&service, post("/items/1", "forbidden")).await;
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+}
+
+#[actix_web::test]
+async fn test_body_and_query_hooks_of_one_route_each_get_their_own_value() {
+    let mut hooks = Hooks::default();
+    hooks.on_body::<Item>(Method::POST, "/suffixed", async |item, _| {
+        item.name.push_str(" body");
+        Ok(())
+    });
+    hooks.on_query::<Suffix>(Method::POST, "/suffixed", async |query, _| {
+        query.suffix.push_str(" query");
+        Ok(())
+    });
+    let service = service(hooks).await;
+
+    let response = call_service(&service, post("/suffixed?suffix=!", "item")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let body: Value = read_body_json(response).await;
+    assert_eq!(body["data"], "item body! query");
+}
+
+#[actix_web::test]
+async fn test_body_hooks_run_on_multipart_forms() {
+    let mut hooks = Hooks::default();
+    hooks.on_body::<ItemForm>(Method::POST, "/multipart", async |form, _| {
+        form.name.push_str(" hooked");
+        Ok(())
+    });
+    let service = service(hooks).await;
+
+    let mut form = multipart::Form::default();
+    form.add_text("name", "item");
+    let content_type = form.content_type();
+    let payload = to_bytes(multipart::Body::from(form)).await.unwrap();
+    let request = TestRequest::post()
+        .uri("/multipart")
+        .insert_header((CONTENT_TYPE, content_type))
+        .set_payload(payload)
+        .to_request();
+
+    let response = call_service(&service, request).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let body: Value = read_body_json(response).await;
+    assert_eq!(body["data"], "item hooked");
+}
+
+#[actix_web::test]
+async fn test_a_hook_with_the_wrong_type_answers_an_error() {
+    let mut hooks = Hooks::default();
+    hooks.on_body::<Suffix>(Method::POST, "/items/{id}", async |_, _| Ok(()));
+    hooks.on_response::<Suffix>(Method::POST, "/other", async |_, _| Ok(()));
+    let service = service(hooks).await;
+
+    for uri in ["/items/1", "/other"] {
+        let response = call_service(&service, post(uri, "item")).await;
+        assert_eq!(
+            response.status(),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "{uri}"
+        );
+    }
+}
+
+#[actix_web::test]
+async fn test_a_response_hook_can_answer_an_error() {
+    let mut hooks = Hooks::default();
+    hooks.on_response::<Item>(Method::POST, "/other", async |_, _| {
+        Err(ErrorForbidden("refused by a plugin"))
+    });
+    let service = service(hooks).await;
+
+    let response = call_service(&service, post("/other", "item")).await;
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+}
+
+#[actix_web::test]
+async fn test_a_reply_without_envelope_is_serialized_as_is() {
+    let service = service(Hooks::default()).await;
+    let response = call_service(&service, post("/api/auth/irc", "item")).await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let body: Value = read_body_json(response).await;
+    assert_eq!(body, json!({ "name": "item" }));
+
+    let service = init_service(App::new().route(
+        "/",
+        web::get().to(|| async { Reply::<_, 200>("without the middleware") }),
+    ))
+    .await;
+    let response = call_service(&service, TestRequest::get().uri("/").to_request()).await;
+    let body: Value = read_body_json(response).await;
+    assert_eq!(body, "without the middleware");
+}

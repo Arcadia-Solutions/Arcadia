@@ -22,8 +22,10 @@ use crate::{
 
 pub mod api_doc;
 pub mod config;
+pub mod extractors;
 pub mod handlers;
 pub mod middlewares;
+pub mod plugins;
 pub mod reply;
 pub mod routes;
 pub mod services;

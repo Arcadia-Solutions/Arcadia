@@ -1,13 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::subscription::CollageSubscription;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get collage subscriptions",
     tag = "Subscription",
@@ -16,22 +14,15 @@ use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (
-            status = 200,
-            description = "Successfully retrieved collage subscriptions",
-            body = PaginatedResults<CollageSubscription>
-        ),
-    )
 )]
 pub async fn exec(
     query: Query<SearchSubscriptionsQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<CollageSubscription>>> {
     let results = arc
         .pool
         .find_subscription_collages(user.sub, &query)
         .await?;
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

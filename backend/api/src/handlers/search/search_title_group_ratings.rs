@@ -1,31 +1,26 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     title_group_rating::{SiteWideTitleGroupRatingSearchQuery, TitleGroupRatingWithTitleGroup},
     user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search title group ratings site wide",
     tag = "Search",
     path = "/api/search/title-group-ratings",
-    params (SiteWideTitleGroupRatingSearchQuery),
-    description = "Search the ratings of every title group, optionally only the ones written by a user",
-    responses(
-        (status = 200, description = "Successfully got the title group ratings", body=PaginatedResults<TitleGroupRatingWithTitleGroup>),
-    )
+    params(SiteWideTitleGroupRatingSearchQuery),
+    description = "Search the ratings of every title group, optionally only the ones written by a user"
 )]
 pub async fn exec(
     query: Query<SiteWideTitleGroupRatingSearchQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TitleGroupRatingWithTitleGroup>>> {
     // the ratings of another user are a list that their paranoia settings can hide
     if let Some(user_id) = query.user_id
         && user_id != user.sub
@@ -49,5 +44,5 @@ pub async fn exec(
         .search_title_group_ratings_site_wide(&query)
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

@@ -1,8 +1,9 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::{OrderByDirection, PaginatedResults},
     torrent_activity::{TorrentActivityAndUser, TorrentActivityOfTorrentOrderByColumn},
@@ -11,7 +12,7 @@ use arcadia_storage::models::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 
 #[derive(Debug, Deserialize, IntoParams)]
 pub struct GetTorrentActivitiesOfTorrentQuery {
@@ -22,7 +23,8 @@ pub struct GetTorrentActivitiesOfTorrentQuery {
     order_by_direction: OrderByDirection,
 }
 
-#[utoipa::path(
+/// The activities of every user on the torrent
+#[api_path(
     get,
     operation_id = "Get torrent activities",
     tag = "Torrent",
@@ -31,16 +33,13 @@ pub struct GetTorrentActivitiesOfTorrentQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Activities of every user on the torrent", body = PaginatedResults<TorrentActivityAndUser>),
-    )
 )]
 pub async fn exec(
     query: Query<GetTorrentActivitiesOfTorrentQuery>,
     arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TorrentActivityAndUser>>> {
     arc.pool
         .require_permission(
             user.sub,
@@ -60,5 +59,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(activities))
+    Ok(Reply(activities))
 }

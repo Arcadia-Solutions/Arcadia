@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     title_group_tag::{RestoreTitleGroupTagRequest, TitleGroupTag},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Restore title group tag",
     tag = "Title Group Tag",
@@ -17,21 +18,18 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully restored the title group tag", body=TitleGroupTag),
-    )
 )]
 pub async fn exec(
     request: Json<RestoreTitleGroupTagRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupTag>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::ManageTitleGroupTags, req.path())
         .await?;
 
     let restored_tag = arc.pool.restore_title_group_tag(request.id).await?;
 
-    Ok(HttpResponse::Ok().json(restored_tag))
+    Ok(Reply(restored_tag))
 }

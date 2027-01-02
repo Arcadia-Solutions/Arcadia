@@ -1,9 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::APIKey;
 
-#[utoipa::path(
+/// The API keys of the current user
+#[api_path(
     get,
     operation_id = "Get API keys",
     tag = "User",
@@ -11,12 +13,9 @@ use arcadia_storage::models::user::APIKey;
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved the API keys of the current user", body = Vec<APIKey>),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<Reply<Vec<APIKey>>> {
     let api_keys = arc.pool.find_api_keys(user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(api_keys))
+    Ok(Reply(api_keys))
 }

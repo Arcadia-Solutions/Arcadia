@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_periodic_tasks::config::formula_to_sql;
 use arcadia_storage::models::torrent_activity::TorrentActivitiesOverview;
 use serde::Deserialize;
@@ -88,7 +86,7 @@ pub struct GetTorrentActivitiesOverviewQuery {
     pub seeders_per_torrent: SeedersPerTorrent,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get torrent activities overview",
     tag = "User",
@@ -97,15 +95,12 @@ pub struct GetTorrentActivitiesOverviewQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the torrent activities overview", body = TorrentActivitiesOverview),
-    )
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     query: Query<GetTorrentActivitiesOverviewQuery>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentActivitiesOverview>> {
     let seeders_sql = query.seeders_per_torrent.to_seeders_sql();
     let formula_sql = formula_to_sql(&arc.periodic_tasks.bonus_points_formula, seeders_sql)
         .map_err(|e| arcadia_common::error::Error::InvalidBonusPointsFormula(e.to_string()))?;
@@ -125,5 +120,5 @@ pub async fn exec(
         bonus_points_update_interval_seconds: task_interval,
     };
 
-    Ok(HttpResponse::Ok().json(overview))
+    Ok(Reply(overview))
 }

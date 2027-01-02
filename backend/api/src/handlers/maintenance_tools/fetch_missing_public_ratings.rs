@@ -1,10 +1,12 @@
 use crate::{
     Arcadia,
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
     services::public_rating_service::{create_public_ratings_to_fetch, spawn_public_ratings_fetch},
 };
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -16,7 +18,9 @@ pub struct FetchMissingPublicRatingsResponse {
     pub created_ratings_amount: u64,
 }
 
-#[utoipa::path(
+/// Creates the missing ratings of every title group's external links, they are fetched in the
+/// background
+#[api_path(
     post,
     operation_id = "Fetch missing public ratings",
     tag = "Maintenance Tools",
@@ -24,11 +28,12 @@ pub struct FetchMissingPublicRatingsResponse {
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Created the missing ratings of every title group's external links, they are fetched in the background", body = FetchMissingPublicRatingsResponse),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
+pub async fn exec(
+    arc: Data<Arcadia>,
+    user: Authdata,
+    req: HttpRequest,
+) -> Result<Reply<FetchMissingPublicRatingsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;
@@ -37,7 +42,7 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Resul
     let created_ratings_amount = create_public_ratings_to_fetch(&arc, &external_links).await?;
     spawn_public_ratings_fetch(arc.clone(), None);
 
-    Ok(HttpResponse::Ok().json(FetchMissingPublicRatingsResponse {
+    Ok(Reply(FetchMissingPublicRatingsResponse {
         created_ratings_amount,
     }))
 }

@@ -1,6 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use reqwest::Method;
 use serde::Serialize;
@@ -11,7 +12,7 @@ pub struct RehashTorrentsResponse {
     pub updated_torrents_amount: u64,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Rehash torrents with source tag",
     tag = "Maintenance Tools",
@@ -19,11 +20,12 @@ pub struct RehashTorrentsResponse {
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully rehashed torrents", body = RehashTorrentsResponse),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
+pub async fn exec(
+    arc: Data<Arcadia>,
+    user: Authdata,
+    req: HttpRequest,
+) -> Result<Reply<RehashTorrentsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;
@@ -44,7 +46,7 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Resul
             .await;
     }
 
-    Ok(HttpResponse::Ok().json(RehashTorrentsResponse {
+    Ok(Reply(RehashTorrentsResponse {
         updated_torrents_amount,
     }))
 }

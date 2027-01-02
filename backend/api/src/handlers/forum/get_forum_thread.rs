@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::forum::ForumThreadEnrichedHierarchy;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -13,25 +11,22 @@ pub struct GetForumThreadQueryId {
     pub id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get forum thread",
     tag = "Forum",
     path = "/api/forum/thread",
-    params(GetForumThreadQueryId),
-    responses(
-        (status = 200, description = "Returns the thread's information", body=ForumThreadEnrichedHierarchy)
-    )
+    params(GetForumThreadQueryId)
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     query_id: Query<GetForumThreadQueryId>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ForumThreadEnrichedHierarchy>> {
     let thread = arc
         .pool
         .find_forum_thread_with_poll(query_id.0.id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(thread))
+    Ok(Reply(thread))
 }

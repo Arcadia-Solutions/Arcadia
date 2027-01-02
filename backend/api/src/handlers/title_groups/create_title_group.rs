@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_storage::{
@@ -11,12 +11,13 @@ use arcadia_storage::{
 };
 
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
     services::public_rating_service::fetch_public_ratings_of_links,
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create title group",
     tag = "Title Group",
@@ -24,16 +25,13 @@ use arcadia_common::error::{Error, Result};
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the title_group", body=TitleGroup),
-    )
 )]
 pub async fn exec(
     mut form: Json<UserCreatedTitleGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroup, 201>> {
     form.validate()?;
 
     arc.pool
@@ -68,5 +66,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Created().json(created_title_group))
+    Ok(Reply(created_title_group))
 }

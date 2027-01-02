@@ -1,12 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::conversation::{Conversation, UserCreatedConversation};
 
-#[utoipa::path(
+/// Creates the conversation with its first message
+#[api_path(
     post,
     operation_id = "Create conversation",
     tag = "Conversation",
@@ -14,20 +13,17 @@ use arcadia_storage::models::conversation::{Conversation, UserCreatedConversatio
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the conversation and first message", body=Conversation),
-    )
 )]
 pub async fn exec(
     mut conversation: Json<UserCreatedConversation>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Conversation, 201>> {
     // creates a conversation and the first message, empty conversations should not be allowed
     let conversation = arc
         .pool
         .create_conversation(&mut conversation, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(conversation))
+    Ok(Reply(conversation))
 }

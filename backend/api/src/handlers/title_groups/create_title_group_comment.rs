@@ -1,14 +1,12 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group_comment::{
     TitleGroupComment, UserCreatedTitleGroupComment,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create title group comment",
     tag = "Title Group",
@@ -16,20 +14,17 @@ use arcadia_storage::models::title_group_comment::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully posted the comment", body=TitleGroupComment),
-    )
 )]
 pub async fn exec(
     comment: Json<UserCreatedTitleGroupComment>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupComment, 201>> {
     let title_group_comment = arc
         .pool
         .create_title_group_comment(&comment, user.sub)
         .await?;
     arc.home_page_cache.latest_title_group_comments.invalidate();
 
-    Ok(HttpResponse::Created().json(title_group_comment))
+    Ok(Reply(title_group_comment))
 }

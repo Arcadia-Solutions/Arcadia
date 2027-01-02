@@ -1,7 +1,4 @@
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::web::{Data, Query};
 use arcadia_storage::{
     models::title_group::TitleGroupAndAssociatedData,
     repositories::notification_repository::MentionParent,
@@ -9,15 +6,16 @@ use arcadia_storage::{
 use serde::Deserialize;
 use utoipa::IntoParams;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
 #[derive(Debug, Deserialize, IntoParams)]
 pub struct GetTitleGroupQuery {
     pub id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get title group",
     tag = "Title Group",
@@ -26,15 +24,12 @@ pub struct GetTitleGroupQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the title_group", body=TitleGroupAndAssociatedData),
-    )
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     query: Query<GetTitleGroupQuery>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupAndAssociatedData>> {
     let title_group_data = arc
         .pool
         .find_title_group_hierarchy(query.id, user.sub)
@@ -58,5 +53,5 @@ pub async fn exec(
         .mark_notifications_mentions_as_read(MentionParent::TitleGroup(query.id), user.sub)
         .await;
 
-    Ok(HttpResponse::Ok().json(title_group_data))
+    Ok(Reply(title_group_data))
 }

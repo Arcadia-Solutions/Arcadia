@@ -4,10 +4,12 @@ use crate::{
         extract_emoji_representation, validate_emoji_name, validate_emoji_representation,
     },
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
 };
 use actix_multipart::form::{MultipartForm, bytes::Bytes, text::Text};
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{emoji::Emoji, user::UserPermission},
     validation::Validate,
@@ -31,7 +33,7 @@ impl Validate for UserCreatedEmojiForm {
     }
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create emoji",
     tag = "Emojis",
@@ -40,16 +42,13 @@ impl Validate for UserCreatedEmojiForm {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the emoji", body=Emoji),
-    )
 )]
 pub async fn exec(
     form: MultipartForm<UserCreatedEmojiForm>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Emoji, 201>> {
     form.validate()?;
 
     arc.pool
@@ -66,5 +65,5 @@ pub async fn exec(
         .create_emoji(name, unicode_character, image, image_mime_type.as_deref())
         .await?;
 
-    Ok(HttpResponse::Created().json(emoji))
+    Ok(Reply(emoji))
 }

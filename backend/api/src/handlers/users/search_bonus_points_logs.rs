@@ -1,32 +1,30 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     bonus_points_log::{BonusPointsLog, SearchBonusPointsLogsQuery},
     common::PaginatedResults,
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search bonus points logs",
     tag = "User",
     path = "/api/users/bonus-points-logs",
     params(SearchBonusPointsLogsQuery),
     security(("http" = ["Bearer"])),
-    responses(
-        (status = 200, description = "Paginated bonus points logs of the searched user", body = PaginatedResults<BonusPointsLog>),
-    )
 )]
 pub async fn exec(
     req: HttpRequest,
     arc: Data<Arcadia>,
     user: Authdata,
     query: Query<SearchBonusPointsLogsQuery>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<BonusPointsLog>>> {
     if query.user_id != user.sub {
         arc.pool
             .require_permission(
@@ -39,5 +37,5 @@ pub async fn exec(
 
     let results = arc.pool.search_bonus_points_logs(&query).await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

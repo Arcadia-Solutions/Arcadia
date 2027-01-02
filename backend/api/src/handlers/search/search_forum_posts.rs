@@ -1,31 +1,26 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     forum::{ForumPostSearchQuery, ForumPostWithLocation},
     user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search forum posts",
     tag = "Search",
     path = "/api/search/forum/posts",
-    params (ForumPostSearchQuery),
-    description = "Every forum post written by a user, most recent first",
-    responses(
-        (status = 200, description = "Successfully got the forum posts of the user", body=PaginatedResults<ForumPostWithLocation>),
-    )
+    params(ForumPostSearchQuery),
+    description = "Every forum post written by a user, most recent first"
 )]
 pub async fn exec(
     query: Query<ForumPostSearchQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<ForumPostWithLocation>>> {
     // the posts of another user are a list that their paranoia settings can hide
     if query.created_by_id != user.sub
         && !arc
@@ -45,5 +40,5 @@ pub async fn exec(
 
     let results = arc.pool.search_forum_posts(&query, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

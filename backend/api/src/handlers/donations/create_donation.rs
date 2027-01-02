@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         donation::{Donation, UserCreatedDonation},
@@ -12,7 +13,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create donation",
     tag = "Donation",
@@ -21,16 +22,13 @@ use arcadia_storage::{
         ("http" = ["Bearer"])
     ),
     request_body = UserCreatedDonation,
-    responses(
-        (status = 201, description = "Successfully created the donation", body=Donation),
-    )
 )]
 pub async fn exec(
     request: Json<UserCreatedDonation>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Donation, 201>> {
     request.validate()?;
 
     arc.pool
@@ -41,5 +39,5 @@ pub async fn exec(
 
     let donation = arc.pool.create_donation(&request, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(donation))
+    Ok(Reply(donation))
 }

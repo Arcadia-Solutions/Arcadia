@@ -1,10 +1,11 @@
 use actix_multipart::form::MultipartForm;
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_shared::tracker::models::torrent::APIInsertTorrent;
 use reqwest::Method;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         torrent::{Torrent, UploadedTorrent},
@@ -13,7 +14,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create torrent",
     tag = "Torrent",
@@ -22,16 +23,13 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully uploaded the torrent", body=Torrent),
-    )
 )]
 pub async fn exec(
     form: MultipartForm<UploadedTorrent>,
     arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Torrent, 201>> {
     form.validate()?;
 
     arc.pool
@@ -94,5 +92,5 @@ pub async fn exec(
         .await;
     arc.home_page_cache.latest_uploads.invalidate();
 
-    Ok(HttpResponse::Created().json(torrent))
+    Ok(Reply(torrent))
 }

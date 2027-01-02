@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     torrent_request::{TorrentRequest, UserCreatedTorrentRequest},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create torrent request",
     tag = "Torrent Request",
@@ -17,16 +18,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the torrent_request", body=TorrentRequest),
-    )
 )]
 pub async fn exec(
     mut torrent_request: Json<UserCreatedTorrentRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentRequest, 201>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::CreateTorrentRequest, req.path())
         .await?;
@@ -39,5 +37,5 @@ pub async fn exec(
         .create_torrent_request(&mut torrent_request, user.sub, &vote_currencies)
         .await?;
 
-    Ok(HttpResponse::Created().json(torrent_request))
+    Ok(Reply(torrent_request))
 }

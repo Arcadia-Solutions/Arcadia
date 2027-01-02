@@ -1,30 +1,25 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     title_group_comment::{TitleGroupCommentSearchQuery, TitleGroupCommentSearchResult},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search title group comments",
     tag = "Search",
     path = "/api/search/title-group-comments",
-    params (TitleGroupCommentSearchQuery),
-    description = "Case insensitive",
-    responses(
-        (status = 200, description = "Successfully searched title group comments", body=PaginatedResults<TitleGroupCommentSearchResult>),
-    )
+    params(TitleGroupCommentSearchQuery),
+    description = "Case insensitive"
 )]
 pub async fn exec(
     query: Query<TitleGroupCommentSearchQuery>,
     arc: Data<Arcadia>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TitleGroupCommentSearchResult>>> {
     let results = arc.pool.search_title_group_comments(&query).await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

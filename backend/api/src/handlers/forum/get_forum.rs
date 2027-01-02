@@ -1,19 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::forum::{ForumOverview, ForumSearchQuery};
-use serde_json::json;
 
-#[utoipa::path(
-    get,
-    operation_id = "Get forum",
-    tag = "Forum",
-    path = "/api/forum",
-    responses(
-        (status = 200, description = "Returns an overview of the forum", body=ForumOverview),
-    )
-)]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
+#[api_path(get, operation_id = "Get forum", tag = "Forum", path = "/api/forum")]
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<Reply<ForumOverview>> {
     let forum_categories = arc.pool.find_forum_categories_hierarchy(user.sub).await?;
     let search_forum_threads_form = ForumSearchQuery {
         thread_name: None,
@@ -25,8 +17,8 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
         .search_forum_threads(&search_forum_threads_form, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(json!({
-        "forum_categories": forum_categories,
-        "latest_posts_in_threads": latest_posts_in_threads.results
-    })))
+    Ok(Reply(ForumOverview {
+        forum_categories,
+        latest_posts_in_threads: latest_posts_in_threads.results,
+    }))
 }

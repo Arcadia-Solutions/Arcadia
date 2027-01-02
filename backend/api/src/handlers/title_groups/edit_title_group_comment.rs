@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     title_group_comment::{EditedTitleGroupComment, TitleGroupComment},
     user::UserPermission,
@@ -11,7 +12,7 @@ use arcadia_storage::models::{
 };
 use arcadia_storage::utils::compute_diff;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit title group comment",
     tag = "Title Group",
@@ -23,9 +24,6 @@ use arcadia_storage::utils::compute_diff;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the comment", body = TitleGroupComment),
-    )
 )]
 pub async fn exec(
     path: Path<i64>,
@@ -33,7 +31,7 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupComment>> {
     let comment_id = path.into_inner();
 
     let comment = arc.pool.find_title_group_comment(comment_id).await?;
@@ -60,5 +58,5 @@ pub async fn exec(
             })
             .await?;
     }
-    Ok(HttpResponse::Ok().json(updated_comment))
+    Ok(Reply(updated_comment))
 }

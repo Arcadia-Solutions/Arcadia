@@ -1,9 +1,10 @@
-use crate::Arcadia;
-use actix_web::{HttpResponse, web::Data, web::Path};
+use crate::{Arcadia, reply::Reply};
+use actix_web::{web::Data, web::Path};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::css_sheet::CssSheet;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get CSS sheet",
     tag = "Css Sheet",
@@ -11,11 +12,8 @@ use arcadia_storage::models::css_sheet::CssSheet;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the css sheet", body = CssSheet),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, name: Path<String>) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, name: Path<String>) -> Result<Reply<CssSheet>> {
     let sheet = arc.pool.find_css_sheet(&name).await?;
-    Ok(HttpResponse::Ok().json(sheet))
+    Ok(Reply(sheet))
 }

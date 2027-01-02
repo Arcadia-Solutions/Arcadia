@@ -1,6 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data, web::Json};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::{HttpRequest, web::Data, web::Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::artist::Artist;
 use arcadia_storage::models::artist::EditedArtist;
 use arcadia_storage::models::user::UserPermission;
@@ -9,7 +10,7 @@ use arcadia_storage::utils::compute_diff;
 
 const GRACE_PERIOD_IN_DAYS: i64 = 7;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit artist",
     tag = "Artist",
@@ -17,16 +18,13 @@ const GRACE_PERIOD_IN_DAYS: i64 = 7;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the artist", body=Artist),
-    )
 )]
 pub async fn exec(
     form: Json<EditedArtist>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Artist>> {
     arc.validate_image_urls(&form.pictures)?;
 
     let artist = arc.pool.find_artist_by_id(form.id).await?;
@@ -54,5 +52,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(updated_artist))
+    Ok(Reply(updated_artist))
 }

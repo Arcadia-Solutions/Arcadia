@@ -1,9 +1,11 @@
 use crate::{
     Arcadia,
+    reply::Reply,
     services::{auth_service::hash_password, email_service::EmailService, ip_check},
 };
-use actix_web::{HttpRequest, HttpResponse, web};
+use actix_web::{HttpRequest, web};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user::{Register, RegisteredUser},
     validation::Validate,
@@ -16,21 +18,18 @@ pub struct RegisterQuery {
     invitation_key: Option<String>,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Register",
     tag = "Auth",
-    path = "/api/auth/register",
-    responses(
-        (status = 201, description = "Successfully registered the user", body = RegisteredUser),
-    )
+    path = "/api/auth/register"
 )]
 pub async fn exec(
     new_user: web::Json<Register>,
     arc: web::Data<Arcadia>,
     req: HttpRequest,
     query: web::Query<RegisterQuery>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<RegisteredUser, 201>> {
     new_user.validate()?;
 
     let open_signups = arc.settings.lock().open_signups;
@@ -162,7 +161,7 @@ pub async fn exec(
         }
     }
 
-    Ok(HttpResponse::Created().json(RegisteredUser {
+    Ok(Reply(RegisteredUser {
         id: user.id,
         username: user.username,
         email: user.email,

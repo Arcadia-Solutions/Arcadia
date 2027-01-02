@@ -1,12 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::collage::{Collage, UserCreatedCollage};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create collage",
     tag = "Collage",
@@ -14,18 +12,15 @@ use arcadia_storage::models::collage::{Collage, UserCreatedCollage};
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the collage", body=Collage),
-    )
 )]
 pub async fn exec(
     collage: Json<UserCreatedCollage>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Collage, 201>> {
     arc.validate_image_urls(&collage.cover)?;
 
     let collage = arc.pool.create_collage(&collage, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(collage))
+    Ok(Reply(collage))
 }

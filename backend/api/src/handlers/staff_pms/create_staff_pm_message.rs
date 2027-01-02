@@ -1,28 +1,28 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     staff_pm::{StaffPmMessage, UserCreatedStaffPmMessage},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
 	post,
 	operation_id = "Create staff PM message",
 	tag = "StaffPM",
 	path = "/api/staff-pms/messages",
 	security(("http" = ["Bearer"])) ,
-	responses((status = 201, description = "Created staff PM message", body = StaffPmMessage))
 )]
 pub async fn exec(
     message: Json<UserCreatedStaffPmMessage>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<StaffPmMessage, 201>> {
     let can_read_staff_pm = arc
         .pool
         .user_has_permission(user.sub, &UserPermission::ReadStaffPm)
@@ -39,5 +39,5 @@ pub async fn exec(
             .await?;
     }
     let created = arc.pool.create_staff_pm_message(&message, user.sub).await?;
-    Ok(HttpResponse::Created().json(created))
+    Ok(Reply(created))
 }

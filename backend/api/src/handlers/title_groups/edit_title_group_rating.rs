@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json, Path},
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         title_group_rating::{EditedTitleGroupRating, TitleGroupRating},
@@ -12,7 +13,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit title group rating",
     tag = "Title Group",
@@ -24,9 +25,6 @@ use arcadia_storage::{
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the rating", body = TitleGroupRating),
-    )
 )]
 pub async fn exec(
     path: Path<i64>,
@@ -34,7 +32,7 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupRating>> {
     form.validate()?;
 
     arc.pool
@@ -51,5 +49,5 @@ pub async fn exec(
     let updated_rating = arc.pool.update_title_group_rating(&form, rating_id).await?;
     arc.home_page_cache.latest_title_group_ratings.invalidate();
 
-    Ok(HttpResponse::Ok().json(updated_rating))
+    Ok(Reply(updated_rating))
 }

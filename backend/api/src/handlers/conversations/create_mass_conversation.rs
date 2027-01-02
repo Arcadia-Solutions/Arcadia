@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     conversation::{MassMessageRequest, MassMessageResult},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create mass conversation",
     tag = "Conversation",
@@ -19,16 +20,13 @@ use arcadia_storage::models::{
     ),
     description = "Sends a private message to every user matching the search filter (username, registration date range, permissions and/or banned status), across all pages. \
                    Filtering on permissions requires the set_and_view_user_permissions permission.",
-    responses(
-        (status = 200, description = "Successfully sent the message to every matching user", body=MassMessageResult),
-    )
 )]
 pub async fn exec(
     payload: Json<MassMessageRequest>,
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<MassMessageResult>> {
     arc.pool
         .require_permission(current_user.sub, &UserPermission::SendMassPm, req.path())
         .await?;
@@ -42,5 +40,5 @@ pub async fn exec(
         .create_mass_conversation(&payload, current_user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(result))
+    Ok(Reply(result))
 }

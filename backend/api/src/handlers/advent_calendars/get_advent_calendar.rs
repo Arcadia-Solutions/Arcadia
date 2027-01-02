@@ -1,12 +1,13 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{advent_calendar::AdventCalendar, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get advent calendar",
     tag = "Advent Calendars",
@@ -15,20 +16,17 @@ use arcadia_storage::models::{advent_calendar::AdventCalendar, user::UserPermiss
         ("http" = ["Bearer"])
     ),
     params(("id" = i32, Path, description = "Advent calendar id")),
-    responses(
-        (status = 200, description = "Successfully got the advent calendar", body=AdventCalendar),
-    )
 )]
 pub async fn exec(
     path: Path<i32>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<AdventCalendar>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::ManageAdventCalendars, req.path())
         .await?;
 
     let calendar = arc.pool.find_advent_calendar(path.into_inner()).await?;
-    Ok(HttpResponse::Ok().json(calendar))
+    Ok(Reply(calendar))
 }

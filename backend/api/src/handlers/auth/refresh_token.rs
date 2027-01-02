@@ -1,20 +1,21 @@
-use crate::Arcadia;
-use actix_web::{HttpResponse, web};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web;
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::{Claims, LoginResponse, RefreshToken, TokenType};
 use chrono::prelude::Utc;
 use jsonwebtoken::{DecodingKey, Validation, decode};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Refresh token",
     tag = "Auth",
-    path = "/api/auth/refresh-token",
-    responses(
-        (status = 200, description = "Successfully refreshed the token", body=LoginResponse),
-    )
+    path = "/api/auth/refresh-token"
 )]
-pub async fn exec(arc: web::Data<Arcadia>, form: web::Json<RefreshToken>) -> Result<HttpResponse> {
+pub async fn exec(
+    arc: web::Data<Arcadia>,
+    form: web::Json<RefreshToken>,
+) -> Result<Reply<LoginResponse>> {
     let old_refresh_token = decode::<Claims>(
         &form.refresh_token,
         &DecodingKey::from_secret(arc.api.jwt_secret.as_bytes()),
@@ -51,5 +52,5 @@ pub async fn exec(arc: web::Data<Arcadia>, form: web::Json<RefreshToken>) -> Res
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(tokens))
+    Ok(Reply(tokens))
 }

@@ -1,8 +1,9 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{title_group_public_rating::PublicRating, user::UserPermission};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -11,6 +12,7 @@ use utoipa::ToSchema;
 use crate::{
     Arcadia,
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
     services::public_rating_service::{PublicRatingFetchFailure, refetch_public_ratings},
 };
 
@@ -30,7 +32,9 @@ pub struct RefetchTitleGroupPublicRatingsResponse {
     pub failures: Vec<PublicRatingFetchFailure>,
 }
 
-#[utoipa::path(
+/// Asks the providers for the ratings, and returns the title group's ratings and the failures of the
+/// providers
+#[api_path(
     post,
     operation_id = "Refetch title group public ratings",
     tag = "Title Group",
@@ -39,16 +43,13 @@ pub struct RefetchTitleGroupPublicRatingsResponse {
       ("http" = ["Bearer"])
     ),
     request_body = RefetchTitleGroupPublicRatingsRequest,
-    responses(
-        (status = 200, description = "Asked the providers for the ratings, returns the title group's ratings and the failures of the providers", body = RefetchTitleGroupPublicRatingsResponse),
-    )
 )]
 pub async fn exec(
     form: Json<RefetchTitleGroupPublicRatingsRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<RefetchTitleGroupPublicRatingsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;
@@ -65,10 +66,8 @@ pub async fn exec(
     let failures = refetch_public_ratings(&arc, &external_links).await?;
 
     let title_group = arc.pool.find_title_group(title_group.id).await?;
-    Ok(
-        HttpResponse::Ok().json(RefetchTitleGroupPublicRatingsResponse {
-            public_ratings: title_group.public_ratings,
-            failures,
-        }),
-    )
+    Ok(Reply(RefetchTitleGroupPublicRatingsResponse {
+        public_ratings: title_group.public_ratings,
+        failures,
+    }))
 }

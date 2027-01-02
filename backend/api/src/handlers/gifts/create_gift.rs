@@ -1,17 +1,16 @@
 use crate::{
     Arcadia, handlers::gifts::send_gift_notifications, middlewares::auth_middleware::Authdata,
+    reply::Reply,
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::gift::{Gift, UserCreatedGift},
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create gift",
     tag = "Gift",
@@ -19,15 +18,12 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully sent the gift", body=Gift),
-    )
 )]
 pub async fn exec(
     gift: Json<UserCreatedGift>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Gift, 201>> {
     gift.validate()?;
 
     let sender = arc.pool.find_user_with_id(user.sub).await?;
@@ -43,5 +39,5 @@ pub async fn exec(
     )
     .await;
 
-    Ok(HttpResponse::Created().json(gift))
+    Ok(Reply(gift))
 }

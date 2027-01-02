@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::utils::compute_diff;
 use arcadia_storage::{
     models::{
@@ -14,21 +15,18 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit forum thread",
     tag = "Forum",
-    path = "/api/forum/thread",
-    responses(
-        (status = 200, description = "Edits the thread's information", body=ForumThreadEnriched)
-    )
+    path = "/api/forum/thread"
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     edited_forum_thread: Json<EditedForumThread>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ForumThreadEnriched>> {
     edited_forum_thread.validate()?;
 
     let original_thread = arc
@@ -64,5 +62,5 @@ pub async fn exec(
         .update_forum_thread(&edited_forum_thread, user.sub, change_log.as_ref())
         .await?;
 
-    Ok(HttpResponse::Ok().json(updated_thread))
+    Ok(Reply(updated_thread))
 }

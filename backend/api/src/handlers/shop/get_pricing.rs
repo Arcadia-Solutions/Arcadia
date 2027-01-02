@@ -1,23 +1,21 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::arcadia_settings::AvailableShopItem,
     models::shop::{FreeleechTokenDiscountTier, PromotionPricing, ShopPricing, UploadDiscountTier},
     services::promotion_service::meets_requirements,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get shop pricing",
     tag = "Shop",
     path = "/api/shop/pricing",
     security(("http" = ["Bearer"])),
-    responses(
-        (status = 200, description = "Shop pricing and discount tiers", body = ShopPricing),
-    )
 )]
-pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<Reply<ShopPricing>> {
     let (
         upload_base_price_per_gb,
         upload_discount_tiers,
@@ -74,7 +72,7 @@ pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResp
         promotion,
     };
 
-    Ok(HttpResponse::Ok().json(pricing))
+    Ok(Reply(pricing))
 }
 
 async fn get_promotion_pricing(

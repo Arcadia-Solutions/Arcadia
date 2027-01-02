@@ -1,13 +1,14 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::OrderByDirection,
     torrent::{TorrentSearch, TorrentSearchOrderByColumn},
     user::Profile,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get me",
     tag = "User",
@@ -15,11 +16,8 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the user's profile", body=Profile),
-    )
 )]
-pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<Reply<Profile>> {
     let current_user = arc.pool.find_user_with_id(user.sub).await?;
     let torrent_clients = arc.pool.get_user_torrent_clients(current_user.id).await?;
     let user_warnings = arc.pool.find_user_warnings(current_user.id).await?;
@@ -73,7 +71,7 @@ pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
 
     let hit_and_runs = arc.pool.count_hit_and_runs(current_user.id).await?;
 
-    Ok(HttpResponse::Ok().json(Profile {
+    Ok(Reply(Profile {
         user: current_user,
         torrent_clients,
         user_warnings,

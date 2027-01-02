@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     user::UserPermission,
     user_application::{UserApplication, UserApplicationStatus},
@@ -16,7 +17,7 @@ pub struct UpdateUserApplication {
     pub user_application_id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Update user application status",
     tag = "User Application",
@@ -26,9 +27,8 @@ pub struct UpdateUserApplication {
       ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully updated user application status", body = UserApplication),
         (status = 403, description = "Forbidden - Only staff members can update user applications"),
-        (status = 404, description = "User application not found")
+        (status = 404, description = "User application not found"),
     )
 )]
 pub async fn exec(
@@ -36,7 +36,7 @@ pub async fn exec(
     user: Authdata,
     form: Json<UpdateUserApplication>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserApplication>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UpdateUserApplication, req.path())
         .await?;
@@ -46,5 +46,5 @@ pub async fn exec(
         .update_user_application_status(form.user_application_id, form.status.clone())
         .await?;
 
-    Ok(HttpResponse::Ok().json(updated_application))
+    Ok(Reply(updated_application))
 }

@@ -1,23 +1,23 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     unauthorized_access::{SearchUnauthorizedAccessQuery, UnauthorizedAccess},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search unauthorized access logs",
     tag = "Unauthorized Access",
     path = "/api/unauthorized-access",
     params(SearchUnauthorizedAccessQuery),
     responses(
-        (status = 200, description = "Paginated list of unauthorized access logs", body = PaginatedResults<UnauthorizedAccess>),
         (status = 403, description = "Forbidden"),
     ),
     security(
@@ -29,7 +29,7 @@ pub async fn exec(
     user: Authdata,
     query: Query<SearchUnauthorizedAccessQuery>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<UnauthorizedAccess>>> {
     arc.pool
         .require_permission(
             user.sub,
@@ -43,5 +43,5 @@ pub async fn exec(
         .find_unauthorized_accesses(query.into_inner())
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

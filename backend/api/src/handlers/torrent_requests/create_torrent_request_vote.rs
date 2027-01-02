@@ -1,14 +1,12 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::torrent_request_vote::{
     TorrentRequestVote, UserCreatedTorrentRequestVote,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create torrent request vote",
     tag = "Torrent Request",
@@ -16,15 +14,12 @@ use arcadia_storage::models::torrent_request_vote::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully voted on the torrent_request", body=TorrentRequestVote),
-    )
 )]
 pub async fn exec(
     torrent_request_vote: Json<UserCreatedTorrentRequestVote>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentRequestVote, 201>> {
     let vote_currencies = arc.settings.lock().torrent_request_vote_currencies.clone();
     torrent_request_vote.validate(&vote_currencies)?;
 
@@ -33,5 +28,5 @@ pub async fn exec(
         .create_torrent_request_vote(&torrent_request_vote, user.sub, &vote_currencies)
         .await?;
 
-    Ok(HttpResponse::Created().json(vote))
+    Ok(Reply(vote))
 }

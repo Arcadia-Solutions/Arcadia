@@ -1,4 +1,4 @@
-use actix_web::{HttpResponse, web::Data};
+use actix_web::web::Data;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -6,8 +6,10 @@ use crate::{
     Arcadia,
     handlers::{external_db::built_in_external_sources, scrapers::ExternalSource},
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
 };
 use arcadia_common::{error::Result, services::torrent_service::get_announce_url};
+use arcadia_macros::api_path;
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct UploadInformation {
@@ -20,7 +22,7 @@ pub struct UploadInformation {
     external_sources: Vec<ExternalSource>,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get upload information",
     tag = "Torrent",
@@ -28,11 +30,8 @@ pub struct UploadInformation {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Information related to uploading", body=UploadInformation),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<Reply<UploadInformation>> {
     let current_user = arc.pool.find_user_with_id(user.sub).await?;
     let announce_url = get_announce_url(&current_user.passkey, arc.tracker.url.as_ref());
     let mut external_sources = built_in_external_sources();
@@ -40,7 +39,7 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
 
     let settings = arc.settings.lock();
 
-    Ok(HttpResponse::Ok().json(UploadInformation {
+    Ok(Reply(UploadInformation {
         announce_url,
         upload_page_top_text: settings.upload_page_top_text.clone(),
         bonus_points_given_on_upload: settings.bonus_points_given_on_upload,

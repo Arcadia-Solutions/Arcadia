@@ -1,12 +1,13 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data, web::Json};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::{HttpRequest, web::Data, web::Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::collage::{Collage, EditedCollage};
 use arcadia_storage::models::user::UserPermission;
 use arcadia_storage::models::user_edit_change_log::NewUserEditChangeLog;
 use arcadia_storage::utils::compute_diff;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit collage",
     tag = "Collage",
@@ -14,16 +15,13 @@ use arcadia_storage::utils::compute_diff;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the collage", body=Collage),
-    )
 )]
 pub async fn exec(
     form: Json<EditedCollage>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Collage>> {
     arc.validate_image_urls(&form.cover)?;
 
     let collage = arc.pool.find_collage(form.id).await?;
@@ -47,5 +45,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(updated_collage))
+    Ok(Reply(updated_collage))
 }

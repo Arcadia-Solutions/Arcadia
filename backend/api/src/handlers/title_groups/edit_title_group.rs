@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_storage::utils::compute_diff;
@@ -13,12 +13,13 @@ use arcadia_storage::{
 };
 
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
     services::public_rating_service::fetch_public_ratings_of_links,
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit title group",
     tag = "Title Group",
@@ -26,16 +27,13 @@ use arcadia_common::error::{Error, Result};
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the title group", body=TitleGroup),
-    )
 )]
 pub async fn exec(
     form: Json<EditedTitleGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroup>> {
     form.validate()?;
 
     arc.validate_image_urls(form.covers.iter().chain(&form.screenshots))?;
@@ -72,5 +70,5 @@ pub async fn exec(
     }
 
     fetch_public_ratings_of_links(&arc, &updated_title_group.all_external_links()).await;
-    Ok(HttpResponse::Ok().json(updated_title_group))
+    Ok(Reply(updated_title_group))
 }

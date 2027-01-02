@@ -1,22 +1,22 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user::{UserClass, UserCreatedUserClass, UserPermission},
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create user class",
     tag = "User Class",
     path = "/api/user-classes",
     security(("http" = ["Bearer"])),
     responses(
-        (status = 201, description = "Successfully created user class", body=UserClass),
         (status = 403, description = "Insufficient privileges"),
         (status = 400, description = "Invalid user class name"),
         (status = 409, description = "User class already exists"),
@@ -27,7 +27,7 @@ pub async fn exec(
     user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserClass, 201>> {
     form.validate()?;
 
     arc.pool
@@ -36,5 +36,5 @@ pub async fn exec(
 
     let user_class = arc.pool.create_user_class(&form).await?;
 
-    Ok(HttpResponse::Created().json(user_class))
+    Ok(Reply(user_class))
 }

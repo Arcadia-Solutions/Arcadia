@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::torrent_request::TorrentRequestFill;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -13,7 +11,7 @@ pub struct TorrentRequestFillResponse {
     pub filler_is_uploader: bool,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Fill torrent request",
     tag = "Torrent Request",
@@ -21,15 +19,12 @@ pub struct TorrentRequestFillResponse {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully filled the torrent request", body = TorrentRequestFillResponse),
-    )
 )]
 pub async fn exec(
     torrent_request_fill: Json<TorrentRequestFill>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentRequestFillResponse>> {
     let filler_is_uploader = arc
         .pool
         .fill_torrent_request(
@@ -39,5 +34,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(TorrentRequestFillResponse { filler_is_uploader }))
+    Ok(Reply(TorrentRequestFillResponse { filler_is_uploader }))
 }

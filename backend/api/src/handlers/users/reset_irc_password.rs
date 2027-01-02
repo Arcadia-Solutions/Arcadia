@@ -1,12 +1,14 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata, services::irc_service::generate_irc_password,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
+    services::irc_service::generate_irc_password,
 };
-use actix_web::{HttpResponse, web::Data};
+use actix_web::web::Data;
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 
 use super::create_irc_account::IrcAccountResponse;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Reset IRC password",
     tag = "User",
@@ -14,11 +16,8 @@ use super::create_irc_account::IrcAccountResponse;
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully reset IRC password", body = IrcAccountResponse),
-    )
 )]
-pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<Reply<IrcAccountResponse>> {
     arc.ensure_not_demo_mode()?;
 
     if !arc.ergo.is_enabled() {
@@ -38,5 +37,5 @@ pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
 
     arc.pool.set_irc_password(user.sub, &irc_password).await?;
 
-    Ok(HttpResponse::Ok().json(IrcAccountResponse { irc_password }))
+    Ok(Reply(IrcAccountResponse { irc_password }))
 }

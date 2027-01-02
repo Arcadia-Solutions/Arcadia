@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         user::UserPermission,
@@ -12,22 +13,19 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit user badge",
     tag = "User Badge",
     path = "/api/user-badges",
     security(("http" = ["Bearer"])),
-    responses(
-        (status = 200, description = "Successfully edited the user badge", body=UserBadge),
-    )
 )]
 pub async fn exec(
     edited: Json<EditedUserBadge>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserBadge>> {
     edited.validate()?;
 
     arc.pool
@@ -37,5 +35,5 @@ pub async fn exec(
     arc.validate_image_urls([&edited.image_url])?;
 
     let updated = arc.pool.update_user_badge(&edited).await?;
-    Ok(HttpResponse::Ok().json(updated))
+    Ok(Reply(updated))
 }

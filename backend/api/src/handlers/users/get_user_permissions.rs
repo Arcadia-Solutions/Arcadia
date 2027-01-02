@@ -1,12 +1,13 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get user permissions",
     tag = "User",
@@ -16,7 +17,6 @@ use arcadia_storage::models::user::UserPermission;
         ("id" = i32, Path, description = "User ID")
     ),
     responses(
-        (status = 200, description = "Successfully retrieved user permissions", body=Vec<UserPermission>),
         (status = 403, description = "Insufficient privileges"),
         (status = 404, description = "User not found"),
     )
@@ -26,7 +26,7 @@ pub async fn exec(
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Vec<UserPermission>>> {
     arc.pool
         .require_permission(
             current_user.sub,
@@ -37,5 +37,5 @@ pub async fn exec(
 
     let target_user = arc.pool.find_user_with_id(*user_id).await?;
 
-    Ok(HttpResponse::Ok().json(target_user.permissions))
+    Ok(Reply(target_user.permissions))
 }

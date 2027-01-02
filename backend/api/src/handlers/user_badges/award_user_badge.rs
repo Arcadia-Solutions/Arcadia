@@ -1,30 +1,28 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     user::UserPermission,
     user_badge::{UserBadgeManualAward, UserEarnedBadge},
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Award user badge",
     tag = "User Badge",
     path = "/api/user-badges/award",
     security(("http" = ["Bearer"])),
-    responses(
-        (status = 201, description = "Successfully awarded the badge", body=UserEarnedBadge),
-    )
 )]
 pub async fn exec(
     award: Json<UserBadgeManualAward>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserEarnedBadge, 201>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::AwardUserBadge, req.path())
         .await?;
@@ -39,5 +37,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Created().json(earned))
+    Ok(Reply(earned))
 }

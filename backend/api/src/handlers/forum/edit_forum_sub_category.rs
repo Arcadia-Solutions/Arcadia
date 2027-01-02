@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::utils::compute_diff_with_allowed_users;
 use arcadia_storage::{
     models::{
@@ -14,7 +15,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit forum sub-category",
     tag = "Forum",
@@ -22,16 +23,13 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the forum sub-category", body=ForumSubCategory),
-    )
 )]
 pub async fn exec(
     mut edited_sub_category: Json<EditedForumSubCategory>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ForumSubCategory>> {
     edited_sub_category.validate()?;
 
     arc.pool
@@ -80,5 +78,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(updated_sub_category))
+    Ok(Reply(updated_sub_category))
 }

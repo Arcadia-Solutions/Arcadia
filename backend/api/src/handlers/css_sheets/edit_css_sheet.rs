@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     css_sheet::{CssSheet, EditedCssSheet},
     user::UserPermission,
@@ -11,7 +12,7 @@ use arcadia_storage::models::{
 };
 use arcadia_storage::utils::compute_diff;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit CSS sheet",
     tag = "Css Sheet",
@@ -19,16 +20,13 @@ use arcadia_storage::utils::compute_diff;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the CSS sheet", body = CssSheet),
-    )
 )]
 pub async fn exec(
     css_sheet: Json<EditedCssSheet>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<CssSheet>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::EditCssSheet, req.path())
         .await?;
@@ -56,5 +54,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(updated_css_sheet))
+    Ok(Reply(updated_css_sheet))
 }

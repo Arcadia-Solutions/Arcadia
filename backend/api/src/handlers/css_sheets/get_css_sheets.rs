@@ -1,9 +1,10 @@
-use crate::Arcadia;
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::css_sheet::CssSheetsEnriched;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get CSS sheets",
     tag = "Css Sheet",
@@ -11,13 +12,10 @@ use arcadia_storage::models::css_sheet::CssSheetsEnriched;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the css sheets", body = CssSheetsEnriched),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>) -> Result<Reply<CssSheetsEnriched>> {
     let sheets = arc.pool.find_css_sheets().await?;
-    Ok(HttpResponse::Ok().json(CssSheetsEnriched {
+    Ok(Reply(CssSheetsEnriched {
         css_sheets: sheets,
         default_sheet_name: arc.settings.lock().default_css_sheet_name.clone(),
     }))

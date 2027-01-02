@@ -1,11 +1,13 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata, services::image_service::validate_image_url,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
+    services::image_service::validate_image_url,
 };
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_shared::tracker::models::env::ArcadiaSettingsForTracker;
 use arcadia_storage::{
     models::{arcadia_settings::ArcadiaSettings, user::UserPermission},
@@ -13,7 +15,7 @@ use arcadia_storage::{
 };
 use reqwest::Method;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Update Arcadia settings",
     tag = "Arcadia Settings",
@@ -22,16 +24,13 @@ use reqwest::Method;
         ("http" = ["Bearer"])
     ),
     request_body = ArcadiaSettings,
-    responses(
-        (status = 200, description = "Successfully updated Arcadia settings", body=ArcadiaSettings),
-    )
 )]
 pub async fn exec(
     settings: Json<ArcadiaSettings>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ArcadiaSettings>> {
     settings.validate()?;
 
     arc.ensure_not_demo_mode()?;
@@ -73,5 +72,5 @@ pub async fn exec(
         )
         .await;
 
-    Ok(HttpResponse::Ok().json(updated_settings))
+    Ok(Reply(updated_settings))
 }

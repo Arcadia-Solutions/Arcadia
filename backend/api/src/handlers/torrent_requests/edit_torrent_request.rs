@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_storage::utils::compute_diff;
@@ -12,10 +12,11 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit torrent request",
     tag = "Torrent Request",
@@ -23,9 +24,6 @@ use arcadia_common::error::Result;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the torrent request", body=TorrentRequest),
-    )
 )]
 
 pub async fn exec(
@@ -33,7 +31,7 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentRequest>> {
     form.validate()?;
 
     let torrent_request = arc.pool.find_torrent_request(form.id).await?;
@@ -69,5 +67,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(updated_torrent_request))
+    Ok(Reply(updated_torrent_request))
 }

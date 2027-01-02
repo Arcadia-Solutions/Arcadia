@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::notification::Notifications;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -13,7 +11,7 @@ pub struct GetNotificationsQuery {
     pub include_read: bool,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get notifications",
     tag = "Notification",
@@ -22,19 +20,16 @@ pub struct GetNotificationsQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got all notifications", body = Notifications),
-    )
 )]
 pub async fn exec(
     query: Query<GetNotificationsQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Notifications>> {
     let notifications = arc
         .pool
         .find_all_notifications(user.sub, query.include_read)
         .await?;
 
-    Ok(HttpResponse::Ok().json(serde_json::json!(notifications)))
+    Ok(Reply(notifications))
 }

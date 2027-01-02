@@ -1,6 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use serde::{Deserialize, Serialize};
 use totp_rs::{Builder, Secret};
 use utoipa::ToSchema;
@@ -13,18 +14,21 @@ pub struct TwoFactorAuthenticationSecret {
     pub otpauth_url: String,
 }
 
-#[utoipa::path(
+/// Returns a new secret, only saved once confirmed with a code of the TOTP app
+#[api_path(
     post,
     operation_id = "Create two factor authentication secret",
     tag = "User",
     path = "/api/users/two-factor-authentication",
     security(("http" = ["Bearer"])),
     responses(
-        (status = 200, description = "A new secret, only saved once confirmed with a code of the TOTP app", body = TwoFactorAuthenticationSecret),
         (status = 400, description = "Two factor authentication is already enabled"),
     )
 )]
-pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(
+    current_user: Authdata,
+    arc: Data<Arcadia>,
+) -> Result<Reply<TwoFactorAuthenticationSecret>> {
     arc.ensure_not_demo_mode()?;
 
     if arc
@@ -51,7 +55,7 @@ pub async fn exec(current_user: Authdata, arc: Data<Arcadia>) -> Result<HttpResp
         .and_then(|totp| totp.to_url())
         .expect("valid TOTP parameters");
 
-    Ok(HttpResponse::Ok().json(TwoFactorAuthenticationSecret {
+    Ok(Reply(TwoFactorAuthenticationSecret {
         secret: secret.to_base32(),
         otpauth_url,
     }))

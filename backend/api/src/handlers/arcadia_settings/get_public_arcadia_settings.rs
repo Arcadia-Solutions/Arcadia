@@ -1,10 +1,11 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::arcadia_settings::PublicArcadiaSettings;
 use chrono::Utc;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get public Arcadia settings",
     tag = "Arcadia Settings",
@@ -12,17 +13,14 @@ use chrono::Utc;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved Arcadia public settings", body=PublicArcadiaSettings),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
+pub async fn exec(arc: Data<Arcadia>, user: Authdata) -> Result<Reply<PublicArcadiaSettings>> {
     let settings = arc.settings.lock().clone();
     let running_advent_calendar_button_text = arc
         .pool
         .find_running_advent_calendar_button_text(Utc::now(), user.sub)
         .await?;
-    Ok(HttpResponse::Ok().json(PublicArcadiaSettings {
+    Ok(Reply(PublicArcadiaSettings {
         global_download_factor: settings.global_download_factor,
         global_upload_factor: settings.global_upload_factor,
         open_signups: settings.open_signups,

@@ -2157,7 +2157,7 @@ export interface GetForumStats200Response {
     'side_effects': Array<SideEffect>;
 }
 export interface GetForumSubCategoryAllowedPosters200Response {
-    'data': Array<UserLiteAvatar>;
+    'data': Array<UserLite>;
     'side_effects': Array<SideEffect>;
 }
 export interface GetForumSubCategoryAllowedPostersQuery {
@@ -4154,10 +4154,6 @@ export interface SearchUserTorrentRequestComments200Response {
 }
 export interface SearchUsers200Response {
     'data': PaginatedResultsUserSearchResult;
-    'side_effects': Array<SideEffect>;
-}
-export interface SearchUsersLite200Response {
-    'data': Array<UserLite>;
     'side_effects': Array<SideEffect>;
 }
 export interface SearchUsersQuery {
@@ -8772,8 +8768,8 @@ export const searchUsers = async (searchUsersQuery: SearchUsersQuery, options?: 
 
 
 
-export const searchUsersLite = async (username: string, options?: RawAxiosRequestConfig): Promise<SearchUsersLite200Response['data']> => {
-    const response = await globalAxios.request<SearchUsersLite200Response>({
+export const searchUsersLite = async (username: string, options?: RawAxiosRequestConfig): Promise<GetForumSubCategoryAllowedPosters200Response['data']> => {
+    const response = await globalAxios.request<GetForumSubCategoryAllowedPosters200Response>({
         url: '/api/search/users/lite',
         method: 'GET',
         params: { 'username': username },

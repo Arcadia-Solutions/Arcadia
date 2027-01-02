@@ -1,26 +1,23 @@
-use crate::Arcadia;
-use actix_web::HttpResponse;
+use crate::{Arcadia, reply::Reply};
 use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::torrent_request::{
     SearchTorrentRequestsQuery, TorrentRequestWithTitleGroupLite,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search torrent requests",
     tag = "Search",
     path = "/api/search/torrent-requests",
-    params(SearchTorrentRequestsQuery),
-    responses(
-        (status = 200, description = "Paginated list of torrent requests with associated title groups", body = PaginatedResults<TorrentRequestWithTitleGroupLite>),
-    )
+    params(SearchTorrentRequestsQuery)
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     query: Query<SearchTorrentRequestsQuery>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TorrentRequestWithTitleGroupLite>>> {
     let results = arc.pool.search_torrent_requests(&query, None).await?;
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

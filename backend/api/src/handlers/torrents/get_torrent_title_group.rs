@@ -1,12 +1,10 @@
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::web::{Data, Query};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
 pub struct GetTorrentTitleGroupQuery {
@@ -18,25 +16,22 @@ pub struct TorrentTitleGroupId {
     title_group_id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get torrent title group id",
     tag = "Torrent",
     path = "/api/torrents/title-group-id",
-    params(GetTorrentTitleGroupQuery),
-    responses(
-        (status = 200, description = "Title group ID for the torrent", body=TorrentTitleGroupId),
-    )
+    params(GetTorrentTitleGroupQuery)
 )]
 pub async fn exec(
     query: Query<GetTorrentTitleGroupQuery>,
     arc: Data<Arcadia>,
     _user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentTitleGroupId>> {
     let title_group_id = arc
         .pool
         .get_torrent_title_group_id(query.torrent_id)
         .await?;
 
-    Ok(HttpResponse::Ok().json(TorrentTitleGroupId { title_group_id }))
+    Ok(Reply(TorrentTitleGroupId { title_group_id }))
 }

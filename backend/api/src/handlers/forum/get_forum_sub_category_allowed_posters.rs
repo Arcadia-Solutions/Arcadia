@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     forum::{ForumItemId, GetForumSubCategoryAllowedPostersQuery},
-    user::{UserLiteAvatar, UserPermission},
+    user::{UserLite, UserPermission},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get forum sub-category allowed posters",
     tag = "Forum",
@@ -20,16 +21,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved the allowed posters", body = Vec<UserLiteAvatar>),
-    )
 )]
 pub async fn exec(
     query: Query<GetForumSubCategoryAllowedPostersQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Vec<UserLite>>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::EditForumSubCategory, req.path())
         .await?;
@@ -45,5 +43,5 @@ pub async fn exec(
         .get_forum_sub_category_allowed_posters(query.forum_sub_category_id)
         .await?;
 
-    Ok(HttpResponse::Ok().json(allowed_posters))
+    Ok(Reply(allowed_posters))
 }

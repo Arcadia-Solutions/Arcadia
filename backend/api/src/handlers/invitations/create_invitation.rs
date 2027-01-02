@@ -1,17 +1,19 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata, services::email_service::EmailService,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
+    services::email_service::EmailService,
 };
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     invitation::{Invitation, SentInvitation},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create invitation",
     tag = "Invitation",
@@ -19,16 +21,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully sent the invitation", body=Invitation),
-    )
 )]
 pub async fn exec(
     invitation: Json<SentInvitation>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Invitation, 201>> {
     // inviting an applicant accepts their application, which is a staff decision
     if invitation.user_application_id.is_some() {
         arc.pool
@@ -71,5 +70,5 @@ pub async fn exec(
         log::warn!("Email service not configured, skipping invitation email");
     }
 
-    Ok(HttpResponse::Created().json(created_invitation))
+    Ok(Reply(created_invitation))
 }

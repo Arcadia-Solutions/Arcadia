@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 
@@ -7,8 +7,9 @@ use chrono::Local;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     torrent::Torrent, user::UserPermission, user_edit_change_log::NewUserEditChangeLog,
 };
@@ -19,7 +20,7 @@ pub struct MoveTorrentToEditionGroup {
     pub target_edition_group_id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Move torrent to edition group",
     tag = "Torrent",
@@ -27,16 +28,13 @@ pub struct MoveTorrentToEditionGroup {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully moved the torrent to the target edition group", body=Torrent),
-    )
 )]
 pub async fn exec(
     form: Json<MoveTorrentToEditionGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Torrent>> {
     let has_permission = arc
         .pool
         .user_has_permission(user.sub, &UserPermission::MoveTorrentToOtherEditionGroup)
@@ -95,5 +93,5 @@ pub async fn exec(
         .await?;
 
     let updated_torrent = arc.pool.find_torrent(form.torrent_id).await?;
-    Ok(HttpResponse::Ok().json(updated_torrent))
+    Ok(Reply(updated_torrent))
 }

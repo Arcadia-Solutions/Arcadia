@@ -1,12 +1,14 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{ip_check::IpCheck, user::UserPermission};
 
-#[utoipa::path(
+/// The result of the check is not stored
+#[api_path(
     get,
     operation_id = "Check user registration ip",
     tag = "User",
@@ -16,7 +18,6 @@ use arcadia_storage::models::{ip_check::IpCheck, user::UserPermission};
         ("id" = i32, Path, description = "User ID")
     ),
     responses(
-        (status = 200, description = "Successfully checked the registration ip of the user, the result is not stored", body=IpCheck),
         (status = 400, description = "The registration ip is not a public address"),
         (status = 403, description = "Insufficient permissions"),
         (status = 503, description = "Every ip check provider failed, or none is configured"),
@@ -27,7 +28,7 @@ pub async fn exec(
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<IpCheck>> {
     arc.pool
         .require_permission(
             current_user.sub,
@@ -43,5 +44,5 @@ pub async fn exec(
         .check_ip(&arc.http_client, registration_ip.registered_from_ip.ip())
         .await?;
 
-    Ok(HttpResponse::Ok().json(check))
+    Ok(Reply(check))
 }

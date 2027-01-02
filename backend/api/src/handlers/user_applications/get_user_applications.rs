@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     user::UserPermission,
@@ -18,7 +19,7 @@ pub struct GetUserApplicationsQuery {
     pub status: Option<UserApplicationStatus>,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get user applications",
     tag = "User Application",
@@ -29,9 +30,8 @@ pub struct GetUserApplicationsQuery {
         ("status" = Option<String>, Query, description = "Filter by application status: 'pending', 'accepted', or 'rejected'")
     ),
     responses(
-        (status = 200, description = "Successfully retrieved user applications", body = PaginatedResults<UserApplicationHierarchy>),
         (status = 400, description = "Bad Request - Invalid status parameter"),
-        (status = 403, description = "Forbidden - Only staff members can view user applications")
+        (status = 403, description = "Forbidden - Only staff members can view user applications"),
     )
 )]
 pub async fn exec(
@@ -39,7 +39,7 @@ pub async fn exec(
     user: Authdata,
     query: Query<GetUserApplicationsQuery>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<UserApplicationHierarchy>>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::GetUserApplication, req.path())
         .await?;
@@ -53,5 +53,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(applications))
+    Ok(Reply(applications))
 }

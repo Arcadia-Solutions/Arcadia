@@ -1,12 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::conversation::{ConversationMessage, UserCreatedConversationMessage};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create conversation message",
     tag = "Conversation",
@@ -14,19 +12,16 @@ use arcadia_storage::models::conversation::{ConversationMessage, UserCreatedConv
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the conversation's message", body=ConversationMessage),
-    )
 )]
 pub async fn exec(
     message: Json<UserCreatedConversationMessage>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ConversationMessage, 201>> {
     let message = arc
         .pool
         .create_conversation_message(&message, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(message))
+    Ok(Reply(message))
 }

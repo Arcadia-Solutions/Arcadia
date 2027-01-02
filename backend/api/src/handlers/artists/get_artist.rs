@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::artist::ArtistEnriched;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -13,7 +11,7 @@ pub struct GetArtistQuery {
     id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get artist",
     tag = "Artist",
@@ -22,16 +20,13 @@ pub struct GetArtistQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the artist", body=ArtistEnriched),
-    )
 )]
 pub async fn exec(
     query: Query<GetArtistQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ArtistEnriched>> {
     let enriched = arc.pool.find_artist_enriched(query.id, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(enriched))
+    Ok(Reply(enriched))
 }

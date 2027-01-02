@@ -1,16 +1,17 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     invitation::{InvitationHierarchy, SearchSentInvitationsQuery},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search sent invitations",
     tag = "Invitation",
@@ -19,16 +20,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the sent invitations", body = PaginatedResults<InvitationHierarchy>),
-    )
 )]
 pub async fn exec(
     query: Query<SearchSentInvitationsQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<InvitationHierarchy>>> {
     if query.show_foreign_invitations {
         arc.pool
             .require_permission(
@@ -44,5 +42,5 @@ pub async fn exec(
         .search_sent_invitations(&query, user.sub, query.show_foreign_invitations)
         .await?;
 
-    Ok(HttpResponse::Ok().json(invitations))
+    Ok(Reply(invitations))
 }

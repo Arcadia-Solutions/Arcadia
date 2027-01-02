@@ -1,11 +1,13 @@
 use crate::{
     Arcadia, handlers::gifts::send_gift_notifications, middlewares::auth_middleware::Authdata,
+    reply::Reply,
 };
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         gift::{MassGiftRequest, MassGiftResult},
@@ -14,7 +16,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create mass gift",
     tag = "Gift",
@@ -25,16 +27,13 @@ use arcadia_storage::{
     description = "Sends a gift to every user matching the search filter, across all pages. Each of them receives the given amounts, \
                    which are all taken from the balance of the sender. Requires the send_mass_pm permission, \
                    and the set_and_view_user_permissions one to filter on permissions.",
-    responses(
-        (status = 201, description = "Successfully sent the gift to every matching user", body=MassGiftResult),
-    )
 )]
 pub async fn exec(
     mass_gift: Json<MassGiftRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<MassGiftResult, 201>> {
     mass_gift.validate()?;
 
     arc.pool
@@ -57,7 +56,7 @@ pub async fn exec(
     )
     .await;
 
-    Ok(HttpResponse::Created().json(MassGiftResult {
+    Ok(Reply(MassGiftResult {
         gifts_sent: receiver_ids.len() as i64,
     }))
 }

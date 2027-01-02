@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     user::UserPermission,
     user_staff_note::{UserCreatedStaffNote, UserStaffNoteWithAuthor},
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create user staff note",
     tag = "User",
@@ -20,7 +21,6 @@ use arcadia_storage::models::{
     ),
     request_body = UserCreatedStaffNote,
     responses(
-        (status = 201, description = "Successfully created the user staff note", body=UserStaffNoteWithAuthor),
         (status = 403, description = "Insufficient permissions"),
     )
 )]
@@ -30,7 +30,7 @@ pub async fn exec(
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserStaffNoteWithAuthor, 201>> {
     arc.pool
         .require_permission(
             current_user.sub,
@@ -44,5 +44,5 @@ pub async fn exec(
         .create_user_staff_note(*user_id, current_user.sub, &form.content)
         .await?;
 
-    Ok(HttpResponse::Created().json(staff_note))
+    Ok(Reply(staff_note))
 }

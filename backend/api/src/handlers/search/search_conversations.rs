@@ -1,16 +1,17 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     conversation::{ConversationSearchQuery, ConversationSearchResult},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search conversations",
     tag = "Search",
@@ -19,16 +20,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Search conversations", body=PaginatedResults<ConversationSearchResult>),
-    )
 )]
 pub async fn exec(
     req: HttpRequest,
     query: Query<ConversationSearchQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<ConversationSearchResult>>> {
     let all_conversations = query.all_conversations;
 
     if all_conversations {
@@ -42,5 +40,5 @@ pub async fn exec(
         .search_conversations(user.sub, &query, all_conversations)
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

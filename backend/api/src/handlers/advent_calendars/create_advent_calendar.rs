@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         advent_calendar::{AdventCalendar, UserCreatedAdventCalendar},
@@ -12,7 +13,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create advent calendar",
     tag = "Advent Calendars",
@@ -21,16 +22,13 @@ use arcadia_storage::{
         ("http" = ["Bearer"])
     ),
     request_body = UserCreatedAdventCalendar,
-    responses(
-        (status = 200, description = "Successfully created the advent calendar", body=AdventCalendar),
-    )
 )]
 pub async fn exec(
     payload: Json<UserCreatedAdventCalendar>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<AdventCalendar>> {
     payload.validate()?;
 
     arc.pool
@@ -38,5 +36,5 @@ pub async fn exec(
         .await?;
 
     let created = arc.pool.create_advent_calendar(&payload, user.sub).await?;
-    Ok(HttpResponse::Ok().json(created))
+    Ok(Reply(created))
 }

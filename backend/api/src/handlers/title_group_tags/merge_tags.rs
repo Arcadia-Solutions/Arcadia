@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         title_group_tag::{MergeTitleGroupTagsRequest, TitleGroupTag},
@@ -12,7 +13,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Merge title group tags",
     tag = "Title Group Tag",
@@ -20,16 +21,13 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully merged the source tag into the target one", body=TitleGroupTag),
-    )
 )]
 pub async fn exec(
     request: Json<MergeTitleGroupTagsRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupTag>> {
     request.validate()?;
 
     arc.pool
@@ -38,5 +36,5 @@ pub async fn exec(
 
     let target_tag = arc.pool.merge_title_group_tags(&request, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(target_tag))
+    Ok(Reply(target_tag))
 }

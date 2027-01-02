@@ -1,31 +1,26 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     forum::{ForumSearchQuery, ForumSearchResult},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search forum",
     tag = "Search",
     path = "/api/search/forum",
-    params (ForumSearchQuery),
-    description = "Case insensitive",
-    responses(
-        (status = 200, description = "Successfully got the series and some data about them", body=PaginatedResults<ForumSearchResult>),
-    )
+    params(ForumSearchQuery),
+    description = "Case insensitive"
 )]
 pub async fn exec(
     query: Query<ForumSearchQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<ForumSearchResult>>> {
     let results = arc.pool.search_forum_threads(&query, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

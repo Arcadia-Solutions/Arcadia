@@ -1,12 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::{CreatedAPIKey, UserCreatedAPIKey};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create API key",
     tag = "User",
@@ -15,16 +13,13 @@ use arcadia_storage::models::user::{CreatedAPIKey, UserCreatedAPIKey};
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the API key", body=CreatedAPIKey),
-    )
 )]
 pub async fn exec(
     body: Json<UserCreatedAPIKey>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<CreatedAPIKey, 201>> {
     let created_api_key = arc.pool.create_api_key(&body, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(created_api_key))
+    Ok(Reply(created_api_key))
 }

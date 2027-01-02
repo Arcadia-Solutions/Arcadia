@@ -1,7 +1,8 @@
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use actix_web::{HttpRequest, web::Data};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     title_group::TitleGroupHierarchyLite,
@@ -9,17 +10,18 @@ use arcadia_storage::models::{
     user::{HideableUserList, ParanoiaHiddenInformation, UserPermission},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search torrents",
     tag = "Search",
-    params (TorrentSearch),
-    path = "/api/search/torrents/lite",
-    responses(
-        (status = 200, description = "Title groups and their torrents found", body=PaginatedResults<TitleGroupHierarchyLite>),
-    )
+    params(TorrentSearch),
+    path = "/api/search/torrents/lite"
 )]
-pub async fn exec(req: HttpRequest, arc: Data<Arcadia>, user: Authdata) -> Result<HttpResponse> {
+pub async fn exec(
+    req: HttpRequest,
+    arc: Data<Arcadia>,
+    user: Authdata,
+) -> Result<Reply<PaginatedResults<TitleGroupHierarchyLite>>> {
     let qs_config = serde_qs::Config::new().max_depth(5);
     let mut form: TorrentSearch = qs_config
         .deserialize_str(req.query_string())
@@ -92,5 +94,5 @@ pub async fn exec(req: HttpRequest, arc: Data<Arcadia>, user: Authdata) -> Resul
         .search_torrents(&form, Some(user.sub), can_see_paranoia_hidden_user_info)
         .await?;
 
-    Ok(HttpResponse::Ok().json(search_results))
+    Ok(Reply(search_results))
 }

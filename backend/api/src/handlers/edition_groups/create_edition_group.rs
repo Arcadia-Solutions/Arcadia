@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     edition_group::{EditionGroup, UserCreatedEditionGroup},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create edition group",
     tag = "Edition Group",
@@ -17,16 +18,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the edition_group", body=EditionGroup),
-    )
 )]
 pub async fn exec(
     form: Json<UserCreatedEditionGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<EditionGroup, 201>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UploadTorrent, req.path())
         .await?;
@@ -38,5 +36,5 @@ pub async fn exec(
 
     let edition_group = arc.pool.create_edition_group(&form, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(edition_group))
+    Ok(Reply(edition_group))
 }

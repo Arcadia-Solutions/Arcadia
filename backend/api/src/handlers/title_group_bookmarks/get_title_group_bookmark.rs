@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group_bookmark::TitleGroupBookmark;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -13,7 +11,7 @@ pub struct GetTitleGroupBookmarkQuery {
     id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get title group bookmark",
     tag = "Bookmark",
@@ -22,19 +20,16 @@ pub struct GetTitleGroupBookmarkQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Found the bookmark", body=TitleGroupBookmark),
-    )
 )]
 pub async fn exec(
     query: Query<GetTitleGroupBookmarkQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupBookmark>> {
     let bookmark = arc
         .pool
         .find_title_group_bookmark(query.id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(bookmark))
+    Ok(Reply(bookmark))
 }

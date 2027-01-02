@@ -1,9 +1,7 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{common::PaginatedResults, title_group_tag::TitleGroupTagLite};
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -15,7 +13,7 @@ pub struct SearchTitleGroupTagsLiteQuery {
     pub page_size: u32,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search title group tags lite",
     tag = "Search",
@@ -24,18 +22,15 @@ pub struct SearchTitleGroupTagsLiteQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "List of matching tags with their names and synonyms", body=PaginatedResults<TitleGroupTagLite>),
-    )
 )]
 pub async fn exec(
     query: Query<SearchTitleGroupTagsLiteQuery>,
     arc: Data<Arcadia>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TitleGroupTagLite>>> {
     let results = arc
         .pool
         .search_title_group_tags_lite(&query.name, query.page, query.page_size)
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

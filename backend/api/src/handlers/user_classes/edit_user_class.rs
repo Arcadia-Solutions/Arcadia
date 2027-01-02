@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user::{EditedUserClass, UserClass, UserPermission},
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit user class",
     tag = "User Class",
@@ -19,7 +20,6 @@ use arcadia_storage::{
         ("name" = String, Path, description = "User class name")
     ),
     responses(
-        (status = 200, description = "Successfully updated user class", body=UserClass),
         (status = 403, description = "Insufficient privileges"),
         (status = 404, description = "User class not found"),
         (status = 400, description = "Invalid user class name"),
@@ -32,7 +32,7 @@ pub async fn exec(
     user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserClass>> {
     form.validate()?;
 
     arc.ensure_not_demo_mode()?;
@@ -49,5 +49,5 @@ pub async fn exec(
         *arc.settings.lock() = updated_settings;
     }
 
-    Ok(HttpResponse::Ok().json(user_class))
+    Ok(Reply(user_class))
 }

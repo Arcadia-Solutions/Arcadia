@@ -1,12 +1,13 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{peer::PublicPeer, user::UserPermission};
 
 #[derive(Debug, Deserialize, IntoParams, ToSchema)]
@@ -14,22 +15,19 @@ pub struct GetTorrentPeersQuery {
     torrent_id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get torrent peers",
     tag = "Torrent",
     path = "/api/torrents/peers",
-    params(GetTorrentPeersQuery),
-    responses(
-        (status = 200, description = "List of peers for the torrent", body=Vec<PublicPeer>),
-    )
+    params(GetTorrentPeersQuery)
 )]
 pub async fn exec(
     query: Query<GetTorrentPeersQuery>,
     arc: Data<Arcadia>,
     req: HttpRequest,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Vec<PublicPeer>>> {
     arc.pool
         .require_permission(
             user.sub,
@@ -43,5 +41,5 @@ pub async fn exec(
         .get_torrent_peers(query.torrent_id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(peers))
+    Ok(Reply(peers))
 }

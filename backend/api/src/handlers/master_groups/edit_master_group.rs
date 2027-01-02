@@ -1,12 +1,13 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
     services::public_rating_service::fetch_public_ratings_of_links,
 };
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         master_group::{EditedMasterGroup, MasterGroup},
@@ -17,7 +18,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit master group",
     tag = "Master Group",
@@ -25,16 +26,13 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the master group", body=MasterGroup),
-    )
 )]
 pub async fn exec(
     form: Json<EditedMasterGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<MasterGroup>> {
     form.validate()?;
 
     let master_group = arc.pool.find_master_group(form.id).await?;
@@ -61,5 +59,5 @@ pub async fn exec(
     }
 
     fetch_public_ratings_of_links(&arc, &updated_master_group.external_links).await;
-    Ok(HttpResponse::Ok().json(updated_master_group))
+    Ok(Reply(updated_master_group))
 }

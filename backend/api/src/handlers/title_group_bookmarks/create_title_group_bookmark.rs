@@ -1,14 +1,12 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group_bookmark::{
     TitleGroupBookmark, UserCreatedTitleGroupBookmark,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create title group bookmark",
     tag = "Bookmark",
@@ -16,18 +14,16 @@ use arcadia_storage::models::title_group_bookmark::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the bookmark", body=TitleGroupBookmark),)
 )]
 pub async fn exec(
     bookmark: Json<UserCreatedTitleGroupBookmark>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupBookmark, 201>> {
     let bookmark = arc
         .pool
         .create_title_group_bookmark(&bookmark, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(bookmark))
+    Ok(Reply(bookmark))
 }

@@ -1,9 +1,7 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::series::SeriesLite;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -13,19 +11,19 @@ pub struct SearchSeriesLiteQuery {
     pub name: String,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search series lite",
     tag = "Search",
     path = "/api/search/series/lite",
-    params (SearchSeriesLiteQuery),
-    description = "Case insensitive",
-    responses(
-        (status = 200, description = "Successfully got the series (lite)", body=Vec<SeriesLite>),
-    )
+    params(SearchSeriesLiteQuery),
+    description = "Case insensitive"
 )]
-pub async fn exec(query: Query<SearchSeriesLiteQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(
+    query: Query<SearchSeriesLiteQuery>,
+    arc: Data<Arcadia>,
+) -> Result<Reply<Vec<SeriesLite>>> {
     let series = arc.pool.search_series_lite(&query.name, 7).await?;
 
-    Ok(HttpResponse::Ok().json(series))
+    Ok(Reply(series))
 }

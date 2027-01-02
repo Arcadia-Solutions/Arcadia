@@ -1,12 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::series::{Series, UserCreatedSeries};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create series",
     tag = "Series",
@@ -14,18 +12,15 @@ use arcadia_storage::models::series::{Series, UserCreatedSeries};
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the series", body=Series),
-    )
 )]
 pub async fn exec(
     form: Json<UserCreatedSeries>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Series, 201>> {
     arc.validate_image_urls(form.covers.iter().chain(&form.banners))?;
 
     let series = arc.pool.create_series(&form, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(series))
+    Ok(Reply(series))
 }

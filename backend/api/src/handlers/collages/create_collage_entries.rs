@@ -1,15 +1,17 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     collage::{CollageCategory, TitleGroupCollage, UserCreatedCollageEntry},
     user::UserPermission,
 };
 
-#[utoipa::path(
+/// Returns the collages the entries were added to
+#[api_path(
     post,
     operation_id = "Inserts entries into a collage",
     tag = "Collage",
@@ -17,16 +19,13 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the collage entries, returns the collages they were added to", body=Vec<TitleGroupCollage>),
-    )
 )]
 pub async fn exec(
     collage_entries: Json<Vec<UserCreatedCollageEntry>>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Vec<TitleGroupCollage>, 201>> {
     let mut collage_ids = collage_entries
         .iter()
         .map(|entry| entry.collage_id)
@@ -77,5 +76,5 @@ pub async fn exec(
         );
     }
 
-    Ok(HttpResponse::Created().json(collages))
+    Ok(Reply(collages))
 }

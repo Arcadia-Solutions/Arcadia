@@ -1,23 +1,23 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     user::UserPermission,
     user_edit_change_log::{SearchUserEditChangeLogsQuery, UserEditChangeLogResult},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search user edit change logs",
     tag = "User Edit Change Logs",
     path = "/api/user-edit-change-logs",
     params(SearchUserEditChangeLogsQuery),
     responses(
-        (status = 200, description = "Paginated list of user edit change logs", body = PaginatedResults<UserEditChangeLogResult>),
         (status = 403, description = "Forbidden"),
     ),
     security(
@@ -29,7 +29,7 @@ pub async fn exec(
     user: Authdata,
     query: Query<SearchUserEditChangeLogsQuery>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<UserEditChangeLogResult>>> {
     arc.pool
         .require_permission(
             user.sub,
@@ -43,5 +43,5 @@ pub async fn exec(
         .search_user_edit_change_logs(query.into_inner())
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

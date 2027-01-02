@@ -1,21 +1,21 @@
-use crate::Arcadia;
+use crate::{Arcadia, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user_application::{UserApplication, UserCreatedUserApplication},
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create user application",
     tag = "User Application",
     path = "/api/auth/apply",
     responses(
-        (status = 201, description = "Successfully created user application", body = UserApplication),
         (status = 400, description = "Empty application or invalid email address"),
     )
 )]
@@ -23,7 +23,7 @@ pub async fn exec(
     arc: Data<Arcadia>,
     req: HttpRequest,
     application: Json<UserCreatedUserApplication>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserApplication, 201>> {
     application.validate()?;
 
     let client_ip = super::client_ip(
@@ -39,5 +39,5 @@ pub async fn exec(
         .create_user_application(&application.into_inner(), client_ip)
         .await?;
 
-    Ok(HttpResponse::Created().json(created_application))
+    Ok(Reply(created_application))
 }

@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -26,7 +27,8 @@ pub struct DeleteEmptyTitleGroupsResponse {
     pub deleted_title_groups_amount: u64,
 }
 
-#[utoipa::path(
+/// Deletes the title groups without any undeleted torrent nor torrent request
+#[api_path(
     post,
     operation_id = "Delete empty title groups",
     tag = "Maintenance Tools",
@@ -35,16 +37,13 @@ pub struct DeleteEmptyTitleGroupsResponse {
         ("http" = ["Bearer"])
     ),
     request_body = DeleteEmptyTitleGroupsRequest,
-    responses(
-        (status = 200, description = "Successfully deleted the title groups without any undeleted torrent nor torrent request", body = DeleteEmptyTitleGroupsResponse),
-    )
 )]
 pub async fn exec(
     form: Json<DeleteEmptyTitleGroupsRequest>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<DeleteEmptyTitleGroupsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;
@@ -60,7 +59,7 @@ pub async fn exec(
 
     arc.home_page_cache.invalidate_title_group_sections();
 
-    Ok(HttpResponse::Ok().json(DeleteEmptyTitleGroupsResponse {
+    Ok(Reply(DeleteEmptyTitleGroupsResponse {
         deleted_title_groups_amount,
     }))
 }

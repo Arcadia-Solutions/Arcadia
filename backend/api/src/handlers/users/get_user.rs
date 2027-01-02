@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::OrderByDirection,
     torrent::{TorrentSearch, TorrentSearchOrderByColumn},
@@ -17,7 +15,7 @@ pub struct GetUserQuery {
     id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get user",
     tag = "User",
@@ -26,15 +24,12 @@ pub struct GetUserQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the user's profile", body=PublicProfile),
-    )
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     query: Query<GetUserQuery>,
     requesting_user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PublicProfile>> {
     let mut user = arc.pool.find_user_profile(&query.id).await?;
 
     let can_see_paranoia_hidden_user_info = requesting_user.sub == query.id
@@ -159,7 +154,7 @@ pub async fn exec(
         None
     };
 
-    Ok(HttpResponse::Ok().json(PublicProfile {
+    Ok(Reply(PublicProfile {
         user,
         last_five_uploaded_torrents: uploaded_torrents,
         last_five_snatched_torrents: snatched_torrents,

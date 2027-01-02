@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     user::UserPermission,
     user_edit_change_log::NewUserEditChangeLog,
@@ -11,7 +12,7 @@ use arcadia_storage::models::{
 };
 use arcadia_storage::utils::compute_diff;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit wiki article",
     tag = "Wiki",
@@ -19,16 +20,13 @@ use arcadia_storage::utils::compute_diff;
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully created the wiki article", body=WikiArticle),
-    )
 )]
 pub async fn exec(
     article: Json<EditedWikiArticle>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<WikiArticle>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::EditWikiArticle, req.path())
         .await?;
@@ -48,5 +46,5 @@ pub async fn exec(
 
     let article = arc.pool.edit_wiki_article(&article, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(article))
+    Ok(Reply(article))
 }

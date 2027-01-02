@@ -1,12 +1,10 @@
 use crate::{
     Arcadia, handlers::users::get_user_torrent_activities_overview::SeedersPerTorrent,
-    middlewares::auth_middleware::Authdata,
+    middlewares::auth_middleware::Authdata, reply::Reply,
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_periodic_tasks::config::formula_to_sql;
 use arcadia_storage::models::{
     common::{OrderByDirection, PaginatedResults},
@@ -28,7 +26,7 @@ pub struct GetUserTorrentActivitiesQuery {
     pub seeders_per_torrent: SeedersPerTorrent,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get user torrent activities",
     tag = "User",
@@ -37,15 +35,12 @@ pub struct GetUserTorrentActivitiesQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully got the user's torrent activities", body = PaginatedResults<TorrentActivityAndTitleGroup>),
-    )
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     query: Query<GetUserTorrentActivitiesQuery>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TorrentActivityAndTitleGroup>>> {
     let seeders_sql = query.seeders_per_torrent.to_seeders_sql();
     let formula_sql = formula_to_sql(&arc.periodic_tasks.bonus_points_formula, seeders_sql)
         .map_err(|e| arcadia_common::error::Error::InvalidBonusPointsFormula(e.to_string()))?;
@@ -66,5 +61,5 @@ pub async fn exec(
         .get_torrent_activities(user.sub, &activities_query, &formula_sql, ticks_per_day)
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

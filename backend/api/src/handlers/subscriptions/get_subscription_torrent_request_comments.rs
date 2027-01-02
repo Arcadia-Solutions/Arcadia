@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::common::PaginatedResults;
 use arcadia_storage::models::subscription::SearchSubscriptionsQuery;
 use arcadia_storage::models::torrent_request::TorrentRequestWithTitleGroupLite;
@@ -12,7 +10,7 @@ use arcadia_storage::models::torrent_request::{
     SearchTorrentRequestsQuery, TorrentRequestSearchOrderBy,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get torrent request comments subscriptions",
     tag = "Subscription",
@@ -21,15 +19,12 @@ use arcadia_storage::models::torrent_request::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved torrent request comments subscriptions", body = PaginatedResults<TorrentRequestWithTitleGroupLite>),
-    )
 )]
 pub async fn exec(
     query: Query<SearchSubscriptionsQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TorrentRequestWithTitleGroupLite>>> {
     let torrent_request_search = SearchTorrentRequestsQuery {
         title_group_name: None,
         tags: None,
@@ -45,5 +40,5 @@ pub async fn exec(
         .search_torrent_requests(&torrent_request_search, Some((user.sub, &query)))
         .await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

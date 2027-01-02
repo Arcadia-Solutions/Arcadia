@@ -1,5 +1,5 @@
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_storage::models::{
@@ -9,10 +9,11 @@ use arcadia_storage::models::{
 };
 use arcadia_storage::utils::compute_diff;
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit edition group",
     tag = "Edition Group",
@@ -20,16 +21,13 @@ use arcadia_common::error::Result;
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the edition group", body=EditionGroup),
-    )
 )]
 pub async fn exec(
     form: Json<EditedEditionGroup>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<EditionGroup>> {
     let edition_group = arc.pool.find_edition_group(form.id).await?;
 
     if edition_group.created_by_id != user.sub {
@@ -58,5 +56,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(updated_edition_group))
+    Ok(Reply(updated_edition_group))
 }

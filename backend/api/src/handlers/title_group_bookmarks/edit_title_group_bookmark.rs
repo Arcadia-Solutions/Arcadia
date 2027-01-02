@@ -1,13 +1,11 @@
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::web::{Data, Json};
 use arcadia_storage::models::title_group_bookmark::{EditedTitleGroupBookmark, TitleGroupBookmark};
 
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit title group bookmark",
     tag = "Bookmark",
@@ -15,16 +13,13 @@ use arcadia_common::error::Result;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the bookmark", body=TitleGroupBookmark),
-    )
 )]
 
 pub async fn exec(
     form: Json<EditedTitleGroupBookmark>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupBookmark>> {
     let bookmark = arc
         .pool
         .find_title_group_bookmark(form.id, user.sub)
@@ -35,5 +30,5 @@ pub async fn exec(
         .update_title_group_bookmark(&form, bookmark.id, user.sub)
         .await?;
 
-    Ok(HttpResponse::Ok().json(updated_bookmark))
+    Ok(Reply(updated_bookmark))
 }

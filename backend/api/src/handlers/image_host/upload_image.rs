@@ -1,12 +1,14 @@
 use actix_multipart::form::{MultipartForm, bytes::Bytes};
-use actix_web::{HttpResponse, web::Data};
+use actix_web::web::Data;
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use serde::Serialize;
 use utoipa::ToSchema;
 
 use crate::{
     Arcadia,
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
     services::image_host_service::{self, Uploader},
 };
 
@@ -21,7 +23,7 @@ pub struct UploadImageResponse {
     pub url: String,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Upload image",
     tag = "Image Host",
@@ -30,15 +32,12 @@ pub struct UploadImageResponse {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully uploaded the image", body = UploadImageResponse),
-    )
 )]
 pub async fn exec(
     form: MultipartForm<UploadImageForm>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UploadImageResponse>> {
     let image_host = arc
         .image_host
         .as_ref()
@@ -56,5 +55,5 @@ pub async fn exec(
     )
     .await?;
 
-    Ok(HttpResponse::Ok().json(UploadImageResponse { url }))
+    Ok(Reply(UploadImageResponse { url }))
 }

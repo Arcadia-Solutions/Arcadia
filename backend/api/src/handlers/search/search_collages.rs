@@ -1,27 +1,25 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     collage::{CollageSearchResult, SearchCollagesQuery},
     common::PaginatedResults,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search collages",
     tag = "Search",
     path = "/api/search/collages",
-    params (SearchCollagesQuery),
-    description = "Case insensitive",
-    responses(
-        (status = 200, description = "Successfully got the collages and some data about them", body=PaginatedResults<CollageSearchResult>),
-    )
+    params(SearchCollagesQuery),
+    description = "Case insensitive"
 )]
-pub async fn exec(query: Query<SearchCollagesQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(
+    query: Query<SearchCollagesQuery>,
+    arc: Data<Arcadia>,
+) -> Result<Reply<PaginatedResults<CollageSearchResult>>> {
     let collages = arc.pool.search_collages(&query).await?;
 
-    Ok(HttpResponse::Ok().json(collages))
+    Ok(Reply(collages))
 }

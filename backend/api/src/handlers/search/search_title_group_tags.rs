@@ -1,15 +1,13 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     title_group_tag::{SearchTitleGroupTagsQuery, TitleGroupTagEnriched},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search title group tags",
     tag = "Search",
@@ -18,15 +16,12 @@ use arcadia_storage::models::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "List of matching tags with their names and synonyms", body=PaginatedResults<TitleGroupTagEnriched>),
-    )
 )]
 pub async fn exec(
     query: Query<SearchTitleGroupTagsQuery>,
     arc: Data<Arcadia>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TitleGroupTagEnriched>>> {
     let results = arc.pool.search_title_group_tags(&query).await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

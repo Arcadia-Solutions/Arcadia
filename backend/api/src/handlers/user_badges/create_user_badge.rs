@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         user::UserPermission,
@@ -12,22 +13,19 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create user badge",
     tag = "User Badge",
     path = "/api/user-badges",
     security(("http" = ["Bearer"])),
-    responses(
-        (status = 201, description = "Successfully created the user badge", body=UserBadge),
-    )
 )]
 pub async fn exec(
     badge: Json<UserCreatedUserBadge>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserBadge, 201>> {
     badge.validate()?;
 
     arc.pool
@@ -37,5 +35,5 @@ pub async fn exec(
     arc.validate_image_urls([&badge.image_url])?;
 
     let created = arc.pool.create_user_badge(&badge, user.sub).await?;
-    Ok(HttpResponse::Created().json(created))
+    Ok(Reply(created))
 }

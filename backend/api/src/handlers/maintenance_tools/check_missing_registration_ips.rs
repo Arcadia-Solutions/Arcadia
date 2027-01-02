@@ -1,6 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata, services::ip_check};
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply, services::ip_check};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserPermission;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -10,7 +11,8 @@ pub struct CheckMissingRegistrationIpsResponse {
     pub checked_users_amount: u64,
 }
 
-#[utoipa::path(
+/// Checks and stores the registration ips that were never checked
+#[api_path(
     post,
     operation_id = "Check missing registration ips",
     tag = "Maintenance Tools",
@@ -19,11 +21,14 @@ pub struct CheckMissingRegistrationIpsResponse {
         ("http" = ["Bearer"])
     ),
     responses(
-        (status = 200, description = "Successfully checked and stored the registration ips that were never checked", body = CheckMissingRegistrationIpsResponse),
         (status = 503, description = "Every ip check provider failed, or none is configured. The users checked before it are stored"),
     )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
+pub async fn exec(
+    arc: Data<Arcadia>,
+    user: Authdata,
+    req: HttpRequest,
+) -> Result<Reply<CheckMissingRegistrationIpsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;
@@ -45,9 +50,7 @@ pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Resul
         checked_users_amount += 1;
     }
 
-    Ok(
-        HttpResponse::Ok().json(CheckMissingRegistrationIpsResponse {
-            checked_users_amount,
-        }),
-    )
+    Ok(Reply(CheckMissingRegistrationIpsResponse {
+        checked_users_amount,
+    }))
 }

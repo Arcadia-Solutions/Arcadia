@@ -1,16 +1,17 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_shared::tracker::models::user::UserDeletionReason;
 use arcadia_storage::{
     models::user::{UserCreatedUserWarning, UserPermission, UserWarning},
     services::tracker_service::delete_users_from_tracker,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Warn user",
     tag = "User",
@@ -18,16 +19,13 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully warned the user", body=UserWarning),
-    )
 )]
 pub async fn exec(
     form: Json<UserCreatedUserWarning>,
     user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserWarning, 201>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::WarnUser, req.path())
         .await?;
@@ -48,5 +46,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Created().json(user_warning))
+    Ok(Reply(user_warning))
 }

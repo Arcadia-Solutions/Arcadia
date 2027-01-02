@@ -1,12 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::title_group_tag::{TitleGroupTag, UserCreatedTitleGroupTag};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create title group tag",
     tag = "Title Group Tag",
@@ -14,16 +12,13 @@ use arcadia_storage::models::title_group_tag::{TitleGroupTag, UserCreatedTitleGr
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the title group tag", body=TitleGroupTag),
-    )
 )]
 pub async fn exec(
     tag: Json<UserCreatedTitleGroupTag>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TitleGroupTag, 201>> {
     let created_tag = arc.pool.create_title_group_tag(&tag, user.sub).await?;
 
-    Ok(HttpResponse::Created().json(created_tag))
+    Ok(Reply(created_tag))
 }

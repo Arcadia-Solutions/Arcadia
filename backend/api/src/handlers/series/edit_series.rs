@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     series::{EditedSeries, Series},
     user::UserPermission,
@@ -11,7 +12,7 @@ use arcadia_storage::models::{
 };
 use arcadia_storage::utils::compute_diff;
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit series",
     tag = "Series",
@@ -19,16 +20,13 @@ use arcadia_storage::utils::compute_diff;
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully edited the series", body=Series),
-    )
 )]
 pub async fn exec(
     form: Json<EditedSeries>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Series>> {
     arc.validate_image_urls(form.covers.iter().chain(&form.banners))?;
 
     let series = arc.pool.find_series(&form.id).await?;
@@ -52,5 +50,5 @@ pub async fn exec(
             .await?;
     }
 
-    Ok(HttpResponse::Ok().json(updated_series))
+    Ok(Reply(updated_series))
 }

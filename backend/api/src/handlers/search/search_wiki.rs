@@ -1,26 +1,24 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     common::PaginatedResults,
     wiki::{SearchWikiQuery, WikiSearchResult},
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search wiki articles",
     tag = "Search",
     path = "/api/search/wiki",
     params(SearchWikiQuery),
-    description = "Case insensitive wiki article search. Can search title only or title and body.",
-    responses(
-        (status = 200, description = "Successfully got the wiki articles", body = PaginatedResults<WikiSearchResult>),
-    )
+    description = "Case insensitive wiki article search. Can search title only or title and body."
 )]
-pub async fn exec(query: Query<SearchWikiQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(
+    query: Query<SearchWikiQuery>,
+    arc: Data<Arcadia>,
+) -> Result<Reply<PaginatedResults<WikiSearchResult>>> {
     let articles = arc.pool.search_wiki_articles(&query).await?;
-    Ok(HttpResponse::Ok().json(articles))
+    Ok(Reply(articles))
 }

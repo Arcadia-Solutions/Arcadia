@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{site_highlight::SiteHighlight, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "List site highlights",
     tag = "Site Highlights",
@@ -11,15 +12,16 @@ use arcadia_storage::models::{site_highlight::SiteHighlight, user::UserPermissio
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully listed site highlights", body=Vec<SiteHighlight>),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
+pub async fn exec(
+    arc: Data<Arcadia>,
+    user: Authdata,
+    req: HttpRequest,
+) -> Result<Reply<Vec<SiteHighlight>>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::ManageSiteHighlights, req.path())
         .await?;
 
     let highlights = arc.pool.find_all_site_highlights().await?;
-    Ok(HttpResponse::Ok().json(highlights))
+    Ok(Reply(highlights))
 }

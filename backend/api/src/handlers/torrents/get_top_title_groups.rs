@@ -1,19 +1,19 @@
-use crate::{Arcadia, services::top_service::parse_top_query};
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use crate::{Arcadia, reply::Reply, services::top_service::parse_top_query};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::top::{TopFilter, TopQuery, TopTitleGroup};
 
-#[utoipa::path(
+/// The title groups whose torrents were snatched the most in the period, cached when they are not
+/// filtered by tags
+#[api_path(
     get,
     operation_id = "Get top title groups",
     tag = "Torrent",
     path = "/api/torrents/top",
-    params(TopQuery),
-    responses(
-        (status = 200, description = "The title groups whose torrents were snatched the most in the period, cached when they are not filtered by tags", body=Vec<TopTitleGroup>),
-    )
+    params(TopQuery)
 )]
-pub async fn exec(req: HttpRequest, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(req: HttpRequest, arc: Data<Arcadia>) -> Result<Reply<Vec<TopTitleGroup>>> {
     let query: TopQuery = parse_top_query(&req)?;
 
     let most_snatched = arc
@@ -26,5 +26,5 @@ pub async fn exec(req: HttpRequest, arc: Data<Arcadia>) -> Result<HttpResponse> 
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(arc.pool.find_top_title_groups(&most_snatched).await?))
+    Ok(Reply(arc.pool.find_top_title_groups(&most_snatched).await?))
 }

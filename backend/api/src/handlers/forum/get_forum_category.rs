@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     forum::{ForumCategoryEnriched, ForumItemId},
     user::UserPermission,
@@ -16,7 +17,7 @@ pub struct GetForumCategoryQuery {
     pub id: i32,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get forum category",
     tag = "Forum",
@@ -25,16 +26,13 @@ pub struct GetForumCategoryQuery {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Returns the forum category, to edit it", body=ForumCategoryEnriched),
-    )
 )]
 pub async fn exec(
     query: Query<GetForumCategoryQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ForumCategoryEnriched>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::EditForumCategory, req.path())
         .await?;
@@ -44,7 +42,7 @@ pub async fn exec(
     let category = arc.pool.find_forum_category(query.id).await?;
     let allowed_users = arc.pool.find_forum_item_allowed_users(item).await?;
 
-    Ok(HttpResponse::Ok().json(ForumCategoryEnriched {
+    Ok(Reply(ForumCategoryEnriched {
         category,
         allowed_users,
     }))

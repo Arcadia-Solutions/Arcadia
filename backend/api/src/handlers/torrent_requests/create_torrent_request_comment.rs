@@ -1,14 +1,12 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::torrent_request_comment::{
     TorrentRequestComment, UserCreatedTorrentRequestComment,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create torrent request comment",
     tag = "Torrent Request",
@@ -17,15 +15,12 @@ use arcadia_storage::models::torrent_request_comment::{
       ("http" = ["Bearer"])
     ),
     request_body = UserCreatedTorrentRequestComment,
-    responses(
-        (status = 201, description = "Successfully commented on the torrent request", body = TorrentRequestComment),
-    )
 )]
 pub async fn exec(
     torrent_request_comment: Json<UserCreatedTorrentRequestComment>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<TorrentRequestComment, 201>> {
     let comment = arc
         .pool
         .create_torrent_request_comment(
@@ -35,5 +30,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Created().json(comment))
+    Ok(Reply(comment))
 }

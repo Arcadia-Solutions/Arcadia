@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::UserSettingsResponse;
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get user settings",
     tag = "User",
@@ -11,11 +12,8 @@ use arcadia_storage::models::user::UserSettingsResponse;
     security(
         ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved user settings", body = UserSettingsResponse),
-    )
 )]
-pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<Reply<UserSettingsResponse>> {
     let settings = arc.pool.get_user_settings(user.sub).await?;
-    Ok(HttpResponse::Ok().json(settings))
+    Ok(Reply(settings))
 }

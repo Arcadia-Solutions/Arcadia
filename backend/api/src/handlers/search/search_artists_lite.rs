@@ -1,9 +1,7 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::artist::ArtistLite;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
@@ -13,19 +11,19 @@ pub struct GetArtistLiteQuery {
     name: String,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search artists lite",
     tag = "Search",
     path = "/api/search/artists/lite",
-    params (GetArtistLiteQuery),
-    description = "Case insensitive",
-    responses(
-        (status = 200, description = "Successfully got the artists and some data about them (limits to 10 results)", body=Vec<ArtistLite>),
-    )
+    params(GetArtistLiteQuery),
+    description = "Case insensitive, limited to 10 results"
 )]
-pub async fn exec(query: Query<GetArtistLiteQuery>, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(
+    query: Query<GetArtistLiteQuery>,
+    arc: Data<Arcadia>,
+) -> Result<Reply<Vec<ArtistLite>>> {
     let artists = arc.pool.find_artists_lite(&query.name, 10).await?;
 
-    Ok(HttpResponse::Ok().json(artists))
+    Ok(Reply(artists))
 }

@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{title_group::TitleGroupHierarchyLite, user::UserPermission};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -28,7 +29,8 @@ pub struct EmptyTitleGroupsResponse {
     pub title_groups: Vec<TitleGroupHierarchyLite>,
 }
 
-#[utoipa::path(
+/// The title groups without any undeleted torrent nor torrent request
+#[api_path(
     get,
     operation_id = "Get empty title groups",
     tag = "Maintenance Tools",
@@ -37,16 +39,13 @@ pub struct EmptyTitleGroupsResponse {
         ("http" = ["Bearer"])
     ),
     params(EmptyTitleGroupsQuery),
-    responses(
-        (status = 200, description = "Title groups without any undeleted torrent nor torrent request", body = EmptyTitleGroupsResponse),
-    )
 )]
 pub async fn exec(
     query: Query<EmptyTitleGroupsQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<EmptyTitleGroupsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::UseMaintenanceTools, req.path())
         .await?;
@@ -70,5 +69,5 @@ pub async fn exec(
         }
     };
 
-    Ok(HttpResponse::Ok().json(response))
+    Ok(Reply(response))
 }

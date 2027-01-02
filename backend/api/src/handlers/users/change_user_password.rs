@@ -1,27 +1,25 @@
 use crate::{
     Arcadia,
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
     services::auth_service::{hash_password, verify_password},
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user::{LoginResponse, UserChangedPassword},
     validation::Validate,
 };
 use chrono::{Duration, Utc};
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Change user password",
     tag = "User",
     path = "/api/users/password",
     security(("http" = ["Bearer"])),
     responses(
-        (status = 200, description = "Successfully changed the user password", body = LoginResponse),
         (status = 400, description = "Invalid password or wrong current password"),
     )
 )]
@@ -29,7 +27,7 @@ pub async fn exec(
     form: Json<UserChangedPassword>,
     current_user: Authdata,
     arc: Data<Arcadia>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<LoginResponse>> {
     form.validate()?;
     arc.ensure_not_demo_mode()?;
 
@@ -65,5 +63,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(tokens))
+    Ok(Reply(tokens))
 }

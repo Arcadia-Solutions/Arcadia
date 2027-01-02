@@ -1,10 +1,12 @@
 use crate::{
     Arcadia,
     middlewares::auth_middleware::Authdata,
+    reply::Reply,
     services::irc_service::{IrcService, generate_irc_password},
 };
-use actix_web::{HttpResponse, web::Data};
+use actix_web::web::Data;
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -13,7 +15,7 @@ pub struct IrcAccountResponse {
     pub irc_password: String,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create IRC account",
     tag = "User",
@@ -21,11 +23,8 @@ pub struct IrcAccountResponse {
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created IRC account", body = IrcAccountResponse),
-    )
 )]
-pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
+pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<Reply<IrcAccountResponse, 201>> {
     arc.ensure_not_demo_mode()?;
 
     if !arc.ergo.is_enabled() {
@@ -47,5 +46,5 @@ pub async fn exec(user: Authdata, arc: Data<Arcadia>) -> Result<HttpResponse> {
 
     arc.pool.set_irc_password(user.sub, &irc_password).await?;
 
-    Ok(HttpResponse::Created().json(IrcAccountResponse { irc_password }))
+    Ok(Reply(IrcAccountResponse { irc_password }))
 }

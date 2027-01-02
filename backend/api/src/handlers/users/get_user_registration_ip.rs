@@ -1,12 +1,14 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{ip_check::UserRegistrationIp, user::UserPermission};
 
-#[utoipa::path(
+/// The registration ip of the user and its stored check
+#[api_path(
     get,
     operation_id = "Get user registration ip",
     tag = "User",
@@ -16,7 +18,6 @@ use arcadia_storage::models::{ip_check::UserRegistrationIp, user::UserPermission
         ("id" = i32, Path, description = "User ID")
     ),
     responses(
-        (status = 200, description = "Successfully got the registration ip of the user and its stored check", body=UserRegistrationIp),
         (status = 403, description = "Insufficient permissions"),
     )
 )]
@@ -25,7 +26,7 @@ pub async fn exec(
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<UserRegistrationIp>> {
     arc.pool
         .require_permission(
             current_user.sub,
@@ -34,5 +35,5 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(arc.pool.find_user_registration_ip(*user_id).await?))
+    Ok(Reply(arc.pool.find_user_registration_ip(*user_id).await?))
 }

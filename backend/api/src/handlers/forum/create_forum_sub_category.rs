@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::forum::ForumItemId;
 use arcadia_storage::{
     models::{
@@ -13,7 +14,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create forum sub-category",
     tag = "Forum",
@@ -21,16 +22,13 @@ use arcadia_storage::{
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the forum sub-category", body=ForumSubCategory),
-    )
 )]
 pub async fn exec(
     forum_sub_category: Json<UserCreatedForumSubCategory>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<ForumSubCategory, 201>> {
     forum_sub_category.validate()?;
 
     arc.pool
@@ -60,5 +58,5 @@ pub async fn exec(
         .create_forum_sub_category(&forum_sub_category, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(created_sub_category))
+    Ok(Reply(created_sub_category))
 }

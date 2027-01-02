@@ -1,10 +1,12 @@
 use crate::{
     Arcadia,
     middlewares::client_ip,
+    reply::Reply,
     services::{auth_service::verify_two_factor_authentication_code, email_service::EmailService},
 };
-use actix_web::{HttpRequest, HttpResponse, web};
+use actix_web::{HttpRequest, web};
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::{Login, LoginResponse};
 use chrono::prelude::Utc;
 use std::net::IpAddr;
@@ -14,13 +16,12 @@ enum FailedLoginReason {
     WrongTwoFactorAuthenticationCode,
 }
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Login",
     tag = "Auth",
     path = "/api/auth/login",
     responses(
-        (status = 200, description = "Successfully logged in", body=LoginResponse),
         (status = 403, description = "The user is banned, or has to confirm their email before their first login"),
         (status = 428, description = "The user enabled two factor authentication and no code was sent"),
     )
@@ -29,7 +30,7 @@ pub async fn exec(
     arc: web::Data<Arcadia>,
     user_login: web::Json<Login>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<LoginResponse>> {
     let client_ip = client_ip(&req, arc.api.reverse_proxy_client_ip_header_name.as_deref());
     // taken before the checks, so a 2FA change invalidating the sessions while they run also
     // invalidates this one
@@ -99,7 +100,7 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(tokens))
+    Ok(Reply(tokens))
 }
 
 /// Tells the user named `username`, if there is one, that a login to their account failed.

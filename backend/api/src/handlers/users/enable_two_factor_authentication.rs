@@ -1,12 +1,10 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata,
+    Arcadia, middlewares::auth_middleware::Authdata, reply::Reply,
     services::auth_service::check_two_factor_authentication_code,
 };
-use actix_web::{
-    HttpResponse,
-    web::{Data, Json},
-};
+use actix_web::web::{Data, Json};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::user::LoginResponse;
 use chrono::{Duration, Utc};
 use serde::{Deserialize, Serialize};
@@ -28,7 +26,7 @@ pub struct EnabledTwoFactorAuthentication {
     pub tokens: LoginResponse,
 }
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Enable two factor authentication",
     tag = "User",
@@ -36,7 +34,6 @@ pub struct EnabledTwoFactorAuthentication {
     security(("http" = ["Bearer"])),
     request_body = EnableTwoFactorAuthentication,
     responses(
-        (status = 200, description = "Two factor authentication is enabled", body = EnabledTwoFactorAuthentication),
         (status = 400, description = "Invalid code or two factor authentication already enabled"),
     )
 )]
@@ -44,7 +41,7 @@ pub async fn exec(
     form: Json<EnableTwoFactorAuthentication>,
     current_user: Authdata,
     arc: Data<Arcadia>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<EnabledTwoFactorAuthentication>> {
     arc.ensure_not_demo_mode()?;
 
     let step = check_two_factor_authentication_code(&form.secret, &form.code)?;
@@ -72,7 +69,7 @@ pub async fn exec(
         )
         .await?;
 
-    Ok(HttpResponse::Ok().json(EnabledTwoFactorAuthentication {
+    Ok(Reply(EnabledTwoFactorAuthentication {
         recovery_codes,
         tokens,
     }))

@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         common::PaginatedResults,
@@ -12,7 +13,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Search users",
     tag = "Search",
@@ -21,16 +22,13 @@ use arcadia_storage::{
     security(("http" = ["Bearer"])),
     description = "Search registered users with pagination. Case insensitive username search. \
                    Filtering on permissions requires the set_and_view_user_permissions permission.",
-    responses(
-        (status = 200, description = "Successfully searched users", body=PaginatedResults<UserSearchResult>),
-    )
 )]
 pub async fn exec(
     body: Json<SearchUsersQuery>,
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<UserSearchResult>>> {
     body.validate()?;
     let mut query = body.into_inner();
     query.page_size = query.page_size.min(arc.api.max_page_size);
@@ -57,5 +55,5 @@ pub async fn exec(
         }
     }
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

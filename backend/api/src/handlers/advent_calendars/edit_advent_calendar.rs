@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json, Path},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         advent_calendar::{AdventCalendar, UserCreatedAdventCalendar},
@@ -12,7 +13,7 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     put,
     operation_id = "Edit advent calendar",
     tag = "Advent Calendars",
@@ -22,9 +23,6 @@ use arcadia_storage::{
     ),
     params(("id" = i32, Path, description = "Advent calendar id")),
     request_body = UserCreatedAdventCalendar,
-    responses(
-        (status = 200, description = "Successfully edited the advent calendar", body=AdventCalendar),
-    )
 )]
 pub async fn exec(
     path: Path<i32>,
@@ -32,7 +30,7 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<AdventCalendar>> {
     payload.validate()?;
 
     arc.pool
@@ -43,5 +41,5 @@ pub async fn exec(
         .pool
         .update_advent_calendar(path.into_inner(), &payload)
         .await?;
-    Ok(HttpResponse::Ok().json(edited))
+    Ok(Reply(edited))
 }

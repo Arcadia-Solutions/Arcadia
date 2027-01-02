@@ -1,12 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::reaction::{ForumPostReactionUsers, GetForumPostReactionUsersQuery};
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get forum post reaction users",
     tag = "Forum",
@@ -15,15 +13,12 @@ use arcadia_storage::models::reaction::{ForumPostReactionUsers, GetForumPostReac
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved the users who reacted", body=Vec<ForumPostReactionUsers>),
-    )
 )]
 pub async fn exec(
     query: Query<GetForumPostReactionUsersQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Vec<ForumPostReactionUsers>>> {
     arc.pool
         .ensure_forum_post_visible(user.sub, query.forum_post_id)
         .await?;
@@ -33,5 +28,5 @@ pub async fn exec(
         .find_forum_post_reaction_users(query.forum_post_id)
         .await?;
 
-    Ok(HttpResponse::Ok().json(grouped_users))
+    Ok(Reply(grouped_users))
 }

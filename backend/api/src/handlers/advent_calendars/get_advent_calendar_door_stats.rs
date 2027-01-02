@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Path, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     advent_calendar::{AdventCalendarDoorStats, AdventCalendarDoorStatsQuery},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get advent calendar door stats",
     tag = "Advent Calendars",
@@ -21,9 +22,6 @@ use arcadia_storage::models::{
         ("door_id" = i32, Path, description = "Advent calendar door id"),
         AdventCalendarDoorStatsQuery
     ),
-    responses(
-        (status = 200, description = "Successfully got the door stats", body=AdventCalendarDoorStats),
-    )
 )]
 pub async fn exec(
     path: Path<i32>,
@@ -31,7 +29,7 @@ pub async fn exec(
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<AdventCalendarDoorStats>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::ManageAdventCalendars, req.path())
         .await?;
@@ -40,5 +38,5 @@ pub async fn exec(
         .pool
         .find_advent_calendar_door_stats(path.into_inner(), &query)
         .await?;
-    Ok(HttpResponse::Ok().json(stats))
+    Ok(Reply(stats))
 }

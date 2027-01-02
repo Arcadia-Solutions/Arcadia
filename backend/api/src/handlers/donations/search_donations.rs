@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Query},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{
     donation::{SearchDonationsQuery, SearchDonationsResponse},
     user::UserPermission,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search donations",
     tag = "Donation",
@@ -18,21 +19,18 @@ use arcadia_storage::models::{
         ("http" = ["Bearer"])
     ),
     params(SearchDonationsQuery),
-    responses(
-        (status = 200, description = "Successfully retrieved donations with aggregates", body=SearchDonationsResponse),
-    )
 )]
 pub async fn exec(
     query: Query<SearchDonationsQuery>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<SearchDonationsResponse>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::SearchDonation, req.path())
         .await?;
 
     let donations = arc.pool.search_donations(&query).await?;
 
-    Ok(HttpResponse::Ok().json(donations))
+    Ok(Reply(donations))
 }

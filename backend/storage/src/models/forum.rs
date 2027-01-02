@@ -251,8 +251,8 @@ pub struct DeleteForumPostQuery {
 
 #[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]
 pub struct ForumOverview {
-    forum_categories: Vec<ForumCategoryHierarchy>,
-    latest_posts_in_threads: Vec<ForumSearchResult>,
+    pub forum_categories: Vec<ForumCategoryHierarchy>,
+    pub latest_posts_in_threads: Vec<ForumSearchResult>,
 }
 
 #[derive(Debug, Deserialize, Serialize, FromRow, ToSchema)]

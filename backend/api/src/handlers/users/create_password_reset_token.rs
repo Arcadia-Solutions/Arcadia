@@ -1,15 +1,16 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Path},
 };
 use arcadia_common::error::{Error, Result};
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::user::{GeneratedPasswordResetToken, UserPermission},
     repositories::auth_repository::PasswordResetTokenRecipient,
 };
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create password reset token",
     tag = "User",
@@ -19,7 +20,6 @@ use arcadia_storage::{
         ("id" = i32, Path, description = "User ID")
     ),
     responses(
-        (status = 201, description = "Successfully created the password reset token", body = GeneratedPasswordResetToken),
         (status = 403, description = "Insufficient privileges"),
         (status = 404, description = "User not found"),
     )
@@ -29,7 +29,7 @@ pub async fn exec(
     current_user: Authdata,
     arc: Data<Arcadia>,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<GeneratedPasswordResetToken, 201>> {
     arc.ensure_not_demo_mode()?;
 
     arc.pool
@@ -55,7 +55,7 @@ pub async fn exec(
         token
     );
 
-    Ok(HttpResponse::Created().json(GeneratedPasswordResetToken {
+    Ok(Reply(GeneratedPasswordResetToken {
         reset_url,
         expires_at,
     }))

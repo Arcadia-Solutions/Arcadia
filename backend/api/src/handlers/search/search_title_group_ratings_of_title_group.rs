@@ -1,9 +1,7 @@
-use crate::Arcadia;
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::{
     models::{
         common::PaginatedResults,
@@ -12,24 +10,21 @@ use arcadia_storage::{
     validation::Validate,
 };
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Search title group ratings",
     tag = "Search",
     path = "/api/search/title-group-ratings/title-group",
-    params (TitleGroupRatingSearchQuery),
-    description = "The ratings of a title group. The comment search is case insensitive",
-    responses(
-        (status = 200, description = "Successfully searched the title group ratings", body=PaginatedResults<TitleGroupRatingHierarchy>),
-    )
+    params(TitleGroupRatingSearchQuery),
+    description = "The ratings of a title group. The comment search is case insensitive"
 )]
 pub async fn exec(
     query: Query<TitleGroupRatingSearchQuery>,
     arc: Data<Arcadia>,
-) -> Result<HttpResponse> {
+) -> Result<Reply<PaginatedResults<TitleGroupRatingHierarchy>>> {
     query.validate()?;
 
     let results = arc.pool.search_title_group_ratings(&query).await?;
 
-    Ok(HttpResponse::Ok().json(results))
+    Ok(Reply(results))
 }

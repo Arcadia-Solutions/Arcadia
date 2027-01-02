@@ -1,9 +1,10 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{HttpRequest, HttpResponse, web::Data};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::{HttpRequest, web::Data};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::{emoji::EmojiUsage, user::UserPermission};
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get emojis usage",
     tag = "Emojis",
@@ -11,16 +12,17 @@ use arcadia_storage::models::{emoji::EmojiUsage, user::UserPermission};
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 200, description = "Successfully retrieved the amount of reactions per emoji", body=Vec<EmojiUsage>),
-    )
 )]
-pub async fn exec(arc: Data<Arcadia>, user: Authdata, req: HttpRequest) -> Result<HttpResponse> {
+pub async fn exec(
+    arc: Data<Arcadia>,
+    user: Authdata,
+    req: HttpRequest,
+) -> Result<Reply<Vec<EmojiUsage>>> {
     arc.pool
         .require_permission(user.sub, &UserPermission::EditArcadiaSettings, req.path())
         .await?;
 
     let usage = arc.pool.find_emojis_usage().await?;
 
-    Ok(HttpResponse::Ok().json(usage))
+    Ok(Reply(usage))
 }

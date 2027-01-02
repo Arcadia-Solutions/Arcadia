@@ -1,9 +1,7 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
-use actix_web::{
-    HttpResponse,
-    web::{Data, Query},
-};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
+use actix_web::web::{Data, Query};
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::series::SeriesEnriched;
 use serde::Deserialize;
 use utoipa::IntoParams;
@@ -13,22 +11,19 @@ pub struct GetSeriesQuery {
     pub id: i64,
 }
 
-#[utoipa::path(
+#[api_path(
     get,
     operation_id = "Get series",
     tag = "Series",
     path = "/api/series",
-    params (GetSeriesQuery),
-    responses(
-        (status = 200, description = "Successfully got the series", body=SeriesEnriched),
-    )
+    params(GetSeriesQuery)
 )]
 pub async fn exec(
     arc: Data<Arcadia>,
     query: Query<GetSeriesQuery>,
     user: Authdata,
-) -> Result<HttpResponse> {
+) -> Result<Reply<SeriesEnriched>> {
     let enriched = arc.pool.find_series_enriched(query.id, user.sub).await?;
 
-    Ok(HttpResponse::Ok().json(enriched))
+    Ok(Reply(enriched))
 }

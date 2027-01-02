@@ -13,6 +13,15 @@
           :disabled="userId !== undefined && !userStore.permissions.includes('generate_reset_password_token')"
         />
         <label for="email">{{ t('user.email') }}</label>
+        <Button
+          v-if="userId === undefined && publicArcadiaSettings.emails_enabled"
+          class="ml-1"
+          :label="userStore.email_confirmed && editedUser.email === initialUser.email ? t('user.email_already_confirmed') : t('auth.confirm_email')"
+          size="small"
+          :disabled="userStore.email_confirmed || editedUser.email !== initialUser.email"
+          :loading="sendingConfirmationLink"
+          @click="sendConfirmationLink"
+        />
       </FloatLabel>
       <FloatLabel class="input" v-if="userId === undefined && editedUser.email !== props.initialUser.email">
         <Password name="current_password" v-model="editedUser.current_password" :feedback="false" toggleMask />
@@ -37,11 +46,13 @@ import { useI18n } from 'vue-i18n'
 import { onMounted } from 'vue'
 import type { VNodeRef } from 'vue'
 import { nextTick } from 'vue'
-import { editUser, staffEditUser, type EditedUser } from '@/services/api-schema'
+import { editUser, sendEmailConfirmationLink, staffEditUser, type EditedUser } from '@/services/api-schema'
 import { useUserStore } from '@/stores/user'
+import { usePublicArcadiaSettingsStore } from '@/stores/publicArcadiaSettings'
 
 const { t } = useI18n()
 const userStore = useUserStore()
+const publicArcadiaSettings = usePublicArcadiaSettingsStore()
 const formRef = ref<VNodeRef | null>(null)
 
 const props = defineProps<{
@@ -56,6 +67,7 @@ const editedUser = ref<EditedUser>({
   email: '',
 })
 const loading = ref(false)
+const sendingConfirmationLink = ref(false)
 const isFormReady = ref(false)
 
 const emit = defineEmits<{
@@ -64,12 +76,24 @@ const emit = defineEmits<{
 
 const sendEdits = () => {
   loading.value = true
-  ;(props.userId === undefined ? editUser(editedUser.value) : staffEditUser({ id: props.userId, EditedUser: editedUser.value }))
+  // the form can still be edited while the request is pending
+  const submittedUser = { ...editedUser.value }
+  ;(props.userId === undefined ? editUser(submittedUser) : staffEditUser({ id: props.userId, EditedUser: submittedUser }))
     .then(() => {
       showToast('Success', t('user.profile_edited_success'), 'success', 4000)
-      emit('done', editedUser.value)
+      if (props.userId === undefined && submittedUser.email !== props.initialUser.email) {
+        userStore.email_confirmed = false
+      }
+      emit('done', submittedUser)
     })
     .finally(() => (loading.value = false))
+}
+
+const sendConfirmationLink = () => {
+  sendingConfirmationLink.value = true
+  sendEmailConfirmationLink()
+    .then(() => showToast('', t('user.email_confirmation_link_sent', [props.initialUser.email]), 'success', 4000))
+    .finally(() => (sendingConfirmationLink.value = false))
 }
 onMounted(() => {
   Object.assign(editedUser.value, props.initialUser)

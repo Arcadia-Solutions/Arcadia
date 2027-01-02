@@ -267,9 +267,11 @@ periodic_tasks:
 
 # Optional: emails are skipped entirely when this section is incomplete.
 # Production: configure so users can verify accounts, receive invites, and reset passwords.
+# New users then have to confirm their email before their first login.
 # smtp:
 #   host: smtp.gmail.com
-#   port: 587
+#   # The connection has to be encrypted from the start (implicit TLS), STARTTLS is not supported.
+#   port: 465
 #   username: your-email@gmail.com
 #   password: your-app-password
 #   from_email: noreply@yourtracker.com

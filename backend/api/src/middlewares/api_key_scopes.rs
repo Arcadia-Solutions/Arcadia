@@ -13,6 +13,7 @@ const PATHS_WITHOUT_AUTHENTICATION: &[&str] = &[
     "/api/auth/irc",
     "/api/auth/request-password-reset",
     "/api/auth/reset-password",
+    "/api/auth/confirm-email",
 ];
 
 /// Endpoints below these prefixes are reachable without any authentication. Like the prefixes

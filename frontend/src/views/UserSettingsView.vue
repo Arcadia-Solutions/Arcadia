@@ -1,6 +1,10 @@
 <template>
   <div class="title">{{ t('user_settings.settings') }}</div>
   <div class="flex flex-column gap-3" v-if="updatedSettings">
+    <Message v-if="publicSettings.emails_enabled && !userStore.email_confirmed" severity="warn" size="small">
+      {{ t('user_settings.email_not_confirmed') }}
+      <RouterLink :to="`/user/${userStore.id}`">{{ t('user_settings.go_to_profile') }}</RouterLink>
+    </Message>
     <ContentContainer :container-title="t('user_settings.appearance')">
       <div class="line">
         {{ t('user_settings.css_sheet') }}:
@@ -176,7 +180,7 @@ import { isEqual } from 'lodash-es'
 import { onMounted, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ContentContainer from '@/components/ContentContainer.vue'
-import { Button, Checkbox, Dialog } from 'primevue'
+import { Button, Checkbox, Dialog, Message } from 'primevue'
 import CssSheetList from '@/components/CssSheetList.vue'
 import IrcAccountDialog from '@/components/user/IrcAccountDialog.vue'
 import ChangePasswordDialog from '@/components/user/ChangePasswordDialog.vue'

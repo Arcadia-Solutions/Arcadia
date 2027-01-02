@@ -1,5 +1,7 @@
 use crate::{
-    Arcadia, middlewares::client_ip, services::auth_service::verify_two_factor_authentication_code,
+    Arcadia,
+    middlewares::client_ip,
+    services::{auth_service::verify_two_factor_authentication_code, email_service::EmailService},
 };
 use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::{Error, Result};
@@ -19,6 +21,7 @@ enum FailedLoginReason {
     path = "/api/auth/login",
     responses(
         (status = 200, description = "Successfully logged in", body=LoginResponse),
+        (status = 403, description = "The user is banned, or has to confirm their email before their first login"),
         (status = 428, description = "The user enabled two factor authentication and no code was sent"),
     )
 )]
@@ -49,6 +52,18 @@ pub async fn exec(
     if user.banned {
         log::info!("Banned user tried to log in: {}", user_login.username);
         return Err(Error::AccountBanned);
+    }
+
+    if user.never_logged_in() && !user.email_confirmed && arc.emails_enabled() {
+        tokio::spawn(async move {
+            if let Err(error) = EmailService::send_email_confirmation_link(&arc, user.id).await {
+                log::warn!(
+                    "No email confirmation link sent to user {}: {error}",
+                    user.id
+                );
+            }
+        });
+        return Err(Error::EmailNotConfirmed);
     }
 
     if let Some(secret) = arc

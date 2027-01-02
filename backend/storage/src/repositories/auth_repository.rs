@@ -12,14 +12,12 @@ use crate::{
     },
 };
 use arcadia_common::error::{Error, Result};
-use arcadia_shared::tracker::models::user::APIInsertUser;
 use argon2::{Argon2, PasswordHasher, PasswordVerifier};
 use chrono::{DateTime, Duration, Utc};
 use rand::{
     distr::{Alphanumeric, SampleString},
     rng,
 };
-use reqwest::Method;
 use sha2::{Digest, Sha256};
 use sqlx::types::ipnetwork::IpNetwork;
 use std::sync::LazyLock;
@@ -31,7 +29,7 @@ const API_KEY_LENGTH: usize = 40;
 const TWO_FACTOR_AUTHENTICATION_RECOVERY_CODES_AMOUNT: usize = 10;
 const TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE_LENGTH: usize = 16;
 
-/// API keys, password reset tokens and recovery codes are never stored as is, only their sha256 hash is.
+/// API keys, password reset and email confirmation tokens, and recovery codes are never stored as is, only their sha256 hash is.
 fn hash_secret(secret: &str) -> [u8; 32] {
     Sha256::digest(secret.as_bytes()).into()
 }
@@ -58,6 +56,17 @@ const PASSWORD_RESET_TOKEN_LENGTH: usize = 50;
 pub enum PasswordResetTokenRecipient<'a> {
     GeneratedByStaff { user_id: i32 },
     RequestedByEmail { email: &'a str },
+}
+
+pub const EMAIL_CONFIRMATION_TOKEN_HOURS: i32 = 24;
+
+const EMAIL_CONFIRMATION_TOKEN_LENGTH: usize = 50;
+
+/// A token confirming the email of a user, along with what is needed to send it to them
+pub struct EmailConfirmation {
+    pub token: String,
+    pub email: String,
+    pub username: String,
 }
 
 impl ConnectionPool {
@@ -106,7 +115,8 @@ impl ConnectionPool {
                           warned, banned, passkey, css_sheet_name, current_streak,
                           highest_streak, custom_title, max_snatches_per_day,
                           irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
-                          two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
+                          two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!",
+                          email_confirmed
             "#,
             &user.username,
             &user.email,
@@ -174,7 +184,8 @@ impl ConnectionPool {
                        average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                        warned, banned, passkey, css_sheet_name, current_streak,
                        highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
-                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
+                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!",
+                       email_confirmed
                 FROM users
                 WHERE username = $1
             "#,
@@ -283,7 +294,8 @@ impl ConnectionPool {
                        average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                        warned, banned, passkey, css_sheet_name, current_streak,
                        highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
-                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
+                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!",
+                       email_confirmed
                 FROM users
                 WHERE id = $1
             "#,
@@ -736,6 +748,76 @@ impl ConnectionPool {
         .ok_or(Error::InvalidOrExpiredPasswordResetToken)
     }
 
+    /// Creates a single use token confirming the current email of the user and revokes the previous
+    /// one. Fails when the email is already confirmed, or when the previous token is less than an
+    /// hour old, so that the user can not be flooded with emails.
+    pub async fn create_email_confirmation_token(&self, user_id: i32) -> Result<EmailConfirmation> {
+        let token = Alphanumeric.sample_string(&mut rng(), EMAIL_CONFIRMATION_TOKEN_LENGTH);
+
+        let user = sqlx::query!(
+            r#"
+            UPDATE users
+            SET email_confirmation_token_hash = $2,
+                email_confirmation_token_expires_at = NOW() + make_interval(hours => $3)
+            WHERE id = $1
+              AND NOT email_confirmed
+              AND (email_confirmation_token_expires_at IS NULL
+                   OR email_confirmation_token_expires_at < NOW() + make_interval(hours => $3 - 1))
+            RETURNING email, username
+            "#,
+            user_id,
+            &hash_secret(&token)[..],
+            EMAIL_CONFIRMATION_TOKEN_HOURS
+        )
+        .fetch_optional(&self.pool)
+        .await?
+        .ok_or(Error::EmailConfirmationLinkNotAvailable)?;
+
+        Ok(EmailConfirmation {
+            token,
+            email: user.email,
+            username: user.username,
+        })
+    }
+
+    /// Deletes this exact token, so that a newer one is kept.
+    pub async fn revoke_undelivered_email_confirmation_token(&self, token: &str) -> Result<()> {
+        sqlx::query!(
+            r#"
+            UPDATE users
+            SET email_confirmation_token_hash = NULL, email_confirmation_token_expires_at = NULL
+            WHERE email_confirmation_token_hash = $1
+            "#,
+            &hash_secret(token)[..]
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn confirm_email(&self, token: &str) -> Result<()> {
+        let result = sqlx::query!(
+            r#"
+            UPDATE users
+            SET email_confirmed = TRUE,
+                email_confirmation_token_hash = NULL,
+                email_confirmation_token_expires_at = NULL
+            WHERE email_confirmation_token_hash = $1
+              AND email_confirmation_token_expires_at > NOW()
+            "#,
+            &hash_secret(token)[..]
+        )
+        .execute(&self.pool)
+        .await?;
+
+        if result.rows_affected() == 0 {
+            return Err(Error::InvalidOrExpiredEmailConfirmationToken);
+        }
+
+        Ok(())
+    }
+
     pub async fn set_irc_password(&self, user_id: i32, password: &str) -> Result<()> {
         sqlx::query!(
             r#"
@@ -783,22 +865,8 @@ impl ConnectionPool {
         .await?
         .ok_or(Error::AccountBanned)?;
 
-        #[expect(
-            clippy::expect_used,
-            reason = "passkeys are generated with 32 characters"
-        )]
-        let payload = APIInsertUser {
-            id: user_id as u32,
-            passkey: passkey.parse().expect("invalid passkey format"),
-            max_snatches_per_day: max_snatches_per_day.map(|x| x as u32),
-        };
-        self.notify_tracker(
-            Method::PUT,
-            &["users"],
-            Some(&payload),
-            &format!("reset passkey of user {user_id}"),
-        )
-        .await;
+        self.upsert_tracker_user(user_id, &passkey, max_snatches_per_day)
+            .await;
 
         Ok(passkey)
     }
@@ -816,7 +884,8 @@ impl ConnectionPool {
                        average_seeding_time, invited, invitations, bonus_points, freeleech_tokens,
                        warned, banned, passkey, css_sheet_name, current_streak,
                        highest_streak, custom_title, max_snatches_per_day, irc_password, irc_site_embed_enabled, show_upload_method, show_slug_icons,
-                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!"
+                       two_factor_authentication_secret IS NOT NULL AS "two_factor_authentication_enabled!",
+                       email_confirmed
                 FROM users
                 WHERE username = $1
             "#,

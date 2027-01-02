@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE users\n            SET banned = false\n            WHERE banned = true\n            AND id IN (\n                SELECT user_id FROM user_warnings\n                WHERE ban = true AND removed_at IS NULL\n                GROUP BY user_id\n                HAVING COUNT(*) FILTER (WHERE expires_at IS NULL OR expires_at > NOW()) = 0\n            )\n            RETURNING id, passkey AS \"passkey: Passkey\", max_snatches_per_day\n            ",
+  "query": "\n                UPDATE users\n                SET warned = false, banned = false\n                WHERE id = $1\n                RETURNING id, passkey, max_snatches_per_day\n            ",
   "describe": {
     "columns": [
       {
@@ -16,7 +16,7 @@
       },
       {
         "ordinal": 1,
-        "name": "passkey: Passkey",
+        "name": "passkey",
         "type_info": "Varchar",
         "origin": {
           "Table": {
@@ -38,7 +38,9 @@
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Int4"
+      ]
     },
     "nullable": [
       false,
@@ -46,5 +48,5 @@
       true
     ]
   },
-  "hash": "7ba5406038c68455fc79fb90485c96ca4d2720ba5e791f0fdbbf97170542109b"
+  "hash": "d46ce4fa7620b122585631fd8aeb7a3847572a4605cdbd3b126e940a8c5e597f"
 }

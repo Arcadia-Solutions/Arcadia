@@ -15,11 +15,13 @@
       <ResetPasswordForm v-if="route.query.token" />
       <RequestPasswordResetForm v-else />
     </template>
+    <ConfirmEmailForm v-if="route.path.includes('confirm-email')" />
   </div>
 </template>
 <script lang="ts" setup>
 import { config } from '@/config'
 import ApplyForm from '@/components/auth/ApplyForm.vue'
+import ConfirmEmailForm from '@/components/auth/ConfirmEmailForm.vue'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import RegisterForm from '@/components/auth/RegisterForm.vue'
 import RequestPasswordResetForm from '@/components/auth/RequestPasswordResetForm.vue'
@@ -45,6 +47,11 @@ const siteName = config.site_name
 
 .form-item {
   margin-top: 0.5rem;
+}
+
+.auth-message {
+  max-width: 30rem;
+  text-align: center;
 }
 
 .auth-links {

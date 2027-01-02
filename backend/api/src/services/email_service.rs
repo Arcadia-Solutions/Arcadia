@@ -1,6 +1,8 @@
 use crate::Arcadia;
 use arcadia_common::error::{Error, Result};
-use arcadia_storage::repositories::auth_repository::REQUESTED_PASSWORD_RESET_TOKEN_HOURS;
+use arcadia_storage::repositories::auth_repository::{
+    EMAIL_CONFIRMATION_TOKEN_HOURS, REQUESTED_PASSWORD_RESET_TOKEN_HOURS,
+};
 use lettre::message::Mailbox;
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
@@ -59,18 +61,40 @@ impl EmailService {
         })
     }
 
-    pub async fn send_registration_email(&self, user_email: &str, username: &str) -> Result<()> {
-        let subject = format!("Welcome to {}!", self.tracker_name);
+    /// Sends the user a link confirming their email, unless it is already confirmed or another link
+    /// was sent less than an hour ago.
+    pub async fn send_email_confirmation_link(arcadia: &Arcadia, user_id: i32) -> Result<()> {
+        let email_service = Self::new(arcadia)?;
+        let confirmation = arcadia
+            .pool
+            .create_email_confirmation_token(user_id)
+            .await?;
+
+        let tracker_name = &email_service.tracker_name;
+        let subject = format!("Confirm your {tracker_name} email");
         let body = format!(
             "Hello {},\n\n\
-            Welcome to {}! Your account has been successfully created.\n\n\
-            You can now log in and start using our tracker at: {}\n\n\
+            To confirm your email, please click the link below:\n\
+            {}/confirm-email?token={}\n\n\
+            This link can only be used once and expires in {EMAIL_CONFIRMATION_TOKEN_HOURS} hours. \
+            If you do not have an account, you can ignore this email.\n\n\
             Best regards,\n\
-            The {} Team",
-            username, self.tracker_name, self.frontend_url, self.tracker_name
+            The {tracker_name} Team",
+            confirmation.username,
+            email_service.frontend_url.trim_end_matches('/'),
+            confirmation.token,
         );
 
-        self.send_email(user_email, &subject, &body).await
+        let result = email_service
+            .send_email(&confirmation.email, &subject, &body)
+            .await;
+        if result.is_err() {
+            arcadia
+                .pool
+                .revoke_undelivered_email_confirmation_token(&confirmation.token)
+                .await?;
+        }
+        result
     }
 
     pub async fn send_invitation_email(

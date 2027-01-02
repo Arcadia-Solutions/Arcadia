@@ -1,6 +1,6 @@
 <template>
   <Message v-if="!config.password_reset_enabled" severity="error" size="small">{{ t('auth.password_reset_unavailable') }}</Message>
-  <div v-else-if="requested" class="requested">
+  <div v-else-if="requested" class="auth-message">
     <p>{{ t('auth.password_reset_requested') }}</p>
     <p>{{ t('auth.password_reset_not_received') }}</p>
   </div>
@@ -54,11 +54,7 @@ const submit = ({ valid }: FormSubmitEvent) => {
   flex-direction: column;
   max-width: 22rem;
 }
-.requested {
-  max-width: 30rem;
-  text-align: center;
-}
-.requested p + p {
+.auth-message p + p {
   margin-top: 1rem;
 }
 </style>

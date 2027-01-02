@@ -29,6 +29,7 @@ pub mod remove_user_warnings;
 pub mod reset_irc_password;
 pub mod reset_passkey;
 pub mod search_bonus_points_logs;
+pub mod send_email_confirmation_link;
 pub mod set_user_custom_title;
 pub mod set_user_registration_ip_check;
 pub mod staff_edit_user;
@@ -77,6 +78,9 @@ pub fn config(cfg: &mut ServiceConfig) {
         resource("/settings")
             .route(get().to(self::get_user_settings::exec))
             .route(put().to(self::update_user_settings::exec)),
+    );
+    cfg.service(
+        resource("/email-confirmation").route(post().to(self::send_email_confirmation_link::exec)),
     );
     cfg.service(resource("/passkey").route(put().to(self::reset_passkey::exec)));
     cfg.service(resource("/password").route(put().to(self::change_user_password::exec)));

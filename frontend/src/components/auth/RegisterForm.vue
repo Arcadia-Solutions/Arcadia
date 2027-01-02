@@ -1,5 +1,7 @@
 <template>
+  <p v-if="emailConfirmationRequired" class="auth-message">{{ t('auth.email_confirmation_required') }}</p>
   <Form
+    v-else
     class="form"
     v-slot="$form"
     :initialValues="form"
@@ -60,6 +62,7 @@ const form = ref<Register>({
 })
 
 const loading = ref(false)
+const emailConfirmationRequired = ref(false)
 
 const handleRegister = ({ valid }: FormSubmitEvent) => {
   if (!valid) {
@@ -67,8 +70,12 @@ const handleRegister = ({ valid }: FormSubmitEvent) => {
   }
   loading.value = true
   register(form.value, { params: { invitation_key: routeValue(route.query.invitation_key) } })
-    .then(() => {
-      router.push('/login')
+    .then(({ email_confirmation_required }) => {
+      if (email_confirmation_required) {
+        emailConfirmationRequired.value = true
+      } else {
+        router.push('/login')
+      }
     })
     .catch((error) => {
       console.error('Registration failed:', error)

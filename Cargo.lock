@@ -475,6 +475,7 @@ dependencies = [
  "chrono 0.4.46",
  "ipnetwork",
  "lazy-regex",
+ "lettre",
  "log",
  "musicbrainz_rs",
  "parking_lot 0.13.0",

@@ -3750,6 +3750,10 @@ export interface Register201Response {
  */
 export interface RegisteredUser {
     'email': string;
+    /**
+     * whether the user has to follow the link sent to their email before logging in
+     */
+    'email_confirmation_required': boolean;
     'id': number;
     'username': string;
 }
@@ -5697,6 +5701,7 @@ export interface User {
     'downloaded': number;
     'edition_groups': number;
     'email': string;
+    'email_confirmed': boolean;
     'forum_posts': number;
     'forum_threads': number;
     'freeleech_tokens': number;
@@ -5935,6 +5940,9 @@ export interface UserClassChange {
 }
 export interface UserClassLockStatus {
     'class_locked': boolean;
+}
+export interface UserConfirmedEmail {
+    'token': string;
 }
 export interface UserCreatedAPIKey {
     'name': string;
@@ -6995,6 +7003,19 @@ export const getTopArtistsOfCustomPeriod = async (request: GetTopArtistsOfCustom
         ...options
     });
     return response.data.data;
+};
+
+
+
+
+export const confirmEmail = async (userConfirmedEmail: UserConfirmedEmail, options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/auth/confirm-email',
+        method: 'POST',
+        data: userConfirmedEmail,
+        ...options
+    });
+    return response.data;
 };
 
 
@@ -10527,6 +10548,17 @@ export const searchBonusPointsLogs = async (request: SearchBonusPointsLogsReques
     return response.data.data;
 };
 
+
+
+
+export const sendEmailConfirmationLink = async (options?: RawAxiosRequestConfig): Promise<void> => {
+    const response = await globalAxios.request<void>({
+        url: '/api/users/email-confirmation',
+        method: 'POST',
+        ...options
+    });
+    return response.data;
+};
 
 export interface SetUserCustomTitleRequest {
     'id': number;

@@ -45,6 +45,11 @@ const router = createRouter({
       component: () => import('../views/AuthView.vue'),
     },
     {
+      path: '/confirm-email',
+      name: 'Confirm email',
+      component: () => import('../views/AuthView.vue'),
+    },
+    {
       path: '/oauth/authorize',
       name: 'OAuthAuthorize',
       component: () => import('../views/OAuthAuthorizeView.vue'),

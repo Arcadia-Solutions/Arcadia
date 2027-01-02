@@ -1,5 +1,6 @@
 use arcadia_common::error::{Error, Result};
 use lazy_regex::regex;
+use lettre::Address;
 
 use super::Validate;
 use crate::models::{
@@ -9,8 +10,9 @@ use crate::models::{
     user_application::UserCreatedUserApplication,
 };
 
+/// Also refuses the addresses the mailer can not send emails to.
 pub fn validate_email(email: &str) -> Result<()> {
-    if !regex!(r"^[^\s@]+@[^\s@]+\.[^\s@]+$").is_match(email) {
+    if !regex!(r"^[^\s@]+@[^\s@]+\.[^\s@]+$").is_match(email) || email.parse::<Address>().is_err() {
         return Err(Error::InvalidEmailAddress);
     }
     Ok(())

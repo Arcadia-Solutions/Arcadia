@@ -1,3 +1,4 @@
+pub mod confirm_email;
 pub mod create_user_application;
 pub mod irc_auth;
 pub mod login;
@@ -26,6 +27,7 @@ pub fn config(cfg: &mut ServiceConfig) {
     cfg.service(
         resource("/request-password-reset").route(post().to(self::request_password_reset::exec)),
     );
+    cfg.service(resource("/confirm-email").route(post().to(self::confirm_email::exec)));
     cfg.service(resource("/reset-password").route(post().to(self::reset_password::exec)));
 }
 

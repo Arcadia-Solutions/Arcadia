@@ -11,7 +11,7 @@ use actix_web::{
 };
 use arcadia_api::{
     Arcadia,
-    config::{Config, ExternalSourcePlugin, ExternalSourceWebsite, RateLimitsConfig},
+    config::{Config, ExternalSourcePlugin, ExternalSourceWebsite, RateLimitsConfig, SmtpConfig},
 };
 use arcadia_storage::models::{title_group::ContentType, user::Login};
 use arcadia_storage::{
@@ -27,10 +27,13 @@ pub struct Profile {
     pub user: User,
 }
 
+/// Emails are disabled, even when the local configuration holds an smtp server.
 pub async fn create_test_app(
     pool: Arc<ConnectionPool>,
 ) -> impl Service<Request, Response = ServiceResponse, Error = Error> {
-    create_test_app_with_config(pool, Config::load()).await
+    let mut config = Config::load();
+    config.smtp = SmtpConfig::default();
+    create_test_app_with_config(pool, config).await
 }
 
 /// The test requests carry no peer address, so the address of an anonymous client can only come
@@ -43,6 +46,20 @@ pub async fn create_test_app_with_rate_limits(
     config.api.reverse_proxy_client_ip_header_name = Some("X-Forwarded-For".to_owned());
     config.rate_limits = Some(rate_limits);
     create_test_app_with_config(pool, config).await
+}
+
+/// Nothing listens on the port of the smtp server, so sending an email fails right away.
+pub fn config_with_emails_enabled() -> Config {
+    let mut config = Config::load();
+    config.smtp = SmtpConfig {
+        host: Some("127.0.0.1".into()),
+        port: Some(1),
+        username: Some("username".into()),
+        password: Some("password".into()),
+        from_email: Some("noreply@testdomain.com".into()),
+        from_name: Some("Arcadia".into()),
+    };
+    config
 }
 
 // For tests needing configuration the test config file does not provide.

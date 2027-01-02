@@ -1,12 +1,13 @@
-use crate::{Arcadia, middlewares::auth_middleware::Authdata};
+use crate::{Arcadia, middlewares::auth_middleware::Authdata, reply::Reply};
 use actix_web::{
-    HttpRequest, HttpResponse,
+    HttpRequest,
     web::{Data, Json},
 };
 use arcadia_common::error::Result;
+use arcadia_macros::api_path;
 use arcadia_storage::models::artist::{AffiliatedArtistHierarchy, UserCreatedAffiliatedArtist};
 
-#[utoipa::path(
+#[api_path(
     post,
     operation_id = "Create artist affiliation",
     tag = "Affiliated Artist",
@@ -14,16 +15,13 @@ use arcadia_storage::models::artist::{AffiliatedArtistHierarchy, UserCreatedAffi
     security(
       ("http" = ["Bearer"])
     ),
-    responses(
-        (status = 201, description = "Successfully created the artist affiliations", body=Vec<AffiliatedArtistHierarchy>),
-    )
 )]
 pub async fn exec(
     artists: Json<Vec<UserCreatedAffiliatedArtist>>,
     arc: Data<Arcadia>,
     user: Authdata,
     req: HttpRequest,
-) -> Result<HttpResponse> {
+) -> Result<Reply<Vec<AffiliatedArtistHierarchy>, 201>> {
     let title_group_ids = artists
         .iter()
         .map(|artist| artist.title_group_id)
@@ -37,5 +35,5 @@ pub async fn exec(
         .create_artists_affiliation(&artists, user.sub)
         .await?;
 
-    Ok(HttpResponse::Created().json(affiliations))
+    Ok(Reply(affiliations))
 }

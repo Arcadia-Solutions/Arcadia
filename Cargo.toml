@@ -2,6 +2,7 @@
 members = [
   "backend/api",
   "backend/common",
+  "backend/macros",
   "backend/periodic-tasks",
   "backend/storage", "tracker/arcadia_tracker", "shared",
 ]
@@ -66,6 +67,8 @@ opentelemetry-otlp = "0.33"
 opentelemetry_sdk = "0.33"
 parking_lot = "0.13.0"
 percent-encoding = "2.3.2"
+proc-macro2 = "1"
+quote = "1"
 rand = { version = "0.10.1", default-features = false }
 lazy-regex = "3.6.2"
 reqwest = "0.13"
@@ -81,6 +84,7 @@ sha2 = "0.11"
 sqlx = { version = "0.9", features = ["sqlx-toml"] }
 strum = "0.28"
 subtle = "2"
+syn = "2"
 thiserror = { version = "2.0.18", default-features = false }
 # reqwest 0.13 support is not released on crates.io yet (latest is 1.0.0-alpha.5), switch back once it is
 tmdb-api = { git = "https://github.com/jdrouet/tmdb-api", rev = "17c3b3e14497c4e435e56b8c8c59743721a6c3dd" }
@@ -99,6 +103,7 @@ yaml_serde = "0.10"
 zip = { version = "9", default-features = false }
 
 arcadia-common = { path = "backend/common" }
+arcadia-macros = { path = "backend/macros" }
 arcadia-periodic-tasks = { path = "backend/periodic-tasks" }
 arcadia-shared = { path = "shared" }
 arcadia-storage = { path = "backend/storage" }

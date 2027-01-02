@@ -24,6 +24,7 @@ pub mod api_doc;
 pub mod config;
 pub mod handlers;
 pub mod middlewares;
+pub mod reply;
 pub mod routes;
 pub mod services;
 

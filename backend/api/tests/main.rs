@@ -64,6 +64,7 @@ mod test_paranoia_settings;
 mod test_public_ratings;
 mod test_rate_limit;
 mod test_recompute_cached_amounts;
+mod test_reply;
 mod test_reseed_request;
 mod test_reset_passkey;
 mod test_search_conversations;

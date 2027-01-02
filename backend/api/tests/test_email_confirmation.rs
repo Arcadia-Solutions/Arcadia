@@ -1,6 +1,6 @@
 use crate::common::{
     TestUser, authenticated_request, config_with_emails_enabled, create_test_app,
-    create_test_app_with_config, login_as, read_body_json_data,
+    create_test_app_with_config, login_as, read_body_json_data, register_request,
 };
 use actix_http::Request;
 use actix_web::{
@@ -16,19 +16,6 @@ use tokio::{
     net::TcpListener,
     time::{Duration, sleep, timeout},
 };
-
-fn register_request() -> Request {
-    TestRequest::post()
-        .peer_addr("10.10.4.88:6881".parse().unwrap())
-        .uri("/api/auth/register")
-        .set_json(json!({
-            "username": "newcomer",
-            "password": "TestPassword123",
-            "password_verify": "TestPassword123",
-            "email": "newcomer@testdomain.com",
-        }))
-        .to_request()
-}
 
 fn login_request() -> Request {
     TestRequest::post()
@@ -79,7 +66,7 @@ async fn test_new_user_logs_in_once_their_email_is_confirmed(pool: PgPool) {
     let service = create_test_app_with_config(pool.clone(), config).await;
 
     let (response, ()) = tokio::join!(
-        call_service(&service, register_request()),
+        call_service(&service, register_request("newcomer@testdomain.com")),
         refuse_email(&smtp)
     );
     assert_eq!(response.status(), StatusCode::CREATED);
@@ -107,7 +94,7 @@ async fn test_email_confirmation_is_not_required_without_emails(pool: PgPool) {
     let pool = Arc::new(ConnectionPool::with_pg_pool(pool));
     let service = create_test_app(pool).await;
 
-    let response = call_service(&service, register_request()).await;
+    let response = call_service(&service, register_request("newcomer@testdomain.com")).await;
     let registered: Value = read_body_json_data(response).await;
     assert_eq!(registered["email_confirmation_required"], false);
 

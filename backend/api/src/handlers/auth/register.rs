@@ -1,6 +1,9 @@
 use crate::{
     Arcadia,
-    services::{auth_service::hash_password, email_service::EmailService, ip_check},
+    services::{
+        auth_service::hash_password, email_domain_service::validate_email_domain,
+        email_service::EmailService, ip_check,
+    },
 };
 use actix_web::{HttpRequest, HttpResponse, web};
 use arcadia_common::error::{Error, Result};
@@ -32,6 +35,7 @@ pub async fn exec(
     query: web::Query<RegisterQuery>,
 ) -> Result<HttpResponse> {
     new_user.validate()?;
+    validate_email_domain(&arc, &new_user.email)?;
 
     let open_signups = arc.settings.lock().open_signups;
     let invitation = if open_signups {

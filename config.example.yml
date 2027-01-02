@@ -276,6 +276,21 @@ periodic_tasks:
 #   from_email: noreply@yourtracker.com
 #   from_name: Arcadia Tracker
 
+# Optional: domains of the emails users can register with, or change their email to. They also cover
+# their subdomains. The emails users already have and the ones set by the staff are not checked.
+# The whitelist can not be set together with any of the two blacklist keys.
+# Only accept the emails of these domains:
+# email_whitelist:
+#   - example.edu
+# Refuse the emails of these domains:
+# email_blacklist:
+#   - example.com
+# Refuse the domains of the lists at these urls, with one domain per line. They are fetched at startup
+# and once a day, through api.http_proxy when it is set. When a provider is down its previous list
+# is kept until the api restarts.
+# email_blacklist_providers:
+#   - https://disposable.github.io/disposable-email-domains/domains.txt
+
 # Optional: image host, see docs/src/image-host.md.
 # elysia_url is the base URL of Elysia's backend. It also needs the `oidc` section below: uploads
 # are authenticated with its client credentials and attributed to the uploading user.

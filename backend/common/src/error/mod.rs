@@ -713,6 +713,9 @@ pub enum Error {
     #[error("invalid email address")]
     InvalidEmailAddress,
 
+    #[error("this email domain is not allowed")]
+    EmailDomainNotAllowed,
+
     #[error("invalid username")]
     InvalidUsername,
 
@@ -1076,6 +1079,7 @@ impl actix_web::ResponseError for Error {
             | Error::UserClassPromotedFromItself
             | Error::UserClassGivenOnSignup
             | Error::InvalidEmailAddress
+            | Error::EmailDomainNotAllowed
             | Error::UserApplicationEmpty
             | Error::InvalidPagination
             | Error::ImageHostNotApproved { .. }

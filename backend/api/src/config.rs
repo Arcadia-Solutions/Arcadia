@@ -22,6 +22,14 @@ pub struct Config {
     pub periodic_tasks: PeriodicTasksConfig,
     #[serde(default)]
     pub smtp: SmtpConfig,
+    /// When set, only the emails of these domains are accepted.
+    #[serde(default)]
+    pub email_whitelist: Vec<String>,
+    #[serde(default)]
+    pub email_blacklist: Vec<String>,
+    /// Urls of lists of domains to blacklist, with one domain per line.
+    #[serde(default)]
+    pub email_blacklist_providers: Vec<String>,
     #[serde(default)]
     pub image_host: ImageHostConfig,
     #[serde(default)]
@@ -51,7 +59,14 @@ impl Config {
     pub const OTHER_SERVICES_KEYS: &[&str] = &["tracker", "frontend", "scrapers"];
 
     pub fn load() -> Self {
-        arcadia_shared::config::load(Self::OTHER_SERVICES_KEYS)
+        let config: Self = arcadia_shared::config::load(Self::OTHER_SERVICES_KEYS);
+        assert!(
+            config.email_whitelist.is_empty()
+                || (config.email_blacklist.is_empty()
+                    && config.email_blacklist_providers.is_empty()),
+            "email_whitelist can not be set together with email_blacklist or email_blacklist_providers"
+        );
+        config
     }
 
     /// Emails are not sent in demo mode, whatever the smtp section holds.

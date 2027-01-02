@@ -6,6 +6,7 @@ use actix_web::{
 use arcadia_api::handlers::health::health_check;
 use arcadia_api::routes::init;
 use arcadia_api::services::demo_service::{DEMO_FIXTURES, DEMO_RESET_SCHEDULE, reset_demo};
+use arcadia_api::services::email_domain_service::spawn_email_blacklists_refresh;
 use arcadia_api::services::public_rating_service::run_public_ratings_periodic_task;
 use arcadia_api::{Arcadia, api_doc::ApiDoc, config::Config};
 use arcadia_periodic_tasks::periodic_tasks::scheduler::{
@@ -160,6 +161,10 @@ async fn main() -> std::io::Result<()> {
             )
             .await
             .expect("Failed to schedule the demo reset task");
+    }
+
+    if !arc.email_blacklist_providers.is_empty() {
+        spawn_email_blacklists_refresh(arc.clone());
     }
 
     if let Some(rate_limit_policy) = arc.rate_limit_policy.clone() {

@@ -1,5 +1,7 @@
 use crate::{
-    Arcadia, middlewares::auth_middleware::Authdata, services::auth_service::verify_password,
+    Arcadia,
+    middlewares::auth_middleware::Authdata,
+    services::{auth_service::verify_password, email_domain_service::validate_email_domain},
 };
 use actix_web::{
     HttpResponse,
@@ -33,6 +35,7 @@ pub async fn exec(
     let email_changed = form.email != current_user.email;
     if email_changed {
         arc.ensure_not_demo_mode()?;
+        validate_email_domain(&arc, &form.email)?;
         verify_password(
             form.current_password
                 .as_deref()

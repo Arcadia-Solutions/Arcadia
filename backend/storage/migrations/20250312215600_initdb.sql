@@ -360,7 +360,7 @@ CREATE TABLE arcadia_settings (
     torrent_bonus_points_cost_min BIGINT NOT NULL DEFAULT 0,
     torrent_bonus_points_cost_max BIGINT NOT NULL DEFAULT 0,
     snatched_torrent_bonus_points_transferred_to snatched_torrent_bonus_points_transferred_to_enum DEFAULT NULL,
-    bonus_points_decimal_places SMALLINT NOT NULL DEFAULT 0,
+    bonus_points_decimal_places SMALLINT NOT NULL DEFAULT 3,
     displayed_top_bar_stats displayed_top_bar_stats_enum[] NOT NULL DEFAULT '{uploaded,downloaded,bonus_points}',
     bonus_points_per_endpoint JSONB NOT NULL DEFAULT '[]',
     reward_bonus_points_per_seeding_client BOOLEAN NOT NULL DEFAULT FALSE,

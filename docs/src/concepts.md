@@ -115,6 +115,30 @@ A torrent can cost bonus points to download. The cost is a fixed amount for ever
 - The paid bonus points can be given to the uploader of the torrent, split equally between its current seeders, or simply removed.
 - Two global factors (percentages, in the site settings) change the amount charged and the amount given away, independently. With a cost factor of `0`, every download becomes free without changing the cost of the torrents. With a reward factor of `200`, the uploader or seeders receive twice what the downloader paid. This works the same way as the upload/download factors.
 
+## Arcadia settings
+
+The arcadia settings apply to the whole site. They are stored in the database and edited from the staff dashboard by the users with the `edit_arcadia_settings` permission.
+
+Those settings are directed more towards the "staff" of the site, while the ones in `config.yml` are more technical and directed towards the "system administrator".
+
+### Bonus points decimal places
+
+Amounts of bonus points are always stored as whole numbers. This setting is the number of digits of the stored amounts that come after the decimal point when they are shown:
+
+| Stored amount | 0 decimal places | 2 decimal places | 4 decimal places |
+| ---: | ---: | ---: | ---: |
+| `12345` | 12,345 | 123.45 | 1.2345 |
+| `1000000` | 1,000,000 | 10,000 | 100 |
+
+With 4 decimal places, the smallest amount a user can earn or spend is thus 0.0001 bonus points, which allows small rewards.
+
+- Most pages hide the decimals to stay readable (e.g. 1.2345 is shown as 1 in the top bar), but the bonus points logs and the torrent activities show them.
+- The amounts typed in the interface (prices, costs, rewards...) are the displayed ones, they are converted when saved.
+- `periodic_tasks.bonus_points_formula` in `config.yml` and the API use the stored amounts: with 4 decimal places, a formula must return `10000` to give 1 bonus point.
+- Changing this setting does not convert the existing amounts: going from 0 to 4 decimal places divides every displayed balance, price and cost by 10,000. It should be chosen before opening the site.
+
+This setting is made for cosmetics: it allows to display smaller numbers without losing the precision of more digits (and without dealing with decimal numbers in the code).
+
 ## Badges
 
 Badges are rewards shown on the users' profiles (the 8 most recent ones) and on their badges page (all of them, by category). They are created by the users with the `create_user_badge` permission (in categories created with `create_user_badge_category`), each with a name, a description, an image and a category.

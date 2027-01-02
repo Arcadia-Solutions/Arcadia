@@ -231,8 +231,7 @@ periodic_tasks:
   #   - seedtime: total seed time in seconds
   #   - seeders: number of seeders for the torrent
   #   - size: torrent size in bytes
-  # Example: "(size / (seeders + 1)) * (seedtime / 3600)"
-  bonus_points_formula: "size / (seeders + 1)"
+  bonus_points_formula: "0.003 + (size * 0.0000000001) + (0.000001 * seedtime) + (seeders * 0.001 )"
   # All the intervals below are in seconds.
   # User class promotion/demotion checks.
   user_class_changes_seconds: 3600

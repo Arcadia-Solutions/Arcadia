@@ -75,7 +75,9 @@
     "show_deleted": "Show deleted",
     "started_by": "Started by",
     "added_by": "Added by",
+    "created": "Created",
     "created_at": "Created at",
+    "updated": "Updated",
     "updated_at": "Updated at",
     "add": "Add",
     "last": "Last",
@@ -1005,6 +1007,7 @@
   },
   "wiki": {
     "article_body": "Article body",
+    "article_information": "Article information",
     "edit_article": "Edit article",
     "create_article": "Create article",
     "search": "Search wiki articles",

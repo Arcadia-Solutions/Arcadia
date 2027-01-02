@@ -16,32 +16,44 @@
       </template>
       <BBCodeRenderer :content="wikiArticle.body" />
     </ContentContainer>
-    <ContentContainer
-      v-if="wikiArticle.similar_wiki_articles.length > 0 || canLinkSimilarArticles"
-      :containerTitle="t('wiki.similar_articles')"
-      class="sidebar"
-    >
-      <template v-if="canLinkSimilarArticles" #top-right>
-        <i
-          class="pi pi-plus cursor-pointer"
-          style="color: var(--p-text-color)"
-          v-tooltip.top="t('wiki.link_similar_article')"
-          @click="linkDialogVisible = true"
-        />
-      </template>
-      <ul v-if="wikiArticle.similar_wiki_articles.length > 0" class="similar-list">
-        <li v-for="similar in wikiArticle.similar_wiki_articles" :key="similar.id">
-          <RouterLink :to="`/wiki/article/${similar.id}`">{{ similar.title }}</RouterLink>
+    <div class="sidebar flex flex-column gap-3">
+      <ContentContainer :containerTitle="t('wiki.article_information')">
+        <dl class="metadata">
+          <dt>{{ t('general.created') }}</dt>
+          <dd>
+            <TimeAgo :date="wikiArticle.created_at" /> {{ t('general.by') }}
+            <UsernameEnriched :user="wikiArticle.created_by" />
+          </dd>
+          <dt>{{ t('general.updated') }}</dt>
+          <dd>
+            <TimeAgo :date="wikiArticle.updated_at" /> {{ t('general.by') }}
+            <UsernameEnriched :user="wikiArticle.updated_by" />
+          </dd>
+        </dl>
+      </ContentContainer>
+      <ContentContainer v-if="wikiArticle.similar_wiki_articles.length > 0 || canLinkSimilarArticles" :containerTitle="t('wiki.similar_articles')">
+        <template v-if="canLinkSimilarArticles" #top-right>
           <i
-            v-if="canLinkSimilarArticles"
-            class="pi pi-times-circle cursor-pointer ml-1"
-            style="font-size: 0.8rem"
-            v-tooltip.top="t('wiki.unlink_similar_article')"
-            @click="confirmAction(t('wiki.unlink_similar_article'), () => unlinkArticle(similar.id))"
+            class="pi pi-plus cursor-pointer"
+            style="color: var(--p-text-color)"
+            v-tooltip.top="t('wiki.link_similar_article')"
+            @click="linkDialogVisible = true"
           />
-        </li>
-      </ul>
-    </ContentContainer>
+        </template>
+        <ul v-if="wikiArticle.similar_wiki_articles.length > 0" class="similar-list">
+          <li v-for="similar in wikiArticle.similar_wiki_articles" :key="similar.id">
+            <RouterLink :to="`/wiki/article/${similar.id}`">{{ similar.title }}</RouterLink>
+            <i
+              v-if="canLinkSimilarArticles"
+              class="pi pi-times-circle cursor-pointer ml-1"
+              style="font-size: 0.8rem"
+              v-tooltip.top="t('wiki.unlink_similar_article')"
+              @click="confirmAction(t('wiki.unlink_similar_article'), () => unlinkArticle(similar.id))"
+            />
+          </li>
+        </ul>
+      </ContentContainer>
+    </div>
   </div>
   <Skeleton v-else height="20rem" borderRadius="10px" class="my-3" aria-hidden="true" />
 
@@ -57,6 +69,8 @@
 <script setup lang="ts">
 import BBCodeRenderer from '@/components/community/BBCodeRenderer.vue'
 import ContentContainer from '@/components/ContentContainer.vue'
+import TimeAgo from '@/components/TimeAgo.vue'
+import UsernameEnriched from '@/components/user/UsernameEnriched.vue'
 import { Skeleton } from 'primevue'
 import LinkSimilarWikiArticleDialog from '@/components/wiki/LinkSimilarWikiArticleDialog.vue'
 import { computed, ref, watch } from 'vue'
@@ -119,6 +133,19 @@ watch(() => route.params.id, fetchWikiArticle, { immediate: true })
 .sidebar {
   width: 250px;
   flex-shrink: 0;
+}
+.metadata {
+  margin: 0;
+}
+.metadata dt {
+  font-weight: bold;
+}
+.metadata dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+.metadata dd:last-child {
+  margin-bottom: 0;
 }
 .similar-list {
   margin: 0;

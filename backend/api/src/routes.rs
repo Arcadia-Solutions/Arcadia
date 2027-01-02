@@ -6,8 +6,14 @@ use crate::middlewares::auth_middleware::authenticate_user;
 use crate::middlewares::page_size_cap::cap_page_size_middleware;
 use crate::middlewares::rate_limit::rate_limit_middleware;
 use crate::middlewares::side_effects::side_effects_middleware;
+use arcadia_common::error::Error;
+use serde_qs::actix::QsQueryConfig;
 
 pub fn init(cfg: &mut web::ServiceConfig) {
+    cfg.app_data(
+        QsQueryConfig::default()
+            .error_handler(|error, _| Error::InvalidQuery(error.to_string()).into()),
+    );
     // registered before /api so its middlewares (JWT authentication, side effects envelope) don't
     // apply: these OAuth2 protocol endpoints authenticate the client or its opaque access token
     // themselves, and answer the raw JSON the OAuth2 spec defines. Still rate limited, keyed on the

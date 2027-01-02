@@ -1,5 +1,5 @@
-use crate::{Arcadia, reply::Reply, services::top_service::parse_top_query};
-use actix_web::{HttpRequest, web::Data};
+use crate::{Arcadia, extractors::QsQuery, reply::Reply};
+use actix_web::web::Data;
 use arcadia_common::error::Result;
 use arcadia_macros::api_path;
 use arcadia_storage::models::top::{TopArtist, TopFilter, TopQuery};
@@ -13,16 +13,14 @@ use arcadia_storage::models::top::{TopArtist, TopFilter, TopQuery};
     path = "/api/artists/top",
     params(TopQuery)
 )]
-pub async fn exec(req: HttpRequest, arc: Data<Arcadia>) -> Result<Reply<Vec<TopArtist>>> {
-    let query: TopQuery = parse_top_query(&req)?;
-
+pub async fn exec(query: QsQuery<TopQuery>, arc: Data<Arcadia>) -> Result<Reply<Vec<TopArtist>>> {
     let most_snatched = arc
         .top_artists_cache
         .find_or_rebuild(
             &query,
             arc.api.top_cache_seconds,
             arc.pool
-                .find_most_snatched_artists(&TopFilter::from(&query)),
+                .find_most_snatched_artists(&TopFilter::from(&*query)),
         )
         .await?;
 

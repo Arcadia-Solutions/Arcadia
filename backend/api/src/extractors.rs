@@ -1,4 +1,4 @@
-//! Replacements for actix's `Json`, `Query` and `MultipartForm` that give the plugins' hooks the
+//! Replacements for the `Json`, `Query`, `QsQuery` and `MultipartForm` extractors that give the plugins' hooks the
 //! values already in memory, so nothing is parsed twice.
 
 use crate::plugins::{run_body_hooks, run_query_hooks};
@@ -15,6 +15,10 @@ pub struct Json<T>(pub T);
 
 /// `actix_web::web::Query`, then the query hooks of the route.
 pub struct Query<T>(pub T);
+
+/// `serde_qs::actix::QsQuery`, then the query hooks of the route. For the query strings that `Query`
+/// can't read: lists and nested values.
+pub struct QsQuery<T>(pub T);
 
 /// `actix_multipart::form::MultipartForm`, then the body hooks of the route.
 pub struct MultipartForm<T>(pub T);
@@ -60,6 +64,12 @@ macro_rules! hooked_extractor {
 
 hooked_extractor!(Json, web::Json<T>, DeserializeOwned, run_body_hooks);
 hooked_extractor!(Query, web::Query<T>, DeserializeOwned, run_query_hooks);
+hooked_extractor!(
+    QsQuery,
+    serde_qs::actix::QsQuery<T>,
+    DeserializeOwned,
+    run_query_hooks
+);
 hooked_extractor!(
     MultipartForm,
     form::MultipartForm<T>,

@@ -67,7 +67,7 @@ ctx.on_response::<TitleGroupAndAssociatedData>(Method::GET, "/api/title-groups",
 - At startup, every hooked method and pattern is checked against the OpenAPI document (so the undocumented `/api/oauth` routes can't be hooked): a route that was renamed or removed upstream stops the binary instead of silently never matching.
 - `T` is the type the route's handler deserializes or returns. A hook registered with another type makes its route answer a 500 and logs an error, so that a hook refusing requests never lets them through silently.
 - Returning `Err(error)` answers with that error: from a body or query hook the handler is never reached, from a response hook the handler's data is dropped.
-- Body hooks run on `arcadia_api::extractors::{Json, MultipartForm}`, query hooks on `arcadia_api::extractors::Query`, response hooks on `arcadia_api::reply::Reply`. Handlers use these instead of actix's `Json`, `MultipartForm`, `Query` and `HttpResponse::Ok().json(...)`.
+- Body hooks run on `arcadia_api::extractors::{Json, MultipartForm}`, query hooks on `arcadia_api::extractors::{Query, QsQuery}`, response hooks on `arcadia_api::reply::Reply`. Handlers use these instead of `actix_web`'s `Json` and `Query`, `actix_multipart`'s `MultipartForm`, `serde_qs`'s `QsQuery` and `HttpResponse::Ok().json(...)`.
 - The user is available through `req.extensions().get::<Authdata>()`, the application state through `req.app_data::<Data<Arcadia>>()`.
 
 ### Function hooks
@@ -108,6 +108,6 @@ The plugins' endpoints are part of the generated API client, through `ctx.openap
 ## Limits
 
 - Plugins are trusted code running in-process: a panic or a blocking call affects the whole binary.
-- Body and query hooks only see handlers using the extractors above: the torrent search (`GET /api/search/torrents/lite`) and the top artists and title groups parse their query string themselves, so `on_query` never runs on them.
+- Body and query hooks only see handlers using the extractors above.
 - Response hooks only see handlers answering through `Reply`, on the routes with the side effects envelope: not `/api/oauth` nor `/api/auth/irc`. A handler answering another way (files, streams, empty bodies) can only be reached with `intercept`.
 - Upstream changes to internal types break plugins at compile time: rebuild and fix on each upgrade. A route switching to another type is only noticed at runtime, by the 500 of its hooks.

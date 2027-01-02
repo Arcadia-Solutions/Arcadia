@@ -12,7 +12,7 @@ use actix_web::{
 };
 use arcadia_api::{
     api_doc::ApiDoc,
-    extractors::{Json, MultipartForm, Query},
+    extractors::{Json, MultipartForm, QsQuery, Query},
     middlewares::side_effects::side_effects_middleware,
     plugins::Hooks,
     reply::Reply,
@@ -30,6 +30,11 @@ struct Item {
 #[derive(Deserialize)]
 struct Suffix {
     suffix: String,
+}
+
+#[derive(Deserialize)]
+struct Tags {
+    tags: Vec<String>,
 }
 
 #[derive(MultipartFormDerive)]
@@ -53,6 +58,11 @@ async fn service(
                 web::post().to(|item: Json<Item>, query: Query<Suffix>| async move {
                     Reply::<_, 200>(format!("{}{}", item.name, query.suffix))
                 }),
+            )
+            .route(
+                "/tags",
+                web::get()
+                    .to(|query: QsQuery<Tags>| async { Reply::<_, 200>(query.into_inner().tags) }),
             )
             .route(
                 "/multipart",
@@ -225,4 +235,18 @@ async fn test_documented_paths_are_the_patterns_of_the_router() {
         let response = call_service(&service, TestRequest::get().uri(&uri).to_request()).await;
         assert_eq!(read_body(response).await, path);
     }
+}
+
+#[actix_web::test]
+async fn test_query_hooks_run_on_lists() {
+    let mut hooks = Hooks::default();
+    hooks.on_query::<Tags>(Method::GET, "/tags", async |query, _| {
+        query.tags.push(String::from("hooked"));
+        Ok(())
+    });
+    let service = service(hooks).await;
+
+    let request = TestRequest::get().uri("/tags?tags[0]=rock").to_request();
+    let body: Value = read_body_json(call_service(&service, request).await).await;
+    assert_eq!(body["data"], json!(["rock", "hooked"]));
 }

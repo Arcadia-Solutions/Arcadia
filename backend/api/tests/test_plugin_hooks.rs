@@ -14,7 +14,7 @@ use arcadia_api::{
     api_doc::ApiDoc,
     extractors::{Json, MultipartForm, QsQuery, Query},
     middlewares::side_effects::side_effects_middleware,
-    plugins::Hooks,
+    plugins::{ApiPlugin, Hooks, PluginLoader},
     reply::Reply,
     routes::init,
 };
@@ -206,16 +206,58 @@ async fn test_a_reply_without_envelope_is_serialized_as_is() {
     assert_eq!(body, "without the middleware");
 }
 
-#[test]
-fn test_hooks_on_unknown_routes_are_found() {
-    let mut hooks = Hooks::default();
-    hooks.on_body::<Item>(Method::POST, "/api/torrents", async |_, _| Ok(()));
-    hooks.on_query::<Item>(Method::PATCH, "/api/torrents", async |_, _| Ok(()));
-    hooks.on_response::<Item>(Method::GET, "/api/renamed", async |_, _| Ok(()));
+struct SuffixPlugin;
 
-    let mut unknown_routes = hooks.unknown_routes(&ApiDoc::openapi());
-    unknown_routes.sort();
-    assert_eq!(unknown_routes, ["GET /api/renamed", "PATCH /api/torrents"]);
+impl ApiPlugin for SuffixPlugin {
+    type Config = Suffix;
+
+    fn on_load(config: Suffix, hooks: &mut Hooks) {
+        hooks.on_body::<Item>(Method::POST, "/api/torrents", async move |item, _| {
+            item.name.push_str(&config.suffix);
+            Ok(())
+        });
+    }
+}
+
+struct UnknownRoutesPlugin;
+
+impl ApiPlugin for UnknownRoutesPlugin {
+    type Config = serde::de::IgnoredAny;
+
+    fn on_load(_config: Self::Config, hooks: &mut Hooks) {
+        hooks.on_query::<Item>(Method::PATCH, "/api/torrents", async |_, _| Ok(()));
+    }
+}
+
+fn plugin_loader(configurations: &str) -> PluginLoader {
+    PluginLoader::new(yaml_serde::from_str(configurations).unwrap())
+}
+
+#[test]
+fn test_a_plugin_is_loaded_with_its_configuration() {
+    let mut loader = plugin_loader("suffix: { suffix: '!' }");
+    loader.load::<SuffixPlugin>("suffix");
+    loader.finish(&ApiDoc::openapi());
+}
+
+#[test]
+#[should_panic(expected = "invalid configuration in plugins.suffix: missing field `suffix`")]
+fn test_an_invalid_plugin_configuration_is_refused() {
+    plugin_loader("{}").load::<SuffixPlugin>("suffix");
+}
+
+#[test]
+#[should_panic(expected = "not compiled in this binary, see PLUGINS.md: suffix")]
+fn test_a_configured_plugin_missing_from_the_binary_is_refused() {
+    plugin_loader("suffix: { suffix: '!' }").finish(&ApiDoc::openapi());
+}
+
+#[test]
+#[should_panic(expected = "routes that do not exist: PATCH /api/torrents")]
+fn test_a_hook_on_an_unknown_route_is_refused() {
+    let mut loader = plugin_loader("{}");
+    loader.load::<UnknownRoutesPlugin>("unknown");
+    loader.finish(&ApiDoc::openapi());
 }
 
 /// Hooks are checked against the OpenAPI document, but looked up by the pattern of the router.

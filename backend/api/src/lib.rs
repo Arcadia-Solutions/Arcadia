@@ -28,6 +28,7 @@ pub mod middlewares;
 pub mod plugins;
 pub mod reply;
 pub mod routes;
+pub mod server;
 pub mod services;
 
 /// Bounds every outbound call, so a hung third party can not hold the user's request forever.

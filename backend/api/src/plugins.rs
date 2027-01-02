@@ -1,7 +1,64 @@
 use actix_web::{HttpRequest, error::ErrorInternalServerError, http::Method, web::Data};
 use futures::future::LocalBoxFuture;
-use std::{any::Any, collections::HashMap, sync::Arc};
+use serde::de::DeserializeOwned;
+use std::{
+    any::Any,
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 use utoipa::openapi::{HttpMethod, OpenApi};
+
+/// A plugin of the API, implemented by the `Plugin` type at the root of its crate.
+pub trait ApiPlugin {
+    /// Its section in the `plugins` one of `config.yml`, an empty mapping when it has none.
+    type Config: DeserializeOwned;
+
+    /// Called once when the API starts, to register the hooks.
+    fn on_load(config: Self::Config, hooks: &mut Hooks);
+}
+
+/// Loads the plugins compiled in the binary. Panics on any mistake, as the API must not start
+/// without the restrictions that its plugins put in place.
+pub struct PluginLoader {
+    configurations: BTreeMap<String, yaml_serde::Value>,
+    hooks: Hooks,
+}
+
+impl PluginLoader {
+    pub fn new(configurations: BTreeMap<String, yaml_serde::Value>) -> Self {
+        Self {
+            configurations,
+            hooks: Hooks::default(),
+        }
+    }
+
+    pub fn load<Plugin: ApiPlugin>(&mut self, name: &str) {
+        let configuration = self
+            .configurations
+            .remove(name)
+            .unwrap_or_else(|| yaml_serde::Value::Mapping(yaml_serde::Mapping::new()));
+        let configuration = yaml_serde::from_value(configuration)
+            .unwrap_or_else(|error| panic!("invalid configuration in plugins.{name}: {error}"));
+        Plugin::on_load(configuration, &mut self.hooks);
+        log::info!("Plugin loaded: {name}");
+    }
+
+    pub fn finish(self, openapi: &OpenApi) -> Hooks {
+        let missing_plugins: Vec<_> = self.configurations.into_keys().collect();
+        assert!(
+            missing_plugins.is_empty(),
+            "plugins configured but not compiled in this binary, see PLUGINS.md: {}",
+            missing_plugins.join(", ")
+        );
+        let unknown_routes = self.hooks.unknown_routes(openapi);
+        assert!(
+            unknown_routes.is_empty(),
+            "plugins hook routes that do not exist: {}",
+            unknown_routes.join(", ")
+        );
+        self.hooks
+    }
+}
 
 /// What a hook returns: `Err` answers the request with that error instead.
 pub type HookResult = actix_web::Result<()>;
@@ -55,7 +112,7 @@ impl Hooks {
     }
 
     /// The hooked routes that are not in `openapi`, whose hooks would never run.
-    pub fn unknown_routes(&self, openapi: &OpenApi) -> Vec<String> {
+    fn unknown_routes(&self, openapi: &OpenApi) -> Vec<String> {
         [&self.bodies, &self.queries, &self.responses]
             .into_iter()
             .flat_map(HashMap::keys)

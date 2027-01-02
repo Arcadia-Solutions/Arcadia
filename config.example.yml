@@ -355,6 +355,12 @@ content_types:
   - live_performance
   - collection
 
+# Optional: configuration of the plugins compiled in the backend, by their name in plugins.toml, see
+# PLUGINS.md. The backend refuses to start when one of them is not part of its binary.
+# plugins:
+#   my-plugin:
+#     some_key: some value
+
 # Optional: external sources (scrapers) provided by plugins running as separate services.
 # The `id` must not clash with a built in source (tmdb, musicbrainz, isbn, comic-vine), and is
 # used in the route /api/external-sources/<id>. `timeout_seconds` defaults to 30.

@@ -50,6 +50,7 @@ serde_qs = { workspace = true, features = ["actix4"] }
 url = { workspace = true, features = ["serde"] }
 sha2.workspace = true
 parking_lot.workspace = true
+yaml_serde.workspace = true
 totp-rs.workspace = true
 
 [build-dependencies]
@@ -65,7 +66,6 @@ bytes.workspace = true
 sqlx = { workspace = true, features = ["runtime-tokio", "postgres", "chrono", "ipnetwork"] }
 serde_bencode.workspace = true
 urlencoding.workspace = true
-yaml_serde.workspace = true
 zip = { workspace = true, features = ["deflate"] }
 
 [[test]]

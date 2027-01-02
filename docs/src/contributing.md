@@ -33,6 +33,6 @@ You can also search for `TODO`s in the code and pick one of those tasks. If you 
 
 ## Releasing
 
-1. Bump the version in `[workspace.package]` of the root `Cargo.toml` and in `frontend/package.json` (then run `npm install` in `frontend/` to update its lockfile)
-2. Rename the `Unreleased` section of `CHANGELOG.md` to the new version and its release date
+1. Run `scripts/prepare_release.sh X.Y.Z`. It bumps the version everywhere and adds the commits since the last release to `CHANGELOG.md`, with [git-cliff](https://git-cliff.org) (`cargo install git-cliff --locked`)
+2. Edit the new section of `CHANGELOG.md` by hand: list the breaking changes under **Breaking**, with what has to be done when upgrading
 3. Commit, then tag the commit `vX.Y.Z` and publish a GitHub release with the changelog section as its notes
